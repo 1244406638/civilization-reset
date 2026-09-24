@@ -18,16 +18,35 @@ namespace CivilizationReset
             public string align;
             public bool preserve_aspect;
         }
+        private bool initialized;
         private Font font;
+        private void Start(){if(!initialized)Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);}
+        public void ReleaseGeneratedSpriteOwnership(){allocated.Clear();}
         private Action practice;
         private RectTransform canvas, modal;
         private readonly List<Sprite> allocated = new List<Sprite>();
         private readonly List<Action> resize = new List<Action>();
         public void Initialize(Font value, Action openPractice)
         {
+            if(initialized)return;initialized=true;
             font=value;practice=openPractice;canvas=(RectTransform)transform;
             var layout=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("UI01/layout").text);
-            foreach(var n in layout.nodes) Build(n);
+            if(transform.childCount==0){foreach(var n in layout.nodes) Build(n);}
+            else foreach(var n in layout.nodes){
+                var group=transform.Find(n.id) as RectTransform;if(!group)continue;
+                var original=group.anchoredPosition;
+                resize.Add(()=>{
+                    float x=(canvas.rect.width-1920)/2,y=(canvas.rect.height-1080)/2;
+                    var a=Screen.safeArea;
+                    if(n.anchor=="safe_top_right"){x=canvas.rect.width*a.xMax/Mathf.Max(1,Screen.width)-1920;y=canvas.rect.height*(1-a.yMax/Mathf.Max(1,Screen.height));}
+                    if(n.anchor=="safe_bottom")y=canvas.rect.height*(1-a.y/Mathf.Max(1,Screen.height))-1080;
+                    group.anchoredPosition=original+new Vector2(x,-y);
+                    var art=group.GetComponentInChildren<Image>();
+                    if(n.id=="Background"&&art&&art.sprite){group.anchoredPosition=original;var sz=art.sprite.rect.size;float k=Mathf.Max(canvas.rect.width/sz.x,canvas.rect.height/sz.y);art.rectTransform.sizeDelta=sz*k;art.rectTransform.anchoredPosition=new Vector2((canvas.rect.width-sz.x*k)/2,-(canvas.rect.height-sz.y*k)/2);}
+                    if(n.id=="FooterShade"&&art){group.anchoredPosition=original;art.rectTransform.sizeDelta=new Vector2(canvas.rect.width,210);art.rectTransform.anchoredPosition=new Vector2(0,210-canvas.rect.height);}
+                });
+                var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
+            }
         }
         private Sprite Load(string path)
         {
@@ -112,7 +131,7 @@ namespace CivilizationReset
             var bg=p.gameObject.AddComponent<Image>();bg.color=new Color(.98f,.99f,1);
             Text(p,title,40,40,730,70,40,new Color(.07f,.23f,.39f));Text(p,body,60,125,690,140,27,new Color(.36f,.47f,.57f));
             var close=Text(p,"返回",55,310,310,75,30,new Color(.07f,.23f,.39f));close.raycastTarget=true;close.gameObject.AddComponent<Button>().onClick.AddListener(()=>{Destroy(modal.gameObject);modal=null;});
-            if(id=="Toolbar_help"||id=="Footer_help"){
+            if(practice!=null&&(id=="Toolbar_help"||id=="Footer_help")){
                 var dev=Text(p,"本地演练（开发）",420,310,335,75,27,new Color(.07f,.23f,.39f));dev.raycastTarget=true;dev.gameObject.AddComponent<Button>().onClick.AddListener(()=>practice());
             }
         }

@@ -30,6 +30,7 @@ namespace CivilizationReset
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Launch()
         {
+            if (FindObjectOfType<BootPage>() != null)return;
             if (FindObjectOfType<PrototypeApp>() == null) new GameObject("CivilizationReset M1").AddComponent<PrototypeApp>();
         }
         private void Awake()
@@ -96,7 +97,9 @@ namespace CivilizationReset
             content.SetParent(root, false);
             content.anchorMin=Vector2.zero; content.anchorMax=Vector2.one;
             content.offsetMin=content.offsetMax=Vector2.zero;
-            content.gameObject.AddComponent<BootPage>().Initialize(font, ()=>Show(Page.Character));
+            var prefab=Resources.Load<GameObject>("UI01/BootPage");
+            if(prefab){var old=content;content=Instantiate(prefab,root,false).GetComponent<RectTransform>();Destroy(old.gameObject);content.anchorMin=Vector2.zero;content.anchorMax=Vector2.one;content.offsetMin=content.offsetMax=Vector2.zero;content.GetComponent<BootPage>().Initialize(font,()=>Show(Page.Character));}
+            else content.gameObject.AddComponent<BootPage>().Initialize(font, ()=>Show(Page.Character));
         }
 
         private void Character()
