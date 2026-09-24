@@ -24,8 +24,9 @@ class ApiTests(unittest.TestCase):
     def test_login_and_expiry(self):
         self.assertEqual(self.request('/servers')[0],401)
         self.assertEqual(self.request('/dev/login',{})[0],400)
-        code,data=self.request('/dev/login',{'acknowledge_test_mode':True})
+        code,data=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'})
         self.assertEqual(code,200)
+        self.assertEqual(self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'old'})[0],409)
         token=data['token']
         self.assertEqual(self.request('/servers',token=token)[1]['servers'][0]['id'],'local-1')
         with self.server.lock:self.server.sessions[token]=0

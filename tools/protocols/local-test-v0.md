@@ -8,3 +8,5 @@
 - GET /servers，Authorization: Bearer <token> → 200 {"servers":[{"id":"local-1","name":"本地联调服","status":"api-only"}]}；无效/过期凭证401。
 
 凭证只在内存，重启失效，不记录请求正文或Token。服务列表不代表可进入房间。无账号奖励、持久化、微信认证或正式协议同意。客户端超时8秒，连点锁，请求退出时取消；仅编辑器编译包含测试入口。
+
+联调修订：/policies返回version=local-test-v1、terms和privacy测试说明正文，保留is_production_document=false与allow_publish=false。/dev/login请求必须附带policy_version=local-test-v1，否则409 policy_version_changed；旧测试入口不再使用。

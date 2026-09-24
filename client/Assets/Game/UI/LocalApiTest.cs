@@ -9,42 +9,77 @@ namespace CivilizationReset
 {
     public sealed class LocalApiTest : MonoBehaviour
     {
+        [Serializable] private class Policy { public bool is_production_document,allow_publish; public string version,terms,privacy; }
         [Serializable] private class Session { public string token,mode; }
         [Serializable] private class Entry { public string id,name,status; }
         [Serializable] private class Servers { public Entry[] servers; }
-        private Text status;
-        private Button button;
+        private Policy policy;
+        private bool consent,busy;
         private UnityWebRequest active;
+        private LoginPage page;
+        private Sprite check;
+        private Sprite uncheckedSprite;
         private const string BaseUrl="http://127.0.0.1:8787";
         private void Start(){
-            var go=new GameObject("本地服务器测试（仅编辑器）",typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(transform,false);
-            var r=go.GetComponent<RectTransform>();r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(40,-160);r.sizeDelta=new Vector2(670,140);
-            go.GetComponent<Image>().color=new Color(.03f,.08f,.15f,.94f);
-            button=go.GetComponent<Button>();button.onClick.AddListener(()=>StartCoroutine(Test()));
-            var label=new GameObject("Status",typeof(RectTransform),typeof(Text));label.transform.SetParent(go.transform,false);
-            var lr=label.GetComponent<RectTransform>();lr.anchorMin=Vector2.zero;lr.anchorMax=Vector2.one;lr.offsetMin=new Vector2(15,10);lr.offsetMax=new Vector2(-15,-10);
-            status=label.GetComponent<Text>();status.font=Resources.Load<Font>("GameUI/PrototypeChinese");status.fontSize=25;status.color=Color.white;status.alignment=TextAnchor.MiddleCenter;status.raycastTarget=false;status.supportRichText=false;
-            status.text="点击测试本地服务器\n仅开发测试，不代表正式登录或协议同意";
+            page=GetComponent<LoginPage>();
+            transform.Find("LoginLabel").GetComponentInChildren<Text>().text="测试登录";
+            uncheckedSprite=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite;
+            StartCoroutine(LoadPolicy());
         }
-        private IEnumerator Test(){
-            button.interactable=false;status.text="正在连接本地测试服务器…";
-            using(var request=new UnityWebRequest(BaseUrl+"/dev/login","POST")){
-                active=request;request.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes("{\"acknowledge_test_mode\":true}"));request.downloadHandler=new DownloadHandlerBuffer();request.SetRequestHeader("Content-Type","application/json");request.timeout=8;
-                yield return request.SendWebRequest();
-                if(request.result!=UnityWebRequest.Result.Success){Fail();yield break;}
-                var session=JsonUtility.FromJson<Session>(request.downloadHandler.text);
+        private IEnumerator LoadPolicy(){
+            if(busy)yield break;busy=true;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
+            using(var r=UnityWebRequest.Get(BaseUrl+"/policies")){
+                active=r;r.timeout=8;yield return r.SendWebRequest();
+                if(r.result==UnityWebRequest.Result.Success){
+                    try{policy=JsonUtility.FromJson<Policy>(r.downloadHandler.text);}catch{policy=null;}
+                }else policy=null;
+                if(policy==null||policy.is_production_document||policy.allow_publish||string.IsNullOrEmpty(policy.version)||string.IsNullOrEmpty(policy.terms)||string.IsNullOrEmpty(policy.privacy))policy=null;
+            }
+            active=null;busy=false;page.TestHint(policy==null?"本地协议加载失败，点击勾选框重试":"本地测试：请阅读并勾选测试协议");
+        }
+        public bool Handle(string id){
+            if(id!="ConsentCheckbox"&&id!="TermsLink"&&id!="PrivacyLink"&&id!="LoginButton"&&id!="PolicyRetry")return false;
+            if(busy)return true;
+            if(policy==null){StartCoroutine(LoadPolicy());return true;}
+            if(id=="TermsLink"||id=="PrivacyLink"){
+                page.TestPolicy(id=="TermsLink"?"测试用户协议":"测试隐私说明",id=="TermsLink"?policy.terms:policy.privacy);return true;
+            }
+            if(id=="ConsentCheckbox"){consent=!consent;UpdateCheck();page.TestHint(consent?"已勾选测试协议，可以测试登录":"本地测试：请阅读并勾选测试协议");return true;}
+            if(id=="LoginButton"){
+                if(!consent)page.TestHint("请先勾选测试协议");else StartCoroutine(Login());return true;
+            }
+            return true;
+        }
+        private void UpdateCheck(){
+            var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>();
+            if(consent&&!check){var t=Resources.Load<Texture2D>("UI02/checkbox_checked");check=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}
+            image.sprite=consent?check:uncheckedSprite;
+        }
+        private IEnumerator Login(){
+            busy=true;page.TestHint("正在登录本地测试服务…");
+            using(var r=new UnityWebRequest(BaseUrl+"/dev/login","POST")){
+                active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes("{\"acknowledge_test_mode\":true,\"policy_version\":\""+policy.version+"\"}"));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;
+                yield return r.SendWebRequest();
+                if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();}Fail();yield break;}
+                Session session=null;try{session=JsonUtility.FromJson<Session>(r.downloadHandler.text);}catch{}
                 if(session==null||session.mode!="local-test"||string.IsNullOrEmpty(session.token)){Fail();yield break;}
                 using(var list=UnityWebRequest.Get(BaseUrl+"/servers")){
                     active=list;list.SetRequestHeader("Authorization","Bearer "+session.token);list.timeout=8;yield return list.SendWebRequest();
                     if(list.result!=UnityWebRequest.Result.Success){Fail();yield break;}
-                    var servers=JsonUtility.FromJson<Servers>(list.downloadHandler.text);
-                    status.text=servers!=null&&servers.servers!=null&&servers.servers.Length>0?"本地连接成功 · 测试登录通过\n已取得服务器列表（尚未实现进入房间）":"本地连接成功，服务器列表为空";
+                    Servers data=null;try{data=JsonUtility.FromJson<Servers>(list.downloadHandler.text);}catch{}
+                    if(data==null||data.servers==null){Fail();yield break;}
+                    string body=data.servers.Length==0?"暂无测试服务器。":"";
+                    foreach(var entry in data.servers)body+=entry.name+"  ["+entry.id+"]\n状态：仅接口联调，房间尚未实现\n";
+                    page.TestPolicy("本地测试服务器列表",body);
+                    transform.Find("PolicySubtitle").GetComponentInChildren<Text>().text="已通过本地测试登录 · 非正式服务器";
+                    page.TestHint("已取得本地服务器列表");
                 }
             }
-            active=null;button.interactable=true;
+            active=null;busy=false;
         }
-        private void Fail(){active=null;status.text="本地连接失败，请先启动本地服务\n点击重试";button.interactable=true;}
-        private void OnDisable(){if(active!=null)active.Abort();StopAllCoroutines();active=null;}
+        private void Fail(){active=null;busy=false;page.TestHint("请求失败，请检查本地服务后重试");}
+        private void OnDisable(){if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;}
+        private void OnDestroy(){if(check)Destroy(check);}
     }
 }
 #endif

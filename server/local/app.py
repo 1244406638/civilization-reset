@@ -28,7 +28,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/health':
             return self.reply(200, {'mode': 'local-test', 'protocol': 0})
         if self.path == '/policies':
-            return self.reply(200, {'is_production_document': False, 'allow_publish': False, 'message': '本地测试不代表同意正式协议。'})
+            return self.reply(200, {'is_production_document': False, 'allow_publish': False, 'version': 'local-test-v1', 'terms': '本地测试用户协议：仅用于验证勾选、登录和选服流程；不创建正式账号，不发放奖励。', 'privacy': '本地测试隐私说明：不读取微信身份；测试凭证仅存于本机服务内存，重启即失效。'})
         if self.path == '/servers':
             token = self.headers.get('Authorization', '').removeprefix('Bearer ')
             with self.server.lock:
@@ -51,6 +51,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {'error': 'test_ack_required'})
         except (ValueError, OSError):
             return self.reply(400, {'error': 'invalid_body'})
+        if data.get('policy_version') != 'local-test-v1':
+            return self.reply(409, {'error': 'policy_version_changed'})
         token = secrets.token_urlsafe(32)
         with self.server.lock:
             now = time.time()

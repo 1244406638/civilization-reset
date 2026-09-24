@@ -22,7 +22,23 @@ namespace CivilizationReset
             }
             SetText("PolicyTitle",kind);
         }
+        public void TestPolicy(string title,string body){
+            kind=title;SetPolicy(true);
+            SetText("PolicySubtitle","仅本地测试 · 非正式协议");
+            SetText("PolicyErrorTitle",body);
+            var text=transform.Find("PolicyErrorTitle").GetComponentInChildren<Text>();text.fontSize=25;
+            text.rectTransform.sizeDelta=new Vector2(820,200);
+            text.rectTransform.anchoredPosition=new Vector2(550,-390);
+            transform.Find("PolicyErrorIcon").gameObject.SetActive(false);
+            transform.Find("PolicyErrorHint").gameObject.SetActive(false);
+            transform.Find("PolicyRetry").gameObject.SetActive(false);
+        }
+        public void TestHint(string value){SetText("StatusHint",value);}
         public bool Handle(string id){
+#if UNITY_EDITOR
+            var test=GetComponent<LocalApiTest>();
+            if(test && test.Handle(id))return true;
+#endif
             Prepare();
             if(id=="PolicyClose"||id=="PolicyBack"){SetPolicy(false);return true;}
             if(id=="PolicyRetry"){SetText("PolicyErrorHint","正式协议尚未配置，当前无法加载。");return true;}
