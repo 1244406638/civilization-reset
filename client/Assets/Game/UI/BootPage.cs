@@ -149,6 +149,7 @@ namespace CivilizationReset
         {
             if(ResourceFolder=="UI01"&&id=="EnterButton"){ShowLogin();return;}
             if(ResourceFolder=="UI02"&&GetComponent<LoginPage>().Handle(id))return;
+            if(ResourceFolder=="UI03"&&GetComponent<ServerSelectPage>().Handle(id))return;
             if(modal)return;
             string title="帮助中心",body="当前为本地开发版本，尚未连接登录和热更新服务。";
             if(id=="EnterButton"){title="登录流程待接入";body="启动页资源已就绪。下一步制作登录／协议页，当前不会执行真实登录。";}

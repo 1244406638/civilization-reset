@@ -9,3 +9,5 @@
 完整原始交付归档于 client/Assets/UIReference（760个文件，593,441,392字节），来源 D:/ui；逐文件校验清单见 ui-reference/full-archive-manifest.json。保留原始说明及源文件，位于工程Assets中供查看，实际构建按资源引用收集。
 
 UI02运行素材来自已归档UI02_Login_Consent_v1/assets，按layout_ui02.json选取PNG复制至Resources/UI02；使用说明中的协议排版样例未作为正式法律内容使用。
+
+UI03运行素材按归档UI03_Server_Select_v1/layout_ui03.json选取，原PNG复制至Resources/UI03，未使用整页效果图作为界面。

@@ -11,8 +11,6 @@ namespace CivilizationReset
     {
         [Serializable] private class Policy { public bool is_production_document,allow_publish; public string version,terms,privacy; }
         [Serializable] private class Session { public string token,mode; }
-        [Serializable] private class Entry { public string id,name,status; }
-        [Serializable] private class Servers { public Entry[] servers; }
         private Policy policy;
         private bool consent,busy;
         private UnityWebRequest active;
@@ -63,19 +61,10 @@ namespace CivilizationReset
                 if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();}Fail();yield break;}
                 Session session=null;try{session=JsonUtility.FromJson<Session>(r.downloadHandler.text);}catch{}
                 if(session==null||session.mode!="local-test"||string.IsNullOrEmpty(session.token)){Fail();yield break;}
-                using(var list=UnityWebRequest.Get(BaseUrl+"/servers")){
-                    active=list;list.SetRequestHeader("Authorization","Bearer "+session.token);list.timeout=8;yield return list.SendWebRequest();
-                    if(list.result!=UnityWebRequest.Result.Success){Fail();yield break;}
-                    Servers data=null;try{data=JsonUtility.FromJson<Servers>(list.downloadHandler.text);}catch{}
-                    if(data==null||data.servers==null){Fail();yield break;}
-                    string body=data.servers.Length==0?"暂无测试服务器。":"";
-                    foreach(var entry in data.servers)body+=entry.name+"  ["+entry.id+"]\n状态：仅接口联调，房间尚未实现\n";
-                    page.TestPolicy("本地测试服务器列表",body);
-                    transform.Find("PolicySubtitle").GetComponentInChildren<Text>().text="已通过本地测试登录 · 非正式服务器";
-                    page.TestHint("已取得本地服务器列表");
-                }
+                active=null;busy=false;
+                ServerSelectPage.Open(GetComponent<BootPage>(),session.token);
+                yield break;
             }
-            active=null;busy=false;
         }
         private void Fail(){active=null;busy=false;page.TestHint("请求失败，请检查本地服务后重试");}
         private void OnDisable(){if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;}
