@@ -14,14 +14,14 @@ GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 
 ## 当前待确定
 
-1. 团结引擎版本、平台 SDK 和首发平台。
+1. 引擎已选团结 1.10.4，首发微信小游戏；平台 SDK 配置与构建验证待完成。
 2. 补充 FD1.0 功能规格与架构接口数据规范 v4.2。
 
 GitHub 私有仓库已完成首次推送，远程 main 与本地提交已核对一致。
 
 ## 起步流程
 
-1. 确认版本后，用团结引擎创建工程到 `client/`，提交 Assets（含 .meta）、Packages、ProjectSettings。
+1. 已通过团结 Hub 在 `client/` 创建 2D 工程；下一步保存工程并验证微信构建，提交 Assets（含 .meta）、Packages、ProjectSettings。
 2. 确认服务器依赖版本并初始化，不凭空指定未经验证的版本。
 3. 在 `tools/protocols/` 定义协议，生成两端类型；具体格式待架构文档确认。
 4. 实现连接、进房、移动、倒计时、结算的最小双端链路。
