@@ -13,7 +13,9 @@ namespace CivilizationReset
         {
             public string id,type,asset,text,label,color,tint,anchor,pressed_asset,disabled_asset,icon;
             public float[] rect_xywh,hit_rect,icon_rect_xywh;
-            public int font_size;
+            public int font_size, font_weight;
+            public float letter_spacing_px, skew_x_degrees;
+            public string align;
             public bool preserve_aspect;
         }
         private Font font;
@@ -46,6 +48,7 @@ namespace CivilizationReset
         private Text Text(Transform parent,string value,float x,float y,float w,float h,int size,Color color)
         {
             var t=Rect("Text",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.text=value;t.fontSize=size;t.color=color;
+            t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;
             t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;t.supportRichText=false;return t;
         }
         private Image Image(Transform parent,string path,float x,float y,float w,float h)
@@ -72,10 +75,17 @@ namespace CivilizationReset
                 visual.rectTransform.anchoredPosition=new Vector2((canvas.rect.width-t.width*scale)/2,-(canvas.rect.height-t.height*scale)/2);
             });
             if(n.id=="FooterShade")resize.Add(()=>{group.anchoredPosition=Vector2.zero;visual.rectTransform.anchoredPosition=new Vector2(0,-canvas.rect.height+210);visual.rectTransform.sizeDelta=new Vector2(canvas.rect.width,210);});
+            if(n.id=="BrandTagline")
+            {
+                var shade=Rect("Readable gradient",group,850,596,780,101).gameObject.AddComponent<BootReadableGradient>();
+                shade.raycastTarget=false;
+            }
             if(n.type=="text")
             {
                 var t=Text(group,n.text,a[0],a[1],a[2],a[3],n.font_size,ColorOf(n.color,Color.white));
-                if(n.id=="EnterLabel")t.fontStyle=FontStyle.BoldAndItalic;
+                if(n.align=="left")t.alignment=TextAnchor.MiddleLeft;
+                if(n.font_weight>=700)t.fontStyle=FontStyle.Bold;
+                if(n.letter_spacing_px!=0 || n.skew_x_degrees!=0){var effect=t.gameObject.AddComponent<BootTextSpacing>();effect.Spacing=n.letter_spacing_px;effect.Skew=n.skew_x_degrees;effect.Centered=n.align!="left";}
             }
             if(n.type!="button"&&n.type!="text_button")return;
             if(n.icon_rect_xywh!=null){var q=n.icon_rect_xywh;Image(group,n.icon,q[0],q[1],q[2],q[3]);Text(group,n.label,a[0]-8,a[1]+96,112,32,n.font_size,Color.white);}

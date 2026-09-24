@@ -1,1 +1,561 @@
-{"nodes": [{"id": "Background", "type": "image", "rect_xywh": [0, 0, 1920, 1080], "visible_states": ["all"], "asset": "assets/bg_key_visual.png", "unity_center_anchored_position": [0.0, 0.0], "fit": "cover", "anchor": "stretch", "z": 0}, {"id": "FooterShade", "type": "image", "rect_xywh": [0, 870, 1920, 210], "visible_states": ["all"], "asset": "assets/scrim_footer.png", "unity_center_anchored_position": [0.0, -435.0], "anchor": "bottom_stretch", "z": 1}, {"id": "BrandLogo", "type": "image", "rect_xywh": [844, 222, 792, 377], "visible_states": ["all"], "asset": "assets/logo_game.png", "unity_center_anchored_position": [280.0, 129.5], "fit": "contain", "anchor": "center", "z": 2}, {"id": "BrandTagline", "type": "text", "rect_xywh": [850, 596, 780, 62], "visible_states": ["all"], "unity_center_anchored_position": [280.0, -87.0], "text": "身份轮换，胜负逆转。", "baseline_y": 640, "font_size": 43, "color": "#123A63", "align": "center", "z": 3}, {"id": "BrandSubline", "type": "text", "rect_xywh": [850, 651, 780, 46], "visible_states": ["all"], "unity_center_anchored_position": [280.0, -134.0], "text": "同一个角色 · 同一个世界 · 同一个故事", "baseline_y": 680, "font_size": 23, "color": "#123A63", "align": "center", "z": 3}, {"id": "ReadyBadge", "type": "image", "rect_xywh": [1180, 721, 260, 44], "visible_states": ["ready"], "asset": "assets/badge_ready.png", "unity_center_anchored_position": [350.0, -203.0], "z": 4}, {"id": "ReadyCheck", "type": "image", "rect_xywh": [1204, 732, 23, 23], "visible_states": ["ready"], "asset": "assets/icon_check.png", "unity_center_anchored_position": [255.5, -203.5], "tint": "#123A63", "z": 5}, {"id": "ReadyLabel", "type": "text", "rect_xywh": [1230, 724, 214, 39], "visible_states": ["ready"], "unity_center_anchored_position": [377.0, -203.5], "text": "资源准备就绪", "font_size": 23, "color": "#123A63", "baseline_y": 751, "z": 5, "align": "center", "text_center_x": 1337}, {"id": "EnterButton", "type": "button", "rect_xywh": [956, 736, 640, 246], "visible_states": ["ready"], "asset": "assets/btn_primary_normal.png", "unity_center_anchored_position": [316.0, -319.0], "hit_rect": [950, 778, 650, 164], "pressed_asset": "assets/btn_primary_pressed.png", "disabled_asset": "assets/btn_primary_disabled.png", "event": "EnterRequested", "z": 5, "decoration_in_asset": "罗盘、金属翼片与晶体已合入按钮；不再叠加旧罗盘和箭头", "preserve_aspect": true, "nine_slice": false, "label_anchor_local": [0.571875, 0.5731707317], "button_visual_family": "chronometer_primary"}, {"id": "EnterLabel", "type": "text", "rect_xywh": [1162, 825, 320, 66], "visible_states": ["ready"], "unity_center_anchored_position": [362.0, -318.0], "text": "点击进入", "baseline_y": 877, "font_size": 44, "color": "#FFFFFF", "align": "center", "z": 6, "text_center_x": 1322, "font_weight": 900, "skew_x_degrees": -10, "letter_spacing_px": 8, "text_stroke": {"color": "#FFFFFF", "width": 0.8}}, {"id": "Toolbar_settings", "type": "button", "rect_xywh": [1774, 32, 96, 96], "visible_states": ["all"], "asset": "assets/btn_icon_normal.png", "unity_center_anchored_position": [862.0, 460.0], "hit_rect": [1766, 24, 112, 128], "icon": "assets/icon_settings.png", "label": "设置", "font_size": 25, "anchor": "safe_top_right", "event": "SettingsRequested", "blocked_by_modal": true, "z": 8, "pressed_asset": "assets/btn_icon_pressed.png", "disabled_asset": "assets/btn_icon_disabled.png", "icon_rect_xywh": [1800, 58, 44, 44], "label_center_x": 1822, "label_baseline_y": 150, "preserve_aspect": true, "nine_slice": false}, {"id": "Toolbar_notice", "type": "button", "rect_xywh": [1774, 160, 96, 96], "visible_states": ["all"], "asset": "assets/btn_icon_normal.png", "unity_center_anchored_position": [862.0, 332.0], "hit_rect": [1766, 152, 112, 128], "icon": "assets/icon_notice.png", "label": "公告", "font_size": 25, "anchor": "safe_top_right", "event": "AnnouncementsRequested", "blocked_by_modal": true, "z": 8, "pressed_asset": "assets/btn_icon_pressed.png", "disabled_asset": "assets/btn_icon_disabled.png", "icon_rect_xywh": [1800, 186, 44, 44], "label_center_x": 1822, "label_baseline_y": 278, "preserve_aspect": true, "nine_slice": false}, {"id": "Toolbar_help", "type": "button", "rect_xywh": [1774, 288, 96, 96], "visible_states": ["all"], "asset": "assets/btn_icon_normal.png", "unity_center_anchored_position": [862.0, 204.0], "hit_rect": [1766, 280, 112, 128], "icon": "assets/icon_help.png", "label": "帮助", "font_size": 25, "anchor": "safe_top_right", "event": "HelpRequested", "blocked_by_modal": true, "z": 8, "pressed_asset": "assets/btn_icon_pressed.png", "disabled_asset": "assets/btn_icon_disabled.png", "icon_rect_xywh": [1800, 314, 44, 44], "label_center_x": 1822, "label_baseline_y": 406, "preserve_aspect": true, "nine_slice": false}, {"id": "Footer_agreement", "type": "text_button", "rect_xywh": [1015, 978, 142, 100], "visible_states": ["all"], "unity_center_anchored_position": [126.0, -488.0], "label": "用户协议", "font_size": 23, "baseline_y": 1038, "color": "#FFFFFF", "anchor": "safe_bottom", "event": "AgreementRequested", "blocked_by_modal": true, "z": 8}, {"id": "Footer_privacy", "type": "text_button", "rect_xywh": [1169, 978, 142, 100], "visible_states": ["all"], "unity_center_anchored_position": [280.0, -488.0], "label": "隐私政策", "font_size": 23, "baseline_y": 1038, "color": "#FFFFFF", "anchor": "safe_bottom", "event": "PrivacyRequested", "blocked_by_modal": true, "z": 8}, {"id": "Footer_help", "type": "text_button", "rect_xywh": [1323, 978, 142, 100], "visible_states": ["all"], "unity_center_anchored_position": [434.0, -488.0], "label": "帮助中心", "font_size": 23, "baseline_y": 1038, "color": "#FFFFFF", "anchor": "safe_bottom", "event": "HelpRequested", "blocked_by_modal": true, "z": 8}]}
+{
+  "nodes": [
+    {
+      "id": "Background",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/bg_key_visual.png",
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "fit": "cover",
+      "anchor": "stretch",
+      "z": 0
+    },
+    {
+      "id": "FooterShade",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        870,
+        1920,
+        210
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/scrim_footer.png",
+      "unity_center_anchored_position": [
+        0.0,
+        -435.0
+      ],
+      "anchor": "bottom_stretch",
+      "z": 1
+    },
+    {
+      "id": "BrandLogo",
+      "type": "image",
+      "rect_xywh": [
+        844,
+        222,
+        792,
+        377
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/logo_game.png",
+      "unity_center_anchored_position": [
+        280.0,
+        129.5
+      ],
+      "fit": "contain",
+      "anchor": "center",
+      "z": 2
+    },
+    {
+      "id": "BrandTagline",
+      "type": "text",
+      "rect_xywh": [
+        850,
+        596,
+        780,
+        62
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -87.0
+      ],
+      "text": "身份轮换，胜负逆转。",
+      "baseline_y": 640,
+      "font_size": 43,
+      "color": "#123A63",
+      "align": "center",
+      "z": 3,
+      "font_weight": 700,
+      "letter_spacing_px": 3
+    },
+    {
+      "id": "BrandSubline",
+      "type": "text",
+      "rect_xywh": [
+        850,
+        651,
+        780,
+        46
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -134.0
+      ],
+      "text": "同一个角色 · 同一个世界 · 同一个故事",
+      "baseline_y": 680,
+      "font_size": 23,
+      "color": "#123A63",
+      "align": "center",
+      "z": 3,
+      "letter_spacing_px": 2
+    },
+    {
+      "id": "ReadyBadge",
+      "type": "image",
+      "rect_xywh": [
+        1180,
+        721,
+        260,
+        44
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "asset": "assets/badge_ready.png",
+      "unity_center_anchored_position": [
+        350.0,
+        -203.0
+      ],
+      "z": 4
+    },
+    {
+      "id": "ReadyCheck",
+      "type": "image",
+      "rect_xywh": [
+        1204,
+        732,
+        23,
+        23
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "asset": "assets/icon_check.png",
+      "unity_center_anchored_position": [
+        255.5,
+        -203.5
+      ],
+      "tint": "#123A63",
+      "z": 5
+    },
+    {
+      "id": "ReadyLabel",
+      "type": "text",
+      "rect_xywh": [
+        1230,
+        724,
+        214,
+        39
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "unity_center_anchored_position": [
+        377.0,
+        -203.5
+      ],
+      "text": "资源准备就绪",
+      "font_size": 23,
+      "color": "#123A63",
+      "baseline_y": 751,
+      "z": 5,
+      "align": "center",
+      "text_center_x": 1337
+    },
+    {
+      "id": "EnterButton",
+      "type": "button",
+      "rect_xywh": [
+        956,
+        736,
+        640,
+        246
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "asset": "assets/btn_primary_normal.png",
+      "unity_center_anchored_position": [
+        316.0,
+        -319.0
+      ],
+      "hit_rect": [
+        950,
+        778,
+        650,
+        164
+      ],
+      "pressed_asset": "assets/btn_primary_pressed.png",
+      "disabled_asset": "assets/btn_primary_disabled.png",
+      "event": "EnterRequested",
+      "z": 5,
+      "decoration_in_asset": "罗盘、金属翼片与晶体已合入按钮；不再叠加旧罗盘和箭头",
+      "preserve_aspect": true,
+      "nine_slice": false,
+      "label_anchor_local": [
+        0.571875,
+        0.5731707317
+      ],
+      "button_visual_family": "chronometer_primary"
+    },
+    {
+      "id": "EnterLabel",
+      "type": "text",
+      "rect_xywh": [
+        1162,
+        825,
+        320,
+        66
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "unity_center_anchored_position": [
+        362.0,
+        -318.0
+      ],
+      "text": "点击进入",
+      "baseline_y": 877,
+      "font_size": 44,
+      "color": "#FFFFFF",
+      "align": "center",
+      "z": 6,
+      "text_center_x": 1322,
+      "font_weight": 900,
+      "skew_x_degrees": -10,
+      "letter_spacing_px": 8,
+      "text_stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8
+      }
+    },
+    {
+      "id": "Toolbar_settings",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        32,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "unity_center_anchored_position": [
+        862.0,
+        460.0
+      ],
+      "hit_rect": [
+        1766,
+        24,
+        112,
+        128
+      ],
+      "icon": "assets/icon_settings.png",
+      "label": "设置",
+      "font_size": 25,
+      "anchor": "safe_top_right",
+      "event": "SettingsRequested",
+      "blocked_by_modal": true,
+      "z": 8,
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon_rect_xywh": [
+        1800,
+        58,
+        44,
+        44
+      ],
+      "label_center_x": 1822,
+      "label_baseline_y": 150,
+      "preserve_aspect": true,
+      "nine_slice": false
+    },
+    {
+      "id": "Toolbar_notice",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        160,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "unity_center_anchored_position": [
+        862.0,
+        332.0
+      ],
+      "hit_rect": [
+        1766,
+        152,
+        112,
+        128
+      ],
+      "icon": "assets/icon_notice.png",
+      "label": "公告",
+      "font_size": 25,
+      "anchor": "safe_top_right",
+      "event": "AnnouncementsRequested",
+      "blocked_by_modal": true,
+      "z": 8,
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon_rect_xywh": [
+        1800,
+        186,
+        44,
+        44
+      ],
+      "label_center_x": 1822,
+      "label_baseline_y": 278,
+      "preserve_aspect": true,
+      "nine_slice": false
+    },
+    {
+      "id": "Toolbar_help",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        288,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "unity_center_anchored_position": [
+        862.0,
+        204.0
+      ],
+      "hit_rect": [
+        1766,
+        280,
+        112,
+        128
+      ],
+      "icon": "assets/icon_help.png",
+      "label": "帮助",
+      "font_size": 25,
+      "anchor": "safe_top_right",
+      "event": "HelpRequested",
+      "blocked_by_modal": true,
+      "z": 8,
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon_rect_xywh": [
+        1800,
+        314,
+        44,
+        44
+      ],
+      "label_center_x": 1822,
+      "label_baseline_y": 406,
+      "preserve_aspect": true,
+      "nine_slice": false
+    },
+    {
+      "id": "Footer_agreement",
+      "type": "text_button",
+      "rect_xywh": [
+        1015,
+        978,
+        142,
+        100
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        126.0,
+        -488.0
+      ],
+      "label": "用户协议",
+      "font_size": 23,
+      "baseline_y": 1038,
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom",
+      "event": "AgreementRequested",
+      "blocked_by_modal": true,
+      "z": 8
+    },
+    {
+      "id": "Footer_privacy",
+      "type": "text_button",
+      "rect_xywh": [
+        1169,
+        978,
+        142,
+        100
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -488.0
+      ],
+      "label": "隐私政策",
+      "font_size": 23,
+      "baseline_y": 1038,
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom",
+      "event": "PrivacyRequested",
+      "blocked_by_modal": true,
+      "z": 8
+    },
+    {
+      "id": "Footer_help",
+      "type": "text_button",
+      "rect_xywh": [
+        1323,
+        978,
+        142,
+        100
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        434.0,
+        -488.0
+      ],
+      "label": "帮助中心",
+      "font_size": 23,
+      "baseline_y": 1038,
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom",
+      "event": "HelpRequested",
+      "blocked_by_modal": true,
+      "z": 8
+    },
+    {
+      "id": "Decoration_64_64",
+      "type": "text",
+      "text": "在崩坏的文明之间",
+      "rect_xywh": [
+        64.0,
+        25.6,
+        800,
+        51.2
+      ],
+      "font_size": 32,
+      "color": "#FFFFFF",
+      "align": "left",
+      "letter_spacing_px": 2.0,
+      "anchor": "center"
+    },
+    {
+      "id": "Decoration_64_108",
+      "type": "text",
+      "text": "寻找新的可能。",
+      "rect_xywh": [
+        64.0,
+        69.6,
+        800,
+        51.2
+      ],
+      "font_size": 32,
+      "color": "#FFFFFF",
+      "align": "left",
+      "letter_spacing_px": 2.0,
+      "anchor": "center"
+    },
+    {
+      "id": "Decoration_1310_966",
+      "type": "text",
+      "text": "每一次重置，都会有人记得。",
+      "rect_xywh": [
+        985.0,
+        936.0,
+        650,
+        40.0
+      ],
+      "font_size": 25,
+      "color": "#FFFFFF",
+      "align": "center",
+      "letter_spacing_px": 1.0,
+      "anchor": "safe_bottom"
+    },
+    {
+      "id": "Decoration_64_1004",
+      "type": "text",
+      "text": "2D 多人联机生存游戏",
+      "rect_xywh": [
+        64.0,
+        972.8,
+        800,
+        41.6
+      ],
+      "font_size": 26,
+      "color": "#FFFFFF",
+      "align": "left",
+      "letter_spacing_px": 1.0,
+      "anchor": "safe_bottom"
+    },
+    {
+      "id": "Decoration_64_1040",
+      "type": "text",
+      "text": "50 人同场 · 身份轮换 · 随机目标",
+      "rect_xywh": [
+        64.0,
+        1014.8,
+        800,
+        33.6
+      ],
+      "font_size": 21,
+      "color": "#DFEBF7",
+      "align": "left",
+      "letter_spacing_px": 1.0,
+      "anchor": "safe_bottom"
+    },
+    {
+      "id": "Decoration_1163_1037",
+      "type": "text",
+      "text": "|",
+      "rect_xywh": [
+        1148.0,
+        1011.8,
+        30,
+        33.6
+      ],
+      "font_size": 21,
+      "color": "#CCDDEC",
+      "align": "center",
+      "letter_spacing_px": 0.0,
+      "anchor": "safe_bottom"
+    },
+    {
+      "id": "Decoration_1317_1037",
+      "type": "text",
+      "text": "|",
+      "rect_xywh": [
+        1302.0,
+        1011.8,
+        30,
+        33.6
+      ],
+      "font_size": 21,
+      "color": "#CCDDEC",
+      "align": "center",
+      "letter_spacing_px": 0.0,
+      "anchor": "safe_bottom"
+    }
+  ]
+}
