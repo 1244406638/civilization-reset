@@ -18,6 +18,7 @@ namespace CivilizationReset
             public string align;
             public bool preserve_aspect;
         }
+        public string ResourceFolder="UI01";
         private bool initialized;
         private Font font;
         private void Start(){if(!initialized)Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);}
@@ -30,7 +31,7 @@ namespace CivilizationReset
         {
             if(initialized)return;initialized=true;
             font=value;practice=openPractice;canvas=(RectTransform)transform;
-            var layout=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("UI01/layout").text);
+            var layout=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>(ResourceFolder+"/layout").text);
             if(transform.childCount==0){foreach(var n in layout.nodes) Build(n);}
             else foreach(var n in layout.nodes){
                 var group=transform.Find(n.id) as RectTransform;if(!group)continue;
@@ -48,13 +49,24 @@ namespace CivilizationReset
                 var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
             }
         }
+        public void ShowLogin()
+        {
+            var prefab=Resources.Load<GameObject>("UI02/LoginPage");
+            GameObject next;
+            if(prefab)next=Instantiate(prefab,transform.parent,false);
+            else {next=new GameObject("UI02 Login",typeof(RectTransform),typeof(BootPage),typeof(LoginPage));next.transform.SetParent(transform.parent,false);next.GetComponent<BootPage>().ResourceFolder="UI02";}
+            var rect=next.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            next.GetComponent<BootPage>().Initialize(font,null);
+            next.GetComponent<LoginPage>().Prepare();
+            gameObject.SetActive(false);Destroy(gameObject);
+        }
         private Sprite Load(string path)
         {
             if(string.IsNullOrEmpty(path))return null;
             var key=System.IO.Path.GetFileNameWithoutExtension(path);
-            var t=Resources.Load<Texture2D>("UI01/"+key);
+            var t=Resources.Load<Texture2D>(ResourceFolder+"/"+key);
             if(!t)throw new InvalidOperationException("Missing UI01 asset: "+key);
-            var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect);
+            var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,key=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);
             allocated.Add(s);return s;
         }
         private RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
@@ -72,7 +84,7 @@ namespace CivilizationReset
         }
         private Image Image(Transform parent,string path,float x,float y,float w,float h)
         {
-            var i=Rect("Art",parent,x,y,w,h).gameObject.AddComponent<Image>();i.sprite=Load(path);i.raycastTarget=false;return i;
+            var i=Rect("Art",parent,x,y,w,h).gameObject.AddComponent<Image>();i.sprite=Load(path);if(path.EndsWith("panel_celestial.png"))i.type=UnityEngine.UI.Image.Type.Sliced;i.raycastTarget=false;return i;
         }
         private void Build(Node n)
         {
@@ -106,9 +118,11 @@ namespace CivilizationReset
                 if(n.font_weight>=700)t.fontStyle=FontStyle.Bold;
                 if(n.letter_spacing_px!=0 || n.skew_x_degrees!=0){var effect=t.gameObject.AddComponent<BootTextSpacing>();effect.Spacing=n.letter_spacing_px;effect.Skew=n.skew_x_degrees;effect.Centered=n.align!="left";}
             }
+            if(n.id=="ModalScrim"&&visual)visual.raycastTarget=true;
             if(n.type!="button"&&n.type!="text_button")return;
+            if(n.type=="button"&&n.icon_rect_xywh==null&&!string.IsNullOrEmpty(n.label))Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,n.id=="PolicyRetry"?Color.white:ColorOf("#123A63",Color.black));
             if(n.icon_rect_xywh!=null){var q=n.icon_rect_xywh;Image(group,n.icon,q[0],q[1],q[2],q[3]);Text(group,n.label,a[0]-8,a[1]+96,112,32,n.font_size,Color.white);}
-            if(n.type=="text_button")Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,Color.white);
+            if(n.type=="text_button")Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,ColorOf(n.color,Color.white));
             var hit=n.hit_rect??a;var area=Rect("Hit area",group,hit[0],hit[1],hit[2],hit[3]).gameObject.AddComponent<Image>();area.color=Color.clear;
             var b=area.gameObject.AddComponent<Button>();
             if(visual){b.targetGraphic=visual;b.transition=Selectable.Transition.SpriteSwap;var state=new SpriteState();state.pressedSprite=Load(n.pressed_asset);state.disabledSprite=Load(n.disabled_asset);b.spriteState=state;}
@@ -118,6 +132,8 @@ namespace CivilizationReset
         private void LateUpdate(){foreach(var action in resize)action();}
         private void Open(string id)
         {
+            if(ResourceFolder=="UI01"&&id=="EnterButton"){ShowLogin();return;}
+            if(ResourceFolder=="UI02"&&GetComponent<LoginPage>().Handle(id))return;
             if(modal)return;
             string title="帮助中心",body="当前为本地开发版本，尚未连接登录和热更新服务。";
             if(id=="EnterButton"){title="登录流程待接入";body="启动页资源已就绪。下一步制作登录／协议页，当前不会执行真实登录。";}

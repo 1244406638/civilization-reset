@@ -7,7 +7,7 @@ namespace CivilizationReset.Editor
     {
         private void OnPreprocessTexture()
         {
-            bool boot = assetPath.StartsWith("Assets/Resources/UI01/");
+            bool boot = (assetPath.StartsWith("Assets/Resources/UI01/") || assetPath.StartsWith("Assets/Resources/UI02/"));
             if (!boot && !assetPath.StartsWith("Assets/Resources/GameUI/")) return;
             var t=(TextureImporter)assetImporter;
             t.textureType=TextureImporterType.Default;t.mipmapEnabled=false;t.alphaIsTransparency=true;
