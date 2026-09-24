@@ -1,0 +1,825 @@
+{
+  "asset_count": 60,
+  "alpha_assets": 59,
+  "opaque_backgrounds": 1,
+  "approved_reuse_matches": 25,
+  "state_previews": 15,
+  "component_board": 1,
+  "runtime_states": 24,
+  "layout_nodes_checked_across_states": 733,
+  "runtime_png_bytes": 15968202,
+  "svg_references": "passed",
+  "active_hit_rectangles_and_modal_blocking": "passed",
+  "sprite_foot_anchors": "passed",
+  "event_bindings": "passed",
+  "tutorial_rule_constants_and_step_chain": "passed",
+  "json_parse_and_concrete_examples": "passed",
+  "local_rule_cases_passed": 15,
+  "typescript_compilation": "not_executed_no_local_compiler",
+  "full_json_schema_validation": "not_executed",
+  "engine_tests": "not_executed",
+  "assets": [
+    {
+      "file": "assets/logo_game.png",
+      "size": [
+        1509,
+        719
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1376673,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 425265,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_primary_normal.png",
+      "size": [
+        1280,
+        492
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 851919,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 326796,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_primary_pressed.png",
+      "size": [
+        1280,
+        492
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 787863,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 341738,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_primary_disabled.png",
+      "size": [
+        1280,
+        492
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 616829,
+      "alpha_min": 0,
+      "alpha_max": 107,
+      "transparent_pixels": 334211,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_compact_normal.png",
+      "size": [
+        648,
+        166
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 198640,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 30311,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_compact_pressed.png",
+      "size": [
+        648,
+        166
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 186233,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 33361,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_secondary_normal.png",
+      "size": [
+        648,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 145972,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 22577,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_secondary_pressed.png",
+      "size": [
+        648,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 134189,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 25368,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_icon_normal.png",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 67569,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 10805,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_icon_pressed.png",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 64705,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 11746,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_icon_disabled.png",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 51118,
+      "alpha_min": 0,
+      "alpha_max": 107,
+      "transparent_pixels": 10980,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/panel_celestial.png",
+      "size": [
+        1612,
+        731
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1392559,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 305736,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/scrim_modal.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 267,
+      "alpha_min": 122,
+      "alpha_max": 122,
+      "transparent_pixels": 0,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/scrim_footer.png",
+      "size": [
+        16,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1064,
+      "alpha_min": 0,
+      "alpha_max": 188,
+      "transparent_pixels": 16,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_help.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2597,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13406,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_close.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 627,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14976,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_check.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 823,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 15442,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_retry.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1762,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14283,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_warning.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1047,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13526,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_back.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 849,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14953,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_settings.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2219,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12670,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/spinner.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2919,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13957,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/plaque_normal.png",
+      "size": [
+        840,
+        217
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 266045,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 32421,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/plaque_selected.png",
+      "size": [
+        840,
+        217
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 240603,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 32421,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/marker_selected.png",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 3696,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 3183,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/bg_tutorial_museum.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "alpha": false,
+      "bytes": 2744120
+    },
+    {
+      "file": "assets/sprite_female.png",
+      "size": [
+        603,
+        998
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1205948,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 281900
+    },
+    {
+      "file": "assets/sprite_male.png",
+      "size": [
+        500,
+        944
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 953880,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 203353
+    },
+    {
+      "file": "assets/sprite_stone.png",
+      "size": [
+        816,
+        1354
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2434359,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 513959
+    },
+    {
+      "file": "assets/sprite_sentry.png",
+      "size": [
+        1115,
+        1209
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2025157,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 683986
+    },
+    {
+      "file": "assets/icon_move.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1050,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13088
+    },
+    {
+      "file": "assets/icon_hand.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2212,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13132
+    },
+    {
+      "file": "assets/icon_attack.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1852,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13893
+    },
+    {
+      "file": "assets/icon_shield.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2519,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13134
+    },
+    {
+      "file": "assets/icon_pause.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 545,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12952
+    },
+    {
+      "file": "assets/icon_box.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1722,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 11987
+    },
+    {
+      "file": "assets/icon_health.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 841,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12912
+    },
+    {
+      "file": "assets/icon_swap.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 562,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14212
+    },
+    {
+      "file": "assets/icon_hourglass.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1585,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12962
+    },
+    {
+      "file": "assets/icon_exit.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 681,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13908
+    },
+    {
+      "file": "assets/icon_skull.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2340,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12566
+    },
+    {
+      "file": "assets/icon_target.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2714,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12403
+    },
+    {
+      "file": "assets/hud_player.png",
+      "size": [
+        580,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 11351,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 5409
+    },
+    {
+      "file": "assets/hud_task.png",
+      "size": [
+        480,
+        224
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 12619,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 5193
+    },
+    {
+      "file": "assets/hud_step.png",
+      "size": [
+        680,
+        114
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 9880,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 5733
+    },
+    {
+      "file": "assets/tutorial_callout.png",
+      "size": [
+        980,
+        194
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 14216,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8013
+    },
+    {
+      "file": "assets/minimap_frame.png",
+      "size": [
+        250,
+        250
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 10909,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 3969
+    },
+    {
+      "file": "assets/warning_banner.png",
+      "size": [
+        730,
+        142
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 11346,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 6201
+    },
+    {
+      "file": "assets/action_ring_normal.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 25531,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 22020
+    },
+    {
+      "file": "assets/action_ring_pressed.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 25599,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 22020
+    },
+    {
+      "file": "assets/joystick_base.png",
+      "size": [
+        300,
+        300
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 21194,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 28327
+    },
+    {
+      "file": "assets/joystick_knob.png",
+      "size": [
+        136,
+        136
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 8088,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 6767
+    },
+    {
+      "file": "assets/health_full.png",
+      "size": [
+        64,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 494,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2144
+    },
+    {
+      "file": "assets/health_empty.png",
+      "size": [
+        64,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 497,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2144
+    },
+    {
+      "file": "assets/memory_fragment.png",
+      "size": [
+        128,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 5536,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 11858
+    },
+    {
+      "file": "assets/loot_pouch.png",
+      "size": [
+        128,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 4598,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9331
+    },
+    {
+      "file": "assets/target_ring.png",
+      "size": [
+        300,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 10531,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 17474
+    },
+    {
+      "file": "assets/guide_arrow.png",
+      "size": [
+        240,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1037,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 15986
+    },
+    {
+      "file": "assets/status_petrified.png",
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 8624,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 10864
+    },
+    {
+      "file": "assets/threat_edge.png",
+      "size": [
+        184,
+        184
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 5278,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 20345
+    }
+  ]
+}

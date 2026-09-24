@@ -1,0 +1,113 @@
+{
+  "page_id": "CR_UI02_LOGIN",
+  "tests": [
+    {
+      "id": "UI02-01",
+      "action": "首次进入",
+      "expected": "勾选为空；主按钮和两份协议入口可见",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-02",
+      "action": "未勾选点击登录",
+      "expected": "显示勾选提示，不发起SDK或认证请求",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-03",
+      "action": "勾选后登录",
+      "expected": "正式协议就绪且版本一致时只发起一次请求",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-04",
+      "action": "快速连点",
+      "expected": "只保留一个有效request_id",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-05",
+      "action": "登录中再次点击或改勾选",
+      "expected": "不发起重复请求，不修改本次版本快照",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-06",
+      "action": "打开并关闭两份协议",
+      "expected": "回到原勾选状态，不自动打勾",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-07",
+      "action": "协议滚动与长文本",
+      "expected": "正文在滚动区内换行，标题与返回按钮固定",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-08",
+      "action": "协议加载失败",
+      "expected": "可以重试或返回；正式正文未就绪时不登录",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-09",
+      "action": "认证失败后重试",
+      "expected": "保留选择；重新获取可用凭证，不重用已消费凭证",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-10",
+      "action": "平台授权主动取消",
+      "expected": "返回原页并提示，不循环弹出平台授权",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-11",
+      "action": "账号受限",
+      "expected": "主按钮改为查看帮助，不反复认证",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-12",
+      "action": "登录成功",
+      "expected": "500ms后仅跳转一次UI03，不直接进入大厅",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-13",
+      "action": "旧请求/页面销毁后返回结果",
+      "expected": "不覆盖当前页面、不重复跳转",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-14",
+      "action": "同意后协议版本变化",
+      "expected": "取消旧版本同意，重新获取并要求勾选",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-15",
+      "action": "维护/必要更新",
+      "expected": "回交UI01相应状态，不作为普通重试",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-16",
+      "action": "安全区/窄屏/大字",
+      "expected": "按钮、协议和返回入口可见；正文重排；触控与字号达到最小值",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-17",
+      "action": "弹窗触控",
+      "expected": "遮罩阻挡背景，滚动不触发背景按钮",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI02-18",
+      "action": "美术状态一致性",
+      "expected": "使用UI01定稿按钮；按下/禁用不过度叠加缩放或透明度",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    }
+  ]
+}

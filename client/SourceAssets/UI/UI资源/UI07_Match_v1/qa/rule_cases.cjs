@@ -1,0 +1,27 @@
+const fs=require('fs'),assert=require('assert/strict'),r=require('../docs/match_rules.js'),f=JSON.parse(fs.readFileSync(__dirname+'/../docs/接口与页面样例.json')),out=[];
+function test(name,fn){fn();out.push({name,status:'PASS'});}
+test('候选席位18真人合法',()=>assert.equal(r.validPopulation(f.queued),true));
+test('无人机器人空跑不组成正式局',()=>assert.equal(r.validPopulation({...f.allocated,human_slots:0,bot_slots:50}),false));
+test('席位不超50',()=>assert.equal(r.validPopulation({...f.queued,bot_slots:40}),false));
+test('锁定必须50席位',()=>assert.equal(r.validPopulation({...f.allocated,bot_slots:31}),false));
+test('补位期间按服务权限可取消',()=>assert.equal(r.mayCancel(f.filling),true));
+test('锁定之后不可取消队列',()=>assert.equal(r.mayCancel({...f.allocated,can_cancel:true}),false));
+test('旧快照不覆盖锁定',()=>assert.equal(r.acceptSnapshot(f.allocated,f.queued),false));
+test('新revision人数可下降',()=>assert.equal(r.acceptSnapshot(f.queued,{...f.queued,revision:2,human_slots:17}),true));
+test('陌生ticket回包拒绝',()=>assert.equal(r.acceptSnapshot(f.queued,{...f.filling,ticket_id:'other'}),false));
+test('只有取消确认后返回大厅',()=>assert.equal(r.cancelDestination(f.cancel_success),'lobby'));
+test('锁定先到则继续原入场',()=>assert.equal(r.cancelDestination(f.cancel_too_late),'entry'));
+test('未知取消不能退出',()=>assert.equal(r.cancelDestination({kind:'pending'}),'wait'));
+test('pending不重发入队',()=>assert.equal(r.mayRetrySameOperation({kind:'pending'}),false));
+test('明确未收到才同ID重发',()=>assert.equal(r.mayRetrySameOperation({kind:'not_received'}),true));
+test('真实下载72%',()=>assert.equal(r.downloadRatio(f.download_progress),.72));
+test('未知总量不伪造进度',()=>assert.equal(r.downloadRatio({...f.download_progress,total_bytes:null}),null));
+const now=Date.parse('2026-09-21T18:00:30Z');
+test('全部门槛满足方可交接',()=>assert.equal(r.mayEnter(f.assets_ready,f.allocated.allocation,f.game_entry,now),true));
+test('下载100不等于场景就绪',()=>assert.equal(r.mayEnter({...f.download_progress,completed_bytes:10000000},f.allocated.allocation,f.game_entry,now),false));
+test('未收到本人快照不入场',()=>assert.equal(r.mayEnter(f.assets_ready,f.allocated.allocation,{...f.game_entry,local_snapshot_received:false},now),false));
+test('服务未允许开始不入场',()=>assert.equal(r.mayEnter(f.assets_ready,f.allocated.allocation,{...f.game_entry,start_granted:false},now),false));
+test('清单错版不入场',()=>assert.equal(r.mayEnter({...f.assets_ready,manifest_id:'wrong'},f.allocated.allocation,f.game_entry,now),false));
+test('凭据过期先恢复原局',()=>assert.equal(r.mayEnter(f.assets_ready,f.allocated.allocation,f.game_entry,Date.parse('2026-09-21T18:02:00Z')),false));
+test('同一导航只发一次',()=>{let s=new Set();assert.equal(r.acceptNavigation(s,'n'),true);assert.equal(r.acceptNavigation(s,'n'),false);});
+fs.writeFileSync(__dirname+'/规则本地校验.json',JSON.stringify({scope:'pure_reference_functions_only',passed:out.length,results:out},null,2));console.log('PASS '+out.length);

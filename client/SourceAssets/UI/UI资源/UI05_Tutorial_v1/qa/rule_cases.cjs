@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const r=require('../docs/tutorial_rules.js');const cases=[];
+function check(name,fn){fn();cases.push({name,status:'passed'});}
+check('Alive without task is not victory',()=>assert.equal(r.canFinishFinal({alive:true,task_count:0,final_elapsed_ms:60000}),false));
+check('Task without survival is not victory',()=>assert.equal(r.canFinishFinal({alive:false,task_count:1,final_elapsed_ms:60000}),false));
+check('59 seconds is not enough',()=>assert.equal(r.canFinishFinal({alive:true,task_count:1,final_elapsed_ms:59999}),false));
+check('Both conditions plus sixty seconds qualify',()=>assert.equal(r.canFinishFinal({alive:true,task_count:1,final_elapsed_ms:60000}),true));
+const s={alive:true,health:3,identity:'attacker',paused:false,stone_remaining_ms:0,phase_id:'attack',target_valid:true};
+check('Boss bypasses all three health units',()=>assert.equal(r.applyConfirmedHit(s,'boss').alive,false));
+check('Player hit costs one health and petrifies',()=>{const h=r.applyConfirmedHit(s,'player');assert.equal(h.health,2);assert.equal(h.stone_remaining_ms,2000);assert.equal(h.alive,true)});
+check('Last player health is eliminated',()=>assert.equal(r.applyConfirmedHit({...s,health:1},'player').alive,false));
+check('Defender cannot attack',()=>assert.equal(r.canAttack({...s,identity:'defender'}),false));
+check('Petrified attacker cannot attack',()=>assert.equal(r.canAttack({...s,stone_remaining_ms:1}),false));
+check('Paused attacker cannot attack',()=>assert.equal(r.canAttack({...s,paused:true}),false));
+check('Valid attacker can request attack',()=>assert.equal(r.canAttack(s),true));
+const w={started_at_sim_ms:10000,effective_at_sim_ms:25000};
+check('Identity cannot switch before 15 seconds',()=>assert.equal(r.switchDue(w,24999),false));
+check('Identity switches at the announced time',()=>assert.equal(r.switchDue(w,25000),true));
+check('Misconfigured short warning is rejected',()=>assert.equal(r.switchDue({started_at_sim_ms:10000,effective_at_sim_ms:20000},25000),false));
+check('Countdown never becomes negative',()=>assert.equal(r.remainingMs(0,60000,61000),0));
+fs.writeFileSync(path.join(__dirname,'规则本地校验.json'),JSON.stringify({runtime:'Node.js',passed:cases.length,cases,engine_integration_tested:false},null,2)+'\n');
+console.log(JSON.stringify({local_rule_cases_passed:cases.length}));

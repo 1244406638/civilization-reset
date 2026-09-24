@@ -1,0 +1,49 @@
+{
+  "page_id": "CR_UI04_CHARACTER",
+  "appearances": [
+    {
+      "appearance_id": "appearance_female_01",
+      "display_name": "女角色",
+      "portrait": "assets/portrait_female.png",
+      "thumb": "assets/portrait_thumb_female.png",
+      "default_outfit_id": "outfit_initial_female_01",
+      "outfit_display": "初始旅装",
+      "gameplay_stat_modifier": null,
+      "game_binding_key": "player_female_initial",
+      "motion_set_id": "player_shared_v1",
+      "game_binding_implemented": false
+    },
+    {
+      "appearance_id": "appearance_male_01",
+      "display_name": "男角色",
+      "portrait": "assets/portrait_male.png",
+      "thumb": "assets/portrait_thumb_male.png",
+      "default_outfit_id": "outfit_initial_male_01",
+      "outfit_display": "初始旅装",
+      "gameplay_stat_modifier": null,
+      "game_binding_key": "player_male_initial",
+      "motion_set_id": "player_shared_v1",
+      "game_binding_implemented": false
+    }
+  ],
+  "shared_game_motion_contract": {
+    "implemented_in_this_package": false,
+    "view": "固定2D侧向；不增加转身视角。",
+    "motions": [
+      "idle",
+      "walk"
+    ],
+    "slots": [
+      "hair",
+      "headwear",
+      "upper",
+      "lower",
+      "shoes",
+      "backpack",
+      "accessory"
+    ],
+    "costume_changes": "复用既定骨骼和动画，替换slot资源；不为每套衣服重新K动作。",
+    "petrification": "冻结当前动画相位与所穿装扮，再应用统一石化材质；不换成另一个雕像造型。",
+    "ui_portrait_role": "这两张高身比例立绘只用于界面，不替代原Q版战斗骨骼/比例。"
+  }
+}

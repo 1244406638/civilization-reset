@@ -1,0 +1,215 @@
+{
+  "engine_status": "NOT_EXECUTED_IN_ENGINE",
+  "cases": [
+    {
+      "id": "UI06-T01",
+      "name": "UI04入口",
+      "setup": "已有角色直接入厅",
+      "expected": "不重复创建角色",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T02",
+      "name": "UI05完成",
+      "setup": "finished/skipped入厅",
+      "expected": "两者允许进入，帮助文案不同",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T03",
+      "name": "初次加载",
+      "setup": "无缓存",
+      "expected": "空值用加载占位，不展示假68%",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T04",
+      "name": "可选服务失败",
+      "setup": "排行或进度超时",
+      "expected": "局部失败不锁住合法匹配",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T05",
+      "name": "断网",
+      "setup": "关闭离线弹窗",
+      "expected": "离线标识持续，匹配依旧禁用",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T06",
+      "name": "重复点匹配",
+      "setup": "快速点10次",
+      "expected": "一次prepare，一个导航，无重复队列",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T07",
+      "name": "取消检查",
+      "setup": "取消后ready迟到",
+      "expected": "不跳转，不创建队列",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T08",
+      "name": "准入过期",
+      "setup": "ready已过expires_at",
+      "expected": "重新检查，不复用过期句柄",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T09",
+      "name": "原队列",
+      "setup": "另一端正在排队",
+      "expected": "恢复原ticket",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T10",
+      "name": "原对局",
+      "setup": "已有match",
+      "expected": "返回原局，不新匹配",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T11",
+      "name": "对局结束",
+      "setup": "重连返回ended",
+      "expected": "刷core后恢复新匹配入口",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T12",
+      "name": "全服一致",
+      "setup": "不同逻辑服打开",
+      "expected": "同campaign同revision时值一致",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T13",
+      "name": "达标未发布",
+      "setup": "current达到target",
+      "expected": "显示筹备，不开放内容",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T14",
+      "name": "内容未下载",
+      "setup": "服务published但本地缺包",
+      "expected": "显示开放事实，按资源流程补包后才能进入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T15",
+      "name": "推送乱序",
+      "setup": "先70后68",
+      "expected": "不回退同campaign快照",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T16",
+      "name": "campaign更换",
+      "setup": "新活动id",
+      "expected": "明确切换并取完整快照，不比较旧活动revision",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T17",
+      "name": "排行失败",
+      "setup": "请求超时",
+      "expected": "显示不可用，不当作空榜",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T18",
+      "name": "空榜",
+      "setup": "返回rows为空self=null",
+      "expected": "显示暂无记录，无假玩家",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T19",
+      "name": "赛季切换",
+      "setup": "新season_id",
+      "expected": "清旧缓存和我的旧排名",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T20",
+      "name": "跳过后补练",
+      "setup": "无活动对局",
+      "expected": "UI05重练，不扣物品、不加全服贡献",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T21",
+      "name": "已完成后补练",
+      "setup": "finished记录",
+      "expected": "重练后不降级",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T22",
+      "name": "换装返回",
+      "setup": "装扮成功",
+      "expected": "按outfit_id刷新人物，不改战斗参数",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T23",
+      "name": "子模块未接入",
+      "setup": "点击入口",
+      "expected": "明确未开放，不白屏",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T24",
+      "name": "切换角色",
+      "setup": "确认返回UI04",
+      "expected": "保留选服且停止旧订阅",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T25",
+      "name": "旧账号回包",
+      "setup": "账号A切B",
+      "expected": "丢弃A响应",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T26",
+      "name": "遮罩",
+      "setup": "模态打开",
+      "expected": "背景所有点击阻断",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T27",
+      "name": "小屏",
+      "setup": "窄横屏/安全区",
+      "expected": "按钮至少44逻辑像素，正文至少16",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T28",
+      "name": "动态减少",
+      "setup": "低动态模式",
+      "expected": "静态卡片仍完整表达状态",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T29",
+      "name": "角色骨骼",
+      "setup": "换装并进入局内",
+      "expected": "继续使用共用骨骼，与大厅立绘分开",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI06-T30",
+      "name": "恢复订阅",
+      "setup": "后台回前台",
+      "expected": "不叠加订阅/轮询，不创建额外队列",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "is_production_data": false,
+  "scope": {
+    "account_scope": "demo-account",
+    "server_id": "s001",
+    "role_id": "demo-role-1",
+    "page_instance_id": "demo-ui07-1",
+    "request_id": "demo-read-1"
+  },
+  "profile": {
+    "role_id": "demo-role-1",
+    "name": "晴川",
+    "appearance_id": "appearance_female_01",
+    "outfit_id": "outfit_initial_01"
+  },
+  "from_ui06": {
+    "event": "MatchFlowRequested",
+    "entry": {
+      "entry_handle": "DEMO_INVALID_MATCH_HANDLE",
+      "navigation_id": "demo-ui06-match-1",
+      "expires_at": "2026-09-21T18:00:30Z"
+    }
+  },
+  "join_request": {
+    "scope": {
+      "account_scope": "demo-account",
+      "server_id": "s001",
+      "role_id": "demo-role-1",
+      "page_instance_id": "demo-ui07-1",
+      "request_id": "demo-read-1"
+    },
+    "operation_id": "demo-join-op-1",
+    "source_navigation_id": "demo-ui06-match-1",
+    "entry_handle": "DEMO_INVALID_MATCH_HANDLE",
+    "mode_id": "reversal_survival",
+    "map_id": "museum_32"
+  },
+  "join_pending": {
+    "kind": "pending",
+    "retry_after_ms": 2000
+  },
+  "join_committed": {
+    "kind": "committed",
+    "snapshot": {
+      "ticket_id": "demo-ticket-1",
+      "revision": 1,
+      "phase": "queued",
+      "candidate_id": "demo-candidate-1",
+      "capacity": 50,
+      "human_slots": 18,
+      "bot_slots": 0,
+      "can_cancel": true,
+      "queued_at": "2026-09-21T18:00:00Z",
+      "server_now": "2026-09-21T18:00:12Z",
+      "allocation": null,
+      "reason": null
+    }
+  },
+  "queued": {
+    "ticket_id": "demo-ticket-1",
+    "revision": 1,
+    "phase": "queued",
+    "candidate_id": "demo-candidate-1",
+    "capacity": 50,
+    "human_slots": 18,
+    "bot_slots": 0,
+    "can_cancel": true,
+    "queued_at": "2026-09-21T18:00:00Z",
+    "server_now": "2026-09-21T18:00:12Z",
+    "allocation": null,
+    "reason": null
+  },
+  "filling": {
+    "ticket_id": "demo-ticket-1",
+    "revision": 2,
+    "phase": "filling",
+    "candidate_id": "demo-candidate-1",
+    "capacity": 50,
+    "human_slots": 18,
+    "bot_slots": 26,
+    "can_cancel": true,
+    "queued_at": "2026-09-21T18:00:00Z",
+    "server_now": "2026-09-21T18:00:20Z",
+    "allocation": null,
+    "reason": null
+  },
+  "allocated": {
+    "ticket_id": "demo-ticket-1",
+    "revision": 3,
+    "phase": "allocated",
+    "candidate_id": "demo-candidate-1",
+    "capacity": 50,
+    "human_slots": 18,
+    "bot_slots": 32,
+    "can_cancel": false,
+    "queued_at": "2026-09-21T18:00:00Z",
+    "server_now": "2026-09-21T18:00:20Z",
+    "allocation": {
+      "allocation_id": "demo-allocation-1",
+      "match_id": "demo-match-1",
+      "roster_revision": 3,
+      "manifest_id": "museum-32-demo-v1",
+      "rules_version": "reversal-demo-v1",
+      "entry_open_at": "2026-09-21T18:00:25Z",
+      "entry_deadline_at": "2026-09-21T18:00:50Z",
+      "allow_abandon": true
+    },
+    "reason": null
+  },
+  "cancel_request": {
+    "scope": {
+      "account_scope": "demo-account",
+      "server_id": "s001",
+      "role_id": "demo-role-1",
+      "page_instance_id": "demo-ui07-1",
+      "request_id": "demo-read-1"
+    },
+    "operation_id": "demo-cancel-op-1",
+    "ticket_id": "demo-ticket-1"
+  },
+  "cancel_success": {
+    "kind": "cancelled",
+    "snapshot": {
+      "ticket_id": "demo-ticket-1",
+      "revision": 2,
+      "phase": "cancelled",
+      "candidate_id": "demo-candidate-1",
+      "capacity": 50,
+      "human_slots": 18,
+      "bot_slots": 0,
+      "can_cancel": false,
+      "queued_at": "2026-09-21T18:00:00Z",
+      "server_now": "2026-09-21T18:00:12Z",
+      "allocation": null,
+      "reason": "USER_CANCELLED"
+    }
+  },
+  "cancel_too_late": {
+    "kind": "too_late",
+    "snapshot": {
+      "ticket_id": "demo-ticket-1",
+      "revision": 3,
+      "phase": "allocated",
+      "candidate_id": "demo-candidate-1",
+      "capacity": 50,
+      "human_slots": 18,
+      "bot_slots": 32,
+      "can_cancel": false,
+      "queued_at": "2026-09-21T18:00:00Z",
+      "server_now": "2026-09-21T18:00:20Z",
+      "allocation": {
+        "allocation_id": "demo-allocation-1",
+        "match_id": "demo-match-1",
+        "roster_revision": 3,
+        "manifest_id": "museum-32-demo-v1",
+        "rules_version": "reversal-demo-v1",
+        "entry_open_at": "2026-09-21T18:00:25Z",
+        "entry_deadline_at": "2026-09-21T18:00:50Z",
+        "allow_abandon": true
+      },
+      "reason": null
+    }
+  },
+  "download_progress": {
+    "phase": "download",
+    "manifest_id": "museum-32-demo-v1",
+    "completed_bytes": 7200000,
+    "total_bytes": 10000000
+  },
+  "assets_ready": {
+    "phase": "ready",
+    "manifest_id": "museum-32-demo-v1",
+    "verified": true,
+    "mounted": true
+  },
+  "game_entry": {
+    "match_id": "demo-match-1",
+    "allocation_id": "demo-allocation-1",
+    "manifest_id": "museum-32-demo-v1",
+    "rules_version": "reversal-demo-v1",
+    "navigation_id": "demo-game-nav-1",
+    "entry_handle": "DEMO_INVALID_GAME_HANDLE",
+    "expires_at": "2026-09-21T18:01:00Z",
+    "scene_connected": true,
+    "local_snapshot_received": true,
+    "start_granted": true,
+    "permission": "enter"
+  },
+  "abandon_request": {
+    "scope": {
+      "account_scope": "demo-account",
+      "server_id": "s001",
+      "role_id": "demo-role-1",
+      "page_instance_id": "demo-ui07-1",
+      "request_id": "demo-read-1"
+    },
+    "operation_id": "demo-abandon-op-1",
+    "allocation_id": "demo-allocation-1",
+    "ticket_id": "demo-ticket-1"
+  },
+  "abandon_success": {
+    "kind": "abandoned",
+    "snapshot": {
+      "ticket_id": "demo-ticket-1",
+      "revision": 4,
+      "phase": "abandoned",
+      "candidate_id": "demo-candidate-1",
+      "capacity": 50,
+      "human_slots": 18,
+      "bot_slots": 32,
+      "can_cancel": false,
+      "queued_at": "2026-09-21T18:00:00Z",
+      "server_now": "2026-09-21T18:00:20Z",
+      "allocation": null,
+      "reason": "ENTRY_ABANDONED"
+    }
+  }
+}

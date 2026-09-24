@@ -1,0 +1,293 @@
+{
+  "page_id": "CR_UI03_SERVER_SELECT",
+  "revision": "1.0",
+  "production_network_connected": false,
+  "production_adapter_required": true,
+  "state_machine": {
+    "recommended": {
+      "preview": "preview/UI03_01_推荐服务器.png",
+      "layer": "page"
+    },
+    "recent": {
+      "preview": "preview/UI03_02_最近登录.png",
+      "layer": "page"
+    },
+    "all": {
+      "preview": "preview/UI03_03_全部服务器.png",
+      "layer": "page"
+    },
+    "maintenance": {
+      "preview": "preview/UI03_04_维护提示.png",
+      "layer": "modal"
+    },
+    "queue": {
+      "preview": "preview/UI03_05_服务器排队.png",
+      "layer": "modal"
+    },
+    "connecting": {
+      "preview": "preview/UI03_06_正在连接.png",
+      "layer": "modal"
+    },
+    "connect_failed": {
+      "preview": "preview/UI03_07_连接失败.png",
+      "layer": "modal"
+    },
+    "list_loading": {
+      "preview": "preview/UI03_08_列表加载中.png",
+      "layer": "page"
+    },
+    "list_failed": {
+      "preview": "preview/UI03_09_列表加载失败.png",
+      "layer": "page"
+    },
+    "recent_empty": {
+      "preview": "preview/UI03_10_暂无最近登录.png",
+      "layer": "page"
+    },
+    "queue_cancel": {
+      "preview": "preview/UI03_11_取消排队确认.png",
+      "layer": "modal"
+    },
+    "not_open": {
+      "preview": "preview/UI03_12_尚未开服.png",
+      "layer": "modal"
+    },
+    "list_empty": {
+      "reuse_template": "recent_empty",
+      "title": "暂时没有可用服务器",
+      "hint": "请稍后刷新或查看公告。",
+      "icon": "server",
+      "primary_label": "刷新列表",
+      "event": "ListRetryRequested"
+    },
+    "offline": {
+      "reuse_template": "maintenance",
+      "title": "服务器暂不可用",
+      "body": "请稍后重试，或选择其他服务器。",
+      "primary_label": "返回选服"
+    },
+    "queue_reconnecting": {
+      "reuse_template": "queue",
+      "title": "正在恢复排队连接",
+      "position_label": "上次位置",
+      "eta_label": "网络恢复中…",
+      "position_stale": true
+    },
+    "queue_cancelling": {
+      "reuse_template": "queue_cancel",
+      "title": "正在退出排队",
+      "buttons_enabled": false,
+      "allow_auto_enter": false
+    },
+    "queue_expired": {
+      "reuse_template": "connect_failed",
+      "title": "本次排队已结束",
+      "body": "排队凭证已过期，请重新进入。",
+      "primary_label": "重新排队",
+      "secondary_label": "返回选服"
+    },
+    "queue_error": {
+      "reuse_template": "connect_failed",
+      "title": "排队暂时无法继续",
+      "body": "请恢复连接后重试。",
+      "primary_label": "恢复排队",
+      "secondary_label": "返回选服"
+    },
+    "entry_ready": {
+      "reuse_template": "connecting",
+      "title": "连接成功",
+      "body": "正在进入角色选择…",
+      "transition": "immediate_once_to_CR_UI04_CHARACTER"
+    },
+    "cancel_failed": {
+      "reuse_template": "queue_cancel",
+      "title": "退出排队暂未成功",
+      "body": "请重试，或继续等待。",
+      "primary_label": "继续等待",
+      "secondary_label": "重试退出"
+    }
+  },
+  "view_model": {
+    "account_display": "string;脱敏平台昵称或代称",
+    "page_instance_id": "uuid",
+    "list_request_id": "uuid|null",
+    "list_version": "string|null",
+    "selected_server_id": "string|null",
+    "active_tab": "recommended|recent|all",
+    "servers": "ServerSummary[]",
+    "scroll_by_tab": "0..1, each tab",
+    "connection_phase": "admitting|roles|resolving",
+    "pending_join_request_id": "uuid|null",
+    "queue_ticket": "private QueueSnapshot|null",
+    "last_queue_seq": "integer",
+    "navigation_emitted": "boolean",
+    "auth_session_ready": "boolean",
+    "foreground": "boolean",
+    "return_context": "{tab,scroll,selected_server_id}；同一账号内有效"
+  },
+  "entry": {
+    "prerequisite": "UI02 登录成功且认证会话可用",
+    "initial_state": "list_loading",
+    "initial_request": "listServers",
+    "default_tab": "上次成功进入的服务器仍在列表且可选 -> recent；否则 recommended；推荐为空则 all",
+    "default_selected": "当前标签内最近成功进入的可用服；否则推荐rank最小可用服；否则列表中编号最小可用服；全部不可用则null",
+    "ui_never_auto_joins": true
+  },
+  "filter_sort": {
+    "recommended": "status in [open,busy] 且 recommend_rank非空；升序rank，再升序number",
+    "recent": "last_entered_at非空；时间降序，最多20条；空使用recent_empty",
+    "all": "未删除且可见的全部服务器；number升序",
+    "no_live_resort": "已展示列表收到延迟更新不重排；标签切换/刷新才应用排序",
+    "tab_switch_selection": "若选中服仍在目标标签则保留，否则选目标标签第一可用服；若没有则null",
+    "manual_selection_priority": "同一页手动选择后，列表刷新不自动改到其他服；选中服删除则清空并提示"
+  },
+  "events": [
+    {
+      "name": "TabSelected",
+      "guard": "无模态/无列表首载请求",
+      "action": "保存旧滚动位置；切换筛选和独立滚动；按selection规则更新；空标签展示empty。"
+    },
+    {
+      "name": "ServerSelected",
+      "guard": "listReady && !joinPending && !modal",
+      "action": "设置selected_server_id；open/busy/queue仅选中不进入；maintenance/not_open/offline显示状态说明并禁用进入。"
+    },
+    {
+      "name": "EnterServerRequested",
+      "guard": "authReady && listFresh && selected.status in [open,busy,queue] && !joinPending",
+      "action": "一次准入操作生成并保留request_id；禁用背景点击；请求join。列表超过30s先刷新并复核该server_id。"
+    },
+    {
+      "name": "JoinResultAdmitted",
+      "guard": "page/account/request均匹配且reservation未过期",
+      "action": "保留准入凭证；getRoles失败重试只重取角色；成功后只发一次CharacterFlowRequested(server_id,role_count,reservation_handle)。"
+    },
+    {
+      "name": "JoinResultQueued",
+      "action": "显示queue；使用服务端position/eta和poll_after_ms；同一账号只保留一个活动准入流程。"
+    },
+    {
+      "name": "QueueSnapshotUpdated",
+      "guard": "ticket_id一致且seq大于last_queue_seq",
+      "action": "waiting更新显示；admitted转getRoles；expired转queue_expired；cancelled返回选服。任何排名不会由UI自行递减。"
+    },
+    {
+      "name": "QueueCancelRequested",
+      "action": "显示queue_cancel；后台继续跟踪ticket；点击遮罩无效。"
+    },
+    {
+      "name": "QueueKeepWaiting",
+      "action": "返回queue；不重新排队、不刷新ticket。"
+    },
+    {
+      "name": "QueueCancelConfirmed",
+      "action": "设置user_cancel_intent优先；queue_cancelling；调用cancelQueue；成功回选服；已admitted则释放reservation后回选服；失败显示cancel_failed；未确认取消完成前不静默创建第二队列。"
+    },
+    {
+      "name": "ConnectRetryRequested",
+      "action": "原请求结果未知时先getJoinStatus(request_id)，禁止盲目重发；已admitted复用reservation/getRoles；queued恢复ticket；终态拒绝或未受理才新request_id重新join。"
+    },
+    {
+      "name": "ReturnToSelection",
+      "action": "恢复return_context。若仍持有排队ticket/准入reservation，先取消或释放；界面显示退出中直到终态，再解锁新进入。"
+    },
+    {
+      "name": "ListRetryRequested",
+      "action": "单次请求；连续点击合并；list_loading -> 列表成功/empty/failed。"
+    },
+    {
+      "name": "ForegroundResumed",
+      "action": "先验证认证会话；有ticket则查快照，有request_id则解析结果，否则列表超过30s刷新；旧位置显示上次位置，ETA停止显示剩余秒数。"
+    },
+    {
+      "name": "BackToLoginRequested",
+      "guard": "非模态且无活动准入",
+      "action": "关闭本页、取消列表读取；回UI02；不自动重复登录、不自动重跳UI03；换账号由UI02账号流程决定。"
+    },
+    {
+      "name": "SessionExpired",
+      "action": "关闭本页并清空账号绑定的缓存与选服上下文，提示登录已过期后回UI02。"
+    },
+    {
+      "name": "RequiredUpdate",
+      "action": "中止本页流程，交给UI01更新；不在UI03重新实现更新面板。"
+    },
+    {
+      "name": "SettingsRequested / NoticeRequested / HelpRequested",
+      "guard": "无模态/无准入请求",
+      "action": "打开已约定的全局面板；关闭后回到同一选服上下文；本包只提供入口，不替代各功能页。"
+    }
+  ],
+  "timeouts": {
+    "list_ms": 8000,
+    "join_ms": 8000,
+    "roles_ms": 8000,
+    "queue_snapshot_ms": 8000,
+    "queue_cancel_ms": 8000,
+    "list_stale_ms": 30000,
+    "latency_stale_ms": 60000,
+    "queue_poll": "使用服务端poll_after_ms，最小1000ms；网络失败按2s/4s/8s退避，30s仍失败展示queue_error；不自行更改队列位置。",
+    "foreground_reconcile": true,
+    "auto_retry_join": false
+  },
+  "display_rules": {
+    "status_by_code": {
+      "open": "流畅",
+      "busy": "繁忙",
+      "queue": "排队",
+      "maintenance": "维护中",
+      "not_open": "待开放",
+      "offline": "暂不可用"
+    },
+    "unknown_status": "offline，保留可读说明，禁止准入",
+    "latency": "整数ms；null或过期显示—；不以0替代未测得",
+    "unavailable_tail": "点击查看",
+    "role_count": "null为未加载，显示进入后查看角色；0为尚无角色；正数为已有N个角色",
+    "queue_position": "表示前方人数，0显示正在准备进入；超过999显示999+；不靠位置0自行进入，等待admitted",
+    "queue_eta": "仅服务端有效估计显示约Ns/约N分钟；null显示正在估算；数据过期显示恢复连接中，不本地倒数",
+    "available_at": "将UTC转为用户时区并标预计；null显示开放时间请留意公告；时间到了仍以status为准",
+    "name_overflow": "服务器编号完整保留；名称省略；不缩到20参考像素以下",
+    "modal_input": "阻断底层；系统返回在queue上触发取消确认，在connecting解析或撤销准入后离开；不直接丢弃活动ticket"
+  },
+  "error_mapping": {
+    "NETWORK": "网络连接中断，请稍后重试。",
+    "TIMEOUT": "连接耗时较长，请重试。",
+    "MAINTENANCE": "服务器正在维护。",
+    "NOT_OPEN": "服务器尚未开放。",
+    "OFFLINE": "服务器暂不可用。",
+    "QUEUE_EXPIRED": "本次排队已结束，请重新进入。",
+    "AUTH_EXPIRED": "登录已过期，请重新登录。",
+    "REQUIRED_UPDATE": "需要更新后继续。",
+    "ROLE_LOAD_FAILED": "角色资料暂时无法加载，请重试。",
+    "UNKNOWN": "暂时无法连接，请稍后重试。"
+  },
+  "persistence": {
+    "last_successful_server": "进入角色流程成功后记录，不在单纯点卡时记录；按account_id区分",
+    "role_scope": "account_id + server_id（本页接入约定）",
+    "world_unlock_scope": "全服共享；不按server_id重置",
+    "match_pool": "由region/match配置决定，选服UI不决定匹配隔离",
+    "secrets": "认证token、queue ticket、reservation仅由业务层保管，不写入UI配置/埋点/文本日志"
+  },
+  "effects": {
+    "button_pressed": "使用pressed贴图，80ms切换；不叠加第二次缩放",
+    "card_selected": "100ms切换选中底图/勾选标记，不改卡片位置",
+    "spinner": "线性1s旋转；关闭页或隐藏时停止",
+    "modal": "120ms淡入，200ms内完成；减少动态效果设置下直接切换"
+  },
+  "fixture_notice": "全部演示数值为样例，不能当作真实服务器状态发布。",
+  "view_model_derivations": {
+    "selected_server_title": "pad(number,3)+服 · +name",
+    "selected_summary": "已选：+selected_server_title",
+    "selected_role_hint": "null -> 进入后查看角色；0 -> 尚无角色 · 下一步创建角色；>0 -> 已有 N 个角色 · 下一步选择角色",
+    "enter_button_label": "open/busy/queue -> 进入服务器；maintenance -> 维护中；not_open -> 尚未开服；offline -> 暂不可用；null -> 请选择服务器",
+    "enter_button_enabled": "selected!=null && selected.status in [open,busy,queue] && listReady && !modal && !joinPending",
+    "queue_position": "QueueSnapshot.ahead_count，null显示—；>999显示999+",
+    "queue_estimate_hint": "QueueSnapshot.eta_seconds -> 预计约 Ns · 请保持当前页面；null -> 正在估算等待时间；stale -> 网络恢复中…",
+    "connection_phase_hint": "admitting -> 正在连接服务器，请稍候…；roles -> 正在同步角色资料，请稍候…；resolving -> 正在确认连接结果…",
+    "modal_title": "按state_machine与中文错误映射决定",
+    "server_available_label": "转换available_at为用户时区；unknown显示开放时间请留意公告",
+    "queue_request_mapping": "adapter.ticket_handle <-> 业务层私有queue_ticket；不输出到UI文本",
+    "role_preview": "等级与昵称仅展示可得的摘要，不据此绕过getRoles",
+    "listFresh": "server_now/expires_at结合单调本地时钟估算；缓存超过30s不得直接准入"
+  }
+}

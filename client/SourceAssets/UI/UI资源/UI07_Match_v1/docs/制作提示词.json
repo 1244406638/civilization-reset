@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "key": "portal",
+      "source": "source/raster/portal_source.png",
+      "prompt": "Use case: stylized-concept. Asset type: transparent decorative game matchmaking portal illustration for the approved Chinese game UI in the attached reference. The attachment is a STYLE reference only: preserve the polished cobalt blue, ivory, gold celestial compass metalwork and painterly anime museum aesthetic. Create ONE isolated front-facing ceremonial portal arch, approximately square composition. A large beautiful circular gold-and-ivory armillary frame with a deep luminous blue interior, subtle fractured crystal shards and four elegant compass spear points. Short pale stone staging plinth beneath it, ornate but large readable shapes, controlled thin luminous edging, tiny restrained particles. Main ring fills about 85% of canvas, visually quiet central opening to allow an EXISTING character portrait to be composited in front. Front view, tiny elevation to see plinth top, symmetrical without excessive filigree. This is a reusable UI decorative illustration, not a new logo or a complete screen. Genuine transparent background outside the arch and plinth, clean alpha edge, no solid colored backdrop, no fake checkerboard. No text, letters, numbers, logos, buttons, characters, weapons or UI panels. High quality crisp game illustration, painterly anime rendering matching the reference, not a photoreal 3D render. Keep internal glow subtle and no giant lens flare."
+    }
+  ],
+  "method": "built_in_image_gen",
+  "reuse": "背景、角色、Logo和按钮复用UI06原资源；人数席位和精确文字由原生SVG装配，不烘焙到背景。"
+}

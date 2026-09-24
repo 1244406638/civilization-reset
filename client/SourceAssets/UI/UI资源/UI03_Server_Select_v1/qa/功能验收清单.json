@@ -1,0 +1,215 @@
+{
+  "engine_test_status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "UI03-T01",
+      "name": "首次打开",
+      "setup": "收到UI02成功事件",
+      "expected": "显示list_loading，列表成功后选中一个可用服，但不自动进入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T02",
+      "name": "最近记录",
+      "setup": "账号有最近成功进入记录",
+      "expected": "默认recent，预选上次服务器；维护时仍可查看说明",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T03",
+      "name": "最近为空",
+      "setup": "无recent条目",
+      "expected": "空态文案及查看推荐按钮正确",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T04",
+      "name": "推荐为空",
+      "setup": "recommended过滤结果为空",
+      "expected": "切all；all也为空则通用list_empty，不能保留虚假服务器",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T05",
+      "name": "列表失败",
+      "setup": "读取超过8s或网络失败",
+      "expected": "显示list_failed；重试唯一在途请求",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T06",
+      "name": "标签切换",
+      "setup": "推荐和all来回切换并滚动",
+      "expected": "筛选与滚动分别保存；选择按规则保留/重置",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T07",
+      "name": "只选不进",
+      "setup": "点击可用服务器卡片",
+      "expected": "只改变勾选、摘要、角色提示，无join调用",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T08",
+      "name": "维护与未开服",
+      "setup": "点击对应卡片",
+      "expected": "说明弹窗正确，禁止进入，未知时间不编造",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T09",
+      "name": "未知状态",
+      "setup": "status为未识别值",
+      "expected": "当offline处理，阻止准入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T10",
+      "name": "数据变化",
+      "setup": "选中服刷新后维护或删除",
+      "expected": "禁用/清空选择，提示变化，不自动改投其他服务器",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T11",
+      "name": "重复点击",
+      "setup": "快速连续点击进入",
+      "expected": "仅一条准入操作，UI锁定",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T12",
+      "name": "进入新服",
+      "setup": "admitted且roles为空",
+      "expected": "只路由一次UI04创建态，不跳大厅",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T13",
+      "name": "进入已有角色服",
+      "setup": "admitted且roles有记录",
+      "expected": "只路由一次UI04选择态",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T14",
+      "name": "准入超时",
+      "setup": "join请求客户端超时，服务端已受理",
+      "expected": "先按相同request_id查询；不创建重复排队/会话",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T15",
+      "name": "角色加载失败",
+      "setup": "reservation有效，roles失败",
+      "expected": "重试只查roles，reservation过期才重新准入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T16",
+      "name": "排队更新",
+      "setup": "收到同ticket递增seq快照",
+      "expected": "按服务端更新，不用本地计时修改位置",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T17",
+      "name": "乱序快照",
+      "setup": "seq重复/倒序或ticket不匹配",
+      "expected": "丢弃旧回包，不倒退状态",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T18",
+      "name": "队列到零",
+      "setup": "position=0但waiting",
+      "expected": "显示准备进入，等待admitted，不先路由",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T19",
+      "name": "排队估计空值",
+      "setup": "eta=null或网络陈旧",
+      "expected": "显示估算中/恢复连接，不显示伪造倒计时",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T20",
+      "name": "取消确认",
+      "setup": "点击取消后继续等待",
+      "expected": "关闭确认，不损失原ticket位置",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T21",
+      "name": "取消与放行竞态",
+      "setup": "确认退出同时收到admitted",
+      "expected": "优先退出意图；释放reservation，不进入角色页面",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T22",
+      "name": "取消失败",
+      "setup": "取消请求失败/超时",
+      "expected": "明确退出未完成；恢复/重试，不静默加入新服",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T23",
+      "name": "后台恢复",
+      "setup": "后台一段时间再回来",
+      "expected": "先校验token/ticket，再渲染；过期明确重新排队",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T24",
+      "name": "认证失效",
+      "setup": "任何请求返回AUTH_EXPIRED",
+      "expected": "清账号态回UI02，旧回包不能再导航",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T25",
+      "name": "版本过旧",
+      "setup": "返回REQUIRED_UPDATE",
+      "expected": "交UI01处理更新，无重复UI03更新窗",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T26",
+      "name": "适配与触控",
+      "setup": "960×540逻辑安全区和超宽机型",
+      "expected": "触发紧凑布局；文字与44逻辑像素触点达标；装饰不挡输入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T27",
+      "name": "列表裁剪",
+      "setup": "全部8服向下滚动",
+      "expected": "最后两服可见可选，触点不越过列表遮罩",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T28",
+      "name": "换账号",
+      "setup": "回登录切换账号后进入选服",
+      "expected": "不泄漏旧账号服务器记录、角色或准入凭证",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T29",
+      "name": "全服解锁",
+      "setup": "切不同服务器",
+      "expected": "世界副本解锁读取同一全局范围，不因选服重新锁回",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI03-T30",
+      "name": "延迟与长名",
+      "setup": "延迟未知，名字超宽",
+      "expected": "未知用—；编号保留、名称省略、不中断布局",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    }
+  ]
+}

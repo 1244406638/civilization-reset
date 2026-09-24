@@ -1,0 +1,231 @@
+{
+  "is_production_data": false,
+  "scope": {
+    "account_scope": "demo-account",
+    "server_id": "s001",
+    "role_id": "demo-role-1",
+    "page_instance_id": "demo-ui06-1",
+    "request_id": "demo-request-1"
+  },
+  "entry": {
+    "entry_handle": "DEMO_INVALID_LOBBY_HANDLE",
+    "role_id": "demo-role-1",
+    "destination": "lobby",
+    "navigation_id": "demo-lobby-entry-1"
+  },
+  "lobby": {
+    "role_id": "demo-role-1",
+    "server_id": "s001",
+    "server_name": "初始之光",
+    "role_name": "晴川",
+    "level": 8,
+    "appearance_id": "appearance_female_01",
+    "outfit_id": "outfit_initial_01",
+    "onboarding_completion_kind": "finished",
+    "mode_id": "reversal_survival",
+    "map_id": "museum_32",
+    "map_title": "第32件展品",
+    "zone_id": "creation_hall",
+    "zone_title": "开天序厅",
+    "capacity": 50,
+    "bot_fill": true,
+    "can_prepare_match": true,
+    "block_reason": null,
+    "active_session": {
+      "kind": "none"
+    },
+    "content_version": "demo-content-1",
+    "as_of": "2026-09-21T16:00:00Z",
+    "revision": 10
+  },
+  "global_campaign": {
+    "campaign_id": "demo-civilization-1",
+    "scope": "global",
+    "revision": 68,
+    "current": 68000,
+    "target": 100000,
+    "next_zone_id": "myth_hall",
+    "next_zone_name": "神话展区",
+    "release_state": "collecting",
+    "required_content_version": "demo-content-2",
+    "published_revision": null,
+    "as_of": "2026-09-21T16:00:00Z",
+    "stages": [
+      {
+        "zone_id": "creation_hall",
+        "title": "开天序厅",
+        "state": "published",
+        "category": "fiction"
+      },
+      {
+        "zone_id": "myth_hall",
+        "title": "神话展区",
+        "state": "collecting",
+        "category": "myth"
+      },
+      {
+        "zone_id": "bronze_hall",
+        "title": "青铜展区",
+        "state": "locked",
+        "category": "history"
+      },
+      {
+        "zone_id": "han_tang_hall",
+        "title": "汉唐长卷",
+        "state": "locked",
+        "category": "history"
+      }
+    ]
+  },
+  "ranking": {
+    "rank_board_id": "global_composite",
+    "season_id": "demo-season-1",
+    "scope": "global",
+    "revision": 12,
+    "as_of": "2026-09-21T16:00:00Z",
+    "rows": [
+      {
+        "role_id": "demo-top-1",
+        "name": "长风",
+        "rank": 1,
+        "score": 9860
+      },
+      {
+        "role_id": "demo-top-2",
+        "name": "星河",
+        "rank": 2,
+        "score": 9520
+      },
+      {
+        "role_id": "demo-top-3",
+        "name": "小满",
+        "rank": 3,
+        "score": 9180
+      }
+    ],
+    "self": {
+      "role_id": "demo-role-1",
+      "name": "晴川",
+      "rank": 32,
+      "score": 1260
+    }
+  },
+  "prepare_request": {
+    "scope": {
+      "account_scope": "demo-account",
+      "server_id": "s001",
+      "role_id": "demo-role-1",
+      "page_instance_id": "demo-ui06-1",
+      "request_id": "demo-request-1"
+    },
+    "mode_id": "reversal_survival",
+    "map_id": "museum_32",
+    "client_content_version": "demo-content-1"
+  },
+  "prepare_ready": {
+    "kind": "ready",
+    "entry_handle": "DEMO_INVALID_MATCH_HANDLE",
+    "navigation_id": "demo-match-nav-1",
+    "expires_at": "2026-09-21T16:00:30Z"
+  },
+  "prepare_active_match": {
+    "kind": "active_match",
+    "match_id": "demo-match-ongoing"
+  },
+  "prepare_active_queue": {
+    "kind": "active_queue",
+    "ticket_id": "demo-existing-ticket"
+  },
+  "prepare_blocked": {
+    "kind": "blocked",
+    "code": "MAINTENANCE",
+    "message": "当前副本正在维护"
+  },
+  "preparing": {
+    "campaign_id": "demo-civilization-1",
+    "scope": "global",
+    "revision": 69,
+    "current": 100000,
+    "target": 100000,
+    "next_zone_id": "myth_hall",
+    "next_zone_name": "神话展区",
+    "release_state": "preparing",
+    "required_content_version": "demo-content-2",
+    "published_revision": null,
+    "as_of": "2026-09-21T16:00:00Z",
+    "stages": [
+      {
+        "zone_id": "creation_hall",
+        "title": "开天序厅",
+        "state": "published",
+        "category": "fiction"
+      },
+      {
+        "zone_id": "myth_hall",
+        "title": "神话展区",
+        "state": "preparing",
+        "category": "myth"
+      },
+      {
+        "zone_id": "bronze_hall",
+        "title": "青铜展区",
+        "state": "locked",
+        "category": "history"
+      },
+      {
+        "zone_id": "han_tang_hall",
+        "title": "汉唐长卷",
+        "state": "locked",
+        "category": "history"
+      }
+    ]
+  },
+  "published": {
+    "campaign_id": "demo-civilization-1",
+    "scope": "global",
+    "revision": 70,
+    "current": 100000,
+    "target": 100000,
+    "next_zone_id": "myth_hall",
+    "next_zone_name": "神话展区",
+    "release_state": "published",
+    "required_content_version": "demo-content-2",
+    "published_revision": 70,
+    "as_of": "2026-09-21T16:00:00Z",
+    "stages": [
+      {
+        "zone_id": "creation_hall",
+        "title": "开天序厅",
+        "state": "published",
+        "category": "fiction"
+      },
+      {
+        "zone_id": "myth_hall",
+        "title": "神话展区",
+        "state": "published",
+        "category": "myth"
+      },
+      {
+        "zone_id": "bronze_hall",
+        "title": "青铜展区",
+        "state": "locked",
+        "category": "history"
+      },
+      {
+        "zone_id": "han_tang_hall",
+        "title": "汉唐长卷",
+        "state": "locked",
+        "category": "history"
+      }
+    ]
+  },
+  "ranking_empty": {
+    "rank_board_id": "global_composite",
+    "season_id": "demo-season-1",
+    "scope": "global",
+    "revision": 12,
+    "as_of": "2026-09-21T16:00:00Z",
+    "rows": [],
+    "self": null
+  }
+}

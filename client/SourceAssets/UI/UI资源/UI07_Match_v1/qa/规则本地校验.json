@@ -1,0 +1,98 @@
+{
+  "scope": "pure_reference_functions_only",
+  "passed": 23,
+  "results": [
+    {
+      "name": "候选席位18真人合法",
+      "status": "PASS"
+    },
+    {
+      "name": "无人机器人空跑不组成正式局",
+      "status": "PASS"
+    },
+    {
+      "name": "席位不超50",
+      "status": "PASS"
+    },
+    {
+      "name": "锁定必须50席位",
+      "status": "PASS"
+    },
+    {
+      "name": "补位期间按服务权限可取消",
+      "status": "PASS"
+    },
+    {
+      "name": "锁定之后不可取消队列",
+      "status": "PASS"
+    },
+    {
+      "name": "旧快照不覆盖锁定",
+      "status": "PASS"
+    },
+    {
+      "name": "新revision人数可下降",
+      "status": "PASS"
+    },
+    {
+      "name": "陌生ticket回包拒绝",
+      "status": "PASS"
+    },
+    {
+      "name": "只有取消确认后返回大厅",
+      "status": "PASS"
+    },
+    {
+      "name": "锁定先到则继续原入场",
+      "status": "PASS"
+    },
+    {
+      "name": "未知取消不能退出",
+      "status": "PASS"
+    },
+    {
+      "name": "pending不重发入队",
+      "status": "PASS"
+    },
+    {
+      "name": "明确未收到才同ID重发",
+      "status": "PASS"
+    },
+    {
+      "name": "真实下载72%",
+      "status": "PASS"
+    },
+    {
+      "name": "未知总量不伪造进度",
+      "status": "PASS"
+    },
+    {
+      "name": "全部门槛满足方可交接",
+      "status": "PASS"
+    },
+    {
+      "name": "下载100不等于场景就绪",
+      "status": "PASS"
+    },
+    {
+      "name": "未收到本人快照不入场",
+      "status": "PASS"
+    },
+    {
+      "name": "服务未允许开始不入场",
+      "status": "PASS"
+    },
+    {
+      "name": "清单错版不入场",
+      "status": "PASS"
+    },
+    {
+      "name": "凭据过期先恢复原局",
+      "status": "PASS"
+    },
+    {
+      "name": "同一导航只发一次",
+      "status": "PASS"
+    }
+  ]
+}

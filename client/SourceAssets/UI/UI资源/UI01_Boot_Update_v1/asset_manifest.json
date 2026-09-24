@@ -1,0 +1,690 @@
+{
+  "page_id": "UI01",
+  "reference_resolution": [
+    1920,
+    1080
+  ],
+  "assets": [
+    {
+      "asset_id": "bg_key_visual",
+      "file": "assets/bg_key_visual.png",
+      "label": "主视觉底图（含双人插画）",
+      "kind": "background",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "origin": "image_gen",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "logo_game",
+      "file": "assets/logo_game.png",
+      "label": "品牌 Logo",
+      "kind": "logo",
+      "width": 1509,
+      "height": 719,
+      "alpha": true,
+      "origin": "image_gen_alpha_export",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "btn_primary_normal",
+      "file": "assets/btn_primary_normal.png",
+      "label": "星盘主按钮／常态（无字）",
+      "kind": "button",
+      "width": 1280,
+      "height": 492,
+      "alpha": true,
+      "origin": "image_gen_alpha_export",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_primary_pressed",
+      "file": "assets/btn_primary_pressed.png",
+      "label": "星盘主按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 1280,
+      "height": 492,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_primary_disabled",
+      "file": "assets/btn_primary_disabled.png",
+      "label": "星盘主按钮／禁用透明度（无字）",
+      "kind": "button",
+      "width": 1280,
+      "height": 492,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_compact_normal",
+      "file": "assets/btn_compact_normal.png",
+      "label": "翼片确认按钮／常态（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 166,
+      "alpha": true,
+      "origin": "image_gen_alpha_export",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_compact_pressed",
+      "file": "assets/btn_compact_pressed.png",
+      "label": "翼片确认按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 166,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_secondary_normal",
+      "file": "assets/btn_secondary_normal.png",
+      "label": "轻翼次按钮／常态（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 144,
+      "alpha": true,
+      "origin": "image_gen_alpha_export",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_secondary_pressed",
+      "file": "assets/btn_secondary_pressed.png",
+      "label": "轻翼次按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 144,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_icon_normal",
+      "file": "assets/btn_icon_normal.png",
+      "label": "机芯功能按钮／常态（无字）",
+      "kind": "button",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "origin": "image_gen_alpha_export",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_icon_pressed",
+      "file": "assets/btn_icon_pressed.png",
+      "label": "机芯功能按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "btn_icon_disabled",
+      "file": "assets/btn_icon_disabled.png",
+      "label": "机芯功能按钮／禁用透明度（无字）",
+      "kind": "button",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "render_mode": "Simple",
+      "text_baked": false,
+      "preserve_aspect": true,
+      "source_design_revision": "1.1"
+    },
+    {
+      "asset_id": "icon_compass",
+      "file": "assets/icon_compass.png",
+      "label": "金色罗盘",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_settings",
+      "file": "assets/icon_settings.png",
+      "label": "设置图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_notice",
+      "file": "assets/icon_notice.png",
+      "label": "公告图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_help",
+      "file": "assets/icon_help.png",
+      "label": "帮助图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_download",
+      "file": "assets/icon_download.png",
+      "label": "下载图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_check",
+      "file": "assets/icon_check.png",
+      "label": "完成图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_retry",
+      "file": "assets/icon_retry.png",
+      "label": "重试图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_warning",
+      "file": "assets/icon_warning.png",
+      "label": "警告图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_close",
+      "file": "assets/icon_close.png",
+      "label": "关闭图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_arrow",
+      "file": "assets/icon_arrow.png",
+      "label": "前进图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "icon_network",
+      "file": "assets/icon_network.png",
+      "label": "网络图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "panel_update",
+      "file": "assets/panel_update.png",
+      "label": "更新信息底板（无字）",
+      "kind": "panel",
+      "width": 1420,
+      "height": 410,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        96,
+        96,
+        96,
+        96
+      ]
+    },
+    {
+      "asset_id": "panel_dialog",
+      "file": "assets/panel_dialog.png",
+      "label": "异常弹窗底板（无字）",
+      "kind": "panel",
+      "width": 1620,
+      "height": 840,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        180,
+        180,
+        180,
+        180
+      ]
+    },
+    {
+      "asset_id": "progress_track",
+      "file": "assets/progress_track.png",
+      "label": "进度条轨道",
+      "kind": "progress",
+      "width": 1268,
+      "height": 44,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        24,
+        20,
+        24,
+        20
+      ]
+    },
+    {
+      "asset_id": "progress_fill",
+      "file": "assets/progress_fill.png",
+      "label": "进度条填充（按宽度裁切）",
+      "kind": "progress",
+      "width": 1268,
+      "height": 44,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "progress_marker",
+      "file": "assets/progress_marker.png",
+      "label": "进度光标",
+      "kind": "progress",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "badge_ready",
+      "file": "assets/badge_ready.png",
+      "label": "就绪状态底板（无字）",
+      "kind": "panel",
+      "width": 520,
+      "height": 88,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "asset_id": "divider_gold",
+      "file": "assets/divider_gold.png",
+      "label": "金色分隔线",
+      "kind": "decoration",
+      "width": 1000,
+      "height": 20,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "scrim_modal",
+      "file": "assets/scrim_modal.png",
+      "label": "弹窗遮罩／48%",
+      "kind": "overlay",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset_id": "scrim_footer",
+      "file": "assets/scrim_footer.png",
+      "label": "底部可读性渐变",
+      "kind": "overlay",
+      "width": 16,
+      "height": 256,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "revision": "1.1"
+}

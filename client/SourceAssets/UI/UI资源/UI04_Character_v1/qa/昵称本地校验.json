@@ -1,0 +1,60 @@
+{
+  "runtime": "Node.js",
+  "cases": [
+    {
+      "name": "empty",
+      "status": "passed"
+    },
+    {
+      "name": "only spaces",
+      "status": "passed"
+    },
+    {
+      "name": "one codepoint",
+      "status": "passed"
+    },
+    {
+      "name": "two Chinese codepoints",
+      "status": "passed"
+    },
+    {
+      "name": "twelve codepoints",
+      "status": "passed"
+    },
+    {
+      "name": "thirteen codepoints",
+      "status": "passed"
+    },
+    {
+      "name": "fullwidth NFKC",
+      "status": "passed"
+    },
+    {
+      "name": "internal whitespace",
+      "status": "passed"
+    },
+    {
+      "name": "emoji",
+      "status": "passed"
+    },
+    {
+      "name": "punctuation",
+      "status": "passed"
+    },
+    {
+      "name": "supplementary Han codepoints",
+      "status": "passed"
+    },
+    {
+      "name": "IME composition is untouched",
+      "status": "passed"
+    },
+    {
+      "name": "fullwidth and ASCII case share one uniqueness key",
+      "status": "passed"
+    }
+  ],
+  "passed": 13,
+  "server_name_availability_tested": false,
+  "platform_IME_tested": false
+}

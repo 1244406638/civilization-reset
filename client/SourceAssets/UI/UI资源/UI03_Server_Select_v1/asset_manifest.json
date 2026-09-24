@@ -1,0 +1,1115 @@
+{
+  "page_id": "CR_UI03_SERVER_SELECT",
+  "revision": "1.0",
+  "style_baseline": "UI01 v1.1 / UI02 v1.0 approved",
+  "reference_resolution": [
+    1920,
+    1080
+  ],
+  "assets": [
+    {
+      "asset_id": "bg_key_visual",
+      "file": "assets/bg_key_visual.png",
+      "label": "主视觉底图（含双人插画）",
+      "kind": "background",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "logo_game",
+      "file": "assets/logo_game.png",
+      "label": "品牌 Logo",
+      "kind": "logo",
+      "width": 1509,
+      "height": 719,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "btn_primary_normal",
+      "file": "assets/btn_primary_normal.png",
+      "label": "星盘主按钮／常态（无字）",
+      "kind": "button",
+      "width": 1280,
+      "height": 492,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "btn_primary_pressed",
+      "file": "assets/btn_primary_pressed.png",
+      "label": "星盘主按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 1280,
+      "height": 492,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "btn_primary_disabled",
+      "file": "assets/btn_primary_disabled.png",
+      "label": "星盘主按钮／禁用透明度（无字）",
+      "kind": "button",
+      "width": 1280,
+      "height": 492,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "btn_compact_normal",
+      "file": "assets/btn_compact_normal.png",
+      "label": "翼片确认按钮／常态（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 166,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "btn_compact_pressed",
+      "file": "assets/btn_compact_pressed.png",
+      "label": "翼片确认按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 166,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "btn_secondary_normal",
+      "file": "assets/btn_secondary_normal.png",
+      "label": "轻翼次按钮／常态（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 144,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "btn_secondary_pressed",
+      "file": "assets/btn_secondary_pressed.png",
+      "label": "轻翼次按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 648,
+      "height": 144,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "btn_icon_normal",
+      "file": "assets/btn_icon_normal.png",
+      "label": "机芯功能按钮／常态（无字）",
+      "kind": "button",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "btn_icon_pressed",
+      "file": "assets/btn_icon_pressed.png",
+      "label": "机芯功能按钮／按压构图（无字）",
+      "kind": "button",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "btn_icon_disabled",
+      "file": "assets/btn_icon_disabled.png",
+      "label": "机芯功能按钮／禁用透明度（无字）",
+      "kind": "button",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "icon_settings",
+      "file": "assets/icon_settings.png",
+      "label": "设置图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_notice",
+      "file": "assets/icon_notice.png",
+      "label": "公告图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_help",
+      "file": "assets/icon_help.png",
+      "label": "帮助图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_check",
+      "file": "assets/icon_check.png",
+      "label": "完成图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "icon_close",
+      "file": "assets/icon_close.png",
+      "label": "关闭图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "icon_retry",
+      "file": "assets/icon_retry.png",
+      "label": "重试图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "icon_warning",
+      "file": "assets/icon_warning.png",
+      "label": "警告图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "icon_network",
+      "file": "assets/icon_network.png",
+      "label": "网络图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_arrow",
+      "file": "assets/icon_arrow.png",
+      "label": "前进图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "divider_gold",
+      "file": "assets/divider_gold.png",
+      "label": "金色分隔线",
+      "kind": "decoration",
+      "width": 1000,
+      "height": 20,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "scrim_modal",
+      "file": "assets/scrim_modal.png",
+      "label": "弹窗遮罩／48%",
+      "kind": "overlay",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "scrim_footer",
+      "file": "assets/scrim_footer.png",
+      "label": "底部可读性渐变",
+      "kind": "overlay",
+      "width": 16,
+      "height": 256,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "panel_celestial",
+      "file": "assets/panel_celestial.png",
+      "label": "白金蓝晶面板／选服与弹窗共用",
+      "kind": "panel",
+      "width": 1612,
+      "height": 731,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        300,
+        240,
+        320,
+        220
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Sliced",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "spinner",
+      "file": "assets/spinner.png",
+      "label": "等待旋转图标／静态首帧",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "scroll_track",
+      "file": "assets/scroll_track.png",
+      "label": "列表滚动轨道",
+      "kind": "control",
+      "width": 16,
+      "height": 768,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "scroll_thumb",
+      "file": "assets/scroll_thumb.png",
+      "label": "列表滚动滑块",
+      "kind": "control",
+      "width": 16,
+      "height": 256,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_account",
+      "file": "assets/icon_account.png",
+      "label": "账号图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "icon_back",
+      "file": "assets/icon_back.png",
+      "label": "返回图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "UI02_v1.0_approved_reuse",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "server_card_normal",
+      "file": "assets/server_card_normal.png",
+      "label": "服务器铭牌／常态（无字）",
+      "kind": "card",
+      "width": 840,
+      "height": 217,
+      "alpha": true,
+      "origin": "image_gen_alpha_export",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "server_card_selected",
+      "file": "assets/server_card_selected.png",
+      "label": "服务器铭牌／选中蓝金描边",
+      "kind": "card",
+      "width": 840,
+      "height": 217,
+      "alpha": true,
+      "origin": "native_state_composite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "server_card_disabled",
+      "file": "assets/server_card_disabled.png",
+      "label": "服务器铭牌／维护与待开放",
+      "kind": "card",
+      "width": 840,
+      "height": 217,
+      "alpha": true,
+      "origin": "native_state_composite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "server_card_pressed",
+      "file": "assets/server_card_pressed.png",
+      "label": "服务器铭牌／按下",
+      "kind": "card",
+      "width": 840,
+      "height": 217,
+      "alpha": true,
+      "origin": "native_state_composite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    },
+    {
+      "asset_id": "marker_selected",
+      "file": "assets/marker_selected.png",
+      "label": "蓝金已选标记",
+      "kind": "badge",
+      "width": 96,
+      "height": 96,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_server",
+      "file": "assets/icon_server.png",
+      "label": "服务器组图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_queue",
+      "file": "assets/icon_queue.png",
+      "label": "队列图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_clock",
+      "file": "assets/icon_clock.png",
+      "label": "时钟图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_maintenance",
+      "file": "assets/icon_maintenance.png",
+      "label": "维护图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_history",
+      "file": "assets/icon_history.png",
+      "label": "最近登录图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_compass",
+      "file": "assets/icon_compass.png",
+      "label": "选择服务器图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "icon_chevron_down",
+      "file": "assets/icon_chevron_down.png",
+      "label": "列表向下图标／白色可着色",
+      "kind": "icon",
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "status_open",
+      "file": "assets/status_open.png",
+      "label": "服务器状态／open",
+      "kind": "status",
+      "width": 48,
+      "height": 48,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "status_busy",
+      "file": "assets/status_busy.png",
+      "label": "服务器状态／busy",
+      "kind": "status",
+      "width": 48,
+      "height": 48,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "status_queue",
+      "file": "assets/status_queue.png",
+      "label": "服务器状态／queue",
+      "kind": "status",
+      "width": 48,
+      "height": 48,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "status_maintenance",
+      "file": "assets/status_maintenance.png",
+      "label": "服务器状态／maintenance",
+      "kind": "status",
+      "width": 48,
+      "height": 48,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "status_not_open",
+      "file": "assets/status_not_open.png",
+      "label": "服务器状态／not_open",
+      "kind": "status",
+      "width": 48,
+      "height": 48,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": true
+    },
+    {
+      "asset_id": "status_offline",
+      "file": "assets/status_offline.png",
+      "label": "服务器状态／offline",
+      "kind": "status",
+      "width": 48,
+      "height": 48,
+      "alpha": true,
+      "origin": "native_svg",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border_lbrt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sprite_ppu": 200,
+      "render_mode": "Simple",
+      "used_in_page_states": false
+    }
+  ]
+}

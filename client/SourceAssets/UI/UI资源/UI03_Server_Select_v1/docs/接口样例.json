@@ -1,0 +1,212 @@
+{
+  "is_production_data": false,
+  "notice": "假数据与不可用凭证，仅供客户端契约接入。UTC时间按北京时间解释时分别对应演示中的今日18:00及明日10:00，正式UI按用户时区生成。",
+  "listServers": {
+    "list_version": "demo-list-1",
+    "server_now": "2026-09-21T09:00:00Z",
+    "expires_at": "2026-09-21T09:00:30Z",
+    "world_progress_scope": "global",
+    "servers": [
+      {
+        "server_id": "s001",
+        "number": 1,
+        "name": "初始之光",
+        "region_id": "region_demo",
+        "status": "open",
+        "recommend_rank": 1,
+        "last_entered_at": null,
+        "role_count": 0,
+        "role_preview": null,
+        "latency_ms": 32,
+        "latency_sampled_at": "2026-09-21T09:00:00Z",
+        "available_at": null,
+        "status_message": null
+      },
+      {
+        "server_id": "s002",
+        "number": 2,
+        "name": "破晓回廊",
+        "region_id": "region_demo",
+        "status": "busy",
+        "recommend_rank": 2,
+        "last_entered_at": "2026-09-21T08:30:00Z",
+        "role_count": 1,
+        "role_preview": {
+          "display_name": "星野",
+          "level": 12
+        },
+        "latency_ms": 46,
+        "latency_sampled_at": "2026-09-21T09:00:00Z",
+        "available_at": null,
+        "status_message": null
+      },
+      {
+        "server_id": "s003",
+        "number": 3,
+        "name": "星海回声",
+        "region_id": "region_demo",
+        "status": "open",
+        "recommend_rank": 3,
+        "last_entered_at": null,
+        "role_count": 0,
+        "role_preview": null,
+        "latency_ms": 39,
+        "latency_sampled_at": "2026-09-21T09:00:00Z",
+        "available_at": null,
+        "status_message": null
+      },
+      {
+        "server_id": "s004",
+        "number": 4,
+        "name": "未央长卷",
+        "region_id": "region_demo",
+        "status": "queue",
+        "recommend_rank": null,
+        "last_entered_at": "2026-09-20T09:00:00Z",
+        "role_count": 1,
+        "role_preview": {
+          "display_name": "晴川",
+          "level": 8
+        },
+        "latency_ms": 51,
+        "latency_sampled_at": "2026-09-21T09:00:00Z",
+        "available_at": null,
+        "status_message": null
+      },
+      {
+        "server_id": "s005",
+        "number": 5,
+        "name": "天穹之门",
+        "region_id": "region_demo",
+        "status": "maintenance",
+        "recommend_rank": null,
+        "last_entered_at": null,
+        "role_count": 0,
+        "role_preview": null,
+        "latency_ms": null,
+        "latency_sampled_at": null,
+        "available_at": "2026-09-21T10:00:00Z",
+        "status_message": "服务器正在维护，请稍后再来。"
+      },
+      {
+        "server_id": "s006",
+        "number": 6,
+        "name": "神话序章",
+        "region_id": "region_demo",
+        "status": "not_open",
+        "recommend_rank": null,
+        "last_entered_at": null,
+        "role_count": 0,
+        "role_preview": null,
+        "latency_ms": null,
+        "latency_sampled_at": null,
+        "available_at": "2026-09-22T02:00:00Z",
+        "status_message": null
+      },
+      {
+        "server_id": "s007",
+        "number": 7,
+        "name": "万象新生",
+        "region_id": "region_demo",
+        "status": "open",
+        "recommend_rank": 4,
+        "last_entered_at": null,
+        "role_count": 0,
+        "role_preview": null,
+        "latency_ms": 42,
+        "latency_sampled_at": "2026-09-21T09:00:00Z",
+        "available_at": null,
+        "status_message": null
+      },
+      {
+        "server_id": "s008",
+        "number": 8,
+        "name": "逆光之城",
+        "region_id": "region_demo",
+        "status": "offline",
+        "recommend_rank": null,
+        "last_entered_at": null,
+        "role_count": 0,
+        "role_preview": null,
+        "latency_ms": null,
+        "latency_sampled_at": null,
+        "available_at": null,
+        "status_message": null
+      }
+    ]
+  },
+  "joinServer_request": {
+    "account_scope": "demo-account",
+    "page_instance_id": "demo-page-1",
+    "request_id": "demo-join-1",
+    "server_id": "s001",
+    "list_version": "demo-list-1",
+    "client_build": "1.0.0"
+  },
+  "join_admitted": {
+    "kind": "admitted",
+    "admission": {
+      "reservation_handle": "DEMO_NOT_A_VALID_RESERVATION",
+      "server_id": "s001",
+      "expires_at": "2026-09-21T09:01:00Z"
+    }
+  },
+  "join_queued": {
+    "kind": "queued",
+    "queue": {
+      "ticket_handle": "DEMO_NOT_A_VALID_TICKET",
+      "server_id": "s004",
+      "seq": 4,
+      "status": "waiting",
+      "ahead_count": 28,
+      "eta_seconds": 45,
+      "server_now": "2026-09-21T09:00:05Z",
+      "expires_at": "2026-09-21T09:05:05Z",
+      "poll_after_ms": 2000,
+      "admission": null
+    }
+  },
+  "queue_snapshot": {
+    "ticket_handle": "DEMO_NOT_A_VALID_TICKET",
+    "server_id": "s004",
+    "seq": 4,
+    "status": "waiting",
+    "ahead_count": 28,
+    "eta_seconds": 45,
+    "server_now": "2026-09-21T09:00:05Z",
+    "expires_at": "2026-09-21T09:05:05Z",
+    "poll_after_ms": 2000,
+    "admission": null
+  },
+  "roles_empty": {
+    "server_id": "s001",
+    "roles": []
+  },
+  "roles_existing": {
+    "server_id": "s002",
+    "roles": [
+      {
+        "role_id": "demo-role-1",
+        "display_name": "星野",
+        "level": 12
+      }
+    ]
+  },
+  "join_timeout_unknown": {
+    "code": "TIMEOUT",
+    "retryable": true,
+    "outcome_unknown": true
+  },
+  "cancel_already_admitted": {
+    "kind": "already_admitted",
+    "admission": {
+      "reservation_handle": "DEMO_NOT_A_VALID_RESERVATION",
+      "server_id": "s004",
+      "expires_at": "2026-09-21T09:01:00Z"
+    }
+  },
+  "getJoinStatus_pending": {
+    "kind": "pending",
+    "retry_after_ms": 1000
+  }
+}

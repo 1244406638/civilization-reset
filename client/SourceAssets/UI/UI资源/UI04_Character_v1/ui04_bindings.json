@@ -1,0 +1,375 @@
+{
+  "page_id": "CR_UI04_CHARACTER",
+  "revision": "1.0",
+  "production_network_connected": false,
+  "state_machine": {
+    "create_female": {
+      "preview": "preview/UI04_01_创建角色_女.png",
+      "layer": "page"
+    },
+    "create_male": {
+      "preview": "preview/UI04_02_创建角色_男.png",
+      "layer": "page"
+    },
+    "name_empty": {
+      "preview": "preview/UI04_03_请输入昵称.png",
+      "layer": "page"
+    },
+    "name_invalid": {
+      "preview": "preview/UI04_04_昵称格式错误.png",
+      "layer": "page"
+    },
+    "name_taken": {
+      "preview": "preview/UI04_05_昵称已被使用.png",
+      "layer": "page"
+    },
+    "creating": {
+      "preview": "preview/UI04_06_正在创建.png",
+      "layer": "page"
+    },
+    "create_failed": {
+      "preview": "preview/UI04_07_创建失败.png",
+      "layer": "modal"
+    },
+    "select_role": {
+      "preview": "preview/UI04_08_已有角色.png",
+      "layer": "page"
+    },
+    "entering": {
+      "preview": "preview/UI04_09_进入游戏中.png",
+      "layer": "modal"
+    },
+    "enter_failed": {
+      "preview": "preview/UI04_10_进入失败.png",
+      "layer": "modal"
+    },
+    "leave_confirm": {
+      "preview": "preview/UI04_11_返回选服确认.png",
+      "layer": "modal"
+    },
+    "session_expired": {
+      "preview": "preview/UI04_12_选服会话过期.png",
+      "layer": "modal"
+    },
+    "preview_loading": {
+      "preview": "preview/UI04_13_立绘加载中.png",
+      "layer": "page"
+    },
+    "preview_failed": {
+      "preview": "preview/UI04_14_立绘加载失败.png",
+      "layer": "page"
+    },
+    "create_empty": {
+      "reuse_template": "create_female",
+      "nickname": "",
+      "placeholder": "输入角色昵称",
+      "counter": "0/12"
+    },
+    "name_focused": {
+      "reuse_template": "create_female",
+      "input_asset": "plaque_focus",
+      "caret": true
+    },
+    "name_rejected": {
+      "reuse_template": "name_invalid",
+      "hint": "这个昵称暂时不能使用，请换一个。"
+    },
+    "name_length": {
+      "reuse_template": "name_invalid",
+      "hint": "昵称需要 2–12 个字。"
+    },
+    "context_loading": {
+      "reuse_template": "preview_loading",
+      "title": "正在读取角色资料",
+      "form_interactable": false
+    },
+    "context_failed": {
+      "reuse_template": "session_expired",
+      "title": "角色资料暂时无法读取",
+      "body": "请恢复连接后重试。",
+      "primary": "重试读取",
+      "primary_event": "ContextRetryRequested"
+    },
+    "select_multiple": {
+      "reuse_template": "select_role",
+      "layout_rule": "multi_role_layout"
+    },
+    "create_resolving": {
+      "reuse_template": "creating",
+      "primary": "确认创建结果",
+      "editable": false
+    },
+    "create_unresolved": {
+      "reuse_template": "create_failed",
+      "title": "创建结果待确认",
+      "body": "请先确认上次结果，再继续操作。",
+      "primary": "确认结果",
+      "secondary": "返回选服",
+      "allow_new_create": false,
+      "primary_event": "CreateStatusRequested",
+      "secondary_event": "LeaveConfirmed"
+    },
+    "created": {
+      "reuse_template": "entering",
+      "title": "创建成功",
+      "body": "正在进入新手引导…"
+    },
+    "enter_resolving": {
+      "reuse_template": "entering",
+      "title": "正在确认进入结果",
+      "body": "请稍候…"
+    },
+    "tutorial_entering": {
+      "reuse_template": "entering",
+      "body": "正在加载新手引导，请稍候…"
+    },
+    "role_limit": {
+      "reuse_template": "create_failed",
+      "title": "角色数量已达上限",
+      "body": "请返回选择已有角色。",
+      "primary": "选择角色",
+      "secondary": null,
+      "primary_event": "RefreshRolesRequested",
+      "secondary_event": null
+    },
+    "role_missing": {
+      "reuse_template": "enter_failed",
+      "title": "角色资料已更新",
+      "body": "请刷新后重新选择。",
+      "primary": "刷新角色",
+      "secondary": "返回选服",
+      "primary_event": "RefreshRolesRequested",
+      "secondary_event": "LeaveConfirmed"
+    }
+  },
+  "entry": {
+    "from": "CR_UI03_SERVER_SELECT -> CharacterFlowRequested",
+    "prerequisite": "认证会话有效；UI03准入reservation待升级",
+    "open": "openContext消费/升级准入一次，拿到带appearance/outfit的最新角色资料与CharacterLease；不能由昵称猜造型。",
+    "branch": "roles为空进入create_empty；否则选择last_used_at最新的有效角色进入select_role。",
+    "default_appearance": "有效草稿优先，否则服务端defaults.appearance_id；本包样例为female。",
+    "capacity": "role_capacity/can_create来自服务端，示例为1；UI不固定容量。"
+  },
+  "view_model": {
+    "page_instance_id": "uuid",
+    "account_scope": "opaque string",
+    "server_id": "string",
+    "server_display": "string",
+    "context_version": "string|null",
+    "mode": "create|select",
+    "selected_appearance_id": "AppearanceId",
+    "selected_role_id": "string|null",
+    "roles": "CharacterSummary[]",
+    "nickname_raw": "string",
+    "nickname_draft": "normalized string after composition",
+    "nickname_count": "codepoints/12",
+    "is_composing": "boolean",
+    "name_error": "code|null",
+    "preview_request_generation": "integer",
+    "preview_state": "loading|ready|failed",
+    "lease_status": "valid|renewing|expired",
+    "pending_mutation": "{kind,id,payload_hash,phase}|null",
+    "navigation_emitted": "boolean"
+  },
+  "nickname_rules": {
+    "local_module": "docs/nickname_rules.js",
+    "normalization": "NFKC then trim",
+    "length": "2..12 Unicode code points, not UTF-16 length or bytes",
+    "allow": "Unicode Script=Han plus ASCII A-Z/a-z/0-9",
+    "uniqueness": "server_id + normalized name with ASCII lowercase; binary comparison",
+    "client_can_prove": "格式正确，仅此；重名及内容审核由服务端创建事务判定。",
+    "IME": "组合输入中不校验/不截断；完成输入后规范化并更新显示值，再校验。",
+    "submit": "显示规范化后的文本，使用同一字符串提交；不能提交与画面不同的名字。"
+  },
+  "events": [
+    {
+      "name": "AppearanceSelected",
+      "guard": "mode=create && !mutationPending",
+      "action": "仅切appearance_id和初始outfit映射；保留昵称；异步资源按generation去重，最后选择胜出；不修改对局能力。"
+    },
+    {
+      "name": "NicknameEdited",
+      "guard": "mode=create && !mutationPending",
+      "action": "组合输入仅更新raw；组合结束/失焦更新normalized、计数、格式提示；修改后清除旧NAME_TAKEN。"
+    },
+    {
+      "name": "KeyboardDone",
+      "action": "提交输入组合并收起键盘；不自动创建。"
+    },
+    {
+      "name": "RandomNameRequested",
+      "guard": "mode=create && !mutationPending && !isComposing",
+      "action": "从已审核本地候选选取不同的昵称；同一随机点击300ms去重；不承诺可用；不接AI自由起名。"
+    },
+    {
+      "name": "PrimaryRequested",
+      "guard": "contextReady && !mutationPending && !isComposing",
+      "action": "create模式先本地校验与资源可识别检查，失败原位提示不联网；select模式须有本人有效role_id。租约过期先恢复准入。"
+    },
+    {
+      "name": "CreateSubmitted",
+      "action": "记录不可变payload和mutation_id后发createCharacter；锁定输入/外观/随机/返回；服务器原子校验名字唯一、内容、容量和角色归属后提交。"
+    },
+    {
+      "name": "CreateCommitted",
+      "action": "将返回role加入角色列表，清草稿和旧错误；切为已有角色；再发独立enter操作；新手分支由服务端GameEntry决定。"
+    },
+    {
+      "name": "CreateFailedKnown",
+      "action": "NAME_*原位反馈；角色上限刷新列表；其他确认未提交的失败显示create_failed，允许编辑或新一轮重试。"
+    },
+    {
+      "name": "CreateOutcomeUnknown",
+      "action": "create_resolving；按相同mutation_id查询；pending等待，committed使用已创建role，rejected处理错误；未明确终态前禁止新创建请求。"
+    },
+    {
+      "name": "CreateRetryRequested",
+      "action": "先检查mutation日志；结果未知则只查询；确认not_received后可重发同一id及原payload；用户改了payload则需先解决旧操作再使用新id。"
+    },
+    {
+      "name": "RoleSelected",
+      "guard": "mode=select && !mutationPending && role belongs to current context",
+      "action": "只改变选择、立绘和摘要；不进入世界。"
+    },
+    {
+      "name": "CreateAnotherRequested",
+      "guard": "mode=select && context.can_create && !mutationPending",
+      "action": "保存当前role选择，进入创建态；取消编辑回选择列表；不做额外职业或属性设置。"
+    },
+    {
+      "name": "EnterSubmitted",
+      "action": "记录enter mutation_id；请求enterCharacter；只按服务器destination/checkpoint路由，客户端不把已完成引导者重新送入教程。"
+    },
+    {
+      "name": "EnterCommitted",
+      "action": "以navigation_id去重，只路由一次；tutorial继续对应checkpoint，completed角色进入lobby。"
+    },
+    {
+      "name": "EnterRetryRequested",
+      "action": "已创建角色保留；未知结果先getEnterStatus；只重试进入操作，不再次创建。"
+    },
+    {
+      "name": "BackToServersRequested",
+      "action": "创建有草稿时显示leave_confirm；无草稿/选择态可返回；在途变更先解决结果，不默认为服务端取消。"
+    },
+    {
+      "name": "LeaveConfirmed",
+      "action": "草稿按account+server留在当前应用会话内；关闭角色租约并回UI03；不删除已有角色。若此前存在角色列表且只是取消新增，可先回角色选择。"
+    },
+    {
+      "name": "ReacquireAdmissionRequested",
+      "action": "回UI03重新准入，按同账号同server恢复草稿；不把旧reservation反复重放。"
+    },
+    {
+      "name": "LeaseRefreshDue",
+      "action": "按服务端refresh_after_ms前台续租，不占战局名额；续租失败保留编辑内容，但创建/进入前必须重新确认租约有效。"
+    },
+    {
+      "name": "ForegroundResumed",
+      "action": "先校验认证/租约，恢复mutation日志并查询未知操作，刷新角色列表；然后恢复草稿/选中项。"
+    },
+    {
+      "name": "AuthExpiredOrAccountChanged",
+      "action": "清除界面草稿与上一账号视图缓存，回UI02；mutation日志按账号隔离，重新登录原账号后查询而不盲目新建。"
+    },
+    {
+      "name": "PortraitRetryRequested",
+      "action": "重载当前appearance_id资源；不换另一个性别作为失败替代；保持脚底锚点。"
+    },
+    {
+      "name": "GlobalToolbarRequested",
+      "action": "非变更中打开设置/公告/帮助；关闭恢复同一页上下文。"
+    },
+    {
+      "name": "RequiredUpdate",
+      "action": "交UI01更新；保留可恢复的已提交操作日志，避免重复创建。"
+    },
+    {
+      "name": "ReturnToEditor",
+      "guard": "create outcome is definitively rejected or not submitted",
+      "action": "关闭失败弹窗；恢复原外观和昵称的创建表单。未知创建结果不得使用该事件。"
+    },
+    {
+      "name": "ReturnToRoleSelection",
+      "guard": "no unresolved enter mutation",
+      "action": "关闭进入失败弹窗，保留角色选择；若角色列表失效则先刷新。"
+    },
+    {
+      "name": "LeaveCancelled",
+      "action": "关闭返回确认，恢复原表单及焦点，不发创建请求。"
+    },
+    {
+      "name": "ContextRetryRequested",
+      "action": "有有效lease则refreshContext；首次openContext结果待确认时沿用原request_id恢复，不重复消费准入；过期回UI03。"
+    },
+    {
+      "name": "CreateStatusRequested",
+      "action": "只查询日志中的创建mutation_id；得到明确终态前不可编辑提交另一笔创建。"
+    },
+    {
+      "name": "RefreshRolesRequested",
+      "action": "刷新当前角色上下文；空列表且可创建则创建态，否则选择有效已有角色；过期回UI03。"
+    }
+  ],
+  "timing": {
+    "read_ms": 8000,
+    "create_ms": 8000,
+    "enter_ms": 8000,
+    "mutation_status_ms": 8000,
+    "portrait_timeout_ms": 10000,
+    "debounce_random_ms": 300,
+    "mutation_poll": "服务端retry_after_ms，最小1000ms；连续30s未得到终态显示明确待确认页，不伪装成功或未创建。",
+    "lease": "按服务端refresh_after_ms，前台最小5000ms；页面不能持有50人战局席位；后台恢复先复核。"
+  },
+  "persistence": {
+    "draft": "仅当前应用会话，键account_scope+server_id；切服保留、换账号清界面缓存；不保证重启后草稿仍在。",
+    "mutation_journal": "业务层在发送前持久化操作ID/类型/账号/服务器/payload_hash/不可变请求数据；结果确认后清理；不得写入普通埋点。",
+    "created_role": "以服务端结果为准，网络失败不删除、不再次自动创建。",
+    "credentials": "session_handle/entry_handle仅业务层保管，不写到UI JSON或截图文案。"
+  },
+  "errors": {
+    "NAME_EMPTY": "先起一个名字，再开始冒险。",
+    "NAME_LENGTH": "昵称需要 2–12 个字。",
+    "NAME_CHARACTERS": "仅支持汉字、字母和数字。",
+    "NAME_TAKEN": "这个昵称已被使用，换一个吧。",
+    "NAME_REJECTED": "这个昵称暂时不能使用，请换一个。",
+    "ROLE_LIMIT": "角色数量已达上限。",
+    "ROLE_NOT_FOUND": "角色资料已更新，请重新选择。",
+    "SESSION_EXPIRED": "请重新选择服务器后继续。",
+    "AUTH_EXPIRED": "登录已过期，请重新登录。",
+    "ASSET_FAILED": "角色形象暂未加载。",
+    "NETWORK": "网络连接中断，请稍后重试。",
+    "TIMEOUT": "请求耗时较长，正在确认结果。",
+    "UNKNOWN": "暂时无法完成请求，请稍后重试。"
+  },
+  "primary_labels": {
+    "create": "创建角色",
+    "creating": "正在创建",
+    "select": "进入游戏",
+    "preview_loading": "创建角色（禁用）",
+    "preview_failed": "创建角色（禁用）"
+  },
+  "route": "GameEntry.destination= tutorial/lobby；由已有路由表映射，UI04不另行冻结后续美术编号。",
+  "effects": {
+    "appearance_switch": "120ms淡变，脚底锚点固定；降低动态效果时直接切换",
+    "button_press": "80ms切pressed贴图，不重复缩放",
+    "input_error": "120ms切红色内沿；不持续抖动",
+    "spinner": "1s线性旋转；关闭/后台停止"
+  },
+  "fixture_notice": "截图中的昵称、等级和进度为演示数据；UI资源与逻辑契约不是已部署游戏服务。",
+  "event_aliases": {
+    "SettingsRequested": {
+      "event": "GlobalToolbarRequested",
+      "panel": "settings"
+    },
+    "NoticeRequested": {
+      "event": "GlobalToolbarRequested",
+      "panel": "notice"
+    },
+    "HelpRequested": {
+      "event": "GlobalToolbarRequested",
+      "panel": "help"
+    }
+  },
+  "reuse_rendering": "先以reuse_template解析节点可见性和layer，再覆盖本状态文字、控件、事件及可操作性；隐藏secondary时移除其点击区并将primary居中。初始外观/角色取ViewModel，不继承模板样例中的female。"
+}

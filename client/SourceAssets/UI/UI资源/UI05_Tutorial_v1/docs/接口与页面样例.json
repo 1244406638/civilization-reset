@@ -1,0 +1,107 @@
+{
+  "is_production_data": false,
+  "open_request": {
+    "entry_handle": "DEMO_NOT_A_VALID_ENTRY",
+    "request": {
+      "account_scope": "demo-account",
+      "server_id": "s001",
+      "role_id": "demo-new-role",
+      "page_instance_id": "demo-ui05-1",
+      "request_id": "demo-request-1"
+    }
+  },
+  "session": {
+    "session_id": "demo-tutorial-1",
+    "role_id": "demo-new-role",
+    "appearance_id": "appearance_female_01",
+    "tutorial_version": "1.0",
+    "mode": "private_training",
+    "can_skip": true,
+    "checkpoint_id": "tutorial_intro",
+    "progress_revision": 0,
+    "learned_step_ids": [],
+    "completion_kind": null
+  },
+  "warning": {
+    "warning_id": "demo-warning-1",
+    "phase_id": "initial_swap",
+    "from": "defender",
+    "to": "attacker",
+    "started_at_sim_ms": 40000,
+    "effective_at_sim_ms": 55000
+  },
+  "reverse_warning": {
+    "warning_id": "demo-warning-2",
+    "phase_id": "reverse_swap",
+    "from": "attacker",
+    "to": "defender",
+    "started_at_sim_ms": 61000,
+    "effective_at_sim_ms": 76000
+  },
+  "final_running": {
+    "step_id": "TU06_FINAL",
+    "alive": true,
+    "task_count": 1,
+    "target_count": 1,
+    "elapsed_ms": 17000,
+    "remaining_ms": 43000
+  },
+  "finish_request": {
+    "mutation_id": "demo-finish-1",
+    "session_id": "demo-tutorial-1",
+    "expected_revision": 6,
+    "kind": "finished",
+    "learned_step_ids": [
+      "TU01_MOVE",
+      "TU02_INTERACT",
+      "TU03_WARNING",
+      "TU04_COMBAT",
+      "TU05_PATROL",
+      "TU06_FINAL"
+    ],
+    "next_checkpoint_id": null,
+    "account_scope": "demo-account",
+    "server_id": "s001",
+    "role_id": "demo-new-role",
+    "page_instance_id": "demo-ui05-1",
+    "request_id": "demo-request-1",
+    "tutorial_version": "1.0"
+  },
+  "finish_response": {
+    "kind": "committed",
+    "progress": {
+      "progress_revision": 7,
+      "onboarding_state": "completed",
+      "completion_kind": "finished",
+      "learned_step_ids": [
+        "TU01_MOVE",
+        "TU02_INTERACT",
+        "TU03_WARNING",
+        "TU04_COMBAT",
+        "TU05_PATROL",
+        "TU06_FINAL"
+      ]
+    }
+  },
+  "skip_response": {
+    "kind": "committed",
+    "progress": {
+      "progress_revision": 2,
+      "onboarding_state": "completed",
+      "completion_kind": "skipped",
+      "learned_step_ids": [
+        "TU01_MOVE"
+      ]
+    }
+  },
+  "lobby_entry": {
+    "entry_handle": "DEMO_NOT_A_VALID_LOBBY_ENTRY",
+    "role_id": "demo-new-role",
+    "destination": "lobby",
+    "navigation_id": "demo-ui05-lobby-1"
+  },
+  "unknown_save_result": {
+    "kind": "pending",
+    "retry_after_ms": 2000
+  }
+}

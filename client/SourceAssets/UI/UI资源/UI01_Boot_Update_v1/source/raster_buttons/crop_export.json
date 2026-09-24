@@ -1,0 +1,62 @@
+{
+  "primary": {
+    "file": "exec-c1851a0a-1763-4f98-8ae5-4229c62bd530.png",
+    "source_size": [
+      1930,
+      815
+    ],
+    "crop": {
+      "left": 16,
+      "top": 36,
+      "width": 1896,
+      "height": 726
+    },
+    "alpha_zero_fraction": 0.5761321084586287,
+    "alpha_partial_fraction": 0.4237852442862138
+  },
+  "compact": {
+    "file": "exec-5dbf090a-64df-4278-b588-a98b70e1a517.png",
+    "source_size": [
+      2061,
+      763
+    ],
+    "crop": {
+      "left": 74,
+      "top": 158,
+      "width": 1905,
+      "height": 486
+    },
+    "alpha_zero_fraction": 0.5775733954492819,
+    "alpha_partial_fraction": 0.4223725519747314
+  },
+  "utility": {
+    "file": "exec-cb0dad49-4f88-466b-ad8c-627b7ec8b8a2.png",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "crop": {
+      "left": 76,
+      "top": 87,
+      "width": 1101,
+      "height": 1077
+    },
+    "alpha_zero_fraction": 0.4650222954806183,
+    "alpha_partial_fraction": 0.5348695975112495
+  },
+  "secondary": {
+    "file": "exec-4b27e9bb-7def-457a-ba34-7f52882a6c2c.png",
+    "source_size": [
+      2065,
+      761
+    ],
+    "crop": {
+      "left": 144,
+      "top": 185,
+      "width": 1780,
+      "height": 394
+    },
+    "alpha_zero_fraction": 0.6613325781993236,
+    "alpha_partial_fraction": 0.3385159707661322
+  }
+}

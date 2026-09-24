@@ -1,0 +1,243 @@
+{
+  "engine_status": "NOT_EXECUTED_IN_ENGINE",
+  "cases": [
+    {
+      "id": "UI07-T01",
+      "name": "大厅新入口",
+      "setup": "UI06.ready进入",
+      "expected": "只消费一次导航，再入队一次",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T02",
+      "name": "恢复原队列",
+      "setup": "ExistingQueueRequested",
+      "expected": "只查原ticket，不重新join",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T03",
+      "name": "过期准入",
+      "setup": "entry已过期",
+      "expected": "先确认原操作，再重新准入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T04",
+      "name": "快速重复点击",
+      "setup": "主按钮十连点",
+      "expected": "一个operation，一个ticket",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T05",
+      "name": "入队回包超时",
+      "setup": "服务已成功",
+      "expected": "查原操作得ticket，不创建第二个",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T06",
+      "name": "入队中想退出",
+      "setup": "先点返回再join成功",
+      "expected": "将cancel_intent作用到已创建ticket",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T07",
+      "name": "补位",
+      "setup": "候选18真人26机器人",
+      "expected": "44/50且标明26机器人",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T08",
+      "name": "一真人开局",
+      "setup": "1真人49机器人",
+      "expected": "合法50席位，真人不能伪装成50",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T09",
+      "name": "非法人数",
+      "setup": "负数/小数/超过50",
+      "expected": "拒绝数据并请求完整快照",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T10",
+      "name": "人数回落",
+      "setup": "更新revision真人离开",
+      "expected": "人数可下降，不只做递增动画",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T11",
+      "name": "取消确认",
+      "setup": "服务cancelled",
+      "expected": "之后才回UI06",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T12",
+      "name": "取消未知",
+      "setup": "8秒超时",
+      "expected": "继续查询，不能显示已退出",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T13",
+      "name": "取消竞争",
+      "setup": "allocated先提交",
+      "expected": "too_late后恢复原对局",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T14",
+      "name": "取消赢竞争",
+      "setup": "cancelled先提交",
+      "expected": "后续分配不能把该玩家拉入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T15",
+      "name": "关闭确认",
+      "setup": "取消弹窗期间锁定",
+      "expected": "按实际状态关闭弹窗并入场",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T16",
+      "name": "打开帮助",
+      "setup": "同时收到锁定",
+      "expected": "帮助不暂停匹配，自动切换入场",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T17",
+      "name": "断网恢复",
+      "setup": "重连发现已分配",
+      "expected": "按allocation加载，不回排队",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T18",
+      "name": "切后台",
+      "setup": "后台锁定/倒计时结束",
+      "expected": "前台读取当前状态，不重置5秒",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T19",
+      "name": "资源下载",
+      "setup": "已完成字节72%",
+      "expected": "显示72%，不是按时间增长",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T20",
+      "name": "下载100%",
+      "setup": "校验或装载未完成",
+      "expected": "不能提前进入对局",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T21",
+      "name": "清单错版",
+      "setup": "manifest不匹配",
+      "expected": "拒绝ready，重试正确资源",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T22",
+      "name": "场景未同步",
+      "setup": "资源ready但无本人快照",
+      "expected": "留同步页，不操作未出生角色",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T23",
+      "name": "倒计时归零",
+      "setup": "服务没给准入",
+      "expected": "不由UI自动开局",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T24",
+      "name": "重复Ready",
+      "setup": "同navigation_id两次",
+      "expected": "只进入一次",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T25",
+      "name": "加载失败",
+      "setup": "原allocation仍有效",
+      "expected": "仅重试资源，不重新匹配",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T26",
+      "name": "离开入场",
+      "setup": "服务允许且确认abandoned",
+      "expected": "释放本次入场后回大厅",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T27",
+      "name": "离开竞争",
+      "setup": "开始对局先提交",
+      "expected": "too_late并恢复原对局",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T28",
+      "name": "过期入场",
+      "setup": "服务确认不可进入",
+      "expected": "刷新活动会话后给正确返回/结果路径",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T29",
+      "name": "认证失效",
+      "setup": "原ticket未确认取消",
+      "expected": "登录后同账号恢复，不漏掉原队列",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T30",
+      "name": "账号切换",
+      "setup": "旧角色推送迟到",
+      "expected": "不污染新账号",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T31",
+      "name": "模态遮挡",
+      "setup": "弹窗打开点底层",
+      "expected": "底层不可点击",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T32",
+      "name": "角色外观",
+      "setup": "男/女换装",
+      "expected": "沿用同一布局，外观不影响准入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T33",
+      "name": "小屏适配",
+      "setup": "刘海/窄横屏",
+      "expected": "席位网格可折叠，关键操作不丢",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI07-T34",
+      "name": "真实联网性能",
+      "setup": "50席位后台与客户端",
+      "expected": "工程执行弱网、并发与真机检查",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    }
+  ]
+}

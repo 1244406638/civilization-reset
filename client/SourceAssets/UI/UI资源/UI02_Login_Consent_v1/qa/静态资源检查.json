@@ -1,0 +1,464 @@
+{
+  "asset_count": 33,
+  "alpha_assets": 32,
+  "opaque_backgrounds": 1,
+  "approved_reuse_matches": 24,
+  "layout_nodes": 48,
+  "state_previews": 10,
+  "runtime_asset_bytes": 8754329,
+  "svg_references": "passed",
+  "touch_rectangle_checks": "passed",
+  "engine_tests": "not_executed",
+  "assets": [
+    {
+      "file": "assets/bg_key_visual.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "alpha": false,
+      "bytes": 2854074,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/logo_game.png",
+      "size": [
+        1509,
+        719
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1376673,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 425265,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_primary_normal.png",
+      "size": [
+        1280,
+        492
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 851919,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 326796,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_primary_pressed.png",
+      "size": [
+        1280,
+        492
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 787863,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 341738,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_primary_disabled.png",
+      "size": [
+        1280,
+        492
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 616829,
+      "alpha_min": 0,
+      "alpha_max": 107,
+      "transparent_pixels": 334211,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_compact_normal.png",
+      "size": [
+        648,
+        166
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 198640,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 30311,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_compact_pressed.png",
+      "size": [
+        648,
+        166
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 186233,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 33361,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_secondary_normal.png",
+      "size": [
+        648,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 145972,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 22577,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_secondary_pressed.png",
+      "size": [
+        648,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 134189,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 25368,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_icon_normal.png",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 67569,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 10805,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_icon_pressed.png",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 64705,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 11746,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/btn_icon_disabled.png",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 51118,
+      "alpha_min": 0,
+      "alpha_max": 107,
+      "transparent_pixels": 10980,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_settings.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2219,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 12670,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_notice.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1379,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14418,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_help.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2597,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13406,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_check.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 823,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 15442,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_close.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 627,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14976,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_retry.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1762,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14283,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_warning.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1047,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13526,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_network.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1601,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14500,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/icon_arrow.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 447,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 15542,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/divider_gold.png",
+      "size": [
+        1000,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 344,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 17936,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/scrim_modal.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 267,
+      "alpha_min": 122,
+      "alpha_max": 122,
+      "transparent_pixels": 0,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/scrim_footer.png",
+      "size": [
+        16,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1064,
+      "alpha_min": 0,
+      "alpha_max": 188,
+      "transparent_pixels": 16,
+      "approved_asset_byte_match": true
+    },
+    {
+      "file": "assets/panel_celestial.png",
+      "size": [
+        1612,
+        731
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1392559,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 305736
+    },
+    {
+      "file": "assets/checkbox_unchecked.png",
+      "size": [
+        80,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1782,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1436
+    },
+    {
+      "file": "assets/checkbox_checked.png",
+      "size": [
+        80,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1902,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1436
+    },
+    {
+      "file": "assets/checkbox_attention.png",
+      "size": [
+        80,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1412,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1436
+    },
+    {
+      "file": "assets/spinner.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 2919,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13957
+    },
+    {
+      "file": "assets/scroll_track.png",
+      "size": [
+        16,
+        768
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 584,
+      "alpha_min": 0,
+      "alpha_max": 163,
+      "transparent_pixels": 6148
+    },
+    {
+      "file": "assets/scroll_thumb.png",
+      "size": [
+        16,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 411,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1060
+    },
+    {
+      "file": "assets/icon_account.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 1950,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 13647
+    },
+    {
+      "file": "assets/icon_back.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": true,
+      "bytes": 849,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14953
+    }
+  ]
+}

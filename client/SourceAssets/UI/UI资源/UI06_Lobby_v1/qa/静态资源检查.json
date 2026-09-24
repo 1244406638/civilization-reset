@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "page_id": "CR_UI06_LOBBY",
+  "asset_count": 56,
+  "alpha_png_count": 54,
+  "opaque_png_count": 2,
+  "byte_identical_UI04_reuse": 35,
+  "state_preview_count": 15,
+  "layout_nodes": 1252,
+  "runtime_templates": 26,
+  "event_count": 23,
+  "checks": [
+    "所有PNG完整解码、尺寸与Alpha核对",
+    "UI04复用资源逐字节一致",
+    "15状态布局的素材、事件与唯一节点引用",
+    "触点在画布内且同层有效触点不重叠",
+    "模态阻断背景交互",
+    "加载/首次失败无演示角色和进度",
+    "SVG本地资源及use引用有效",
+    "JSON解析与跨文件关键规则一致",
+    "引擎验收明确未执行"
+  ],
+  "not_executed": [
+    "TypeScript编译",
+    "引擎装配与渲染",
+    "真实后端契约测试",
+    "认证/队列/全服服务联调",
+    "真机/性能/弱网"
+  ]
+}

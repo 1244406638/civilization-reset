@@ -1,0 +1,2615 @@
+{
+  "page_id": "CR_UI03_SERVER_SELECT",
+  "ui_sequence": 3,
+  "function_reference": "选服务器；美术 UI 序号与旧版 00—26 功能编号分别维护，不据此改动旧编号。",
+  "revision": "1.0",
+  "design_resolution": [
+    1920,
+    1080
+  ],
+  "coordinates": "absolute_canvas_top_left_xywh",
+  "wildcard_visible_state": "*",
+  "canvas_reference_ppu": 100,
+  "default_component_sprite_ppu": 200,
+  "panel_border_lbrt": [
+    300,
+    240,
+    320,
+    220
+  ],
+  "nodes": [
+    {
+      "id": "Background",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/bg_key_visual.png",
+      "fit": "cover",
+      "anchor": "stretch",
+      "z": 0
+    },
+    {
+      "id": "FooterShade",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        870,
+        1920,
+        210
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -435.0
+      ],
+      "asset": "assets/scrim_footer.png",
+      "z": 1
+    },
+    {
+      "id": "BrandLogo",
+      "type": "image",
+      "rect_xywh": [
+        1030,
+        8,
+        556,
+        265
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        348.0,
+        399.5
+      ],
+      "asset": "assets/logo_game.png",
+      "fit": "contain",
+      "z": 2
+    },
+    {
+      "id": "BackToLogin",
+      "type": "button",
+      "rect_xywh": [
+        56,
+        32,
+        84,
+        84
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -862.0,
+        466.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_back.png",
+      "icon_rect": [
+        78,
+        54,
+        40,
+        40
+      ],
+      "label": "返回登录",
+      "label_baseline": [
+        156,
+        86
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        48,
+        24,
+        240,
+        104
+      ],
+      "event": "BackToLoginRequested",
+      "blocked_by_modal": true,
+      "z": 3
+    },
+    {
+      "id": "Settings",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        32,
+        96,
+        96
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        460.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_settings.png",
+      "icon_rect": [
+        1800,
+        58,
+        44,
+        44
+      ],
+      "label": "设置",
+      "label_baseline": [
+        1822,
+        150
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        1762,
+        28,
+        120,
+        128
+      ],
+      "event": "SettingsRequested",
+      "blocked_by_modal": true,
+      "z": 3
+    },
+    {
+      "id": "Notice",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        160,
+        96,
+        96
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        332.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_notice.png",
+      "icon_rect": [
+        1800,
+        186,
+        44,
+        44
+      ],
+      "label": "公告",
+      "label_baseline": [
+        1822,
+        278
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        1762,
+        156,
+        120,
+        128
+      ],
+      "event": "NoticeRequested",
+      "blocked_by_modal": true,
+      "z": 3
+    },
+    {
+      "id": "Help",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        288,
+        96,
+        96
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        204.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_help.png",
+      "icon_rect": [
+        1800,
+        314,
+        44,
+        44
+      ],
+      "label": "帮助",
+      "label_baseline": [
+        1822,
+        406
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        1762,
+        284,
+        120,
+        128
+      ],
+      "event": "HelpRequested",
+      "blocked_by_modal": true,
+      "z": 3
+    },
+    {
+      "id": "ServerPanel",
+      "type": "image",
+      "rect_xywh": [
+        826,
+        264,
+        918,
+        734
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -91.0
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "border_lbrt": [
+        300,
+        240,
+        320,
+        220
+      ],
+      "z": 4
+    },
+    {
+      "id": "Title",
+      "type": "text",
+      "rect_xywh": [
+        975,
+        324,
+        620,
+        56
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        188.0
+      ],
+      "text": "选择服务器",
+      "baseline_y": 366,
+      "text_center_x": 1285,
+      "font_size": 38,
+      "font_weight": 700,
+      "color": "#123A63",
+      "z": 5
+    },
+    {
+      "id": "Subtitle",
+      "type": "text",
+      "rect_xywh": [
+        985,
+        376,
+        600,
+        35
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        146.5
+      ],
+      "text": "这一局，从哪里开始？",
+      "baseline_y": 402,
+      "text_center_x": 1285,
+      "font_size": 22,
+      "color": "#58758F",
+      "z": 5
+    },
+    {
+      "id": "Tab_recommended",
+      "type": "tab",
+      "rect_xywh": [
+        895,
+        420,
+        232,
+        60
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        51.0,
+        90.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "selected_asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "selected_pressed_asset": "assets/btn_compact_pressed.png",
+      "image_height_by_selection": {
+        "normal": 51.556,
+        "selected": 59.432
+      },
+      "label": "推荐",
+      "font_size": 24,
+      "font_weight": 700,
+      "label_center_x": 1015.64,
+      "label_baseline_by_selection": {
+        "normal": 454,
+        "selected": 459
+      },
+      "hit_rect": [
+        895,
+        408,
+        232,
+        88
+      ],
+      "event": "TabSelected",
+      "event_args": {
+        "tab": "recommended"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "list_loading",
+        "list_failed"
+      ],
+      "z": 5
+    },
+    {
+      "id": "Tab_recent",
+      "type": "tab",
+      "rect_xywh": [
+        1152,
+        420,
+        232,
+        60
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        308.0,
+        90.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "selected_asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "selected_pressed_asset": "assets/btn_compact_pressed.png",
+      "image_height_by_selection": {
+        "normal": 51.556,
+        "selected": 59.432
+      },
+      "label": "最近登录",
+      "font_size": 24,
+      "font_weight": 700,
+      "label_center_x": 1272.64,
+      "label_baseline_by_selection": {
+        "normal": 454,
+        "selected": 459
+      },
+      "hit_rect": [
+        1152,
+        408,
+        232,
+        88
+      ],
+      "event": "TabSelected",
+      "event_args": {
+        "tab": "recent"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "list_loading",
+        "list_failed"
+      ],
+      "z": 5
+    },
+    {
+      "id": "Tab_all",
+      "type": "tab",
+      "rect_xywh": [
+        1409,
+        420,
+        232,
+        60
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        565.0,
+        90.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "selected_asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "selected_pressed_asset": "assets/btn_compact_pressed.png",
+      "image_height_by_selection": {
+        "normal": 51.556,
+        "selected": 59.432
+      },
+      "label": "全部",
+      "font_size": 24,
+      "font_weight": 700,
+      "label_center_x": 1529.64,
+      "label_baseline_by_selection": {
+        "normal": 454,
+        "selected": 459
+      },
+      "hit_rect": [
+        1409,
+        408,
+        232,
+        88
+      ],
+      "event": "TabSelected",
+      "event_args": {
+        "tab": "all"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "list_loading",
+        "list_failed"
+      ],
+      "z": 5
+    },
+    {
+      "id": "ServerCard_0",
+      "type": "recycled_button",
+      "rect_xywh": [
+        898,
+        504,
+        364,
+        94
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        120.0,
+        -11.0
+      ],
+      "asset": "assets/server_card_normal.png",
+      "selected_asset": "assets/server_card_selected.png",
+      "pressed_asset": "assets/server_card_pressed.png",
+      "unavailable_asset": "assets/server_card_disabled.png",
+      "hit_rect": [
+        898,
+        504,
+        364,
+        94
+      ],
+      "binding": "visible_servers[0]",
+      "event": "ServerSelected",
+      "blocked_by_modal": true,
+      "unavailable_interaction": "可点击查看说明，禁止准入",
+      "z": 6
+    },
+    {
+      "id": "ServerTitle_0",
+      "type": "text",
+      "rect_xywh": [
+        939,
+        520,
+        287,
+        31
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        122.5,
+        4.5
+      ],
+      "binding": "visible_servers[0].title",
+      "font_size": 23,
+      "font_weight": 700,
+      "baseline_y": 544,
+      "color": "#123A63",
+      "overflow": "保留编号，长名称省略；最小20参考像素",
+      "z": 7
+    },
+    {
+      "id": "ServerStatus_0",
+      "type": "component",
+      "rect_xywh": [
+        938,
+        557,
+        120,
+        25
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        38.0,
+        -29.5
+      ],
+      "icon_rect": [
+        938,
+        559,
+        21,
+        21
+      ],
+      "label_baseline": [
+        963,
+        577
+      ],
+      "font_size": 18,
+      "binding": "visible_servers[0].status",
+      "z": 7
+    },
+    {
+      "id": "ServerTrailing_0",
+      "type": "text",
+      "rect_xywh": [
+        1085,
+        555,
+        141,
+        27
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        195.5,
+        -28.5
+      ],
+      "font_size": 18,
+      "baseline_y": 577,
+      "text_right_x": 1226,
+      "binding": "最近登录显示角色预览；其他可用服显示延迟；不可用显示点击查看",
+      "z": 7
+    },
+    {
+      "id": "ServerSelected_0",
+      "type": "image",
+      "rect_xywh": [
+        1233,
+        507,
+        34,
+        34
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        290.0,
+        16.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "visible_when": "visible_servers[0].server_id == selected_server_id",
+      "z": 8
+    },
+    {
+      "id": "ServerCard_1",
+      "type": "recycled_button",
+      "rect_xywh": [
+        1280,
+        504,
+        364,
+        94
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        502.0,
+        -11.0
+      ],
+      "asset": "assets/server_card_normal.png",
+      "selected_asset": "assets/server_card_selected.png",
+      "pressed_asset": "assets/server_card_pressed.png",
+      "unavailable_asset": "assets/server_card_disabled.png",
+      "hit_rect": [
+        1280,
+        504,
+        364,
+        94
+      ],
+      "binding": "visible_servers[1]",
+      "event": "ServerSelected",
+      "blocked_by_modal": true,
+      "unavailable_interaction": "可点击查看说明，禁止准入",
+      "z": 6
+    },
+    {
+      "id": "ServerTitle_1",
+      "type": "text",
+      "rect_xywh": [
+        1321,
+        520,
+        287,
+        31
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        504.5,
+        4.5
+      ],
+      "binding": "visible_servers[1].title",
+      "font_size": 23,
+      "font_weight": 700,
+      "baseline_y": 544,
+      "color": "#123A63",
+      "overflow": "保留编号，长名称省略；最小20参考像素",
+      "z": 7
+    },
+    {
+      "id": "ServerStatus_1",
+      "type": "component",
+      "rect_xywh": [
+        1320,
+        557,
+        120,
+        25
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        420.0,
+        -29.5
+      ],
+      "icon_rect": [
+        1320,
+        559,
+        21,
+        21
+      ],
+      "label_baseline": [
+        1345,
+        577
+      ],
+      "font_size": 18,
+      "binding": "visible_servers[1].status",
+      "z": 7
+    },
+    {
+      "id": "ServerTrailing_1",
+      "type": "text",
+      "rect_xywh": [
+        1467,
+        555,
+        141,
+        27
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        577.5,
+        -28.5
+      ],
+      "font_size": 18,
+      "baseline_y": 577,
+      "text_right_x": 1608,
+      "binding": "最近登录显示角色预览；其他可用服显示延迟；不可用显示点击查看",
+      "z": 7
+    },
+    {
+      "id": "ServerSelected_1",
+      "type": "image",
+      "rect_xywh": [
+        1615,
+        507,
+        34,
+        34
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        672.0,
+        16.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "visible_when": "visible_servers[1].server_id == selected_server_id",
+      "z": 8
+    },
+    {
+      "id": "ServerCard_2",
+      "type": "recycled_button",
+      "rect_xywh": [
+        898,
+        608,
+        364,
+        94
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        120.0,
+        -115.0
+      ],
+      "asset": "assets/server_card_normal.png",
+      "selected_asset": "assets/server_card_selected.png",
+      "pressed_asset": "assets/server_card_pressed.png",
+      "unavailable_asset": "assets/server_card_disabled.png",
+      "hit_rect": [
+        898,
+        608,
+        364,
+        94
+      ],
+      "binding": "visible_servers[2]",
+      "event": "ServerSelected",
+      "blocked_by_modal": true,
+      "unavailable_interaction": "可点击查看说明，禁止准入",
+      "z": 6
+    },
+    {
+      "id": "ServerTitle_2",
+      "type": "text",
+      "rect_xywh": [
+        939,
+        624,
+        287,
+        31
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        122.5,
+        -99.5
+      ],
+      "binding": "visible_servers[2].title",
+      "font_size": 23,
+      "font_weight": 700,
+      "baseline_y": 648,
+      "color": "#123A63",
+      "overflow": "保留编号，长名称省略；最小20参考像素",
+      "z": 7
+    },
+    {
+      "id": "ServerStatus_2",
+      "type": "component",
+      "rect_xywh": [
+        938,
+        661,
+        120,
+        25
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        38.0,
+        -133.5
+      ],
+      "icon_rect": [
+        938,
+        663,
+        21,
+        21
+      ],
+      "label_baseline": [
+        963,
+        681
+      ],
+      "font_size": 18,
+      "binding": "visible_servers[2].status",
+      "z": 7
+    },
+    {
+      "id": "ServerTrailing_2",
+      "type": "text",
+      "rect_xywh": [
+        1085,
+        659,
+        141,
+        27
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        195.5,
+        -132.5
+      ],
+      "font_size": 18,
+      "baseline_y": 681,
+      "text_right_x": 1226,
+      "binding": "最近登录显示角色预览；其他可用服显示延迟；不可用显示点击查看",
+      "z": 7
+    },
+    {
+      "id": "ServerSelected_2",
+      "type": "image",
+      "rect_xywh": [
+        1233,
+        611,
+        34,
+        34
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        290.0,
+        -88.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "visible_when": "visible_servers[2].server_id == selected_server_id",
+      "z": 8
+    },
+    {
+      "id": "ServerCard_3",
+      "type": "recycled_button",
+      "rect_xywh": [
+        1280,
+        608,
+        364,
+        94
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        502.0,
+        -115.0
+      ],
+      "asset": "assets/server_card_normal.png",
+      "selected_asset": "assets/server_card_selected.png",
+      "pressed_asset": "assets/server_card_pressed.png",
+      "unavailable_asset": "assets/server_card_disabled.png",
+      "hit_rect": [
+        1280,
+        608,
+        364,
+        94
+      ],
+      "binding": "visible_servers[3]",
+      "event": "ServerSelected",
+      "blocked_by_modal": true,
+      "unavailable_interaction": "可点击查看说明，禁止准入",
+      "z": 6
+    },
+    {
+      "id": "ServerTitle_3",
+      "type": "text",
+      "rect_xywh": [
+        1321,
+        624,
+        287,
+        31
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        504.5,
+        -99.5
+      ],
+      "binding": "visible_servers[3].title",
+      "font_size": 23,
+      "font_weight": 700,
+      "baseline_y": 648,
+      "color": "#123A63",
+      "overflow": "保留编号，长名称省略；最小20参考像素",
+      "z": 7
+    },
+    {
+      "id": "ServerStatus_3",
+      "type": "component",
+      "rect_xywh": [
+        1320,
+        661,
+        120,
+        25
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        420.0,
+        -133.5
+      ],
+      "icon_rect": [
+        1320,
+        663,
+        21,
+        21
+      ],
+      "label_baseline": [
+        1345,
+        681
+      ],
+      "font_size": 18,
+      "binding": "visible_servers[3].status",
+      "z": 7
+    },
+    {
+      "id": "ServerTrailing_3",
+      "type": "text",
+      "rect_xywh": [
+        1467,
+        659,
+        141,
+        27
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        577.5,
+        -132.5
+      ],
+      "font_size": 18,
+      "baseline_y": 681,
+      "text_right_x": 1608,
+      "binding": "最近登录显示角色预览；其他可用服显示延迟；不可用显示点击查看",
+      "z": 7
+    },
+    {
+      "id": "ServerSelected_3",
+      "type": "image",
+      "rect_xywh": [
+        1615,
+        611,
+        34,
+        34
+      ],
+      "visible_states": [
+        "recommended",
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        672.0,
+        -88.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "visible_when": "visible_servers[3].server_id == selected_server_id",
+      "z": 8
+    },
+    {
+      "id": "ServerCard_4",
+      "type": "recycled_button",
+      "rect_xywh": [
+        898,
+        712,
+        364,
+        94
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        120.0,
+        -219.0
+      ],
+      "asset": "assets/server_card_normal.png",
+      "selected_asset": "assets/server_card_selected.png",
+      "pressed_asset": "assets/server_card_pressed.png",
+      "unavailable_asset": "assets/server_card_disabled.png",
+      "hit_rect": [
+        898,
+        712,
+        364,
+        94
+      ],
+      "binding": "visible_servers[4]",
+      "event": "ServerSelected",
+      "blocked_by_modal": true,
+      "unavailable_interaction": "可点击查看说明，禁止准入",
+      "z": 6
+    },
+    {
+      "id": "ServerTitle_4",
+      "type": "text",
+      "rect_xywh": [
+        939,
+        728,
+        287,
+        31
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        122.5,
+        -203.5
+      ],
+      "binding": "visible_servers[4].title",
+      "font_size": 23,
+      "font_weight": 700,
+      "baseline_y": 752,
+      "color": "#123A63",
+      "overflow": "保留编号，长名称省略；最小20参考像素",
+      "z": 7
+    },
+    {
+      "id": "ServerStatus_4",
+      "type": "component",
+      "rect_xywh": [
+        938,
+        765,
+        120,
+        25
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        38.0,
+        -237.5
+      ],
+      "icon_rect": [
+        938,
+        767,
+        21,
+        21
+      ],
+      "label_baseline": [
+        963,
+        785
+      ],
+      "font_size": 18,
+      "binding": "visible_servers[4].status",
+      "z": 7
+    },
+    {
+      "id": "ServerTrailing_4",
+      "type": "text",
+      "rect_xywh": [
+        1085,
+        763,
+        141,
+        27
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        195.5,
+        -236.5
+      ],
+      "font_size": 18,
+      "baseline_y": 785,
+      "text_right_x": 1226,
+      "binding": "最近登录显示角色预览；其他可用服显示延迟；不可用显示点击查看",
+      "z": 7
+    },
+    {
+      "id": "ServerSelected_4",
+      "type": "image",
+      "rect_xywh": [
+        1233,
+        715,
+        34,
+        34
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        290.0,
+        -192.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "visible_when": "visible_servers[4].server_id == selected_server_id",
+      "z": 8
+    },
+    {
+      "id": "ServerCard_5",
+      "type": "recycled_button",
+      "rect_xywh": [
+        1280,
+        712,
+        364,
+        94
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        502.0,
+        -219.0
+      ],
+      "asset": "assets/server_card_normal.png",
+      "selected_asset": "assets/server_card_selected.png",
+      "pressed_asset": "assets/server_card_pressed.png",
+      "unavailable_asset": "assets/server_card_disabled.png",
+      "hit_rect": [
+        1280,
+        712,
+        364,
+        94
+      ],
+      "binding": "visible_servers[5]",
+      "event": "ServerSelected",
+      "blocked_by_modal": true,
+      "unavailable_interaction": "可点击查看说明，禁止准入",
+      "z": 6
+    },
+    {
+      "id": "ServerTitle_5",
+      "type": "text",
+      "rect_xywh": [
+        1321,
+        728,
+        287,
+        31
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        504.5,
+        -203.5
+      ],
+      "binding": "visible_servers[5].title",
+      "font_size": 23,
+      "font_weight": 700,
+      "baseline_y": 752,
+      "color": "#123A63",
+      "overflow": "保留编号，长名称省略；最小20参考像素",
+      "z": 7
+    },
+    {
+      "id": "ServerStatus_5",
+      "type": "component",
+      "rect_xywh": [
+        1320,
+        765,
+        120,
+        25
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        420.0,
+        -237.5
+      ],
+      "icon_rect": [
+        1320,
+        767,
+        21,
+        21
+      ],
+      "label_baseline": [
+        1345,
+        785
+      ],
+      "font_size": 18,
+      "binding": "visible_servers[5].status",
+      "z": 7
+    },
+    {
+      "id": "ServerTrailing_5",
+      "type": "text",
+      "rect_xywh": [
+        1467,
+        763,
+        141,
+        27
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        577.5,
+        -236.5
+      ],
+      "font_size": 18,
+      "baseline_y": 785,
+      "text_right_x": 1608,
+      "binding": "最近登录显示角色预览；其他可用服显示延迟；不可用显示点击查看",
+      "z": 7
+    },
+    {
+      "id": "ServerSelected_5",
+      "type": "image",
+      "rect_xywh": [
+        1615,
+        715,
+        34,
+        34
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        672.0,
+        -192.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "visible_when": "visible_servers[5].server_id == selected_server_id",
+      "z": 8
+    },
+    {
+      "id": "AllListScrollTrack",
+      "type": "image",
+      "rect_xywh": [
+        1662,
+        511,
+        8,
+        282
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        706.0,
+        -112.0
+      ],
+      "asset": "assets/scroll_track.png",
+      "z": 7
+    },
+    {
+      "id": "AllListScrollThumb",
+      "type": "image",
+      "rect_xywh": [
+        1662,
+        511,
+        8,
+        210
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        706.0,
+        -76.0
+      ],
+      "asset": "assets/scroll_thumb.png",
+      "size_formula": "max(48,282*min(1,302/content_height))",
+      "position_formula": "511+(282-thumb_height)*scroll_normalized",
+      "z": 8
+    },
+    {
+      "id": "AllListMore",
+      "type": "image",
+      "rect_xywh": [
+        1654,
+        800,
+        24,
+        24
+      ],
+      "visible_states": [
+        "all",
+        "maintenance",
+        "not_open",
+        "queue",
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        706.0,
+        -272.0
+      ],
+      "asset": "assets/icon_chevron_down.png",
+      "tint": "#123A63",
+      "z": 7
+    },
+    {
+      "id": "RecommendedHint",
+      "type": "component",
+      "rect_xywh": [
+        980,
+        741,
+        610,
+        45
+      ],
+      "visible_states": [
+        "recommended",
+        "connecting",
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -223.5
+      ],
+      "icon": "assets/icon_compass.png",
+      "label": "为你推荐当前可进入的服务器",
+      "label_baseline": [
+        1031,
+        769
+      ],
+      "font_size": 23,
+      "z": 7
+    },
+    {
+      "id": "RecentHint",
+      "type": "component",
+      "rect_xywh": [
+        980,
+        677,
+        650,
+        45
+      ],
+      "visible_states": [
+        "recent"
+      ],
+      "unity_center_anchored_position": [
+        345.0,
+        -159.5
+      ],
+      "icon": "assets/icon_history.png",
+      "label": "继续上次的冒险，角色资料仍在这里。",
+      "label_baseline": [
+        1034,
+        705
+      ],
+      "font_size": 22,
+      "z": 7
+    },
+    {
+      "id": "ListSpinner",
+      "type": "image",
+      "rect_xywh": [
+        1253,
+        581,
+        64,
+        64
+      ],
+      "visible_states": [
+        "list_loading"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -73.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1,
+      "z": 7
+    },
+    {
+      "id": "ListLoadingTitle",
+      "type": "text",
+      "rect_xywh": [
+        985,
+        658,
+        600,
+        50
+      ],
+      "visible_states": [
+        "list_loading"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -143.0
+      ],
+      "text": "正在寻找服务器…",
+      "font_size": 29,
+      "baseline_y": 696,
+      "text_center_x": 1285,
+      "z": 7
+    },
+    {
+      "id": "EmptyOrFailureIcon",
+      "type": "image",
+      "rect_xywh": [
+        1247,
+        551,
+        76,
+        76
+      ],
+      "visible_states": [
+        "list_failed",
+        "recent_empty"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -49.0
+      ],
+      "asset_by_state": {
+        "list_failed": "assets/icon_network.png",
+        "recent_empty": "assets/icon_history.png"
+      },
+      "tint": "#123A63",
+      "z": 7
+    },
+    {
+      "id": "EmptyOrFailureTitle",
+      "type": "text",
+      "rect_xywh": [
+        945,
+        637,
+        680,
+        48
+      ],
+      "visible_states": [
+        "list_failed",
+        "recent_empty"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -121.0
+      ],
+      "text_by_state": {
+        "list_failed": "服务器列表暂时无法加载",
+        "recent_empty": "还没有最近登录记录"
+      },
+      "font_size": 28,
+      "baseline_y": 674,
+      "text_center_x": 1285,
+      "z": 7
+    },
+    {
+      "id": "EmptyOrFailureHint",
+      "type": "text",
+      "rect_xywh": [
+        985,
+        686,
+        600,
+        40
+      ],
+      "visible_states": [
+        "list_failed",
+        "recent_empty"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -166.0
+      ],
+      "text_by_state": {
+        "list_failed": "请检查网络后重试",
+        "recent_empty": "去推荐列表，选择你的第一站。"
+      },
+      "font_size": 23,
+      "baseline_y": 714,
+      "text_center_x": 1285,
+      "z": 7
+    },
+    {
+      "id": "ListRetry",
+      "type": "button",
+      "rect_xywh": [
+        1135,
+        741,
+        300,
+        77
+      ],
+      "visible_states": [
+        "list_failed"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -239.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重新加载",
+      "font_size": 26,
+      "label_baseline": [
+        1287,
+        788
+      ],
+      "hit_rect": [
+        1129,
+        734,
+        312,
+        92
+      ],
+      "event": "ListRetryRequested",
+      "z": 8
+    },
+    {
+      "id": "GoRecommended",
+      "type": "button",
+      "rect_xywh": [
+        1135,
+        741,
+        300,
+        77
+      ],
+      "visible_states": [
+        "recent_empty"
+      ],
+      "unity_center_anchored_position": [
+        325.0,
+        -239.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "查看推荐",
+      "font_size": 26,
+      "label_baseline": [
+        1287,
+        788
+      ],
+      "hit_rect": [
+        1129,
+        734,
+        312,
+        92
+      ],
+      "event": "TabSelected",
+      "event_args": {
+        "tab": "recommended"
+      },
+      "z": 8
+    },
+    {
+      "id": "SelectedSummary",
+      "type": "text",
+      "rect_xywh": [
+        912,
+        825,
+        340,
+        40
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        122.0,
+        -305.0
+      ],
+      "baseline_y": 855,
+      "font_size": 22,
+      "font_weight": 700,
+      "binding": "selected_summary",
+      "z": 7
+    },
+    {
+      "id": "RoleHint",
+      "type": "text",
+      "rect_xywh": [
+        912,
+        867,
+        340,
+        38
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        122.0,
+        -346.0
+      ],
+      "baseline_y": 893,
+      "font_size": 18,
+      "binding": "selected_role_hint",
+      "z": 7
+    },
+    {
+      "id": "EnterServer",
+      "type": "button",
+      "rect_xywh": [
+        1238,
+        807,
+        402,
+        154
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        479.0,
+        -344.0
+      ],
+      "asset": "assets/btn_primary_normal.png",
+      "pressed_asset": "assets/btn_primary_pressed.png",
+      "disabled_asset": "assets/btn_primary_disabled.png",
+      "binding": "enter_button_label",
+      "hit_rect": [
+        1234,
+        821,
+        414,
+        116
+      ],
+      "event": "EnterServerRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "maintenance",
+        "not_open"
+      ],
+      "z": 8
+    },
+    {
+      "id": "EnterLabel",
+      "type": "text",
+      "rect_xywh": [
+        1338,
+        850,
+        264,
+        54
+      ],
+      "visible_states": [
+        "recommended",
+        "recent",
+        "all",
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        510.0,
+        -337.0
+      ],
+      "binding": "enter_button_label",
+      "font_size": 30,
+      "font_weight": 900,
+      "letter_spacing_px": 2,
+      "skew_x_degrees": -10,
+      "text_center_x": 1468,
+      "baseline_y": 895,
+      "color": "#FFFFFF",
+      "z": 9
+    },
+    {
+      "id": "AccountLabel",
+      "type": "text",
+      "rect_xywh": [
+        64,
+        953,
+        660,
+        47
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -566.0,
+        -436.5
+      ],
+      "binding": "account_display",
+      "font_size": 26,
+      "baseline_y": 991,
+      "color": "#FFFFFF",
+      "z": 3
+    },
+    {
+      "id": "GameCaption",
+      "type": "text",
+      "rect_xywh": [
+        64,
+        1003,
+        710,
+        36
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -541.0,
+        -481.0
+      ],
+      "text": "50 人同场 · 身份轮换 · 随机目标",
+      "font_size": 22,
+      "baseline_y": 1033,
+      "color": "#DFEBF7",
+      "z": 3
+    },
+    {
+      "id": "BrandTagline",
+      "type": "text",
+      "rect_xywh": [
+        1095,
+        1007,
+        480,
+        37
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        375.0,
+        -485.5
+      ],
+      "text": "每一次重置，都会有人记得。",
+      "font_size": 23,
+      "baseline_y": 1040,
+      "text_center_x": 1335,
+      "color": "#FFFFFF",
+      "z": 3
+    },
+    {
+      "id": "VersionLabel",
+      "type": "text",
+      "rect_xywh": [
+        1740,
+        1009,
+        120,
+        37
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        840.0,
+        -487.5
+      ],
+      "binding": "build_version",
+      "font_size": 20,
+      "baseline_y": 1039,
+      "text_right_x": 1854,
+      "color": "#DFEBF7",
+      "z": 3
+    },
+    {
+      "id": "ModalScrim",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/scrim_modal.png",
+      "blocks_all_background_input": true,
+      "close_on_outside_click": false,
+      "z": 50
+    },
+    {
+      "id": "ModalPanel",
+      "type": "image",
+      "rect_xywh": [
+        470,
+        224,
+        980,
+        632
+      ],
+      "visible_states": [
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "z": 51
+    },
+    {
+      "id": "ModalBadge",
+      "type": "image",
+      "rect_xywh": [
+        908,
+        291,
+        104,
+        104
+      ],
+      "visible_states": [
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        197.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "z": 52
+    },
+    {
+      "id": "ModalIcon",
+      "type": "image",
+      "rect_xywh": [
+        934,
+        317,
+        52,
+        52
+      ],
+      "visible_states": [
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        197.0
+      ],
+      "asset_by_state": {
+        "maintenance": "assets/icon_maintenance.png",
+        "not_open": "assets/icon_clock.png",
+        "queue": "assets/icon_queue.png",
+        "queue_cancel": "assets/icon_queue.png",
+        "connecting": "assets/icon_server.png",
+        "connect_failed": "assets/icon_network.png"
+      },
+      "z": 53
+    },
+    {
+      "id": "ModalTitle",
+      "type": "text",
+      "rect_xywh": [
+        565,
+        398,
+        790,
+        66
+      ],
+      "visible_states": [
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        109.0
+      ],
+      "font_size": 40,
+      "font_weight": 700,
+      "text_center_x": 960,
+      "baseline_y": 448,
+      "binding": "modal_title",
+      "z": 53
+    },
+    {
+      "id": "ModalBody",
+      "type": "dynamic_text_group",
+      "rect_xywh": [
+        590,
+        470,
+        740,
+        222
+      ],
+      "visible_states": [
+        "maintenance",
+        "queue",
+        "connecting",
+        "connect_failed",
+        "queue_cancel",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -41.0
+      ],
+      "binding": "modal_body_by_state",
+      "z": 53
+    },
+    {
+      "id": "ConnectionSpinner",
+      "type": "image",
+      "rect_xywh": [
+        927,
+        537,
+        66,
+        66
+      ],
+      "visible_states": [
+        "connecting"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -30.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1,
+      "z": 53
+    },
+    {
+      "id": "QueueCancel",
+      "type": "button",
+      "rect_xywh": [
+        798,
+        711,
+        324,
+        72
+      ],
+      "visible_states": [
+        "queue"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -207.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "取消排队",
+      "label_baseline": [
+        968,
+        758
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        790,
+        700,
+        340,
+        96
+      ],
+      "event": "QueueCancelRequested",
+      "z": 54
+    },
+    {
+      "id": "queue_cancel_left",
+      "type": "button",
+      "rect_xywh": [
+        608,
+        674,
+        324,
+        72
+      ],
+      "visible_states": [
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        -190.0,
+        -170.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "退出排队",
+      "label_baseline": [
+        778,
+        721
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        606,
+        662,
+        328,
+        100
+      ],
+      "event": "QueueCancelConfirmed",
+      "z": 54
+    },
+    {
+      "id": "queue_cancel_right",
+      "type": "button",
+      "rect_xywh": [
+        968,
+        668,
+        324,
+        83
+      ],
+      "visible_states": [
+        "queue_cancel"
+      ],
+      "unity_center_anchored_position": [
+        170.0,
+        -169.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "继续等待",
+      "label_baseline": [
+        1130,
+        720
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        966,
+        662,
+        328,
+        100
+      ],
+      "event": "QueueKeepWaiting",
+      "z": 54
+    },
+    {
+      "id": "connect_failed_left",
+      "type": "button",
+      "rect_xywh": [
+        608,
+        674,
+        324,
+        72
+      ],
+      "visible_states": [
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        -190.0,
+        -170.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "返回选服",
+      "label_baseline": [
+        778,
+        721
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        606,
+        662,
+        328,
+        100
+      ],
+      "event": "ReturnToSelection",
+      "z": 54
+    },
+    {
+      "id": "connect_failed_right",
+      "type": "button",
+      "rect_xywh": [
+        968,
+        668,
+        324,
+        83
+      ],
+      "visible_states": [
+        "connect_failed"
+      ],
+      "unity_center_anchored_position": [
+        170.0,
+        -169.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重新连接",
+      "label_baseline": [
+        1130,
+        720
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        966,
+        662,
+        328,
+        100
+      ],
+      "event": "ConnectRetryRequested",
+      "z": 54
+    },
+    {
+      "id": "UnavailableReturn",
+      "type": "button",
+      "rect_xywh": [
+        798,
+        694,
+        324,
+        83
+      ],
+      "visible_states": [
+        "maintenance",
+        "not_open"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -195.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "返回选服",
+      "label_baseline": [
+        960,
+        746
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        790,
+        686,
+        340,
+        96
+      ],
+      "event": "ReturnToSelection",
+      "z": 54
+    }
+  ],
+  "recycled_list": {
+    "viewport": [
+      898,
+      504,
+      746,
+      302
+    ],
+    "columns": 2,
+    "cell_size": [
+      364,
+      94
+    ],
+    "stride": [
+      382,
+      104
+    ],
+    "content_height": "max(0,ceil(count/2)*104-10)",
+    "scroll_direction": "vertical",
+    "draw_mask": "viewport plus 6 px marker overflow; touch constrained to viewport",
+    "fixture_visible_ids": {
+      "recommended": [
+        "s001",
+        "s002",
+        "s003",
+        "s007"
+      ],
+      "recent": [
+        "s002",
+        "s004"
+      ],
+      "all": [
+        "s001",
+        "s002",
+        "s003",
+        "s004",
+        "s005",
+        "s006"
+      ],
+      "maintenance": [
+        "s001",
+        "s002",
+        "s003",
+        "s004",
+        "s005",
+        "s006"
+      ],
+      "not_open": [
+        "s001",
+        "s002",
+        "s003",
+        "s004",
+        "s005",
+        "s006"
+      ],
+      "queue": [
+        "s001",
+        "s002",
+        "s003",
+        "s004",
+        "s005",
+        "s006"
+      ],
+      "queue_cancel": [
+        "s001",
+        "s002",
+        "s003",
+        "s004",
+        "s005",
+        "s006"
+      ],
+      "connecting": [
+        "s001",
+        "s002",
+        "s003",
+        "s007"
+      ],
+      "connect_failed": [
+        "s001",
+        "s002",
+        "s003",
+        "s007"
+      ]
+    },
+    "scrollbar": {
+      "track": [
+        1662,
+        511,
+        8,
+        282
+      ],
+      "thumb_min_height": 48,
+      "hide_if_content_fits": true
+    }
+  },
+  "modal_body_by_state": {
+    "queue": [
+      {
+        "text": "004服 · 未央长卷",
+        "center_x": 960,
+        "baseline_y": 494,
+        "font_size": 24
+      },
+      {
+        "text": "前方还有",
+        "x": 724,
+        "baseline_y": 583,
+        "font_size": 28
+      },
+      {
+        "binding": "queue_position",
+        "center_x": 965,
+        "baseline_y": 591,
+        "font_size": 76
+      },
+      {
+        "text": "人",
+        "x": 1050,
+        "baseline_y": 582,
+        "font_size": 28
+      },
+      {
+        "binding": "queue_estimate_hint",
+        "center_x": 960,
+        "baseline_y": 643,
+        "font_size": 24
+      }
+    ],
+    "queue_cancel": [
+      {
+        "text": "退出后，本次排队位置将不再保留。",
+        "center_x": 960,
+        "baseline_y": 517,
+        "font_size": 27
+      },
+      {
+        "text": "返回队列可以继续等待进入服务器。",
+        "center_x": 960,
+        "baseline_y": 568,
+        "font_size": 24
+      }
+    ],
+    "connecting": [
+      {
+        "binding": "selected_server_title",
+        "center_x": 960,
+        "baseline_y": 499,
+        "font_size": 25
+      },
+      {
+        "binding": "connection_phase_hint",
+        "center_x": 960,
+        "baseline_y": 653,
+        "font_size": 27
+      },
+      {
+        "text": "进入后即可创建或选择角色",
+        "center_x": 960,
+        "baseline_y": 704,
+        "font_size": 23
+      }
+    ],
+    "connect_failed": [
+      {
+        "binding": "error_message",
+        "center_x": 960,
+        "baseline_y": 519,
+        "font_size": 27
+      },
+      {
+        "text": "已保留你选择的服务器。",
+        "center_x": 960,
+        "baseline_y": 568,
+        "font_size": 24
+      }
+    ],
+    "maintenance": [
+      {
+        "binding": "selected_server_title",
+        "center_x": 960,
+        "baseline_y": 499,
+        "font_size": 25
+      },
+      {
+        "binding": "server_available_label",
+        "center_x": 960,
+        "baseline_y": 563,
+        "font_size": 32
+      },
+      {
+        "text": "你也可以先去其他服务器看看。",
+        "center_x": 960,
+        "baseline_y": 613,
+        "font_size": 24
+      }
+    ],
+    "not_open": [
+      {
+        "binding": "selected_server_title",
+        "center_x": 960,
+        "baseline_y": 499,
+        "font_size": 25
+      },
+      {
+        "binding": "server_available_label",
+        "center_x": 960,
+        "baseline_y": 563,
+        "font_size": 32
+      },
+      {
+        "text": "先选择其他已开放的服务器吧。",
+        "center_x": 960,
+        "baseline_y": 613,
+        "font_size": 24
+      }
+    ]
+  },
+  "responsive": {
+    "landscape_only": true,
+    "safe_area": "背景 cover；所有可交互节点限制在安全区内，右工具条随安全区右侧移动。",
+    "minimum_logical_touch_size": [
+      44,
+      44
+    ],
+    "minimum_logical_type_px": {
+      "title": 22,
+      "server_name": 16,
+      "status": 13,
+      "button": 18
+    },
+    "compact_rule": "若缩放后字体低于最小值，隐藏大Logo及左下宣传语，主体面板扩到安全区宽度；保留两列，显示行数从3降至2，改用滚动；标题/按钮不随背景缩小。",
+    "compact_reference": {
+      "safe_size": [
+        960,
+        540
+      ],
+      "panel": [
+        24,
+        8,
+        912,
+        524
+      ],
+      "title_baseline": [
+        480,
+        71
+      ],
+      "tabs_y": 88,
+      "list_viewport": [
+        100,
+        162,
+        760,
+        230
+      ],
+      "card_size": [
+        370,
+        100
+      ],
+      "card_stride": [
+        390,
+        110
+      ],
+      "selected_label_baseline": [
+        100,
+        434
+      ],
+      "role_hint_baseline": [
+        100,
+        465
+      ],
+      "entry_button": [
+        560,
+        394,
+        330,
+        127
+      ],
+      "note": "紧凑版为布局约束，未制作独立效果图、未执行真机验收；关闭装饰旁的非必要说明，将返回入口移入页头。"
+    },
+    "ultrawide": "安全区内最大1920参考宽，左右扩背景；禁止横向拉伸人物、Logo、星盘。"
+  }
+}

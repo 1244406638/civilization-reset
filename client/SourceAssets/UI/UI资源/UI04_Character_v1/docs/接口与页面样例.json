@@ -1,0 +1,120 @@
+{
+  "is_production_data": false,
+  "context_new": {
+    "context_version": "demo-context-1",
+    "server_now": "2026-09-21T09:00:00Z",
+    "lease": {
+      "session_handle": "DEMO_NOT_A_VALID_CHARACTER_SESSION",
+      "server_id": "s001",
+      "expires_at": "2026-09-21T10:00:00Z",
+      "refresh_after_ms": 30000
+    },
+    "role_capacity": 1,
+    "can_create": true,
+    "roles": [],
+    "allowed_appearances": [
+      "appearance_female_01",
+      "appearance_male_01"
+    ],
+    "defaults": {
+      "appearance_id": "appearance_female_01",
+      "min_name_length": 2,
+      "max_name_length": 12
+    }
+  },
+  "context_existing": {
+    "context_version": "demo-context-1",
+    "server_now": "2026-09-21T09:00:00Z",
+    "lease": {
+      "session_handle": "DEMO_NOT_A_VALID_CHARACTER_SESSION",
+      "server_id": "s001",
+      "expires_at": "2026-09-21T10:00:00Z",
+      "refresh_after_ms": 30000
+    },
+    "role_capacity": 1,
+    "can_create": false,
+    "roles": [
+      {
+        "role_id": "demo-role-qingchuan",
+        "server_id": "s001",
+        "display_name": "晴川",
+        "level": 8,
+        "appearance_id": "appearance_female_01",
+        "outfit_id": "outfit_initial_female_01",
+        "onboarding_state": "completed",
+        "onboarding_checkpoint": null,
+        "last_used_at": "2026-09-21T09:00:00Z"
+      }
+    ],
+    "allowed_appearances": [
+      "appearance_female_01",
+      "appearance_male_01"
+    ],
+    "defaults": {
+      "appearance_id": "appearance_female_01",
+      "min_name_length": 2,
+      "max_name_length": 12
+    }
+  },
+  "create_request": {
+    "account_scope": "demo-account",
+    "page_instance_id": "demo-ui04-1",
+    "request_id": "demo-request-1",
+    "mutation_id": "demo-create-1",
+    "session_handle": "DEMO_NOT_A_VALID_CHARACTER_SESSION",
+    "server_id": "s001",
+    "context_version": "demo-context-1",
+    "appearance_id": "appearance_female_01",
+    "normalized_name": "晴川"
+  },
+  "create_success": {
+    "kind": "created",
+    "role": {
+      "role_id": "demo-new-role",
+      "server_id": "s001",
+      "display_name": "晴川",
+      "level": 1,
+      "appearance_id": "appearance_female_01",
+      "outfit_id": "outfit_initial_female_01",
+      "onboarding_state": "not_started",
+      "onboarding_checkpoint": null,
+      "last_used_at": null
+    },
+    "context_version": "demo-context-2"
+  },
+  "enter_existing_success": {
+    "kind": "entered",
+    "entry": {
+      "entry_handle": "DEMO_NOT_A_VALID_GAME_ENTRY",
+      "server_id": "s001",
+      "role_id": "demo-role-qingchuan",
+      "destination": "lobby",
+      "checkpoint_id": null,
+      "navigation_id": "demo-navigation-1"
+    }
+  },
+  "enter_new_success": {
+    "kind": "entered",
+    "entry": {
+      "entry_handle": "DEMO_NOT_A_VALID_GAME_ENTRY",
+      "server_id": "s001",
+      "role_id": "demo-new-role",
+      "destination": "tutorial",
+      "checkpoint_id": "tutorial_intro",
+      "navigation_id": "demo-navigation-2"
+    }
+  },
+  "create_timeout_unknown": {
+    "code": "TIMEOUT",
+    "retryable": true,
+    "outcome_unknown": true
+  },
+  "random_name_candidates": [
+    "星禾",
+    "晴川",
+    "行舟",
+    "追光者",
+    "向阳",
+    "逐风"
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "engine_status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "UI04-T01",
+      "name": "新账号",
+      "setup": "roles为空",
+      "expected": "创建态，不把unknown当作0角色",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T02",
+      "name": "已有角色",
+      "setup": "角色资料完整",
+      "expected": "选择态按appearance展示，不由名字猜性别",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T03",
+      "name": "多角色",
+      "setup": "roles>1",
+      "expected": "滚动卡片并隐藏重复摘要，不改角色容量",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T04",
+      "name": "创建入口",
+      "setup": "can_create=false",
+      "expected": "隐藏新增入口；服务端仍校验容量",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T05",
+      "name": "切外观",
+      "setup": "女男快速反复切",
+      "expected": "最后选择生效，保留昵称，脚底锚点一致",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T06",
+      "name": "资源失败",
+      "setup": "当前立绘加载失败",
+      "expected": "明确失败，不展示另一性别；可重试",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T07",
+      "name": "昵称为空",
+      "setup": "点击创建",
+      "expected": "原位提示，无网络创建",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T08",
+      "name": "中文输入法",
+      "setup": "拼音组合未提交",
+      "expected": "不报错不截断；结束输入后校验",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T09",
+      "name": "键盘完成",
+      "setup": "点击系统完成",
+      "expected": "只收起键盘，不自动创建",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T10",
+      "name": "长度边界",
+      "setup": "1/2/12/13个码点",
+      "expected": "按规则拦截，不按字节或UTF16长度",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T11",
+      "name": "罕见汉字",
+      "setup": "含扩展区汉字",
+      "expected": "计数正确，字体可显示",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T12",
+      "name": "全角输入",
+      "setup": "ＡＢ１２",
+      "expected": "显示和提交一致为AB12",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T13",
+      "name": "非法字符",
+      "setup": "表情/标点/内部空格",
+      "expected": "原位提示，禁止提交",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T14",
+      "name": "名字冲突",
+      "setup": "同时申请同server同名",
+      "expected": "只有一个成功；失败者可改名",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T15",
+      "name": "格式不等于可用",
+      "setup": "本地格式正确",
+      "expected": "不提前承诺名字可用",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T16",
+      "name": "随机昵称",
+      "setup": "快速连续点击",
+      "expected": "只换候选，不保证唯一、不修改外观",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T17",
+      "name": "创建连点",
+      "setup": "连续点击主按钮",
+      "expected": "只一条mutation；表单锁定",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T18",
+      "name": "创建超时已成功",
+      "setup": "服务端commit客户端超时",
+      "expected": "查询原mutation并使用返回role，不再创建",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T19",
+      "name": "创建结果待定",
+      "setup": "pending超过30秒",
+      "expected": "明确待确认，不能继续编辑发新create",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T20",
+      "name": "创建成功进入失败",
+      "setup": "create已commit后enter失败",
+      "expected": "保留role，只重试enter",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T21",
+      "name": "应用重启恢复",
+      "setup": "存在未确认mutation日志",
+      "expected": "登录同账号后查结果，不盲目创建",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T22",
+      "name": "角色归属",
+      "setup": "篡改role_id/server_id",
+      "expected": "服务端拒绝，UI刷新，不越权进入",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T23",
+      "name": "引导路由",
+      "setup": "not_started/in_progress/completed",
+      "expected": "进入教程、续检查点或大厅由服务端决定",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T24",
+      "name": "回包乱序",
+      "setup": "旧账号或旧generation回包",
+      "expected": "丢弃，不覆盖选择/路由",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T25",
+      "name": "返回草稿",
+      "setup": "返回选服又进入相同server",
+      "expected": "当前应用会话内恢复外观和昵称",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T26",
+      "name": "换账号",
+      "setup": "另一账号登录",
+      "expected": "旧界面草稿不可见，mutation日志隔离",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T27",
+      "name": "租约过期",
+      "setup": "编辑超过租约时间",
+      "expected": "保留草稿，重新选服后恢复，不持有战局席位",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T28",
+      "name": "键盘遮挡",
+      "setup": "横屏手机键盘打开",
+      "expected": "输入与错误提示可见，关闭后布局还原",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T29",
+      "name": "小屏触控",
+      "setup": "实际安全区内",
+      "expected": "44逻辑像素触点，字体不低于规定",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T30",
+      "name": "骨骼边界",
+      "setup": "UI立绘与战斗模型切换",
+      "expected": "使用原统一动作/换装，不把立绘PNG当骨骼",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T31",
+      "name": "敏感昵称",
+      "setup": "服务端NAME_REJECTED",
+      "expected": "只给改名提示，不回显过滤名单",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI04-T32",
+      "name": "退出正在请求",
+      "setup": "系统返回或后台",
+      "expected": "客户端中止不等于服务端回滚，结果仍需恢复",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    }
+  ]
+}

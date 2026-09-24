@@ -1,0 +1,66 @@
+{
+  "scope": "pure_reference_functions_only",
+  "passed": 15,
+  "results": [
+    {
+      "name": "正常进度68%",
+      "status": "PASS"
+    },
+    {
+      "name": "目标为0不伪造百分比",
+      "status": "PASS"
+    },
+    {
+      "name": "超目标填充截到100%",
+      "status": "PASS"
+    },
+    {
+      "name": "达标筹备不显示已开放",
+      "status": "PASS"
+    },
+    {
+      "name": "服务已发布才显示开放",
+      "status": "PASS"
+    },
+    {
+      "name": "在线可匹配",
+      "status": "PASS"
+    },
+    {
+      "name": "离线关闭弹窗仍禁匹配",
+      "status": "PASS"
+    },
+    {
+      "name": "原对局有效不能新匹配",
+      "status": "PASS"
+    },
+    {
+      "name": "原队列有效不能新匹配",
+      "status": "PASS"
+    },
+    {
+      "name": "在途禁止重入",
+      "status": "PASS"
+    },
+    {
+      "name": "切角色丢弃旧回包",
+      "status": "PASS"
+    },
+    {
+      "name": "取消后旧请求丢弃",
+      "status": "PASS"
+    },
+    {
+      "name": "旧进度revision不回退",
+      "status": "PASS"
+    },
+    {
+      "name": "新campaign需显式切换不能混加",
+      "status": "PASS"
+    },
+    {
+      "name": "同导航只消费一次",
+      "status": "PASS"
+    }
+  ]
+}

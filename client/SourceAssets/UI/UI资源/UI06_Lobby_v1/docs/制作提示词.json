@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {
+      "key": "background",
+      "source": "source/raster/background_source.png",
+      "prompt": "Make one finished 16:9 landscape game-lobby BACKGROUND PLATE, no text, no UI, no characters or people. Match the attached approved anime-painted ivory/cobalt/gold fantasy terrace style. This is the lobby of a civilization museum above the clouds. Broad empty foreground sunlit ivory stone plaza, subtle gold compass floor inlay with a flat staging circle at x35% y80%, space for a standing character at x35% from y20% down to y80%. Left midground bright museum colonnade with subtle ancient Chinese roof eaves, bronze ceremonial vessels in architectural recesses, blue banners and flowering ivy. Right far distance a frozen pale-blue museum wing with crystal-touched rooftops. Golden armillary sphere and drifting white cloud water in the center distant sky. Chinese civilization motifs mixed with light fantasy museum architecture, no Western angel statue. Horizon at 38% screen height, gently receding ground, no dramatic tilt. Maintain clear uncluttered foreground, quiet silhouette space middle-left, right 40% will be covered by UI. Bright blue sky, warm sunlight, premium crisp painterly anime game environment, broad legible shapes, no photorealism, no pixel art. Wide full bleed."
+    }
+  ],
+  "reuse": "人物、Logo和按钮沿用UI04原PNG；场景缩略图由UI05背景等比裁切；精确中文与紧凑组件用原生SVG装配。"
+}

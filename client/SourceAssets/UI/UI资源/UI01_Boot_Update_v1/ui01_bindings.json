@@ -1,0 +1,88 @@
+{
+  "page_id": "CR_UI01_BOOT",
+  "states": {
+    "ready": {
+      "status_title": "资源准备就绪",
+      "primary_label": "点击进入",
+      "event": "EnterRequested",
+      "enter_enabled_when": "can_enter && !request_pending"
+    },
+    "checking": {
+      "status_title": "正在检查资源版本",
+      "progress_label": "—",
+      "download_detail": "正在连接更新服务",
+      "status_hint": "正在检查更新，请稍候。",
+      "progress_mode": "indeterminate"
+    },
+    "downloading": {
+      "status_title": "正在下载更新资源",
+      "progress_label": "floor(progress * 100) + %",
+      "download_detail": "format(downloaded_bytes) / format(total_bytes)",
+      "status_hint": "下载完成后将自动校验，请保持网络连接。",
+      "progress_mode": "determinate_when_total_known"
+    },
+    "verifying": {
+      "status_title": "正在校验资源",
+      "progress_label": "100%",
+      "download_detail": "下载已完成",
+      "status_hint": "正在检查资源完整性，请稍候。",
+      "percent_scope": "download"
+    },
+    "activating": {
+      "status_title": "正在准备游戏",
+      "progress_label": "100%",
+      "download_detail": "资源校验完成",
+      "status_hint": "完成后即可进入。",
+      "percent_scope": "download"
+    },
+    "offline": {
+      "error_title": "连接暂时中断",
+      "error_detail": "请检查网络连接后重试。",
+      "error_hint": "已下载的资源会为你保留。",
+      "error_primary_label": "重新连接",
+      "event": "RetryRequested"
+    },
+    "maintenance": {
+      "error_title": "服务器维护中",
+      "error_detail": "当前服务器正在维护，请稍后再来。",
+      "error_hint": "维护进展可在公告中查看。",
+      "error_primary_label": "查看公告",
+      "event": "AnnouncementsRequested"
+    },
+    "upgrade_required": {
+      "error_title": "发现必要更新",
+      "error_detail": "请更新小游戏后继续进入。",
+      "error_hint": "角色与已获得的物品会保留。",
+      "error_primary_label": "立即更新",
+      "event": "PlatformUpdateRequested"
+    }
+  },
+  "view_model": {
+    "stage": "enum",
+    "downloaded_bytes": "uint64",
+    "total_bytes": "uint64|null",
+    "can_enter": "bool",
+    "request_pending": "bool",
+    "client_version": "string",
+    "maintenance_message": "string|null",
+    "retry_after_ms": "uint32"
+  },
+  "progress_formula": "total_bytes > 0 ? clamp(downloaded_bytes / total_bytes, 0, 1) : null",
+  "svg_id_event_map": {
+    "action-enter": "EnterRequested",
+    "action-settings": "SettingsRequested",
+    "action-notice": "AnnouncementsRequested",
+    "action-help": "HelpRequested",
+    "action-error-help": "HelpRequested",
+    "action-agreement": "AgreementRequested",
+    "action-privacy": "PrivacyRequested",
+    "action-retry": "state-dependent primary event"
+  },
+  "demo_values": {
+    "downloaded_mb": 58.4,
+    "total_mb": 80,
+    "progress": 0.73,
+    "version": "1.0.0"
+  },
+  "production_network_connected": false
+}

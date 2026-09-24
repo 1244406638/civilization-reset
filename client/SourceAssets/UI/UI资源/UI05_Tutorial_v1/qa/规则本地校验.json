@@ -1,0 +1,67 @@
+{
+  "runtime": "Node.js",
+  "passed": 15,
+  "cases": [
+    {
+      "name": "Alive without task is not victory",
+      "status": "passed"
+    },
+    {
+      "name": "Task without survival is not victory",
+      "status": "passed"
+    },
+    {
+      "name": "59 seconds is not enough",
+      "status": "passed"
+    },
+    {
+      "name": "Both conditions plus sixty seconds qualify",
+      "status": "passed"
+    },
+    {
+      "name": "Boss bypasses all three health units",
+      "status": "passed"
+    },
+    {
+      "name": "Player hit costs one health and petrifies",
+      "status": "passed"
+    },
+    {
+      "name": "Last player health is eliminated",
+      "status": "passed"
+    },
+    {
+      "name": "Defender cannot attack",
+      "status": "passed"
+    },
+    {
+      "name": "Petrified attacker cannot attack",
+      "status": "passed"
+    },
+    {
+      "name": "Paused attacker cannot attack",
+      "status": "passed"
+    },
+    {
+      "name": "Valid attacker can request attack",
+      "status": "passed"
+    },
+    {
+      "name": "Identity cannot switch before 15 seconds",
+      "status": "passed"
+    },
+    {
+      "name": "Identity switches at the announced time",
+      "status": "passed"
+    },
+    {
+      "name": "Misconfigured short warning is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "Countdown never becomes negative",
+      "status": "passed"
+    }
+  ],
+  "engine_integration_tested": false
+}

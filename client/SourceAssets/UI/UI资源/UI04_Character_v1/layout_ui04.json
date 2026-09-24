@@ -1,0 +1,1950 @@
+{
+  "page_id": "CR_UI04_CHARACTER",
+  "revision": "1.0",
+  "design_resolution": [
+    1920,
+    1080
+  ],
+  "ui_sequence": 4,
+  "coordinates": "absolute_canvas_top_left_xywh",
+  "wildcard_visible_state": "*",
+  "canvas_reference_ppu": 100,
+  "default_component_sprite_ppu": 200,
+  "panel_border_lbrt": [
+    300,
+    240,
+    320,
+    220
+  ],
+  "nodes": [
+    {
+      "id": "Background",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/bg_character_terrace.png",
+      "fit": "cover",
+      "z": 0
+    },
+    {
+      "id": "FooterShade",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        862,
+        1920,
+        218
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -431.0
+      ],
+      "asset": "assets/scrim_footer.png",
+      "z": 1
+    },
+    {
+      "id": "BrandLogo",
+      "type": "image",
+      "rect_xywh": [
+        1070,
+        12,
+        506,
+        241
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        363.0,
+        407.5
+      ],
+      "asset": "assets/logo_game.png",
+      "fit": "contain",
+      "z": 2
+    },
+    {
+      "id": "BackToServers",
+      "type": "button",
+      "rect_xywh": [
+        56,
+        32,
+        84,
+        84
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -862.0,
+        466.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_back.png",
+      "icon_rect": [
+        78,
+        54,
+        40,
+        40
+      ],
+      "label": "返回选服",
+      "label_baseline": [
+        156,
+        86
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        48,
+        24,
+        240,
+        104
+      ],
+      "event": "BackToServersRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 3
+    },
+    {
+      "id": "ServerLabel",
+      "type": "text",
+      "rect_xywh": [
+        332,
+        48,
+        620,
+        50
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -318.0,
+        467.0
+      ],
+      "binding": "server_display",
+      "baseline_y": 85,
+      "font_size": 25,
+      "color": "#FFFFFF",
+      "z": 3
+    },
+    {
+      "id": "Settings",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        32,
+        96,
+        96
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        460.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_settings.png",
+      "icon_rect": [
+        1800,
+        58,
+        44,
+        44
+      ],
+      "label": "设置",
+      "label_baseline": [
+        1822,
+        150
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        1762,
+        28,
+        120,
+        128
+      ],
+      "event": "SettingsRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 3
+    },
+    {
+      "id": "Notice",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        160,
+        96,
+        96
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        332.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_notice.png",
+      "icon_rect": [
+        1800,
+        186,
+        44,
+        44
+      ],
+      "label": "公告",
+      "label_baseline": [
+        1822,
+        278
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        1762,
+        156,
+        120,
+        128
+      ],
+      "event": "NoticeRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 3
+    },
+    {
+      "id": "Help",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        288,
+        96,
+        96
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        204.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_help.png",
+      "icon_rect": [
+        1800,
+        314,
+        44,
+        44
+      ],
+      "label": "帮助",
+      "label_baseline": [
+        1822,
+        406
+      ],
+      "font_size": 25,
+      "hit_rect": [
+        1762,
+        284,
+        120,
+        128
+      ],
+      "event": "HelpRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 3
+    },
+    {
+      "id": "PortraitStage",
+      "type": "image",
+      "rect_xywh": [
+        384,
+        891,
+        484,
+        115
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        -408.5
+      ],
+      "asset": "assets/portrait_stage.png",
+      "z": 4
+    },
+    {
+      "id": "Portrait_female",
+      "type": "image",
+      "rect_xywh": [
+        334.203125,
+        138.85677083333326,
+        553.3333333333334,
+        830
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "select_role",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        -349.13020833333326,
+        -13.856770833333258
+      ],
+      "asset": "assets/portrait_female.png",
+      "visible_when": "appearance == female",
+      "foot_anchor_source": [
+        540,
+        1490
+      ],
+      "foot_anchor_canvas": [
+        626,
+        944
+      ],
+      "preserve_aspect": true,
+      "z": 5
+    },
+    {
+      "id": "Portrait_male",
+      "type": "image",
+      "rect_xywh": [
+        290.9739583333333,
+        134.53385416666663,
+        553.3333333333334,
+        830
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "select_role",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        -392.359375,
+        -9.533854166666629
+      ],
+      "asset": "assets/portrait_male.png",
+      "visible_when": "appearance == male",
+      "foot_anchor_source": [
+        620,
+        1498
+      ],
+      "foot_anchor_canvas": [
+        626,
+        944
+      ],
+      "preserve_aspect": true,
+      "z": 5
+    },
+    {
+      "id": "PortraitPlaceholder",
+      "type": "component",
+      "rect_xywh": [
+        555,
+        418,
+        142,
+        142
+      ],
+      "visible_states": [
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        51.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "icon": "assets/icon_account.png",
+      "icon_rect": [
+        592,
+        455,
+        68,
+        68
+      ],
+      "z": 5
+    },
+    {
+      "id": "PortraitLoadingSpinner",
+      "type": "image",
+      "rect_xywh": [
+        602,
+        592,
+        48,
+        48
+      ],
+      "visible_states": [
+        "preview_loading"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        -76.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1,
+      "z": 5
+    },
+    {
+      "id": "PortraitLoadingText",
+      "type": "text",
+      "rect_xywh": [
+        326,
+        650,
+        600,
+        60
+      ],
+      "visible_states": [
+        "preview_loading"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        -140.0
+      ],
+      "text": "正在加载角色形象…",
+      "text_center_x": 626,
+      "baseline_y": 693,
+      "font_size": 29,
+      "color": "#FFFFFF",
+      "outline_color": "#12355B",
+      "outline_width": 5,
+      "z": 5
+    },
+    {
+      "id": "PortraitFailedText",
+      "type": "text",
+      "rect_xywh": [
+        326,
+        602,
+        600,
+        60
+      ],
+      "visible_states": [
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        -92.0
+      ],
+      "text": "角色形象暂未加载",
+      "text_center_x": 626,
+      "baseline_y": 647,
+      "font_size": 31,
+      "color": "#FFFFFF",
+      "outline_color": "#12355B",
+      "outline_width": 5,
+      "z": 5
+    },
+    {
+      "id": "PortraitRetry",
+      "type": "button",
+      "rect_xywh": [
+        464,
+        691,
+        324,
+        83
+      ],
+      "visible_states": [
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        -192.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重新加载",
+      "label_baseline": [
+        626,
+        743
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        458,
+        682,
+        336,
+        100
+      ],
+      "event": "PortraitRetryRequested",
+      "z": 6
+    },
+    {
+      "id": "OutfitCaption",
+      "type": "text",
+      "rect_xywh": [
+        416,
+        982,
+        420,
+        53
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -334.0,
+        -468.5
+      ],
+      "binding": "outfit_display",
+      "text_center_x": 626,
+      "baseline_y": 1020,
+      "font_size": 29,
+      "color": "#FFFFFF",
+      "z": 5
+    },
+    {
+      "id": "CharacterPanel",
+      "type": "image",
+      "rect_xywh": [
+        990,
+        246,
+        760,
+        752
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        410.0,
+        -82.0
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "border_lbrt": [
+        300,
+        240,
+        320,
+        220
+      ],
+      "z": 6
+    },
+    {
+      "id": "Title",
+      "type": "text",
+      "rect_xywh": [
+        1090,
+        306,
+        560,
+        60
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        410.0,
+        204.0
+      ],
+      "binding": "page_title",
+      "text_center_x": 1370,
+      "baseline_y": 353,
+      "font_size": 40,
+      "font_weight": 700,
+      "z": 7
+    },
+    {
+      "id": "Subtitle",
+      "type": "text",
+      "rect_xywh": [
+        1080,
+        368,
+        580,
+        45
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        410.0,
+        149.5
+      ],
+      "binding": "page_subtitle",
+      "text_center_x": 1370,
+      "baseline_y": 397,
+      "font_size": 23,
+      "z": 7
+    },
+    {
+      "id": "AppearanceHeading",
+      "type": "text",
+      "rect_xywh": [
+        1070,
+        419,
+        400,
+        43
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        310.0,
+        99.5
+      ],
+      "text": "选择初始外观",
+      "baseline_y": 451,
+      "font_size": 24,
+      "font_weight": 700,
+      "z": 7
+    },
+    {
+      "id": "Appearance_male",
+      "type": "tab",
+      "rect_xywh": [
+        1056,
+        471,
+        284,
+        73
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        238.0,
+        32.5
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "selected_asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "selected_pressed_asset": "assets/btn_compact_pressed.png",
+      "image_height_by_selection": {
+        "normal": 63,
+        "selected": 73
+      },
+      "label": "男角色",
+      "label_center_x": 1204,
+      "label_baseline_by_selection": {
+        "normal": 511,
+        "selected": 517
+      },
+      "font_size": 27,
+      "font_weight": 700,
+      "hit_rect": [
+        1052,
+        459,
+        292,
+        100
+      ],
+      "event": "AppearanceSelected",
+      "event_args": {
+        "appearance_id": "appearance_male_01"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 8
+    },
+    {
+      "id": "Appearance_female",
+      "type": "tab",
+      "rect_xywh": [
+        1360,
+        471,
+        284,
+        73
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        542.0,
+        32.5
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "selected_asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "selected_pressed_asset": "assets/btn_compact_pressed.png",
+      "image_height_by_selection": {
+        "normal": 63,
+        "selected": 73
+      },
+      "label": "女角色",
+      "label_center_x": 1508,
+      "label_baseline_by_selection": {
+        "normal": 511,
+        "selected": 517
+      },
+      "font_size": 27,
+      "font_weight": 700,
+      "hit_rect": [
+        1356,
+        459,
+        292,
+        100
+      ],
+      "event": "AppearanceSelected",
+      "event_args": {
+        "appearance_id": "appearance_female_01"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 8
+    },
+    {
+      "id": "AppearanceHint",
+      "type": "text",
+      "rect_xywh": [
+        1070,
+        553,
+        600,
+        43
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        410.0,
+        -34.5
+      ],
+      "text": "外观不影响对局能力",
+      "text_center_x": 1370,
+      "baseline_y": 583,
+      "font_size": 21,
+      "z": 7
+    },
+    {
+      "id": "NameHeading",
+      "type": "text",
+      "rect_xywh": [
+        1070,
+        578,
+        440,
+        45
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        330.0,
+        -60.5
+      ],
+      "text": "角色昵称",
+      "baseline_y": 615,
+      "font_size": 26,
+      "font_weight": 700,
+      "z": 7
+    },
+    {
+      "id": "NameInput",
+      "type": "input",
+      "rect_xywh": [
+        1056,
+        629,
+        506,
+        131
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        349.0,
+        -154.5
+      ],
+      "asset": "assets/plaque_normal.png",
+      "focus_asset": "assets/plaque_focus.png",
+      "error_asset": "assets/plaque_error.png",
+      "hit_rect": [
+        1054,
+        632,
+        512,
+        132
+      ],
+      "binding": "nickname_draft",
+      "event": "NicknameEdited",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 8
+    },
+    {
+      "id": "NameText",
+      "type": "text",
+      "rect_xywh": [
+        1107,
+        659,
+        397,
+        68
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        345.5,
+        -153.0
+      ],
+      "binding": "nickname_draft_or_placeholder",
+      "baseline_y": 707,
+      "font_size": 32,
+      "placeholder_size": 28,
+      "font_weight": 700,
+      "clip_rect": [
+        1107,
+        651,
+        397,
+        85
+      ],
+      "max_reference_codepoints": 12,
+      "z": 9
+    },
+    {
+      "id": "RandomName",
+      "type": "button",
+      "rect_xywh": [
+        1578,
+        658,
+        72,
+        72
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        654.0,
+        -154.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_dice.png",
+      "icon_rect": [
+        1597,
+        677,
+        34,
+        34
+      ],
+      "label": "随机",
+      "label_baseline": [
+        1614,
+        760
+      ],
+      "font_size": 20,
+      "hit_rect": [
+        1570,
+        642,
+        88,
+        124
+      ],
+      "event": "RandomNameRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating"
+      ],
+      "z": 9
+    },
+    {
+      "id": "NameHint",
+      "type": "text",
+      "rect_xywh": [
+        1070,
+        756,
+        510,
+        43
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        365.0,
+        -237.5
+      ],
+      "binding": "name_hint",
+      "baseline_y": 787,
+      "font_size": 21,
+      "color": "#58758F",
+      "error_color": "#A6442D",
+      "z": 9
+    },
+    {
+      "id": "NameCount",
+      "type": "text",
+      "rect_xywh": [
+        1574,
+        756,
+        68,
+        43
+      ],
+      "visible_states": [
+        "create_female",
+        "create_male",
+        "name_empty",
+        "name_invalid",
+        "name_taken",
+        "creating",
+        "create_failed",
+        "leave_confirm",
+        "session_expired",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "unity_center_anchored_position": [
+        648.0,
+        -237.5
+      ],
+      "binding": "nickname_count",
+      "baseline_y": 787,
+      "text_right_x": 1642,
+      "font_size": 21,
+      "z": 9
+    },
+    {
+      "id": "RoleCard",
+      "type": "recycled_button",
+      "rect_xywh": [
+        1056,
+        448,
+        588,
+        152
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        390.0,
+        16.0
+      ],
+      "asset": "assets/plaque_selected.png",
+      "normal_asset": "assets/plaque_normal.png",
+      "pressed_asset": "assets/plaque_pressed.png",
+      "binding": "roles[index]",
+      "hit_rect": [
+        1054,
+        446,
+        592,
+        156
+      ],
+      "event": "RoleSelected",
+      "blocked_by_modal": true,
+      "z": 8
+    },
+    {
+      "id": "RoleThumb",
+      "type": "image",
+      "rect_xywh": [
+        1100,
+        470,
+        95,
+        95
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        187.5,
+        22.5
+      ],
+      "asset": "assets/portrait_thumb_female.png",
+      "binding": "selected_role.appearance_id -> portrait_thumb",
+      "z": 9
+    },
+    {
+      "id": "RoleName",
+      "type": "text",
+      "rect_xywh": [
+        1222,
+        465,
+        250,
+        55
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        387.0,
+        47.5
+      ],
+      "binding": "selected_role.display_name",
+      "baseline_y": 509,
+      "font_size": 34,
+      "font_weight": 700,
+      "overflow": "ellipsis",
+      "z": 9
+    },
+    {
+      "id": "RoleLevel",
+      "type": "text",
+      "rect_xywh": [
+        1490,
+        470,
+        87,
+        50
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        573.5,
+        45.0
+      ],
+      "binding": "selected_role.level_label",
+      "baseline_y": 509,
+      "text_right_x": 1577,
+      "font_size": 26,
+      "z": 9
+    },
+    {
+      "id": "RoleOutfit",
+      "type": "text",
+      "rect_xywh": [
+        1222,
+        526,
+        320,
+        44
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        422.0,
+        -8.0
+      ],
+      "binding": "selected_role.outfit_name",
+      "baseline_y": 560,
+      "font_size": 23,
+      "z": 9
+    },
+    {
+      "id": "RoleSelectedMarker",
+      "type": "image",
+      "rect_xywh": [
+        1614,
+        452,
+        38,
+        38
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        673.0,
+        69.0
+      ],
+      "asset": "assets/marker_selected.png",
+      "z": 10
+    },
+    {
+      "id": "OutfitRow",
+      "type": "component",
+      "rect_xywh": [
+        1078,
+        630,
+        560,
+        43
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        398.0,
+        -111.5
+      ],
+      "icon": "assets/icon_hanger.png",
+      "icon_rect": [
+        1078,
+        630,
+        32,
+        32
+      ],
+      "label": "当前装扮",
+      "label_baseline": [
+        1130,
+        657
+      ],
+      "value_baseline": [
+        1638,
+        657
+      ],
+      "value_binding": "selected_role.outfit_name",
+      "font_size": 23,
+      "value_font_size": 25,
+      "visible_when": "roles.length <= 1",
+      "z": 9
+    },
+    {
+      "id": "OnboardingRow",
+      "type": "component",
+      "rect_xywh": [
+        1078,
+        690,
+        560,
+        43
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        398.0,
+        -171.5
+      ],
+      "icon": "assets/icon_book.png",
+      "icon_rect": [
+        1078,
+        690,
+        32,
+        32
+      ],
+      "label": "新手引导",
+      "label_baseline": [
+        1130,
+        717
+      ],
+      "value_baseline": [
+        1638,
+        717
+      ],
+      "value_binding": "selected_role.onboarding_state",
+      "font_size": 23,
+      "value_font_size": 25,
+      "visible_when": "roles.length <= 1",
+      "z": 9
+    },
+    {
+      "id": "SelectHint",
+      "type": "text",
+      "rect_xywh": [
+        1060,
+        745,
+        620,
+        46
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        410.0,
+        -228.0
+      ],
+      "text": "选择角色，进入属于你的世界。",
+      "text_center_x": 1370,
+      "baseline_y": 778,
+      "font_size": 23,
+      "z": 9
+    },
+    {
+      "id": "CreateAnother",
+      "type": "button",
+      "rect_xywh": [
+        1610,
+        316,
+        64,
+        64
+      ],
+      "visible_states": [
+        "select_role",
+        "entering",
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        682.0,
+        192.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_user_add.png",
+      "icon_rect": [
+        1627,
+        333,
+        30,
+        30
+      ],
+      "hit_rect": [
+        1598,
+        304,
+        88,
+        88
+      ],
+      "event": "CreateAnotherRequested",
+      "visible_when": "context.can_create && roles.length > 0",
+      "fixture_visible": false,
+      "blocked_by_modal": true,
+      "z": 10
+    },
+    {
+      "id": "PrimaryAction",
+      "type": "button",
+      "rect_xywh": [
+        1136,
+        795,
+        466,
+        179
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        409.0,
+        -344.5
+      ],
+      "asset": "assets/btn_primary_normal.png",
+      "pressed_asset": "assets/btn_primary_pressed.png",
+      "disabled_asset": "assets/btn_primary_disabled.png",
+      "hit_rect": [
+        1130,
+        834,
+        482,
+        116
+      ],
+      "binding": "primary_label",
+      "event": "PrimaryRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "creating",
+        "preview_loading",
+        "preview_failed"
+      ],
+      "z": 10
+    },
+    {
+      "id": "PrimaryLabel",
+      "type": "text",
+      "rect_xywh": [
+        1242,
+        850,
+        322,
+        59
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        443.0,
+        -339.5
+      ],
+      "binding": "primary_label",
+      "text_center_x": 1403,
+      "baseline_y": 898,
+      "font_size": 35,
+      "font_weight": 900,
+      "letter_spacing_px": 3,
+      "skew_x_degrees": -10,
+      "color": "#FFFFFF",
+      "z": 11
+    },
+    {
+      "id": "CreatingSpinner",
+      "type": "image",
+      "rect_xywh": [
+        1080,
+        836,
+        34,
+        34
+      ],
+      "visible_states": [
+        "creating"
+      ],
+      "unity_center_anchored_position": [
+        137.0,
+        -313.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1,
+      "z": 11
+    },
+    {
+      "id": "GameCaption",
+      "type": "text",
+      "rect_xywh": [
+        64,
+        1005,
+        620,
+        43
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        -586.0,
+        -486.5
+      ],
+      "text": "2D 多人联机生存游戏",
+      "baseline_y": 1038,
+      "font_size": 24,
+      "color": "#FFFFFF",
+      "z": 3
+    },
+    {
+      "id": "BrandTagline",
+      "type": "text",
+      "rect_xywh": [
+        1105,
+        1007,
+        520,
+        40
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        405.0,
+        -487.0
+      ],
+      "text": "每一次重置，都会有人记得。",
+      "text_center_x": 1365,
+      "baseline_y": 1040,
+      "font_size": 23,
+      "color": "#FFFFFF",
+      "z": 3
+    },
+    {
+      "id": "Version",
+      "type": "text",
+      "rect_xywh": [
+        1740,
+        1008,
+        120,
+        40
+      ],
+      "visible_states": [
+        "*"
+      ],
+      "unity_center_anchored_position": [
+        840.0,
+        -488.0
+      ],
+      "binding": "build_version",
+      "text_right_x": 1854,
+      "baseline_y": 1039,
+      "font_size": 20,
+      "color": "#DFEBF7",
+      "z": 3
+    },
+    {
+      "id": "ModalScrim",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/scrim_modal.png",
+      "blocks_all_background_input": true,
+      "close_on_outside_click": false,
+      "z": 50
+    },
+    {
+      "id": "ModalPanel",
+      "type": "image",
+      "rect_xywh": [
+        470,
+        224,
+        980,
+        632
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "z": 51
+    },
+    {
+      "id": "ModalBadge",
+      "type": "image",
+      "rect_xywh": [
+        908,
+        291,
+        104,
+        104
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        197.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "z": 52
+    },
+    {
+      "id": "ModalIcon",
+      "type": "image",
+      "rect_xywh": [
+        934,
+        317,
+        52,
+        52
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        197.0
+      ],
+      "asset_by_state": {
+        "create_failed": "assets/icon_user_add.png",
+        "entering": "assets/icon_account.png",
+        "enter_failed": "assets/icon_network.png",
+        "leave_confirm": "assets/icon_back.png",
+        "session_expired": "assets/icon_warning.png"
+      },
+      "z": 53
+    },
+    {
+      "id": "ModalTitle",
+      "type": "text",
+      "rect_xywh": [
+        565,
+        398,
+        790,
+        66
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        109.0
+      ],
+      "binding": "modal_title",
+      "text_center_x": 960,
+      "baseline_y": 448,
+      "font_size": 40,
+      "font_weight": 700,
+      "z": 53
+    },
+    {
+      "id": "ModalBody1",
+      "type": "text",
+      "rect_xywh": [
+        565,
+        483,
+        790,
+        54
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        30.0
+      ],
+      "binding": "modal_body1",
+      "text_center_x": 960,
+      "baseline_y": 519,
+      "font_size": 27,
+      "z": 53
+    },
+    {
+      "id": "ModalBody2",
+      "type": "text",
+      "rect_xywh": [
+        565,
+        533,
+        790,
+        53
+      ],
+      "visible_states": [
+        "create_failed",
+        "entering",
+        "enter_failed",
+        "leave_confirm",
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -19.5
+      ],
+      "binding": "modal_body2",
+      "text_center_x": 960,
+      "baseline_y": 569,
+      "font_size": 24,
+      "z": 53
+    },
+    {
+      "id": "EnteringSpinner",
+      "type": "image",
+      "rect_xywh": [
+        923,
+        643,
+        74,
+        74
+      ],
+      "visible_states": [
+        "entering"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -140.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1,
+      "z": 53
+    },
+    {
+      "id": "SessionReturn",
+      "type": "button",
+      "rect_xywh": [
+        798,
+        688,
+        324,
+        83
+      ],
+      "visible_states": [
+        "session_expired"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -189.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重新选服",
+      "label_baseline": [
+        960,
+        740
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        790,
+        680,
+        340,
+        100
+      ],
+      "event": "ReacquireAdmissionRequested",
+      "z": 54
+    },
+    {
+      "id": "create_failed_left",
+      "type": "button",
+      "rect_xywh": [
+        608,
+        674,
+        324,
+        72
+      ],
+      "visible_states": [
+        "create_failed"
+      ],
+      "unity_center_anchored_position": [
+        -190.0,
+        -170.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "继续编辑",
+      "label_baseline": [
+        778,
+        721
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        606,
+        662,
+        328,
+        100
+      ],
+      "event": "ReturnToEditor",
+      "z": 54
+    },
+    {
+      "id": "create_failed_right",
+      "type": "button",
+      "rect_xywh": [
+        968,
+        668,
+        324,
+        83
+      ],
+      "visible_states": [
+        "create_failed"
+      ],
+      "unity_center_anchored_position": [
+        170.0,
+        -169.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重试创建",
+      "label_baseline": [
+        1130,
+        720
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        966,
+        662,
+        328,
+        100
+      ],
+      "event": "CreateRetryRequested",
+      "z": 54
+    },
+    {
+      "id": "enter_failed_left",
+      "type": "button",
+      "rect_xywh": [
+        608,
+        674,
+        324,
+        72
+      ],
+      "visible_states": [
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        -190.0,
+        -170.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "返回角色页",
+      "label_baseline": [
+        778,
+        721
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        606,
+        662,
+        328,
+        100
+      ],
+      "event": "ReturnToRoleSelection",
+      "z": 54
+    },
+    {
+      "id": "enter_failed_right",
+      "type": "button",
+      "rect_xywh": [
+        968,
+        668,
+        324,
+        83
+      ],
+      "visible_states": [
+        "enter_failed"
+      ],
+      "unity_center_anchored_position": [
+        170.0,
+        -169.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重新进入",
+      "label_baseline": [
+        1130,
+        720
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        966,
+        662,
+        328,
+        100
+      ],
+      "event": "EnterRetryRequested",
+      "z": 54
+    },
+    {
+      "id": "leave_confirm_left",
+      "type": "button",
+      "rect_xywh": [
+        608,
+        674,
+        324,
+        72
+      ],
+      "visible_states": [
+        "leave_confirm"
+      ],
+      "unity_center_anchored_position": [
+        -190.0,
+        -170.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "返回选服",
+      "label_baseline": [
+        778,
+        721
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        606,
+        662,
+        328,
+        100
+      ],
+      "event": "LeaveConfirmed",
+      "z": 54
+    },
+    {
+      "id": "leave_confirm_right",
+      "type": "button",
+      "rect_xywh": [
+        968,
+        668,
+        324,
+        83
+      ],
+      "visible_states": [
+        "leave_confirm"
+      ],
+      "unity_center_anchored_position": [
+        170.0,
+        -169.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "继续创建",
+      "label_baseline": [
+        1130,
+        720
+      ],
+      "font_size": 27,
+      "hit_rect": [
+        966,
+        662,
+        328,
+        100
+      ],
+      "event": "LeaveCancelled",
+      "z": 54
+    }
+  ],
+  "portrait_alignment": {
+    "common_foot_canvas": [
+      626,
+      944
+    ],
+    "source_size": [
+      1024,
+      1536
+    ],
+    "display_height": 830,
+    "scale": 0.5403645833333334,
+    "formula": "left=626-foot_source_x*scale; top=944-foot_source_y*scale",
+    "foot_source": {
+      "female": [
+        540,
+        1490
+      ],
+      "male": [
+        620,
+        1498
+      ]
+    },
+    "reuse_game_skeleton": false,
+    "note": "立绘只用于UI；局内继承原动作规范，不能将这张PNG当作骨骼。"
+  },
+  "multi_role_layout": {
+    "fixture": "单角色；容量来自服务端，不在UI写死。",
+    "viewport_single": [
+      1056,
+      448,
+      588,
+      152
+    ],
+    "viewport_multiple": [
+      1056,
+      448,
+      588,
+      316
+    ],
+    "cell_size": [
+      588,
+      152
+    ],
+    "stride_y": 164,
+    "on_multiple": "隐藏OutfitRow/OnboardingRow；角色列表可纵向滚动；卡片标记及大立绘跟随被选角色。",
+    "create_entry": "CreateAnother仅当can_create=true出现；点击后进入本页创建态。"
+  },
+  "responsive": {
+    "orientation": "landscape",
+    "min_logical_touch": [
+      44,
+      44
+    ],
+    "min_logical_type": {
+      "title": 22,
+      "field": 18,
+      "button": 18,
+      "hint": 13
+    },
+    "compact": "缩放后字号不足时，隐藏大Logo与底部宣传语，面板占安全区主宽；立绘缩成左侧较小展示或折叠；控制项使用固定最小字号，不随背景等比缩小。",
+    "keyboard": "读取键盘实际遮挡区域；将输入框、错误提示与完成输入动作滚动至可见区；不把整页抬出安全区；键盘收起还原滚动。无法取得键盘高度的平台使用SDK编辑浮层。",
+    "keyboard_done": "只提交输入与收起键盘，不能直接创建角色。",
+    "ime": "组合输入期间不规范化、不截断、不报错；compositionend后统一处理。",
+    "compact_visual_test": "未制作独立紧凑/系统键盘效果图，需平台真机验收。"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "is_production_data": false,
+  "notice": "仅供界面预览；服务器名、延迟、角色、开服时间、队列均为示例，不是在线服务数据。",
+  "region_id": "region_demo",
+  "world_progress_scope": "global",
+  "servers": [
+    {
+      "server_id": "s001",
+      "number": "001",
+      "name": "初始之光",
+      "status": "open",
+      "status_label": "流畅",
+      "latency_ms": 32,
+      "recommend_rank": 1,
+      "role_count": 0,
+      "recent_rank": null
+    },
+    {
+      "server_id": "s002",
+      "number": "002",
+      "name": "破晓回廊",
+      "status": "busy",
+      "status_label": "繁忙",
+      "latency_ms": 46,
+      "recommend_rank": 2,
+      "role_count": 1,
+      "recent_rank": 1,
+      "role_preview": {
+        "display_name": "星野",
+        "level": 12
+      }
+    },
+    {
+      "server_id": "s003",
+      "number": "003",
+      "name": "星海回声",
+      "status": "open",
+      "status_label": "流畅",
+      "latency_ms": 39,
+      "recommend_rank": 3,
+      "role_count": 0,
+      "recent_rank": null
+    },
+    {
+      "server_id": "s004",
+      "number": "004",
+      "name": "未央长卷",
+      "status": "queue",
+      "status_label": "排队",
+      "latency_ms": 51,
+      "recommend_rank": null,
+      "role_count": 1,
+      "recent_rank": 2,
+      "role_preview": {
+        "display_name": "晴川",
+        "level": 8
+      }
+    },
+    {
+      "server_id": "s005",
+      "number": "005",
+      "name": "天穹之门",
+      "status": "maintenance",
+      "status_label": "维护中",
+      "latency_ms": null,
+      "recommend_rank": null,
+      "role_count": 0,
+      "recent_rank": null,
+      "maintenance_message": "服务器正在维护，请稍后再来。",
+      "available_at_label": "预计今日 18:00 开放"
+    },
+    {
+      "server_id": "s006",
+      "number": "006",
+      "name": "神话序章",
+      "status": "not_open",
+      "status_label": "待开放",
+      "latency_ms": null,
+      "recommend_rank": null,
+      "role_count": 0,
+      "recent_rank": null,
+      "available_at_label": "预计明日 10:00 开服"
+    },
+    {
+      "server_id": "s007",
+      "number": "007",
+      "name": "万象新生",
+      "status": "open",
+      "status_label": "流畅",
+      "latency_ms": 42,
+      "recommend_rank": 4,
+      "role_count": 0,
+      "recent_rank": null
+    },
+    {
+      "server_id": "s008",
+      "number": "008",
+      "name": "逆光之城",
+      "status": "offline",
+      "status_label": "暂不可用",
+      "latency_ms": null,
+      "recommend_rank": null,
+      "role_count": 0,
+      "recent_rank": null
+    }
+  ],
+  "queue": {
+    "position": 28,
+    "eta_seconds": 45,
+    "display_label": "预计约 45 秒"
+  },
+  "account_display": "逆转玩家·0237"
+}

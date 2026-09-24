@@ -1,0 +1,24 @@
+{
+  "mode": "built_in_image_gen",
+  "page": "CR_UI04_CHARACTER",
+  "source_references": [
+    "用户上传：角色设定-男.png",
+    "用户上传：角色设定-女.png",
+    "UI03/assets/bg_key_visual.png"
+  ],
+  "prompts": [
+    {
+      "asset": "bg_character_terrace",
+      "prompt": "Use case: precise-object-edit.\nAsset type: 16:9 clean background plate for UI04 character creation in the same Chinese 2D anime game.\nInput image: the approved game key visual, EDIT TARGET.\nChange only: remove BOTH foreground human characters completely, including all their bags, clothes, hats, shoes, legs, shadows. Reconstruct the scenery behind them. The left foreground becomes a clean open ivory-stone terrace with a little ivy at its outer lower edge, enough room for a separately composited standing full-body character. Keep no humans anywhere in the new image.\nMust preserve: the same camera, vivid blue sky, white clouds, ivory floating civilization towers, gold celestial rings, pale statue high on right, cobalt banners with gold details, distant waterfall ruins, original rich 2D anime illustration quality and white/blue/gold lighting. It is the same place as the reference, not a different world. Reduce tiny contrast on the open left terrace so the character silhouette will be readable.\nNo UI, no lettering, no title, no buttons, no interface outlines, no additional creatures or vehicles. Do not add a huge central portal or redesign the setting. Full-bleed landscape 1920x1080 composition."
+    },
+    {
+      "asset": "portrait_female",
+      "prompt": "Use case: background-extraction / identity-preserve.\nAsset type: ONE full-body female character transparent PNG for UI04 character selection.\nInput image: the approved FEMALE CHARACTER DESIGN SHEET, exact identity/outfit reference and extraction target.\nExtract/reconstruct ONLY the large full-body STANDING female in column 01 (around the left-center of the sheet), NOT the seated girl at far left, NOT the tiny chibi game sprites.\nPreserve exactly: dark brown ponytail, white baseball cap with small gold triangle emblem and dark brim, warm brown eyes, soft anime face; golden yellow sporty jacket over white/gray hood, short black pleated skirt, black backpack with gold straps, white/gold compass hanging at the backpack side, short white socks and white/black/yellow chunky sneakers. Keep her original near-side/three-quarter standing pose facing RIGHT, one hand holding a backpack strap, calm friendly expression, same body proportions as that standing source illustration.\nRender as a refined clean 2D anime interface illustration, not 3D and not realistic photo. Whole character from cap to complete soles, no cropping, no chibi proportion change, no new accessories, no weapons.\nTrue transparent alpha background. No floor, no cast ground shadow, no oval, no UI, no headings, no labels, no duplicate figure, no white rectangular backdrop, no checkerboard. Center the full figure with a small transparent margin. Keep all clothing details and original silhouette recognizable."
+    },
+    {
+      "asset": "portrait_male",
+      "prompt": "Use case: background-extraction / identity-preserve.\nAsset type: ONE full-body male character transparent PNG for UI04 character selection.\nInput image 1: the approved MALE CHARACTER DESIGN SHEET, exact identity/outfit reference and extraction target.\nInput image 2: the female full-body UI portrait, match only her 2D linework resolution and rendering density so both belong to the same interface; do not copy her pose/outfit.\nExtract/reconstruct ONLY the full-body STANDING male in column 01, the gray-jacket young adventurer with his hands relaxed at his pockets, near-side/three-quarter standing facing RIGHT. Do not use the far-left half-body art or small chibi sprites.\nPreserve exactly: tousled dark brown hair, warm brown eyes, original youthful anime face, white/gray hooded top, dark slate gray outer jacket with gold technical markings and sleeve compass patch, black/dark gray cargo pants with gold trims, white/black sneakers, black backpack with gold buckles and dangling gold/white compass at his side. Same natural proportions as the source standing portrait, calm friendly expression, complete shoes.\nMust match the approved identity, not a new hero or armor design. Polished clean 2D anime illustration, not 3D or photograph; same body scale and visual weight as the female portrait. Whole full-body character centered with small outer padding.\nGenuinely transparent alpha all around, clean tight cutout with no aura, NO colored halo or gradient haze, no floor or shadow, no oval platform, no solid background, no checkerboard. No text, no labels, no UI, no multiple poses."
+    }
+  ],
+  "production_notes": "立绘为依据已批准设定制作的UI展示图；不是骨骼/动画资产。按钮与面板复用定稿，文字与状态在原生SVG中装配。"
+}

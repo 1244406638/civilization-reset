@@ -1,0 +1,229 @@
+{
+  "engine_status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "UI05-T01",
+      "name": "UI04入口",
+      "setup": "entry目标tutorial",
+      "expected": "读取本人角色进度，不再创建角色",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T02",
+      "name": "首次训练",
+      "setup": "tutorial_intro",
+      "expected": "欢迎页后开始TU01",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T03",
+      "name": "中断恢复",
+      "setup": "TU04检查点",
+      "expected": "从该步边界恢复，不回新建角色",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T04",
+      "name": "移动完成",
+      "setup": "实际进入目标触发区",
+      "expected": "触发后推进，点提示卡不推进",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T05",
+      "name": "摇杆取消",
+      "setup": "pointercancel/失焦",
+      "expected": "移动向量立即归零",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T06",
+      "name": "交互距离",
+      "setup": "离物品太远",
+      "expected": "禁用或明确靠近提示，不远程拾取",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T07",
+      "name": "重复拾取",
+      "setup": "连点同一实例",
+      "expected": "只增加1次计数",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T08",
+      "name": "初次身份预警",
+      "setup": "15秒尚未结束",
+      "expected": "仍是原身份，不提前攻击",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T09",
+      "name": "反向身份预警",
+      "setup": "教学机器人反击前",
+      "expected": "同样完整预警15秒，方向为进攻到防守",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T10",
+      "name": "攻守权限",
+      "setup": "防守者点攻击",
+      "expected": "不发有效攻击，按钮状态与权限一致",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T11",
+      "name": "玩家命中",
+      "setup": "一次PVP命中",
+      "expected": "3变2，石化与教学奖励/血包掉落",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T12",
+      "name": "石化保持造型",
+      "setup": "不同装扮/行走相位",
+      "expected": "保持该姿态与装扮，不换通用雕像",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T13",
+      "name": "石化输入",
+      "setup": "定身期间拖摇杆/点攻击",
+      "expected": "不移动不攻击；结束恢复",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T14",
+      "name": "Boss命中",
+      "setup": "还有3生命",
+      "expected": "直接淘汰，不能用血包抵挡",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T15",
+      "name": "任务缺失",
+      "setup": "存活但任务0/1",
+      "expected": "不能训练通关",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T16",
+      "name": "时间未到",
+      "setup": "仅存活59秒",
+      "expected": "不能提前完成最终步骤",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T17",
+      "name": "最终60秒",
+      "setup": "实际有效模拟时间达到60秒",
+      "expected": "同时满足任务和存活才完成",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T18",
+      "name": "重试Boss",
+      "setup": "被淘汰后重试",
+      "expected": "从本步重新计满60秒",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T19",
+      "name": "暂停",
+      "setup": "私人训练打开菜单",
+      "expected": "全部教学计时与敌人暂停",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T20",
+      "name": "正式对局边界",
+      "setup": "复用普通菜单",
+      "expected": "不能暂停公开对局",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T21",
+      "name": "跳过",
+      "setup": "确认跳过",
+      "expected": "保存skipped，不伪造finished",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T22",
+      "name": "不跳过",
+      "setup": "取消跳过确认",
+      "expected": "恢复原步骤与计时",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T23",
+      "name": "重复完成",
+      "setup": "点击进入大厅多次",
+      "expected": "同一mutation只提交一次、路由一次",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T24",
+      "name": "保存超时",
+      "setup": "服务端已成功客户端超时",
+      "expected": "查询原操作并接收结果，不新建提交",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T25",
+      "name": "进入大厅失败",
+      "setup": "进度已保存",
+      "expected": "只重试大厅入口",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T26",
+      "name": "重练",
+      "setup": "原finished记录",
+      "expected": "不降低已完成状态、不刷奖励",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T27",
+      "name": "教程版本变化",
+      "setup": "未知checkpoint",
+      "expected": "走版本迁移或读取失败，不能误当完成",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T28",
+      "name": "账号切换",
+      "setup": "旧请求迟到",
+      "expected": "不污染另一账号/角色",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T29",
+      "name": "断网后台",
+      "setup": "游戏暂挂",
+      "expected": "暂停私人演练并恢复最近检查点",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T30",
+      "name": "小屏安全区",
+      "setup": "刘海/窄横屏",
+      "expected": "触点及文字可读、地图不过度遮挡",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T31",
+      "name": "美术比例",
+      "setup": "男/女进入相同地图",
+      "expected": "脚底对齐，角色约124/1080屏高",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    },
+    {
+      "id": "UI05-T32",
+      "name": "AI边界",
+      "setup": "模型返回新的玩法规则",
+      "expected": "教学核心规则不执行模型自由变更",
+      "status": "NOT_EXECUTED_IN_ENGINE"
+    }
+  ]
+}

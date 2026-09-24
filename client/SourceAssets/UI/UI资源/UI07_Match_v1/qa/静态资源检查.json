@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "page_id": "CR_UI07_MATCH",
+  "asset_count": 48,
+  "alpha_png_count": 47,
+  "opaque_png_count": 1,
+  "byte_identical_UI06_reuse": 36,
+  "state_preview_count": 16,
+  "layout_nodes": 1300,
+  "runtime_templates": 28,
+  "event_count": 23,
+  "checks": [
+    "PNG完整解码、尺寸、Alpha",
+    "UI06复用资源逐字节一致",
+    "16套布局引用与事件一致",
+    "模态阻断底层、有效触点无重叠",
+    "50格数量及真人/机器人构成与示例相符",
+    "锁定/加载/同步不可再取消",
+    "SVG资源与use引用有效",
+    "JSON解析及跨文件契约字段核对"
+  ],
+  "not_executed": [
+    "TypeScript编译",
+    "引擎装配",
+    "真实匹配与取消事务",
+    "实际资源下载与对局同步",
+    "50席位并发、真机、弱网"
+  ]
+}
