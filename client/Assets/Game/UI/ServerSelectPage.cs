@@ -28,7 +28,7 @@ namespace CivilizationReset
         private Transform Node(string id){return transform.Find(id);}
         private void Show(string id,bool value){var n=Node(id);if(n)n.gameObject.SetActive(value);}
         private void Text(string id,string value){var n=Node(id);if(n){var t=n.GetComponentInChildren<Text>(true);if(t){t.text=value;t.supportRichText=false;}}}
-        public void Prepare(){if(prepared)return;prepared=true;Render();Message("请从登录页完成本地测试登录",false);}
+        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);Render();Message("请从登录页完成本地测试登录",false);}
         private Sprite Art(string key){Sprite sprite;if(art.TryGetValue(key,out sprite))return sprite;var t=Resources.Load<Texture2D>("UI03/"+key);if(!t)return null;sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);art[key]=sprite;return sprite;}
         private void Message(string message,bool retry){
             foreach(var id in new[]{"ListSpinner","ListLoadingTitle","EmptyOrFailureIcon","GoRecommended"})Show(id,false);

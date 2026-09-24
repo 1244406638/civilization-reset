@@ -16,6 +16,13 @@ namespace CivilizationReset.Editor
             if(EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
             EditorApplication.update-=TryCreate;
             if(!File.Exists(PrefabPath))Create();
+            var asset=AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if(asset && !System.Array.Exists(AssetDatabase.GetLabels(asset),x=>x=="ui03-typography-v1") && Resources.Load<Font>("GameUI/PrototypeChineseBold") && Resources.Load<Font>("GameUI/PrototypeChineseHeavy")){
+                var edit=PrefabUtility.LoadPrefabContents(PrefabPath);
+                try{ServerTypography.Apply(edit.transform);PrefabUtility.SaveAsPrefabAsset(edit,PrefabPath);}
+                finally{PrefabUtility.UnloadPrefabContents(edit);}
+                var labels=new System.Collections.Generic.List<string>(AssetDatabase.GetLabels(asset));labels.Add("ui03-typography-v1");AssetDatabase.SetLabels(asset,labels.ToArray());
+            }
         }
         [MenuItem("文明重置/UI03/打开选服页场景")]
         public static void Open(){

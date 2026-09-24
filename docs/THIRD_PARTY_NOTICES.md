@@ -11,3 +11,5 @@
 UI02运行素材来自已归档UI02_Login_Consent_v1/assets，按layout_ui02.json选取PNG复制至Resources/UI02；使用说明中的协议排版样例未作为正式法律内容使用。
 
 UI03运行素材按归档UI03_Server_Select_v1/layout_ui03.json选取，原PNG复制至Resources/UI03，未使用整页效果图作为界面。
+
+UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChineseBold.ttf与PrototypeChineseHeavy.ttf，沿用docs/licenses/NotoSansSC-OFL.txt许可与原字体来源。
