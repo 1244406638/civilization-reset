@@ -1,0 +1,926 @@
+{
+  "page_id": "CR_UI01_BOOT",
+  "design_resolution": [
+    1920,
+    1080
+  ],
+  "coordinates": "absolute_canvas_top_left_xywh",
+  "pivot_for_center_anchored_position": [
+    0.5,
+    0.5
+  ],
+  "canvas_reference_ppu": 100,
+  "default_component_sprite_ppu": 200,
+  "z_order": "ascending",
+  "safe_area_required": true,
+  "nodes": [
+    {
+      "id": "Background",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/bg_key_visual.png",
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "fit": "cover",
+      "anchor": "stretch",
+      "z": 0
+    },
+    {
+      "id": "FooterShade",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        870,
+        1920,
+        210
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/scrim_footer.png",
+      "unity_center_anchored_position": [
+        0.0,
+        -435.0
+      ],
+      "anchor": "bottom_stretch",
+      "z": 1
+    },
+    {
+      "id": "BrandLogo",
+      "type": "image",
+      "rect_xywh": [
+        844,
+        222,
+        792,
+        377
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/logo_game.png",
+      "unity_center_anchored_position": [
+        280.0,
+        129.5
+      ],
+      "fit": "contain",
+      "anchor": "center",
+      "z": 2
+    },
+    {
+      "id": "BrandTagline",
+      "type": "text",
+      "rect_xywh": [
+        850,
+        596,
+        780,
+        62
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -87.0
+      ],
+      "text": "身份轮换，胜负逆转。",
+      "baseline_y": 640,
+      "font_size": 43,
+      "color": "#123A63",
+      "align": "center",
+      "z": 3
+    },
+    {
+      "id": "BrandSubline",
+      "type": "text",
+      "rect_xywh": [
+        850,
+        651,
+        780,
+        46
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -134.0
+      ],
+      "text": "同一个角色 · 同一个世界 · 同一个故事",
+      "baseline_y": 680,
+      "font_size": 23,
+      "color": "#123A63",
+      "align": "center",
+      "z": 3
+    },
+    {
+      "id": "ReadyBadge",
+      "type": "image",
+      "rect_xywh": [
+        1180,
+        721,
+        260,
+        44
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "asset": "assets/badge_ready.png",
+      "unity_center_anchored_position": [
+        350.0,
+        -203.0
+      ],
+      "z": 4
+    },
+    {
+      "id": "ReadyCheck",
+      "type": "image",
+      "rect_xywh": [
+        1204,
+        732,
+        23,
+        23
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "asset": "assets/icon_check.png",
+      "unity_center_anchored_position": [
+        255.5,
+        -203.5
+      ],
+      "tint": "#123A63",
+      "z": 5
+    },
+    {
+      "id": "ReadyLabel",
+      "type": "text",
+      "rect_xywh": [
+        1230,
+        724,
+        214,
+        39
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "unity_center_anchored_position": [
+        377.0,
+        -203.5
+      ],
+      "text": "资源准备就绪",
+      "font_size": 23,
+      "color": "#123A63",
+      "baseline_y": 751,
+      "z": 5,
+      "align": "center",
+      "text_center_x": 1337
+    },
+    {
+      "id": "EnterButton",
+      "type": "button",
+      "rect_xywh": [
+        956,
+        736,
+        640,
+        246
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "asset": "assets/btn_primary_normal.png",
+      "unity_center_anchored_position": [
+        316.0,
+        -319.0
+      ],
+      "hit_rect": [
+        950,
+        778,
+        650,
+        164
+      ],
+      "pressed_asset": "assets/btn_primary_pressed.png",
+      "disabled_asset": "assets/btn_primary_disabled.png",
+      "event": "EnterRequested",
+      "z": 5,
+      "decoration_in_asset": "罗盘、金属翼片与晶体已合入按钮；不再叠加旧罗盘和箭头",
+      "preserve_aspect": true,
+      "nine_slice": false,
+      "label_anchor_local": [
+        0.571875,
+        0.5731707317
+      ],
+      "button_visual_family": "chronometer_primary"
+    },
+    {
+      "id": "EnterLabel",
+      "type": "text",
+      "rect_xywh": [
+        1162,
+        825,
+        320,
+        66
+      ],
+      "visible_states": [
+        "ready"
+      ],
+      "unity_center_anchored_position": [
+        362.0,
+        -318.0
+      ],
+      "text": "点击进入",
+      "baseline_y": 877,
+      "font_size": 44,
+      "color": "#FFFFFF",
+      "align": "center",
+      "z": 6,
+      "text_center_x": 1322,
+      "font_weight": 900,
+      "skew_x_degrees": -10,
+      "letter_spacing_px": 8,
+      "text_stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8
+      }
+    },
+    {
+      "id": "UpdatePanel",
+      "type": "image",
+      "rect_xywh": [
+        885,
+        731,
+        710,
+        205
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "asset": "assets/panel_update.png",
+      "unity_center_anchored_position": [
+        280.0,
+        -293.5
+      ],
+      "z": 4
+    },
+    {
+      "id": "UpdateIcon",
+      "type": "image",
+      "rect_xywh": [
+        922,
+        760,
+        28,
+        28
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "asset": "assets/icon_download.png",
+      "unity_center_anchored_position": [
+        -24.0,
+        -234.0
+      ],
+      "tint": "#123A63",
+      "z": 5
+    },
+    {
+      "id": "UpdateTitle",
+      "type": "text",
+      "rect_xywh": [
+        965,
+        750,
+        485,
+        47
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "unity_center_anchored_position": [
+        247.5,
+        -233.5
+      ],
+      "binding": "status_title",
+      "baseline_y": 785,
+      "font_size": 29,
+      "color": "#123A63",
+      "z": 5
+    },
+    {
+      "id": "UpdatePercent",
+      "type": "text",
+      "rect_xywh": [
+        1460,
+        750,
+        94,
+        47
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "unity_center_anchored_position": [
+        547.0,
+        -233.5
+      ],
+      "binding": "progress_label",
+      "baseline_y": 785,
+      "font_size": 32,
+      "color": "#123A63",
+      "align": "right",
+      "z": 5
+    },
+    {
+      "id": "UpdateDetail",
+      "type": "text",
+      "rect_xywh": [
+        925,
+        793,
+        590,
+        31
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "unity_center_anchored_position": [
+        260.0,
+        -268.5
+      ],
+      "binding": "download_detail",
+      "baseline_y": 819,
+      "font_size": 22,
+      "color": "#5D7792",
+      "z": 5
+    },
+    {
+      "id": "ProgressTrack",
+      "type": "image",
+      "rect_xywh": [
+        925,
+        835,
+        634,
+        22
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "asset": "assets/progress_track.png",
+      "unity_center_anchored_position": [
+        282.0,
+        -306.0
+      ],
+      "z": 5
+    },
+    {
+      "id": "ProgressFill",
+      "type": "image",
+      "rect_xywh": [
+        925,
+        835,
+        634,
+        22
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "asset": "assets/progress_fill.png",
+      "unity_center_anchored_position": [
+        282.0,
+        -306.0
+      ],
+      "binding": "progress",
+      "fill_method": "horizontal_left",
+      "z": 6
+    },
+    {
+      "id": "ProgressMarker",
+      "type": "image",
+      "rect_xywh": [
+        1370,
+        829,
+        36,
+        36
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "asset": "assets/progress_marker.png",
+      "unity_center_anchored_position": [
+        428.0,
+        -307.0
+      ],
+      "binding": "progress",
+      "center_formula": "[925 + 634 * progress, 846]",
+      "clamp_to_track": true,
+      "z": 7
+    },
+    {
+      "id": "UpdateHint",
+      "type": "text",
+      "rect_xywh": [
+        925,
+        869,
+        630,
+        37
+      ],
+      "visible_states": [
+        "checking",
+        "downloading",
+        "verifying",
+        "activating"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -347.5
+      ],
+      "binding": "status_hint",
+      "baseline_y": 900,
+      "font_size": 23,
+      "color": "#5D7792",
+      "z": 5
+    },
+    {
+      "id": "ModalScrim",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "asset": "assets/scrim_modal.png",
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "raycast_target": true,
+      "z": 90
+    },
+    {
+      "id": "ModalPanel",
+      "type": "image",
+      "rect_xywh": [
+        555,
+        333,
+        810,
+        420
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "asset": "assets/panel_dialog.png",
+      "unity_center_anchored_position": [
+        0.0,
+        -3.0
+      ],
+      "z": 91
+    },
+    {
+      "id": "ModalIcon",
+      "type": "image",
+      "rect_xywh": [
+        940,
+        386,
+        40,
+        40
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "asset": "assets/icon_network.png",
+      "unity_center_anchored_position": [
+        0.0,
+        134.0
+      ],
+      "tint": "#123A63",
+      "z": 92
+    },
+    {
+      "id": "ModalTitle",
+      "type": "text",
+      "rect_xywh": [
+        625,
+        445,
+        670,
+        60
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        65.0
+      ],
+      "binding": "error_title",
+      "baseline_y": 486,
+      "font_size": 40,
+      "color": "#123A63",
+      "align": "center",
+      "z": 92
+    },
+    {
+      "id": "ModalBody",
+      "type": "text",
+      "rect_xywh": [
+        615,
+        510,
+        690,
+        40
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        10.0
+      ],
+      "binding": "error_detail",
+      "baseline_y": 539,
+      "font_size": 27,
+      "color": "#5D7792",
+      "align": "center",
+      "z": 92
+    },
+    {
+      "id": "ModalHint",
+      "type": "text",
+      "rect_xywh": [
+        615,
+        550,
+        690,
+        40
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -30.0
+      ],
+      "binding": "error_hint",
+      "baseline_y": 578,
+      "font_size": 23,
+      "color": "#5D7792",
+      "align": "center",
+      "z": 92
+    },
+    {
+      "id": "ModalDivider",
+      "type": "image",
+      "rect_xywh": [
+        681,
+        598,
+        558,
+        11
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "asset": "assets/divider_gold.png",
+      "unity_center_anchored_position": [
+        0.0,
+        -63.5
+      ],
+      "z": 92
+    },
+    {
+      "id": "ModalHelpButton",
+      "type": "button",
+      "rect_xywh": [
+        630,
+        643,
+        324,
+        72
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "unity_center_anchored_position": [
+        -168.0,
+        -139.0
+      ],
+      "label": "查看帮助",
+      "font_size": 27,
+      "hit_rect": [
+        620,
+        622,
+        344,
+        112
+      ],
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "event": "HelpRequested",
+      "z": 93,
+      "label_color": "#123A63",
+      "label_center_x": 800,
+      "label_baseline_y": 689,
+      "font_weight": 700,
+      "letter_spacing_px": 1,
+      "nine_slice": false,
+      "preserve_aspect": true
+    },
+    {
+      "id": "ModalPrimaryButton",
+      "type": "button",
+      "rect_xywh": [
+        982,
+        637,
+        324,
+        83
+      ],
+      "visible_states": [
+        "offline",
+        "maintenance",
+        "upgrade_required"
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "unity_center_anchored_position": [
+        184.0,
+        -138.5
+      ],
+      "binding": "error_primary_label",
+      "font_size": 27,
+      "hit_rect": [
+        972,
+        622,
+        344,
+        112
+      ],
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "event_by_state": {
+        "offline": "RetryRequested",
+        "maintenance": "AnnouncementsRequested",
+        "upgrade_required": "PlatformUpdateRequested"
+      },
+      "z": 93,
+      "label_color": "#FFFFFF",
+      "label_center_x": 1144,
+      "label_baseline_y": 689,
+      "font_weight": 700,
+      "letter_spacing_px": 1,
+      "nine_slice": false,
+      "preserve_aspect": true
+    },
+    {
+      "id": "Toolbar_settings",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        32,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "unity_center_anchored_position": [
+        862.0,
+        460.0
+      ],
+      "hit_rect": [
+        1766,
+        24,
+        112,
+        128
+      ],
+      "icon": "assets/icon_settings.png",
+      "label": "设置",
+      "font_size": 25,
+      "anchor": "safe_top_right",
+      "event": "SettingsRequested",
+      "blocked_by_modal": true,
+      "z": 8,
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon_rect_xywh": [
+        1800,
+        58,
+        44,
+        44
+      ],
+      "label_center_x": 1822,
+      "label_baseline_y": 150,
+      "preserve_aspect": true,
+      "nine_slice": false
+    },
+    {
+      "id": "Toolbar_notice",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        160,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "unity_center_anchored_position": [
+        862.0,
+        332.0
+      ],
+      "hit_rect": [
+        1766,
+        152,
+        112,
+        128
+      ],
+      "icon": "assets/icon_notice.png",
+      "label": "公告",
+      "font_size": 25,
+      "anchor": "safe_top_right",
+      "event": "AnnouncementsRequested",
+      "blocked_by_modal": true,
+      "z": 8,
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon_rect_xywh": [
+        1800,
+        186,
+        44,
+        44
+      ],
+      "label_center_x": 1822,
+      "label_baseline_y": 278,
+      "preserve_aspect": true,
+      "nine_slice": false
+    },
+    {
+      "id": "Toolbar_help",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        288,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "unity_center_anchored_position": [
+        862.0,
+        204.0
+      ],
+      "hit_rect": [
+        1766,
+        280,
+        112,
+        128
+      ],
+      "icon": "assets/icon_help.png",
+      "label": "帮助",
+      "font_size": 25,
+      "anchor": "safe_top_right",
+      "event": "HelpRequested",
+      "blocked_by_modal": true,
+      "z": 8,
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon_rect_xywh": [
+        1800,
+        314,
+        44,
+        44
+      ],
+      "label_center_x": 1822,
+      "label_baseline_y": 406,
+      "preserve_aspect": true,
+      "nine_slice": false
+    },
+    {
+      "id": "Footer_agreement",
+      "type": "text_button",
+      "rect_xywh": [
+        1015,
+        978,
+        142,
+        100
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        126.0,
+        -488.0
+      ],
+      "label": "用户协议",
+      "font_size": 23,
+      "baseline_y": 1038,
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom",
+      "event": "AgreementRequested",
+      "blocked_by_modal": true,
+      "z": 8
+    },
+    {
+      "id": "Footer_privacy",
+      "type": "text_button",
+      "rect_xywh": [
+        1169,
+        978,
+        142,
+        100
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        280.0,
+        -488.0
+      ],
+      "label": "隐私政策",
+      "font_size": 23,
+      "baseline_y": 1038,
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom",
+      "event": "PrivacyRequested",
+      "blocked_by_modal": true,
+      "z": 8
+    },
+    {
+      "id": "Footer_help",
+      "type": "text_button",
+      "rect_xywh": [
+        1323,
+        978,
+        142,
+        100
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        434.0,
+        -488.0
+      ],
+      "label": "帮助中心",
+      "font_size": 23,
+      "baseline_y": 1038,
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom",
+      "event": "HelpRequested",
+      "blocked_by_modal": true,
+      "z": 8
+    }
+  ],
+  "revision": "1.1",
+  "button_state_implementation": {
+    "default": "normal PNG + independent live label or icon",
+    "pressed": "SpriteSwap to supplied pressed PNG; label/icon offset_y=2 design px for <=80ms; do not additionally scale the entire button",
+    "disabled": "use supplied disabled PNG; label/icon opacity=0.42; disable input; do not fade the already faded PNG a second time",
+    "secondary_and_compact_disabled": "retain normal PNG and use whole-group alpha=0.42; disable input",
+    "tween_alternative": "normal PNG only; scale whole content group 1.0 to 0.976 over 80ms; never combine with the supplied pressed PNG"
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "page_id": "CR_UI05_TUTORIAL",
+  "revision": "1.0",
+  "production_network_connected": false,
+  "states": {
+    "welcome": {
+      "preview": "preview/UI05_01_引导开始.png",
+      "layer": "modal"
+    },
+    "move": {
+      "preview": "preview/UI05_02_移动引导.png",
+      "layer": "page"
+    },
+    "interact": {
+      "preview": "preview/UI05_03_任务交互.png",
+      "layer": "page"
+    },
+    "role_warning": {
+      "preview": "preview/UI05_04_身份互换预警.png",
+      "layer": "page"
+    },
+    "attack": {
+      "preview": "preview/UI05_05_攻击练习.png",
+      "layer": "page"
+    },
+    "stone": {
+      "preview": "preview/UI05_06_石化反馈.png",
+      "layer": "page"
+    },
+    "patrol": {
+      "preview": "preview/UI05_07_巡逻者避险.png",
+      "layer": "page"
+    },
+    "final": {
+      "preview": "preview/UI05_08_终局生存演练.png",
+      "layer": "page"
+    },
+    "complete": {
+      "preview": "preview/UI05_09_引导完成.png",
+      "layer": "modal"
+    },
+    "skip_confirm": {
+      "preview": "preview/UI05_10_跳过确认.png",
+      "layer": "modal"
+    },
+    "save_failed": {
+      "preview": "preview/UI05_11_进度保存失败.png",
+      "layer": "modal"
+    },
+    "reconnecting": {
+      "preview": "preview/UI05_12_断线恢复.png",
+      "layer": "modal"
+    },
+    "paused": {
+      "preview": "preview/UI05_13_暂停训练.png",
+      "layer": "modal"
+    },
+    "retry_step": {
+      "preview": "preview/UI05_14_本步重试.png",
+      "layer": "modal"
+    },
+    "move_male": {
+      "preview": "preview/UI05_15_男角色移动引导.png",
+      "layer": "page"
+    },
+    "reverse_warning": {
+      "reuse_template": "role_warning",
+      "step_counter": "4/6",
+      "timer": "15秒",
+      "direction": "进攻 → 防守",
+      "guard": "第一次攻击练习已经确认完成；严禁省略预警。"
+    },
+    "saving": {
+      "reuse_template": "reconnecting",
+      "title": "正在同步训练进度",
+      "body": "请稍候…",
+      "blocks_gameplay": true
+    },
+    "lobby_loading": {
+      "reuse_template": "reconnecting",
+      "title": "正在进入大厅",
+      "body": "正在加载你的角色…",
+      "blocks_gameplay": true
+    },
+    "lobby_failed": {
+      "reuse_template": "save_failed",
+      "title": "大厅暂时未打开",
+      "body": "训练结果已保存，可重试进入。",
+      "primary_event": "LobbyRetryRequested",
+      "secondary_event": "ReturnToCharactersRequested"
+    },
+    "restore_failed": {
+      "reuse_template": "save_failed",
+      "title": "训练暂时无法恢复",
+      "body": "请恢复连接后重试。",
+      "primary_event": "RestoreRequested",
+      "secondary_event": "ReturnToCharactersRequested"
+    },
+    "leave_saving": {
+      "reuse_template": "reconnecting",
+      "title": "正在保存当前步骤",
+      "body": "保存后返回角色页。",
+      "blocks_gameplay": true
+    },
+    "checkpoint_restored": {
+      "reuse_template": "patrol",
+      "transient_hint": "进入下一练习，生命已恢复。",
+      "transient_ms": 1800
+    },
+    "skip_saving": {
+      "reuse_template": "reconnecting",
+      "title": "正在进入大厅",
+      "body": "正在记录本次选择…",
+      "blocks_gameplay": true
+    },
+    "tutorial_loading": {
+      "reuse_template": "reconnecting",
+      "title": "正在准备私人演练",
+      "body": "正在加载角色与训练场…",
+      "blocks_gameplay": true
+    }
+  },
+  "event_handlers": [
+    {
+      "event": "BeginRequested",
+      "action": "初始化本角色的私人训练场；没有旧检查点进入TU01，有有效进度按服务端检查点恢复。"
+    },
+    {
+      "event": "MoveVectorChanged",
+      "action": "捕获单个pointer_id；限制摇杆长度，输出归一化向量；松手/失焦/取消/弹窗打开立即归零；只由移动系统改变世界坐标。"
+    },
+    {
+      "event": "InteractRequested",
+      "action": "检查步骤、alive、未石化、目标有效、距离/视线与物品实例未领取；确认拾取才更新任务计数。"
+    },
+    {
+      "event": "AttackRequested",
+      "action": "检查当前实际身份、未石化、目标有效/距离/冷却与本步骤授权；UI点击不直接提交命中结论。"
+    },
+    {
+      "event": "SkipRequested",
+      "action": "只在can_skip=true且无在途提交时打开skip_confirm；私人演练暂停。"
+    },
+    {
+      "event": "SkipCancelled",
+      "action": "关闭确认，恢复原步骤、生命、物品和有效模拟计时。"
+    },
+    {
+      "event": "SkipConfirmed",
+      "action": "记录skipped类型；保存到服务端后请求大厅路由；不写finished，不授予对局物品/排行/全服贡献。"
+    },
+    {
+      "event": "PauseRequested",
+      "action": "暂停私人训练模拟、身份预警和终局计时；显示暂停菜单。正式对局不得复用此暂停逻辑。"
+    },
+    {
+      "event": "ResumeRequested",
+      "action": "关闭暂停弹窗，恢复同一模拟时间基准和步骤。"
+    },
+    {
+      "event": "LeaveRequested",
+      "action": "保存当前步骤边界后返回UI04；不把未做完的训练标记完成。保存未知时留在恢复流程。"
+    },
+    {
+      "event": "RetryStepRequested",
+      "action": "只重建当前练习检查点，Boss练习重新计完整60秒；不删除角色、不重建正式匹配房间。"
+    },
+    {
+      "event": "FinishRequested",
+      "action": "先确认六步完成证据，提交finished；结果确认后再请求大厅入口。"
+    },
+    {
+      "event": "ReplayRequested",
+      "action": "首次完成尚未同步时先保存；成功后开启practice_replay，不把已完成状态退回未完成。"
+    },
+    {
+      "event": "CommitRetryRequested",
+      "action": "先查原mutation_id；成功复用结果，pending继续等，not_received才重发同ID同负载；不得新建重复提交。"
+    },
+    {
+      "event": "StayRequested",
+      "action": "留在已暂停的训练结果页，保留原操作日志；已成功提交的结果不能回退。"
+    },
+    {
+      "event": "RestoreRequested",
+      "action": "核对账号/角色/教程版本，加载持久检查点；丢弃旧页面异步回包。"
+    },
+    {
+      "event": "LobbyRetryRequested",
+      "action": "训练已保存则只重试进入大厅，不重复结算或把角色送回创建页。"
+    },
+    {
+      "event": "ReturnToCharactersRequested",
+      "action": "保留已经提交/待确认的操作结果，回UI04角色选择；不重新创建角色。"
+    },
+    {
+      "event": "Backgrounded",
+      "action": "私人演练立即暂停，摇杆归零，保存最近步骤边界；再次回前台先处理未知提交。"
+    },
+    {
+      "event": "AuthExpired",
+      "action": "清理界面凭证并回UI02；记录按账号角色隔离，重登同账号后恢复。"
+    },
+    {
+      "event": "RequiredUpdate",
+      "action": "交UI01更新，持久保存待确认操作日志。"
+    },
+    {
+      "event": "RuntimeCheckpointReached",
+      "action": "来自训练运行控制器的实际触发；UI不以按钮点击、提示停留时长或动画播放完毕代替完成证据。"
+    },
+    {
+      "event": "RuntimeEliminated",
+      "action": "阻断移动/攻击，显示retry_step；剩余PVP生命不抵挡Boss命中。"
+    },
+    {
+      "event": "IdentityWarningScheduled",
+      "action": "展示本次warning_id、from/to和截止模拟时刻；不足15秒的错误配置拒绝执行并上报。"
+    },
+    {
+      "event": "IdentityChanged",
+      "action": "只接受当前运行版本的确认事件；切图标/中文身份及攻击按钮，过期身份事件丢弃。"
+    }
+  ],
+  "entry": {
+    "from": "UI04 GameEntry.destination=tutorial",
+    "consume": "由业务适配层消费entry_handle，UI不显示、不打印；同请求id幂等。",
+    "checkpoint_alias": {
+      "tutorial_intro": "welcome"
+    },
+    "completed": "finished角色默认去大厅；skipped角色也可进入大厅，在帮助中重开训练。"
+  },
+  "timing": {
+    "io_timeout_ms": 8000,
+    "asset_timeout_ms": 10000,
+    "unknown_status_poll_min_ms": 1000,
+    "pending_display_after_ms": 30000,
+    "identity_warning_ms": 15000,
+    "final_duration_ms": 60000,
+    "timer_source": "私人训练运行控制器的单调有效模拟时间；暂停不推进。正式联机使用对局权威时钟，不能由UI本地重置。"
+  },
+  "persistence": {
+    "key": "account_scope + server_id + role_id + tutorial_version",
+    "checkpoint": "逐步保存已完成步骤集合与下一个检查点；中途退出恢复当前步骤边界，可能重做未完成小步骤，不承诺逐帧恢复。",
+    "journal": "发送前持久化mutation_id、账号/角色、payload及hash；凭证只由业务安全上下文保管。",
+    "monotonic": "finished不可被skipped/in_progress覆盖；已学步骤集合只增不减。重练不清空旧记录。",
+    "failure": "超时仅表示结果未知；先查原操作再决定是否重发，不能立即宣称保存失败或成功。"
+  },
+  "view_model": {
+    "role_id": "string",
+    "appearance_id": "AppearanceId",
+    "step_id": "TU01..TU06",
+    "phase_id": "string",
+    "health": "0..3",
+    "alive": "boolean",
+    "task_count": "0..1",
+    "identity": "defender|attacker",
+    "stone_remaining_ms": "nonnegative integer",
+    "warning": "{warning_id,from,to,effective_at_sim_ms}|null",
+    "final_remaining_ms": "nonnegative integer",
+    "pause_reason": "null|menu|modal|background|connection",
+    "can_skip": "server boolean",
+    "save_state": "idle|saving|unknown|committed|rejected",
+    "pending_mutation_id": "business-only handle",
+    "navigation_emitted": "boolean"
+  },
+  "rendering": {
+    "action_button": "按当前步骤与真实身份授权启用；训练期仅显示当前必要操作，正式HUD另有完整规则。",
+    "selection": "同一页面能绑定男/女角色与装扮；截图15为男角色示例，其余为女示例。",
+    "stone": "引擎冻结当前骨骼相位和装扮后施加材质；sprite_stone仅用于静态效果图，不作固定雕像替身。",
+    "minimap": "使用实际可见训练几何和本地玩家位置；本包小地图为当前局部视野示意，不是完整生产地图。",
+    "tooltips": "每步只显示一条主要操作和一条短解释；完成后收起，不引入对话选项树。",
+    "reuse": "先解析reuse_template的布局再覆盖文本/事件；状态不允许的触点必须关闭；模态背景不能透点。"
+  },
+  "profile_compatibility": {
+    "onboarding_state": "未做完=in_progress；finished/skipped均允许大厅路由，兼容已有completed。",
+    "onboarding_completion_kind": "新增可选finished/skipped字段；UI04摘要finished显示已完成、skipped显示已跳过，已学步骤仍单独保存。",
+    "prior_files_modified": false
+  },
+  "fixture_notice": "这些是美术图、配置与接口契约；不是已接通的引擎、Boss AI或存档服务。"
+}

@@ -1,6 +1,6 @@
 # 文明重置：逆转玩家
 
-私有仓库工程骨架。当前仅包含目录和开发规范，不是可运行游戏。
+已实现 M1 本地客户端原型：启动、外观选择、大厅、移动与藏匿、300秒演练和结算。进入 client 的 SampleScene 点击播放即可启动；正式联网玩法仍待开发。详见 docs/tasks/M1-local-prototype.md。
 
 GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 

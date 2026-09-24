@@ -1,0 +1,139 @@
+{
+  "page_id": "CR_UI05_TUTORIAL",
+  "tutorial_version": "1.0",
+  "entry_checkpoint": "tutorial_intro",
+  "mode": "private_training",
+  "players": {
+    "humans": 1,
+    "training_bot_max": 1,
+    "match_seat_consumed": false
+  },
+  "rules": {
+    "max_pvp_health": 3,
+    "pvp_hit_cost": 1,
+    "tutorial_stone_ms": 2000,
+    "identity_warning_ms": 15000,
+    "final_phase_ms": 60000,
+    "pvp_hit_drops": [
+      "training_loot_pouch",
+      "training_health_pack"
+    ],
+    "boss_hit_result": "eliminated_even_with_remaining_health",
+    "win_condition": "alive && task_complete && final_elapsed_ms >= 60000",
+    "formal_values": "石化2秒、演练目标和敌人资产属于教学配置；不覆盖正式对局。正式15秒身份预警、Boss命中即死与最终一分钟沿用既定规则。"
+  },
+  "steps": [
+    {
+      "id": "TU01_MOVE",
+      "number": 1,
+      "title": "移动",
+      "checkpoint": "tutorial_move",
+      "template": "move",
+      "completion": "玩家通过实际移动进入目标触发区；不是点击提示卡。",
+      "controls": [
+        "move"
+      ],
+      "reset": "player_spawn_move",
+      "next": "TU02_INTERACT"
+    },
+    {
+      "id": "TU02_INTERACT",
+      "number": 2,
+      "title": "任务交互",
+      "checkpoint": "tutorial_interact",
+      "template": "interact",
+      "completion": "距离目标不大于交互半径，点交互；运行控制器确认物品实例只拾取一次。",
+      "controls": [
+        "move",
+        "interact"
+      ],
+      "reset": "item_memory_01存在，任务计数0/1",
+      "next": "TU03_WARNING"
+    },
+    {
+      "id": "TU03_WARNING",
+      "number": 3,
+      "title": "身份互换",
+      "checkpoint": "tutorial_warning",
+      "template": "role_warning",
+      "completion": "15秒倒计时结束后运行控制器切换为进攻身份；不由UI计时器自行改身份。",
+      "controls": [
+        "move"
+      ],
+      "reset": "本地玩家defender，机器人attacker；双方禁止提前攻击",
+      "next": "TU04_COMBAT"
+    },
+    {
+      "id": "TU04_COMBAT",
+      "number": 4,
+      "title": "攻击与石化",
+      "checkpoint": "tutorial_combat",
+      "template": "attack",
+      "completion": "先实际命中机器人；随后再次完整预警15秒、玩家转为防守；机器人命中一次并展示玩家石化2秒，结束后进入下一步。",
+      "controls": [
+        "move",
+        "attack_when_authorized"
+      ],
+      "phases": [
+        "attack",
+        "reverse_warning_15000ms",
+        "receive_hit",
+        "stone_2000ms"
+      ],
+      "reset": "玩家/机器人3生命；保留已完成教学任务标记",
+      "next": "TU05_PATROL"
+    },
+    {
+      "id": "TU05_PATROL",
+      "number": 5,
+      "title": "巡逻避险",
+      "checkpoint": "tutorial_patrol",
+      "template": "patrol",
+      "completion": "在未被巡逻者命中的情况下进入避险目标区。",
+      "controls": [
+        "move"
+      ],
+      "reset": "恢复3生命并提示“下一练习已恢复状态”；重置教学敌人",
+      "next": "TU06_FINAL"
+    },
+    {
+      "id": "TU06_FINAL",
+      "number": 6,
+      "title": "终局生存",
+      "checkpoint": "tutorial_final",
+      "template": "final",
+      "completion": "正式经过60秒有效模拟时间，结束时alive=true且教学任务完成；提前到目标点不能通关。",
+      "controls": [
+        "move"
+      ],
+      "reset": "重试本步重新计满60秒；教学任务1/1来自之前检查点，不凭空标记正式任务完成",
+      "next": "LOCAL_COMPLETE"
+    }
+  ],
+  "task": {
+    "task_id": "training_memory_01",
+    "item_id": "training_memory_fragment",
+    "target_count": 1,
+    "pickup_instance_id": "training_memory_spawn_01",
+    "counts_for_global_unlock": false,
+    "transfers_to_inventory": false,
+    "rank_points": 0
+  },
+  "boss": {
+    "training_asset": "sprite_sentry",
+    "production_boss_id": null,
+    "note": "教学投影；正式Boss从已审核配置池抽取，不能把本图当作唯一最终Boss。"
+  },
+  "world": {
+    "preview_background": "assets/bg_tutorial_museum.png",
+    "type": "local_viewport_reference",
+    "not_complete_map": true,
+    "character_height_reference_px": 124,
+    "production_camera": "保持原固定2D人物朝向，场景采用可行走平面的固定俯斜视图。镜头平移跟随，不旋转。",
+    "collision": "根据引擎导航/碰撞体定义，不从背景图片像素判断。教学几何、出生点、交互半径使用场景绑定。"
+  },
+  "ai": {
+    "tutorial_rules": "固定审核脚本，无实时模型调用决定胜负/进度/身份",
+    "formal_content": "正式副本保留AI变化范围；引导完成条件不由AI评审。"
+  }
+}

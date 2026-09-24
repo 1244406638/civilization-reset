@@ -1,0 +1,1354 @@
+{
+  "page_id": "CR_UI02_LOGIN",
+  "ui_sequence": 2,
+  "function_reference": "功能03：登录；UI编号与功能编号是两套编号",
+  "design_resolution": [
+    1920,
+    1080
+  ],
+  "coordinates": "absolute_canvas_top_left_xywh",
+  "canvas_reference_ppu": 100,
+  "default_component_sprite_ppu": 200,
+  "panel_border_lbrt": [
+    300,
+    240,
+    320,
+    220
+  ],
+  "panel_sprite": "assets/panel_celestial.png",
+  "nodes": [
+    {
+      "id": "Background",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/bg_key_visual.png",
+      "fit": "cover",
+      "anchor": "stretch",
+      "z": 0
+    },
+    {
+      "id": "FooterShade",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        870,
+        1920,
+        210
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -435.0
+      ],
+      "asset": "assets/scrim_footer.png",
+      "fit": "stretch",
+      "anchor": "bottom_stretch",
+      "z": 1
+    },
+    {
+      "id": "BrandLogo",
+      "type": "image",
+      "rect_xywh": [
+        1004,
+        118,
+        650,
+        310
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        369.0,
+        267.0
+      ],
+      "asset": "assets/logo_game.png",
+      "fit": "contain",
+      "z": 2
+    },
+    {
+      "id": "WorldCaption",
+      "type": "text",
+      "rect_xywh": [
+        64,
+        22,
+        540,
+        102
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        -626.0,
+        467.0
+      ],
+      "lines": [
+        "在崩坏的文明之间",
+        "寻找新的可能。"
+      ],
+      "baseline_y": [
+        64,
+        108
+      ],
+      "font_size": 32,
+      "color": "#FFFFFF",
+      "letter_spacing_px": 2,
+      "z": 3
+    },
+    {
+      "id": "LoginPanel",
+      "type": "image",
+      "rect_xywh": [
+        946,
+        444,
+        792,
+        528
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        382.0,
+        -168.0
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "border_lbrt": [
+        300,
+        240,
+        320,
+        220
+      ],
+      "sprite_ppu": 200,
+      "z": 4
+    },
+    {
+      "id": "LoginTitle",
+      "type": "text",
+      "rect_xywh": [
+        1052,
+        510,
+        580,
+        55
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        382.0,
+        2.5
+      ],
+      "text": "准备好，逆转这一局",
+      "text_center_x": 1342,
+      "baseline_y": 553,
+      "font_size": 38,
+      "font_weight": 700,
+      "align": "center",
+      "color": "#123A63",
+      "z": 5
+    },
+    {
+      "id": "LoginSubtitle",
+      "type": "text",
+      "rect_xywh": [
+        1042,
+        562,
+        600,
+        40
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        382.0,
+        -42.0
+      ],
+      "text": "登录后选择服务器，开始新的对局。",
+      "text_center_x": 1342,
+      "baseline_y": 592,
+      "font_size": 23,
+      "align": "center",
+      "color": "#58758F",
+      "z": 5
+    },
+    {
+      "id": "LoginButton",
+      "type": "button",
+      "rect_xywh": [
+        1016,
+        606,
+        610,
+        234
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        361.0,
+        -183.0
+      ],
+      "asset": "assets/btn_primary_normal.png",
+      "pressed_asset": "assets/btn_primary_pressed.png",
+      "disabled_asset": "assets/btn_primary_disabled.png",
+      "hit_rect": [
+        1010,
+        649,
+        622,
+        154
+      ],
+      "binding": "login_button_label",
+      "event": "LoginRequested",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "preserve_aspect": true,
+      "render_mode": "Simple",
+      "z": 6
+    },
+    {
+      "id": "LoginLabel",
+      "type": "text",
+      "rect_xywh": [
+        1200,
+        686,
+        330,
+        71
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        405.0,
+        -181.5
+      ],
+      "binding": "login_button_label",
+      "text_center_x": 1365,
+      "baseline_y": 740,
+      "font_size": 44,
+      "font_weight": 900,
+      "letter_spacing_px": 6,
+      "skew_x_degrees": -10,
+      "color": "#FFFFFF",
+      "text_stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8
+      },
+      "align": "center",
+      "z": 7
+    },
+    {
+      "id": "StatusHint",
+      "type": "text",
+      "rect_xywh": [
+        1200,
+        807,
+        420,
+        48
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        450.0,
+        -291.0
+      ],
+      "binding": "login_hint",
+      "text_center_x_by_state": {
+        "default": 1365,
+        "authenticating": 1390,
+        "success": 1390,
+        "consent_required": 1373
+      },
+      "baseline_y": 839,
+      "font_size": 23,
+      "align": "center",
+      "color": "#58758F",
+      "attention_color": "#A6442D",
+      "z": 7,
+      "font_size_by_state": {
+        "idle": 22,
+        "consented": 22,
+        "authenticating": 23,
+        "success": 23,
+        "consent_required": 23
+      }
+    },
+    {
+      "id": "BusySpinner",
+      "type": "image",
+      "rect_xywh": [
+        1168,
+        813,
+        32,
+        32
+      ],
+      "visible_states": [
+        "authenticating"
+      ],
+      "unity_center_anchored_position": [
+        224.0,
+        -289.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1.0,
+      "z": 7
+    },
+    {
+      "id": "SuccessCheck",
+      "type": "image",
+      "rect_xywh": [
+        1167,
+        812,
+        32,
+        32
+      ],
+      "visible_states": [
+        "success"
+      ],
+      "unity_center_anchored_position": [
+        223.0,
+        -288.0
+      ],
+      "asset": "assets/icon_check.png",
+      "tint": "#123A63",
+      "z": 7
+    },
+    {
+      "id": "ConsentWarning",
+      "type": "image",
+      "rect_xywh": [
+        1167,
+        813,
+        30,
+        30
+      ],
+      "visible_states": [
+        "consent_required"
+      ],
+      "unity_center_anchored_position": [
+        222.0,
+        -288.0
+      ],
+      "asset": "assets/icon_warning.png",
+      "tint": "#A6442D",
+      "z": 7
+    },
+    {
+      "id": "ConsentCheckbox",
+      "type": "checkbox",
+      "rect_xywh": [
+        1082,
+        859,
+        34,
+        34
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        139.0,
+        -336.0
+      ],
+      "asset": "assets/checkbox_unchecked.png",
+      "checked_asset": "assets/checkbox_checked.png",
+      "attention_asset": "assets/checkbox_attention.png",
+      "binding": "consent_checked",
+      "hit_rect": [
+        1068,
+        834,
+        212,
+        100
+      ],
+      "event": "ConsentChanged",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "z": 7
+    },
+    {
+      "id": "ConsentLabel",
+      "type": "text",
+      "rect_xywh": [
+        1128,
+        853,
+        154,
+        43
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        245.0,
+        -334.5
+      ],
+      "text": "我已阅读并同意",
+      "baseline_y": 885,
+      "font_size": 22,
+      "color": "#123A63",
+      "z": 7
+    },
+    {
+      "id": "TermsLink",
+      "type": "text_button",
+      "rect_xywh": [
+        1284,
+        853,
+        132,
+        44
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        390.0,
+        -335.0
+      ],
+      "text": "《用户协议》",
+      "baseline_y": 885,
+      "font_size": 22,
+      "font_weight": 700,
+      "color": "#164781",
+      "hit_rect": [
+        1280,
+        834,
+        148,
+        100
+      ],
+      "event": "PolicyOpenRequested",
+      "event_args": {
+        "kind": "terms"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "z": 7
+    },
+    {
+      "id": "PolicyConjunction",
+      "type": "text",
+      "rect_xywh": [
+        1418,
+        853,
+        24,
+        44
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        470.0,
+        -335.0
+      ],
+      "text": "及",
+      "baseline_y": 885,
+      "font_size": 22,
+      "color": "#58758F",
+      "z": 7
+    },
+    {
+      "id": "PrivacyLink",
+      "type": "text_button",
+      "rect_xywh": [
+        1444,
+        853,
+        132,
+        44
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        550.0,
+        -335.0
+      ],
+      "text": "《隐私政策》",
+      "baseline_y": 885,
+      "font_size": 22,
+      "font_weight": 700,
+      "color": "#164781",
+      "hit_rect": [
+        1440,
+        834,
+        148,
+        100
+      ],
+      "event": "PolicyOpenRequested",
+      "event_args": {
+        "kind": "privacy"
+      },
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "z": 7
+    },
+    {
+      "id": "Toolbar_settings",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        32,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        460.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon": "assets/icon_settings.png",
+      "icon_rect_xywh": [
+        1800,
+        58,
+        44,
+        44
+      ],
+      "label": "设置",
+      "label_center_x": 1822,
+      "label_baseline_y": 150,
+      "font_size": 25,
+      "hit_rect": [
+        1766,
+        24,
+        112,
+        128
+      ],
+      "event": "SettingsRequested",
+      "anchor": "safe_top_right",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "z": 8
+    },
+    {
+      "id": "Toolbar_notice",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        160,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        332.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon": "assets/icon_notice.png",
+      "icon_rect_xywh": [
+        1800,
+        186,
+        44,
+        44
+      ],
+      "label": "公告",
+      "label_center_x": 1822,
+      "label_baseline_y": 278,
+      "font_size": 25,
+      "hit_rect": [
+        1766,
+        152,
+        112,
+        128
+      ],
+      "event": "AnnouncementsRequested",
+      "anchor": "safe_top_right",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "z": 8
+    },
+    {
+      "id": "Toolbar_help",
+      "type": "button",
+      "rect_xywh": [
+        1774,
+        288,
+        96,
+        96
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        862.0,
+        204.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "disabled_asset": "assets/btn_icon_disabled.png",
+      "icon": "assets/icon_help.png",
+      "icon_rect_xywh": [
+        1800,
+        314,
+        44,
+        44
+      ],
+      "label": "帮助",
+      "label_center_x": 1822,
+      "label_baseline_y": 406,
+      "font_size": 25,
+      "hit_rect": [
+        1766,
+        280,
+        112,
+        128
+      ],
+      "event": "HelpRequested",
+      "anchor": "safe_top_right",
+      "blocked_by_modal": true,
+      "disabled_states": [
+        "authenticating",
+        "success"
+      ],
+      "z": 8
+    },
+    {
+      "id": "FooterType",
+      "type": "text",
+      "rect_xywh": [
+        64,
+        973,
+        650,
+        81
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        -571.0,
+        -473.5
+      ],
+      "lines": [
+        "2D 多人联机生存游戏",
+        "50 人同场 · 身份轮换 · 随机目标"
+      ],
+      "baseline_y": [
+        1004,
+        1040
+      ],
+      "font_size": [
+        26,
+        21
+      ],
+      "color": "#FFFFFF",
+      "anchor": "safe_bottom_left",
+      "z": 3
+    },
+    {
+      "id": "FooterTagline",
+      "type": "text",
+      "rect_xywh": [
+        1065,
+        1004,
+        540,
+        44
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        375.0,
+        -486.0
+      ],
+      "text": "每一次重置，都会有人记得。",
+      "baseline_y": 1038,
+      "text_center_x": 1335,
+      "font_size": 23,
+      "color": "#FFFFFF",
+      "align": "center",
+      "anchor": "safe_bottom",
+      "z": 3
+    },
+    {
+      "id": "Version",
+      "type": "text",
+      "rect_xywh": [
+        1674,
+        1010,
+        180,
+        38
+      ],
+      "visible_states": [
+        "all"
+      ],
+      "unity_center_anchored_position": [
+        804.0,
+        -489.0
+      ],
+      "binding": "client_version",
+      "baseline_y": 1039,
+      "font_size": 20,
+      "color": "#DFEBF7",
+      "align": "right",
+      "anchor": "safe_bottom_right",
+      "z": 3
+    },
+    {
+      "id": "ModalScrim",
+      "type": "image",
+      "rect_xywh": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible_states": [
+        "login_failed",
+        "terms",
+        "privacy",
+        "policy_loading",
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.0
+      ],
+      "asset": "assets/scrim_modal.png",
+      "fit": "stretch",
+      "raycast_target": true,
+      "z": 90
+    },
+    {
+      "id": "ErrorPanel",
+      "type": "image",
+      "rect_xywh": [
+        480,
+        252,
+        960,
+        575
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        0.5
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "z": 91
+    },
+    {
+      "id": "ErrorBadge",
+      "type": "image",
+      "rect_xywh": [
+        906,
+        326,
+        108,
+        108
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        160.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "z": 92
+    },
+    {
+      "id": "ErrorIcon",
+      "type": "image",
+      "rect_xywh": [
+        930,
+        350,
+        60,
+        60
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        160.0
+      ],
+      "asset": "assets/icon_network.png",
+      "z": 93
+    },
+    {
+      "id": "ErrorTitle",
+      "type": "text",
+      "rect_xywh": [
+        620,
+        433,
+        680,
+        60
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        77.0
+      ],
+      "binding": "error_title",
+      "baseline_y": 484,
+      "text_center_x": 960,
+      "font_size": 42,
+      "color": "#123A63",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "ErrorDetail",
+      "type": "text",
+      "rect_xywh": [
+        590,
+        505,
+        740,
+        51
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        9.5
+      ],
+      "binding": "error_message",
+      "baseline_y": 539,
+      "text_center_x": 960,
+      "font_size": 27,
+      "color": "#58758F",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "ErrorHint",
+      "type": "text",
+      "rect_xywh": [
+        590,
+        552,
+        740,
+        45
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -34.5
+      ],
+      "binding": "error_hint",
+      "baseline_y": 581,
+      "text_center_x": 960,
+      "font_size": 22,
+      "color": "#58758F",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "ErrorBack",
+      "type": "button",
+      "rect_xywh": [
+        608,
+        654,
+        324,
+        72
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        -190.0,
+        -150.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "返回登录",
+      "label_center_x": 778,
+      "label_baseline_y": 700,
+      "font_size": 27,
+      "label_color": "#123A63",
+      "hit_rect": [
+        598,
+        636,
+        344,
+        108
+      ],
+      "event": "ErrorDismissed",
+      "z": 94
+    },
+    {
+      "id": "ErrorRetry",
+      "type": "button",
+      "rect_xywh": [
+        968,
+        648,
+        324,
+        83
+      ],
+      "visible_states": [
+        "login_failed"
+      ],
+      "unity_center_anchored_position": [
+        170.0,
+        -149.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "binding": "error_primary_label",
+      "label_center_x": 1130,
+      "label_baseline_y": 700,
+      "font_size": 27,
+      "label_color": "#FFFFFF",
+      "hit_rect": [
+        958,
+        636,
+        344,
+        108
+      ],
+      "event": "RetryLoginRequested",
+      "z": 94
+    },
+    {
+      "id": "PolicyPanel",
+      "type": "image",
+      "rect_xywh": [
+        362,
+        120,
+        1196,
+        864
+      ],
+      "visible_states": [
+        "terms",
+        "privacy",
+        "policy_loading",
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -12.0
+      ],
+      "asset": "assets/panel_celestial.png",
+      "render_mode": "Sliced",
+      "z": 91
+    },
+    {
+      "id": "PolicyTitle",
+      "type": "text",
+      "rect_xywh": [
+        650,
+        190,
+        620,
+        68
+      ],
+      "visible_states": [
+        "terms",
+        "privacy",
+        "policy_loading",
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        316.0
+      ],
+      "binding": "policy_title",
+      "text_center_x": 960,
+      "baseline_y": 247,
+      "font_size": 44,
+      "color": "#123A63",
+      "align": "center",
+      "z": 92
+    },
+    {
+      "id": "PolicySubtitle",
+      "type": "text",
+      "rect_xywh": [
+        700,
+        260,
+        520,
+        38
+      ],
+      "visible_states": [
+        "terms",
+        "privacy",
+        "policy_loading",
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        261.0
+      ],
+      "text": "请阅读以下内容",
+      "text_center_x": 960,
+      "baseline_y": 286,
+      "font_size": 22,
+      "color": "#58758F",
+      "align": "center",
+      "z": 92
+    },
+    {
+      "id": "PolicyClose",
+      "type": "button",
+      "rect_xywh": [
+        1430,
+        180,
+        76,
+        76
+      ],
+      "visible_states": [
+        "terms",
+        "privacy",
+        "policy_loading",
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        508.0,
+        322.0
+      ],
+      "asset": "assets/btn_icon_normal.png",
+      "pressed_asset": "assets/btn_icon_pressed.png",
+      "icon": "assets/icon_close.png",
+      "icon_rect_xywh": [
+        1451,
+        201,
+        34,
+        34
+      ],
+      "hit_rect": [
+        1416,
+        167,
+        104,
+        104
+      ],
+      "event": "PolicyClosed",
+      "z": 94
+    },
+    {
+      "id": "PolicyViewport",
+      "type": "scroll_view",
+      "rect_xywh": [
+        450,
+        319,
+        974,
+        474
+      ],
+      "visible_states": [
+        "terms",
+        "privacy"
+      ],
+      "unity_center_anchored_position": [
+        -23.0,
+        -16.0
+      ],
+      "binding": "policy_body",
+      "font_size": 25,
+      "heading_font_size": 28,
+      "line_advance": 42,
+      "heading_margin_top": 17,
+      "heading_line_advance": 43,
+      "content_left": 458,
+      "first_baseline_y": 354,
+      "color": "#314D65",
+      "mask": true,
+      "z": 93
+    },
+    {
+      "id": "PolicyScrollTrack",
+      "type": "image",
+      "rect_xywh": [
+        1450,
+        329,
+        8,
+        458
+      ],
+      "visible_states": [
+        "terms",
+        "privacy"
+      ],
+      "unity_center_anchored_position": [
+        494.0,
+        -18.0
+      ],
+      "asset": "assets/scroll_track.png",
+      "z": 93
+    },
+    {
+      "id": "PolicyScrollThumb",
+      "type": "image",
+      "rect_xywh": [
+        1450,
+        329,
+        8,
+        237.53
+      ],
+      "visible_states": [
+        "terms",
+        "privacy"
+      ],
+      "unity_center_anchored_position": [
+        494.0,
+        92.235
+      ],
+      "asset": "assets/scroll_thumb.png",
+      "binding": "policy_scroll_ratio",
+      "height_formula": "max(72,448*min(1,viewport_height/content_height))",
+      "z": 94,
+      "note": "有效拖动轨道448设计px，外侧轨道底图高458；高度根据正式正文重新计算。"
+    },
+    {
+      "id": "PolicySpinner",
+      "type": "image",
+      "rect_xywh": [
+        924,
+        450,
+        72,
+        72
+      ],
+      "visible_states": [
+        "policy_loading"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        54.0
+      ],
+      "asset": "assets/spinner.png",
+      "rotation_seconds": 1.0,
+      "z": 93
+    },
+    {
+      "id": "PolicyLoadText",
+      "type": "text",
+      "rect_xywh": [
+        550,
+        533,
+        820,
+        52
+      ],
+      "visible_states": [
+        "policy_loading"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -19.0
+      ],
+      "text": "正在加载协议…",
+      "text_center_x": 960,
+      "baseline_y": 577,
+      "font_size": 32,
+      "color": "#123A63",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "PolicyLoadHint",
+      "type": "text",
+      "rect_xywh": [
+        550,
+        588,
+        820,
+        48
+      ],
+      "visible_states": [
+        "policy_loading"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -72.0
+      ],
+      "text": "请稍候，完整内容即将显示。",
+      "text_center_x": 960,
+      "baseline_y": 622,
+      "font_size": 25,
+      "color": "#58758F",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "PolicyErrorIcon",
+      "type": "image",
+      "rect_xywh": [
+        923,
+        409,
+        74,
+        74
+      ],
+      "visible_states": [
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        94.0
+      ],
+      "asset": "assets/icon_network.png",
+      "tint": "#123A63",
+      "z": 93
+    },
+    {
+      "id": "PolicyErrorTitle",
+      "type": "text",
+      "rect_xywh": [
+        550,
+        496,
+        820,
+        54
+      ],
+      "visible_states": [
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        17.0
+      ],
+      "text": "协议暂时无法加载",
+      "text_center_x": 960,
+      "baseline_y": 541,
+      "font_size": 32,
+      "color": "#123A63",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "PolicyErrorHint",
+      "type": "text",
+      "rect_xywh": [
+        550,
+        551,
+        820,
+        48
+      ],
+      "visible_states": [
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -35.0
+      ],
+      "text": "请检查网络连接后重试。",
+      "text_center_x": 960,
+      "baseline_y": 585,
+      "font_size": 25,
+      "color": "#58758F",
+      "align": "center",
+      "z": 93
+    },
+    {
+      "id": "PolicyRetry",
+      "type": "button",
+      "rect_xywh": [
+        798,
+        639,
+        324,
+        83
+      ],
+      "visible_states": [
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -140.5
+      ],
+      "asset": "assets/btn_compact_normal.png",
+      "pressed_asset": "assets/btn_compact_pressed.png",
+      "label": "重新加载",
+      "label_center_x": 960,
+      "label_baseline_y": 691,
+      "font_size": 27,
+      "label_color": "#FFFFFF",
+      "hit_rect": [
+        788,
+        624,
+        344,
+        108
+      ],
+      "event": "PolicyRetryRequested",
+      "z": 94
+    },
+    {
+      "id": "PolicyBack",
+      "type": "button",
+      "rect_xywh": [
+        798,
+        846,
+        324,
+        72
+      ],
+      "visible_states": [
+        "terms",
+        "privacy",
+        "policy_loading",
+        "policy_failed"
+      ],
+      "unity_center_anchored_position": [
+        0.0,
+        -342.0
+      ],
+      "asset": "assets/btn_secondary_normal.png",
+      "pressed_asset": "assets/btn_secondary_pressed.png",
+      "label": "返回登录",
+      "label_center_x": 968,
+      "label_baseline_y": 892,
+      "font_size": 27,
+      "label_color": "#123A63",
+      "hit_rect": [
+        788,
+        828,
+        344,
+        108
+      ],
+      "event": "PolicyClosed",
+      "z": 94
+    }
+  ],
+  "adaptation": {
+    "landscape": true,
+    "background_fit": "cover",
+    "safe_area_required": true,
+    "minimum_touch_target_logical_px": 44,
+    "minimum_policy_font_logical_px": 14,
+    "minimum_consent_font_logical_px": 12,
+    "minimum_primary_label_logical_px": 18,
+    "narrow_layout": "若字号最小值导致单行超宽：协议行改两行，政策窗口正文自动换行并增加滚动高度；不裁字或整体压扁。",
+    "priority": "保持主按钮、勾选、协议链接及关闭/返回；空间不足先隐藏装饰文案和页脚标语。",
+    "verified_sizes": [
+      [
+        1920,
+        1080
+      ]
+    ],
+    "engine_device_validation": "pending"
+  },
+  "button_states": {
+    "pressed": "使用已提供pressed图片，标签/图标下移2设计px，80ms内完成；不同时再缩放整组",
+    "busy": "主按钮保持蓝色，以正在登录文字和旋转提示显示忙碌，interactable=false",
+    "disabled": "若使用disabled图片，不再对图片重复淡化；文字/图标同步降到0.42透明度",
+    "alternative": "只用normal底图做1→0.976整体缩放；与pressed切图方案二选一"
+  }
+}

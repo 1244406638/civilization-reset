@@ -7,8 +7,8 @@
 - 已检测到本机 WeixinMiniGameSupport 模块。
 - 初始场景：Assets/Scenes/SampleScene.scene。
 
-已生成 Assets、Packages/manifest.json 和 ProjectSettings。首次检查时尚未看到 ProjectVersion.txt 和 packages-lock.json；后续保存或关闭编辑器后再检查引擎生成的版本与依赖锁文件，不手工伪造。
+已生成并记录 Assets、Packages、ProjectSettings、ProjectVersion.txt 与 packages-lock.json。版本由编辑器生成，未手工伪造。
 
-当前仅有模板工程，尚未完成微信构建和真机运行验证，没有游戏功能代码。
+已加入M1本地原型。打开 SampleScene 并播放即可自动进入启动、角色选择、大厅和本地演练；操作与限制见 ../../docs/tasks/M1-local-prototype.md。用户此前已完成空场景微信构建并进入模拟器，本次新增原型尚未重新构建或真机验证。
 
 建议游戏代码放在 Assets/Game 下，按 Core、UI、Gameplay、Network、Content、Art、Platform、Tests 划分。

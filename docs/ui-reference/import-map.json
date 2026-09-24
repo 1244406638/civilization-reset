@@ -1,0 +1,78 @@
+{
+  "boot": [
+    "UI01_Boot_Update_v1",
+    "bg_key_visual"
+  ],
+  "character_bg": [
+    "UI04_Character_v1",
+    "bg_character_terrace"
+  ],
+  "female": [
+    "UI04_Character_v1",
+    "portrait_female"
+  ],
+  "male": [
+    "UI04_Character_v1",
+    "portrait_male"
+  ],
+  "lobby": [
+    "UI06_Lobby_v1",
+    "bg_lobby_museum"
+  ],
+  "logo": [
+    "UI06_Lobby_v1",
+    "logo_game"
+  ],
+  "button": [
+    "UI06_Lobby_v1",
+    "btn_primary_normal"
+  ],
+  "compact": [
+    "UI06_Lobby_v1",
+    "btn_compact_normal"
+  ],
+  "plaque": [
+    "UI06_Lobby_v1",
+    "plaque_normal"
+  ],
+  "stage": [
+    "UI06_Lobby_v1",
+    "portrait_stage"
+  ],
+  "panel": [
+    "UI06_Lobby_v1",
+    "panel_celestial"
+  ],
+  "global_card": [
+    "UI06_Lobby_v1",
+    "card_global"
+  ],
+  "rank_card": [
+    "UI06_Lobby_v1",
+    "card_rank"
+  ],
+  "map_thumb": [
+    "UI06_Lobby_v1",
+    "map_museum_thumb"
+  ],
+  "player_f": [
+    "UI05_Tutorial_v1",
+    "sprite_female"
+  ],
+  "player_m": [
+    "UI05_Tutorial_v1",
+    "sprite_male"
+  ],
+  "fragment": [
+    "UI05_Tutorial_v1",
+    "memory_fragment"
+  ],
+  "stick_base": [
+    "UI05_Tutorial_v1",
+    "joystick_base"
+  ],
+  "stick_knob": [
+    "UI05_Tutorial_v1",
+    "joystick_knob"
+  ]
+}

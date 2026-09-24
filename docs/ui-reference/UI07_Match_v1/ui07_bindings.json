@@ -1,0 +1,314 @@
+{
+  "page_id": "CR_UI07_MATCH",
+  "revision": "1.0",
+  "states": {
+    "joining": {
+      "preview": "preview/UI07_01_加入匹配.png",
+      "layer": "page",
+      "base_phase": "joining"
+    },
+    "queued": {
+      "preview": "preview/UI07_02_匹配等待_女.png",
+      "layer": "page",
+      "base_phase": "queued"
+    },
+    "queued_male": {
+      "preview": "preview/UI07_03_匹配等待_男.png",
+      "layer": "page",
+      "base_phase": "queued"
+    },
+    "filling": {
+      "preview": "preview/UI07_04_机器人补位.png",
+      "layer": "page",
+      "base_phase": "filling"
+    },
+    "locked": {
+      "preview": "preview/UI07_05_阵容锁定.png",
+      "layer": "page",
+      "base_phase": "locked"
+    },
+    "loading": {
+      "preview": "preview/UI07_06_加载副本.png",
+      "layer": "page",
+      "base_phase": "loading"
+    },
+    "syncing": {
+      "preview": "preview/UI07_07_等待场景同步.png",
+      "layer": "page",
+      "base_phase": "syncing"
+    },
+    "cancel_confirm": {
+      "preview": "preview/UI07_08_取消匹配确认.png",
+      "layer": "modal",
+      "base_phase": "queued"
+    },
+    "cancelling": {
+      "preview": "preview/UI07_09_取消结果确认中.png",
+      "layer": "modal",
+      "base_phase": "queued"
+    },
+    "cancelled": {
+      "preview": "preview/UI07_10_取消成功.png",
+      "layer": "modal",
+      "base_phase": "joining"
+    },
+    "cancel_race": {
+      "preview": "preview/UI07_11_取消时对局已锁定.png",
+      "layer": "modal",
+      "base_phase": "locked"
+    },
+    "reconnecting": {
+      "preview": "preview/UI07_12_恢复匹配连接.png",
+      "layer": "modal",
+      "base_phase": "queued"
+    },
+    "join_unknown": {
+      "preview": "preview/UI07_13_入队结果待确认.png",
+      "layer": "modal",
+      "base_phase": "joining"
+    },
+    "load_failed": {
+      "preview": "preview/UI07_14_入场加载失败.png",
+      "layer": "modal",
+      "base_phase": "loading"
+    },
+    "unavailable": {
+      "preview": "preview/UI07_15_匹配暂不可用.png",
+      "layer": "modal",
+      "base_phase": "joining"
+    },
+    "help": {
+      "preview": "preview/UI07_16_匹配帮助.png",
+      "layer": "modal",
+      "base_phase": "queued"
+    },
+    "cancel_before_join_known": {
+      "reuse_template": "join_unknown",
+      "title": "正在取消本次匹配请求",
+      "body": "先确认是否已入队，再完成取消。",
+      "rule": "持久化cancel_intent；若原入队稍后成功，立即取消该ticket，不能直接回大厅。"
+    },
+    "asset_verifying": {
+      "reuse_template": "loading",
+      "PopulationLabel": "校验场景资源",
+      "PopulationValue": "…",
+      "LoadStage": "资源已下载，正在校验",
+      "rule": "移除百分比填充；未校验和装载不能报告ready。"
+    },
+    "asset_mounting": {
+      "reuse_template": "loading",
+      "PopulationLabel": "装载场景",
+      "PopulationValue": "…",
+      "LoadStage": "正在准备地图与角色",
+      "rule": "显示不定进度；不是按固定时间补满。"
+    },
+    "queue_expired": {
+      "reuse_template": "unavailable",
+      "title": "本次匹配已结束",
+      "body": "原队列已失效，可以返回大厅重新开始。",
+      "rule": "只在服务明确expired且无活动对局时显示，不以本地超时判定。"
+    },
+    "entry_expired": {
+      "reuse_template": "unavailable",
+      "title": "本次入场已关闭",
+      "body": "已确认当前无法进入这场对局。",
+      "rule": "刷新活动会话；有可重连对局时改走恢复，不直接新建。"
+    },
+    "abandon_confirm": {
+      "reuse_template": "cancel_confirm",
+      "title": "离开本次入场？",
+      "body": "确认离开后，将退出本次入场流程。",
+      "primary_label": "继续入场",
+      "secondary_label": "确认离开",
+      "primary_event": "ModalClosed",
+      "secondary_event": "AbandonConfirmed"
+    },
+    "abandon_pending": {
+      "reuse_template": "cancelling",
+      "title": "正在确认离开结果",
+      "body": "等待服务器确认后返回大厅。",
+      "query_kind": "abandon"
+    },
+    "abandon_too_late": {
+      "reuse_template": "cancel_race",
+      "title": "对局已经开始",
+      "body": "本次离开未生效，正在恢复当前对局。",
+      "rule": "按服务准入继续/重连/结果；不得伪造取消。"
+    },
+    "recovery_failed": {
+      "reuse_template": "reconnecting",
+      "title": "连接暂未恢复",
+      "body": "匹配结果仍待确认，请重试连接。",
+      "rule": "保留原operation和ticket，不新建队列。"
+    },
+    "handoff": {
+      "reuse_template": "syncing",
+      "StatusTitle": "正在进入对局",
+      "rule": "关闭UI07交互，只消费一次GameEntry.navigation_id；交接失败仍恢复原match。"
+    },
+    "returning_lobby": {
+      "reuse_template": "cancelled",
+      "title": "正在返回大厅",
+      "rule": "只有取消/离开已确认或原请求明确拒绝且无活动会话，才能回UI06。"
+    },
+    "settings": {
+      "reuse_template": "queued",
+      "rule": "公共设置覆盖层；状态订阅不中断，锁定后收起并进入入场。"
+    }
+  },
+  "event_handlers": [
+    {
+      "event": "BackRequested",
+      "action": "QUEUED/FILLING等同取消确认；入队未知时记录cancel_intent并先查原操作；已锁定不直接回大厅。"
+    },
+    {
+      "event": "CancelRequested",
+      "action": "can_cancel为真时弹cancel_confirm；弹窗不暂停匹配。"
+    },
+    {
+      "event": "CancelConfirmed",
+      "action": "先持久化cancel operation_id和ticket_id，再请求原队列取消；按服务原子裁决处理cancelled或too_late。"
+    },
+    {
+      "event": "ModalClosed",
+      "action": "仅关闭最上层模态，继续显示当前权威状态；不能回滚倒计时、队列状态或请求日志。"
+    },
+    {
+      "event": "OperationStatusRequested",
+      "action": "查询原join/cancel/abandon operation_id；pending继续等，committed复用结果，明确not_received才同ID同负载重发。"
+    },
+    {
+      "event": "EntryViewRequested",
+      "action": "关闭取消竞争提示，显示原对局入场进度；不会创建新房间。"
+    },
+    {
+      "event": "RecoverRequested",
+      "action": "先恢复未决操作，再读取当前角色活动会话；恢复原ticket/分配/对局，或确认终态后回大厅。"
+    },
+    {
+      "event": "AssetRetryRequested",
+      "action": "仅重试当前manifest资源；复用原allocation和match；重试前检查入场期限与服务准入。"
+    },
+    {
+      "event": "AbandonRequested",
+      "action": "服务允许离开已分配入场时显示abandon_confirm；否则说明仍需恢复原对局。"
+    },
+    {
+      "event": "AbandonConfirmed",
+      "action": "以独立operation_id请求原allocation退出，确认成功才回大厅；too_late按原对局继续处理。"
+    },
+    {
+      "event": "LobbyRequested",
+      "action": "只在无活动队列/对局且当前操作有明确终态时发LobbyReturnRequested；不重新创建角色。"
+    },
+    {
+      "event": "HelpRequested",
+      "action": "打开匹配帮助，订阅继续；进入allocated时自动收起帮助，切换入场。"
+    },
+    {
+      "event": "SettingsRequested",
+      "action": "打开公共设置；不改变队列，锁定时收起；不可在此切账号绕过未决操作。"
+    },
+    {
+      "event": "QueueSnapshotReceived",
+      "action": "校验账号角色ticket、revision、population及phase；更新同一个ViewModel，拒绝旧快照和非法人数。"
+    },
+    {
+      "event": "JoinCommitted",
+      "action": "保存已返回ticket并订阅；若此前已有cancel_intent则立即取消该ticket。"
+    },
+    {
+      "event": "AllocationReceived",
+      "action": "关闭取消/帮助窗口，停止新取消；读取指定manifest并预载，原ticket的取消竞争按原子结果处理。"
+    },
+    {
+      "event": "AssetProgressReceived",
+      "action": "显示当前资源阶段的实际字节进度；verify/mount用不定进度；不按等待秒数伪造百分比。"
+    },
+    {
+      "event": "GameEntryGranted",
+      "action": "资源版本一致、校验装载完成、场景连接和本角色权威快照都就绪后，按navigation_id只跳转一次。"
+    },
+    {
+      "event": "ConnectionLost",
+      "action": "进入恢复状态，保留操作日志和ticket；断线不能当作取消成功。"
+    },
+    {
+      "event": "Backgrounded",
+      "action": "保存最小恢复信息，停止UI动画；服务器队列和倒计时继续，不能暂停公开匹配。"
+    },
+    {
+      "event": "Foregrounded",
+      "action": "重查操作及当前活动会话，恢复正确阶段；不调用新的joinQueue。"
+    },
+    {
+      "event": "AuthExpired",
+      "action": "保存不含凭据的操作记录，交UI02认证；重登同账号后恢复，其他账号不可消费旧操作。"
+    },
+    {
+      "event": "RequiredUpdate",
+      "action": "保留业务恢复记录并交UI01更新；更新后恢复服务当前状态，不复用过期入口。"
+    }
+  ],
+  "entry": {
+    "fresh": "UI06 MatchFlowRequested: entry_handle,navigation_id,expires_at",
+    "existing": "UI06 ExistingQueueRequested: ticket_id",
+    "fresh_entry_expired": "回准入层重新检查；先确认无未决入队，不能携带新operation偷偷再排一次。",
+    "scope": "account_scope + server_id + role_id",
+    "capacity": 50
+  },
+  "policy": {
+    "bot_fill_after_ms_example": 20000,
+    "bot_fill_by": "server_queue_policy",
+    "min_real_participant": 1,
+    "lock_countdown_ms_example": 5000,
+    "entry_deadline_ms_example": 30000,
+    "parameters_are": "可调示例，不由UI本地计时决定补位、锁定、入场或超时退局。",
+    "private_tutorial_uses_queue": false,
+    "pvp_identity_warning_ms": 15000,
+    "final_chase_ms": 60000
+  },
+  "truth": {
+    "population": "当前候选对局的真人/机器人席位，不是全服排队人数；网格只汇总数量不映射某个玩家身份。",
+    "locked_counts": "已分配时总席位50；锁定后人数代表该场席位构成，不代表此刻在线人数。",
+    "timer": "queued_at / entry_open_at取服务时钟，以单调时钟估计显示；到0仍等权威状态。",
+    "assets": "下载进度按真实字节，100%下载不等于校验/装载/网络同步完成。",
+    "game": "本局任务、身份、随机规则和Boss由对局服务按可见性下发，匹配阶段不自行生成。"
+  },
+  "journal": {
+    "before_send": [
+      "operation_id",
+      "kind",
+      "scope",
+      "immutable_payload_hash",
+      "immutable_payload",
+      "created_at",
+      "cancel_intent"
+    ],
+    "no_secrets": [
+      "entry_handle",
+      "connection_token"
+    ],
+    "retry": "未知结果先查询原operation；明确not_received才同ID同负载重发，不能创建第二个操作。",
+    "pending_lifetime": "服务端保留操作和票据终态至少覆盖客户端可恢复窗口；若无法确认，不得把none解读为已取消。"
+  },
+  "timeouts_ms": {
+    "request": 8000,
+    "status_poll": 2000,
+    "manual_recovery_after": 30000,
+    "backoff": [
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "max_automatic_retries": 3
+  },
+  "routing": {
+    "game": "GameEnterRequested",
+    "lobby": "LobbyReturnRequested",
+    "entry_id": "服务返回navigation_id去重；UI07是唯一匹配票据所有者，交接后由局内流程持有对局。"
+  },
+  "production_services_connected": false,
+  "fixture_notice": "人数、等待时间、5秒和72%均为静态样例；无真实联机/入场执行。"
+}

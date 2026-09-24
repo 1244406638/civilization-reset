@@ -1,0 +1,236 @@
+{
+  "page_id": "CR_UI02_LOGIN",
+  "previous_ui": "CR_UI01_BOOT",
+  "next_ui": "CR_UI03_SERVER_SELECT",
+  "state_machine": {
+    "idle": {
+      "login_button_label": "一键登录",
+      "login_hint": "使用当前平台账号继续",
+      "default_consent": false
+    },
+    "consented": {
+      "login_button_label": "一键登录",
+      "login_hint": "使用当前平台账号继续",
+      "consent_checked": true
+    },
+    "consent_required": {
+      "login_button_label": "一键登录",
+      "login_hint": "请先勾选下方协议",
+      "consent_checked": false
+    },
+    "authenticating": {
+      "login_button_label": "正在登录",
+      "login_hint": "正在验证账号，请稍候…",
+      "interactable": false,
+      "hint_by_phase": {
+        "awaiting_platform": "请完成平台授权…",
+        "verifying": "正在验证账号，请稍候…",
+        "restoring": "正在恢复登录，请稍候…"
+      }
+    },
+    "success": {
+      "login_button_label": "登录成功",
+      "login_hint": "正在进入服务器选择…",
+      "interactable": false,
+      "route_delay_ms": 500
+    },
+    "login_failed": {
+      "error_title": "登录暂时未成功",
+      "error_message": "网络连接中断，请稍后重试。",
+      "error_hint": "你的角色资料不会因此丢失。",
+      "error_primary_label": "重新登录"
+    },
+    "terms": {
+      "policy_title": "用户协议",
+      "kind": "terms",
+      "reader_state": "ready"
+    },
+    "privacy": {
+      "policy_title": "隐私政策",
+      "kind": "privacy",
+      "reader_state": "ready"
+    },
+    "policy_loading": {
+      "policy_title": "document.kind == terms ? 用户协议 : 隐私政策",
+      "reader_state": "loading"
+    },
+    "policy_failed": {
+      "policy_title": "document.kind == terms ? 用户协议 : 隐私政策",
+      "reader_state": "failed"
+    }
+  },
+  "view_model": {
+    "state": "enum",
+    "consent_checked": "bool",
+    "consent_versions": {
+      "terms": "string|null",
+      "privacy": "string|null"
+    },
+    "active_policy_kind": "terms|privacy|null",
+    "policy_status": "loading|ready|failed",
+    "policy_document": {
+      "kind": "terms|privacy",
+      "version": "string",
+      "body": "plain text / approved rich text blocks",
+      "content_hash": "string",
+      "is_production": "bool"
+    },
+    "request_pending": "bool",
+    "request_id": "string|null",
+    "page_instance_id": "string",
+    "route_issued": "bool",
+    "error_code": "string|null",
+    "error_message": "localized allowlisted string",
+    "client_version": "string",
+    "return_context": {
+      "login_state": "idle|consented|consent_required",
+      "consent_checked": "bool",
+      "terms_scroll_normalized": "float [0,1]",
+      "privacy_scroll_normalized": "float [0,1]"
+    },
+    "boot_ready": "bool; provided by UI01 boot flow",
+    "current_policy_versions": {
+      "terms": "string|null",
+      "privacy": "string|null"
+    },
+    "production_policies_ready": "derived bool; both current formal documents cached and verified",
+    "versions_match": "derived bool; consent_versions equals current_policy_versions",
+    "auth_phase": "awaiting_platform|verifying|restoring|null",
+    "policy_scroll_normalized": "float [0,1]"
+  },
+  "events": {
+    "LoginRequested": {
+      "guard": "boot_ready && !request_pending && consent_checked && production_policies_ready && versions_match",
+      "unchecked_result": "consent_required，不能调用平台登录",
+      "policy_unavailable_result": "打开对应协议加载/失败视图，不能调用平台登录",
+      "success_result": "生成request_id并锁定本次同意的版本，转authenticating，由业务层调用平台适配器"
+    },
+    "ConsentChanged": {
+      "payload": {
+        "checked": "bool"
+      },
+      "when_checked_and_ready": "设置consent_checked=true，同时将当前两份正式版本复制到consent_versions；不调用SDK",
+      "when_checked_and_not_ready": "保持false，打开缺失协议的加载或失败视图，返回后需要玩家重新勾选",
+      "when_unchecked": "设置false并清空本次consent_versions",
+      "effect": "只记录玩家显式选择，不自动登录"
+    },
+    "PolicyOpenRequested": {
+      "payload": {
+        "kind": "terms|privacy"
+      },
+      "effect": "缓存return_context；打开对应正文或其加载态"
+    },
+    "PolicyClosed": {
+      "effect": "恢复进入前勾选和登录页状态，不自动同意协议"
+    },
+    "PolicyRetryRequested": {
+      "effect": "仅重新加载当前协议；正式版本过期时同时校验两份版本"
+    },
+    "RetryLoginRequested": {
+      "effect": "重新检查同意状态与版本；用新的请求重新登录，不复用已消费的临时凭证"
+    },
+    "ErrorDismissed": {
+      "effect": "保留本次勾选选择，返回登录页"
+    },
+    "LoginSucceeded": {
+      "payload": {
+        "request_id": "string",
+        "auth_context_handle": "opaque business-layer handle"
+      },
+      "effect": "仅当前页面且请求匹配时处理；成功态500ms后只触发一次ServerSelectionRequested"
+    },
+    "LoginFailed": {
+      "payload": {
+        "request_id": "string",
+        "error_code": "enum"
+      },
+      "effect": "释放本次请求锁并显示映射后的中文提示"
+    },
+    "ServerSelectionRequested": {
+      "effect": "携带有效认证上下文进入UI03；选服失败由UI03处理"
+    },
+    "SettingsRequested": {},
+    "AnnouncementsRequested": {},
+    "HelpRequested": {}
+  },
+  "svg_event_map": {
+    "action-login": "LoginRequested",
+    "action-consent-toggle": "ConsentChanged",
+    "action-terms": "PolicyOpenRequested(terms)",
+    "action-privacy": "PolicyOpenRequested(privacy)",
+    "action-retry": "RetryLoginRequested",
+    "action-error-back": "ErrorDismissed",
+    "action-policy-close": "PolicyClosed",
+    "action-policy-back": "PolicyClosed",
+    "action-policy-retry": "PolicyRetryRequested",
+    "action-settings": "SettingsRequested",
+    "action-notice": "AnnouncementsRequested",
+    "action-help": "HelpRequested"
+  },
+  "error_map": {
+    "NETWORK": {
+      "state": "login_failed",
+      "message": "网络连接中断，请稍后重试。",
+      "primary": "重新登录"
+    },
+    "TIMEOUT": {
+      "state": "login_failed",
+      "message": "连接超时，请稍后重试。",
+      "primary": "重新登录"
+    },
+    "AUTH_EXPIRED": {
+      "state": "login_failed",
+      "message": "登录状态已失效，请重新登录。",
+      "primary": "重新登录"
+    },
+    "CANCELLED": {
+      "state": "consented_if_checked_else_idle",
+      "toast": "已取消登录，可重新尝试。"
+    },
+    "ACCOUNT_RESTRICTED": {
+      "state": "login_failed",
+      "message": "当前账号暂时无法登录。",
+      "primary": "查看帮助",
+      "primary_event": "HelpRequested",
+      "retry_enabled": false
+    },
+    "UNSUPPORTED_PLATFORM": {
+      "state": "login_failed",
+      "message": "当前环境暂不支持此登录方式。",
+      "primary": "查看帮助",
+      "primary_event": "HelpRequested"
+    },
+    "LEGAL_VERSION_CHANGED": {
+      "state": "consent_required",
+      "message": "协议已有更新，请阅读后重新勾选。",
+      "clear_consent": true,
+      "reload_policies": true
+    },
+    "CLIENT_UPDATE_REQUIRED": {
+      "route": "CR_UI01_BOOT",
+      "stage": "upgrade_required"
+    },
+    "MAINTENANCE": {
+      "route": "CR_UI01_BOOT",
+      "stage": "maintenance"
+    },
+    "UNKNOWN": {
+      "state": "login_failed",
+      "message": "暂时无法登录，请稍后重试。",
+      "primary": "重新登录"
+    }
+  },
+  "defaults": {
+    "auth_request_timeout_ms": 8000,
+    "policy_request_timeout_ms": 8000,
+    "automatic_sdk_retry_count": 0,
+    "success_route_delay_ms": 500,
+    "button_press_ms": 80,
+    "spinner_rotation_ms": 1000,
+    "auth_timeout_scope": "verifying/restoring网络请求；平台弹窗等待用户操作时不启动该倒计时"
+  },
+  "consent_persistence": "首次默认false；同账号、同平台且服务端记录的两份正式版本均匹配时可恢复历史选择；新版本重新勾选。仅保存正式同意记录，不把演示样文当正式版本。",
+  "credentials": "令牌和临时凭证由业务认证层管理，不放入UI配置、埋点或截图。",
+  "production_network_connected": false,
+  "sample_legal_is_production": false
+}

@@ -1,0 +1,326 @@
+{
+  "page_id": "CR_UI06_LOBBY",
+  "revision": "1.0",
+  "states": {
+    "ready": {
+      "preview": "preview/UI06_01_游戏大厅_女.png",
+      "layer": "page"
+    },
+    "ready_male": {
+      "preview": "preview/UI06_02_游戏大厅_男.png",
+      "layer": "page"
+    },
+    "growth": {
+      "preview": "preview/UI06_03_文明长卷.png",
+      "layer": "modal"
+    },
+    "unlocked": {
+      "preview": "preview/UI06_04_新展区开放.png",
+      "layer": "modal"
+    },
+    "preparing": {
+      "preview": "preview/UI06_05_达标待开放.png",
+      "layer": "page"
+    },
+    "help": {
+      "preview": "preview/UI06_06_帮助与补练.png",
+      "layer": "modal"
+    },
+    "loading": {
+      "preview": "preview/UI06_07_大厅加载.png",
+      "layer": "page"
+    },
+    "load_failed": {
+      "preview": "preview/UI06_08_大厅加载失败.png",
+      "layer": "modal"
+    },
+    "offline": {
+      "preview": "preview/UI06_09_离线资料.png",
+      "layer": "modal"
+    },
+    "match_check": {
+      "preview": "preview/UI06_10_匹配准入检查.png",
+      "layer": "modal"
+    },
+    "match_failed": {
+      "preview": "preview/UI06_11_暂不可匹配.png",
+      "layer": "modal"
+    },
+    "resume": {
+      "preview": "preview/UI06_12_返回未结束对局.png",
+      "layer": "modal"
+    },
+    "rank_empty": {
+      "preview": "preview/UI06_13_暂无排名.png",
+      "layer": "page"
+    },
+    "stale": {
+      "preview": "preview/UI06_14_进度待刷新.png",
+      "layer": "page"
+    },
+    "role_switch": {
+      "preview": "preview/UI06_15_切换角色确认.png",
+      "layer": "modal"
+    },
+    "growth_published": {
+      "reuse_template": "growth",
+      "overrides": {
+        "神话展区": "已开放",
+        "current": 100000,
+        "target": 100000
+      },
+      "rule": "阶段、数值和状态全部取同一个最新campaign快照；不能保留68%的演示文字。"
+    },
+    "growth_preparing": {
+      "reuse_template": "growth",
+      "overrides": {
+        "神话展区": "筹备中",
+        "current": 100000,
+        "target": 100000
+      },
+      "rule": "100%不等于服务已发布，不提供进入新展区按钮。"
+    },
+    "offline_view": {
+      "reuse_template": "ready",
+      "overrides": {
+        "MatchStart": "离线，无法匹配",
+        "GlobalHeading": "全服解锁 · 离线资料"
+      },
+      "match_enabled": false,
+      "rule": "顶部持续显示离线标识与上次同步时间；关闭弹窗不能重新允许匹配。"
+    },
+    "active_match_ready": {
+      "reuse_template": "ready",
+      "overrides": {
+        "MatchStart": "返回原对局"
+      },
+      "primary_event": "ResumeMatchRequested",
+      "rule": "原对局仍有效时只能恢复该局，不发起新的匹配。"
+    },
+    "progress_unavailable": {
+      "reuse_template": "stale",
+      "overrides": {
+        "GlobalPercentage": "—",
+        "NextZone": "进度暂不可用"
+      },
+      "rule": "无缓存则不显示68%等虚假占位；核心准入允许时仍可匹配当前已开放副本。"
+    },
+    "rank_failed": {
+      "reuse_template": "rank_empty",
+      "overrides": {
+        "RankEmpty": "排行暂不可用",
+        "RankEmptyTip": "点击重试"
+      },
+      "rank_event": "RankingRetryRequested",
+      "rule": "加载失败不能写成暂无排名，不显示0分或伪造名字。"
+    },
+    "resume_check": {
+      "reuse_template": "match_check",
+      "overrides": {
+        "ModalTitle": "正在恢复原对局",
+        "ModalBody1": "正在确认对局状态…",
+        "ModalBody2": "如对局已结束，将更新大厅状态。"
+      },
+      "primary_event": null
+    },
+    "training_prepare": {
+      "reuse_template": "match_check",
+      "overrides": {
+        "ModalTitle": "正在准备新手训练",
+        "ModalBody1": "正在读取原角色的训练进度…",
+        "ModalBody2": "私人演练不占用正式匹配席位。"
+      },
+      "primary_event": null
+    },
+    "feature_unavailable": {
+      "reuse_template": "match_failed",
+      "overrides": {
+        "ModalTitle": "功能暂未开放",
+        "ModalBody1": "由入口配置提供具体原因",
+        "ModalBody2": "请稍后再来。",
+        "ModalPrimary": "知道了",
+        "ModalSecondary": null
+      },
+      "primary_event": "ModalClosed",
+      "rule": "未接入模块不得路由到白屏、假领取或假购买。"
+    },
+    "help_finished": {
+      "reuse_template": "help",
+      "overrides": {
+        "SkippedTutorialHint": "你已完成引导，也可以再次练习。"
+      },
+      "rule": "按真实完成类型显示；已完成者重练不降低原记录。"
+    },
+    "handoff": {
+      "reuse_template": "match_check",
+      "overrides": {
+        "ModalTitle": "正在进入匹配页面",
+        "ModalBody1": "对局入口已准备好…",
+        "ModalBody2": "队列人数将在匹配页面显示。"
+      },
+      "cancel_enabled": false,
+      "rule": "一旦导航事件已被消费，只由匹配流程持有队列；不可再让UI06取消同一队列。"
+    }
+  },
+  "event_handlers": [
+    {
+      "event": "RoleSwitchRequested",
+      "action": "联网且无准入请求或活动对局时，显示切换角色确认；若有活动对局，先弹恢复说明。"
+    },
+    {
+      "event": "CharactersRequested",
+      "action": "关闭UI06订阅和请求，保留账号/服务器，回UI04现有角色列表，不创建/删除角色。"
+    },
+    {
+      "event": "NoticeRequested",
+      "action": "打开公共公告模块，沿用当前账号环境；模块缺失时显示feature_unavailable。"
+    },
+    {
+      "event": "HelpRequested",
+      "action": "打开本页帮助；按completion_kind选择跳过/完成文案。"
+    },
+    {
+      "event": "SettingsRequested",
+      "action": "打开公共设置模块；返回恢复原大厅，不重置角色。"
+    },
+    {
+      "event": "GrowthRequested",
+      "action": "展示当前campaign完整阶段列表；共享主卡同一revision，不单独伪造百分比。"
+    },
+    {
+      "event": "ProgressRetryRequested",
+      "action": "只刷新全服进度模块，不重载角色，也不阻塞其他可用功能。"
+    },
+    {
+      "event": "RankingRequested",
+      "action": "打开全服综合排行模块，携带rank_board_id和season_id；预览前三与我的排名同一快照。"
+    },
+    {
+      "event": "RankingRetryRequested",
+      "action": "只重试排行预览，失败保持不可用提示。"
+    },
+    {
+      "event": "MapInfoRequested",
+      "action": "进入图鉴的当前副本详情，以map_id定位；缩略图不是可点击的真实地图导航。"
+    },
+    {
+      "event": "OutfitRequested",
+      "action": "打开当前角色装扮模块；外观不提供战斗数值优势。"
+    },
+    {
+      "event": "InventoryRequested",
+      "action": "打开当前角色背包模块；大厅不凭预览发道具。"
+    },
+    {
+      "event": "CodexRequested",
+      "action": "打开文明图鉴入口；神话/历史标识取内容目录，英灵故事从图鉴分项承接。"
+    },
+    {
+      "event": "MatchPrepareRequested",
+      "action": "关掉重复点击，调用只读prepareMatch。ready发一次MatchFlowRequested；active_match/active_queue交恢复；blocked显示具体原因。这里不创建队列。"
+    },
+    {
+      "event": "PrepareCancelled",
+      "action": "仅在准入结果尚未交接时取消本页等待，递增request_generation；迟到回包丢弃。这不是取消一个已建立的匹配队列。"
+    },
+    {
+      "event": "ResumeMatchRequested",
+      "action": "用服务返回的match_id确认是否可重连，禁止任意拼接对局地址；已结束则刷新大厅。"
+    },
+    {
+      "event": "TrainingRequested",
+      "action": "无活动对局/队列才获取私人训练入口，交UI05 practice_replay；保留finished/skipped和已学步骤。"
+    },
+    {
+      "event": "ModalClosed",
+      "action": "只关闭最上层弹窗，恢复先前业务状态；offline/active_match/preparing标志不得一起清除。"
+    },
+    {
+      "event": "LobbyRetryRequested",
+      "action": "重新读本角色核心资料；使用同一已验证的大厅会话，不重复创建角色。"
+    },
+    {
+      "event": "ReconnectRequested",
+      "action": "恢复认证和核心资料后，再刷可选进度/排行；成功前不启用匹配。"
+    },
+    {
+      "event": "Foregrounded",
+      "action": "先核对账号和活动对局，再刷新过期缓存；已有匹配由匹配模块恢复。"
+    },
+    {
+      "event": "AuthExpired",
+      "action": "停止订阅、丢弃准入凭据，交UI02登录；不同账号不得复用当前角色缓存。"
+    },
+    {
+      "event": "RequiredUpdate",
+      "action": "交UI01版本更新；准入凭据到期后重新取得。"
+    }
+  ],
+  "entry": {
+    "from": [
+      "UI04.destination=lobby",
+      "UI05.LobbyEntry"
+    ],
+    "required": [
+      "entry_handle",
+      "role_id",
+      "navigation_id"
+    ],
+    "navigation_dedup": "每个navigation_id只消费一次；entry_handle不写进UI或日志。",
+    "tutorial_compatibility": "finished和skipped均可进入；本页不重写教程存档。"
+  },
+  "data_sources": {
+    "core": "LobbySnapshot，由本角色准入与活动对局服务提供。",
+    "global": "GlobalCampaign.scope=global，跨所有逻辑服务器共享。",
+    "rank": "RankingPreview.scope=global，榜单分数服务端计算。",
+    "local": "离线缓存按账号/服/角色隔离；新手提示已读不是成就或奖励。"
+  },
+  "timeouts_ms": {
+    "core": 8000,
+    "optional_modules": 6000,
+    "prepare": 8000,
+    "reconnect_backoff": [
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "max_auto_retries": 3
+  },
+  "refresh": {
+    "progress": "可推送；无推送时前台每30秒刷新，后台停止。revision按campaign_id隔离。",
+    "rank": "首次打开及结算返回刷新；同榜单可缓存60秒，标记as_of。",
+    "core": "进入/回前台/正式对局返回必查active_session；不能沿用旧can_prepare_match。"
+  },
+  "matching": {
+    "capacity": 50,
+    "bot_fill": true,
+    "creates_queue_in_ui06": false,
+    "prepare_is_read_only": true,
+    "ready_route": "MatchFlowRequested",
+    "queue_owner": "后续匹配流程唯一持有ticket；UI06不展示虚假的已匹配人数。",
+    "active_queue_route": "ExistingQueueRequested",
+    "active_match_route": "ResumeMatchRequested",
+    "double_click": "single_flight + request_generation + navigation_id消费锁"
+  },
+  "feature_routes": {
+    "outfit": "character_outfit",
+    "inventory": "inventory",
+    "codex": "civilization_codex",
+    "ranking": "global_composite_rank",
+    "map_info": "civilization_codex/map_detail",
+    "notice": "notice",
+    "settings": "settings",
+    "training": "UI05"
+  },
+  "published_rules": {
+    "identity_warning_ms": 15000,
+    "final_phase_ms": 60000,
+    "victory": "alive && assigned_task_complete && round_ended",
+    "pvp_health": 3,
+    "pvp_hit": "stone_current_pose_and_outfit; drop configured loot and health pack",
+    "boss_hit": "immediate_elimination",
+    "boss_variation": "由已审核配置池选择，本大厅不固定Boss外观"
+  },
+  "fixture_notice": "角色名、等级、积分、68%进度和服务器名均为演示数据；不是线上实测或正在运行的服务。"
+}

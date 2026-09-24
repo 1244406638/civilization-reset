@@ -1,3 +1,7 @@
 # 第三方资源记录
 
-目前骨架未引入第三方代码依赖或素材。后续添加时记录名称、版本、用途、来源链接、许可证和修改情况；来源不明不能记为许可已确认。
+用户提供的 UI 资源来自 D:/ui/UI资源，实际导入清单位于 ui-reference/import-map.json；原说明和布局存于 ui-reference。素材权利与生成来源以用户原交付资料为准，尚未独立完成版权核验。导入时保持原PNG，不将效果图、参考地图当作生产地图或骨骼动画。
+
+中文字体：Noto Sans SC，来源 https://github.com/google/fonts/tree/main/ofl/notosanssc ，采用 SIL Open Font License 1.1，许可证见 licenses/NotoSansSC-OFL.txt。本项目将可变字体固定为400字重，并仅保留当前代码文案及基础ASCII字符，产物 PrototypeChinese.ttf；新增文案时应重新生成字形子集。
+
+团结引擎模板所带 Unity 包按 Packages 清单及各自许可证使用，未修改供应商代码。微信 SDK 为用户构建阶段引入的 v0.1.32，其使用与发布许可需遵循供应商条款。

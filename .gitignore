@@ -8,6 +8,8 @@
 /client/[Bb]uilds/
 /client/.vs/
 /client/.codely-cli/
+/client/.com-unity-codely.json
+/client/TextToolDatas/
 /client/*.csproj
 /client/*.sln
 
