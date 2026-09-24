@@ -65,7 +65,7 @@ namespace CivilizationReset
             if(string.IsNullOrEmpty(path))return null;
             var key=System.IO.Path.GetFileNameWithoutExtension(path);
             var t=Resources.Load<Texture2D>(ResourceFolder+"/"+key);
-            if(!t)throw new InvalidOperationException("Missing UI01 asset: "+key);
+            if(!t)throw new InvalidOperationException("Missing UI asset: "+ResourceFolder+"/"+key);
             var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,key=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);
             allocated.Add(s);return s;
         }

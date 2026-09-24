@@ -10,7 +10,7 @@ namespace CivilizationReset.Editor
             bool boot = (assetPath.StartsWith("Assets/Resources/UI01/") || assetPath.StartsWith("Assets/Resources/UI02/"));
             if (!boot && !assetPath.StartsWith("Assets/Resources/GameUI/")) return;
             var t=(TextureImporter)assetImporter;
-            t.textureType=TextureImporterType.Default;t.mipmapEnabled=false;t.alphaIsTransparency=true;
+            t.textureType=TextureImporterType.Default;t.textureShape=TextureImporterShape.Texture2D;t.npotScale=TextureImporterNPOTScale.None;t.mipmapEnabled=false;t.alphaIsTransparency=true;
             t.wrapMode=TextureWrapMode.Clamp;t.maxTextureSize=boot ? 2048 : 1024;
             t.textureCompression=boot ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
         }

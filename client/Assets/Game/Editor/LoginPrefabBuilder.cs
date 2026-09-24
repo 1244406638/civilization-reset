@@ -27,6 +27,10 @@ namespace CivilizationReset.Editor
         public static void Locate(){Selection.activeObject=AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);EditorGUIUtility.PingObject(Selection.activeObject);}
         public static void Create(){
             if(File.Exists(PrefabPath))return; // Never overwrite manual edits.
+            foreach(var path in Directory.GetFiles("Assets/Resources/UI02","*.png")){
+                var importer=AssetImporter.GetAtPath(path.Replace('\\','/')) as TextureImporter;
+                if(importer && importer.textureShape!=TextureImporterShape.Texture2D){importer.textureShape=TextureImporterShape.Texture2D;importer.npotScale=TextureImporterNPOTScale.None;importer.SaveAndReimport();}
+            }
             var previous=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
             GameObject page=null;
