@@ -1,0 +1,34 @@
+# Tuanjie / Unity generated files
+/client/[Ll]ibrary/
+/client/[Tt]emp/
+/client/[Oo]bj/
+/client/[Ll]ogs/
+/client/[Uu]ser[Ss]ettings/
+/client/[Bb]uild/
+/client/[Bb]uilds/
+/client/.vs/
+/client/*.csproj
+/client/*.sln
+
+# Server and tool outputs
+node_modules/
+dist/
+coverage/
+*.log
+__pycache__/
+.venv/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local OS/editor files
+.DS_Store
+Thumbs.db
+*.user
