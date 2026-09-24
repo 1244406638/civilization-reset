@@ -77,7 +77,7 @@ namespace CivilizationReset
             if(n.id=="FooterShade")resize.Add(()=>{group.anchoredPosition=Vector2.zero;visual.rectTransform.anchoredPosition=new Vector2(0,-canvas.rect.height+210);visual.rectTransform.sizeDelta=new Vector2(canvas.rect.width,210);});
             if(n.id=="BrandTagline")
             {
-                var shade=Rect("Readable gradient",group,850,596,780,101).gameObject.AddComponent<BootReadableGradient>();
+                var shade=Rect("Readable gradient",group,830,586,820,121).gameObject.AddComponent<BootReadableGradient>();
                 shade.raycastTarget=false;
             }
             if(n.type=="text")
