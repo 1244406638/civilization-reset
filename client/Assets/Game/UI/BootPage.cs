@@ -21,6 +21,21 @@ namespace CivilizationReset
         public string ResourceFolder="UI01";
         private bool initialized;
         private Font font;
+        private void Awake()
+        {
+            if(!Application.isPlaying)return;
+            foreach(var existing in Camera.allCameras)
+                if(existing.isActiveAndEnabled && existing.targetTexture==null && existing.targetDisplay==0)return;
+            CreateUICamera();
+        }
+        public static Camera CreateUICamera()
+        {
+            var camera=new GameObject("UI Background Camera",typeof(Camera)).GetComponent<Camera>();
+            camera.orthographic=true;camera.clearFlags=CameraClearFlags.SolidColor;
+            camera.backgroundColor=new Color(.04f,.09f,.15f);camera.cullingMask=0;
+            camera.transform.position=new Vector3(0,0,-10);camera.allowHDR=false;camera.allowMSAA=false;
+            return camera;
+        }
         private void Start(){if(!initialized)Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);}
         public void ReleaseGeneratedSpriteOwnership(){allocated.Clear();}
         private Action practice;

@@ -59,6 +59,7 @@ namespace CivilizationReset.Editor
                 Object.DestroyImmediate(page);page=null;
                 var instance=(GameObject)PrefabUtility.InstantiatePrefab(prefab,canvas.transform);
                 var rt=instance.GetComponent<RectTransform>();rt.anchorMin=Vector2.zero;rt.anchorMax=Vector2.one;rt.offsetMin=rt.offsetMax=Vector2.zero;
+                BootPage.CreateUICamera();
                 new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
                 EditorSceneManager.SaveScene(scene,ScenePath);AssetDatabase.SaveAssets();
                 Debug.Log("UI02预制体和场景已创建。菜单：文明重置/UI02/打开登录页场景。编辑Art、Text、Hit area子物体并保存即可。");
