@@ -6,4 +6,4 @@
 
 团结引擎模板所带 Unity 包按 Packages 清单及各自许可证使用，未修改供应商代码。微信 SDK 为用户构建阶段引入的 v0.1.32，其使用与发布许可需遵循供应商条款。
 
-完整原始交付归档于 client/SourceAssets/UI（760个文件，593,441,392字节），来源 D:/ui；逐文件校验清单见 ui-reference/full-archive-manifest.json。保留原始说明及源文件，不自动导入运行时。
+完整原始交付归档于 client/Assets/UIReference（760个文件，593,441,392字节），来源 D:/ui；逐文件校验清单见 ui-reference/full-archive-manifest.json。保留原始说明及源文件，位于工程Assets中供查看，实际构建按资源引用收集。

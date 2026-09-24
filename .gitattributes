@@ -17,4 +17,4 @@
 # Configure Git LFS once the actual large-asset policy is agreed.
 
 # Preserve original UI deliveries byte-for-byte, including JSON and SVG.
-client/SourceAssets/UI/** -text
+client/Assets/UIReference/** -text
