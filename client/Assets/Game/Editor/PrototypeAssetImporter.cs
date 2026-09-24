@@ -7,11 +7,12 @@ namespace CivilizationReset.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/Resources/GameUI/")) return;
+            bool boot = assetPath.StartsWith("Assets/Resources/UI01/");
+            if (!boot && !assetPath.StartsWith("Assets/Resources/GameUI/")) return;
             var t=(TextureImporter)assetImporter;
             t.textureType=TextureImporterType.Default;t.mipmapEnabled=false;t.alphaIsTransparency=true;
-            t.wrapMode=TextureWrapMode.Clamp;t.maxTextureSize=1024;
-            t.textureCompression=TextureImporterCompression.Compressed;
+            t.wrapMode=TextureWrapMode.Clamp;t.maxTextureSize=boot ? 2048 : 1024;
+            t.textureCompression=boot ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
         }
     }
 }

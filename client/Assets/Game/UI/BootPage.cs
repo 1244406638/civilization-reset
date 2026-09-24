@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CivilizationReset
+{
+    // UI01 ready state assembled from the delivered coordinates; no simulated network progress.
+    public sealed class BootPage : MonoBehaviour
+    {
+        [Serializable] public sealed class Layout { public Node[] nodes; }
+        [Serializable] public sealed class Node
+        {
+            public string id,type,asset,text,label,color,tint,anchor,pressed_asset,disabled_asset,icon;
+            public float[] rect_xywh,hit_rect,icon_rect_xywh;
+            public int font_size;
+            public bool preserve_aspect;
+        }
+        private Font font;
+        private Action practice;
+        private RectTransform canvas, modal;
+        private readonly List<Sprite> allocated = new List<Sprite>();
+        private readonly List<Action> resize = new List<Action>();
+        public void Initialize(Font value, Action openPractice)
+        {
+            font=value;practice=openPractice;canvas=(RectTransform)transform;
+            var layout=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("UI01/layout").text);
+            foreach(var n in layout.nodes) Build(n);
+        }
+        private Sprite Load(string path)
+        {
+            if(string.IsNullOrEmpty(path))return null;
+            var key=System.IO.Path.GetFileNameWithoutExtension(path);
+            var t=Resources.Load<Texture2D>("UI01/"+key);
+            if(!t)throw new InvalidOperationException("Missing UI01 asset: "+key);
+            var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect);
+            allocated.Add(s);return s;
+        }
+        private RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
+        {
+            var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);
+            r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;
+        }
+        private static Color ColorOf(string value,Color fallback)
+        {Color c;return !string.IsNullOrEmpty(value)&&ColorUtility.TryParseHtmlString(value,out c)?c:fallback;}
+        private Text Text(Transform parent,string value,float x,float y,float w,float h,int size,Color color)
+        {
+            var t=Rect("Text",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.text=value;t.fontSize=size;t.color=color;
+            t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;t.supportRichText=false;return t;
+        }
+        private Image Image(Transform parent,string path,float x,float y,float w,float h)
+        {
+            var i=Rect("Art",parent,x,y,w,h).gameObject.AddComponent<Image>();i.sprite=Load(path);i.raycastTarget=false;return i;
+        }
+        private void Build(Node n)
+        {
+            var a=n.rect_xywh;var group=Rect(n.id,canvas,0,0,1920,1080);
+            resize.Add(()=>{
+                var screen=Screen.safeArea;float sx=canvas.rect.width/Mathf.Max(1,Screen.width),sy=canvas.rect.height/Mathf.Max(1,Screen.height);
+                float x=(canvas.rect.width-1920)/2,y=(canvas.rect.height-1080)/2;
+                if(n.anchor=="safe_top_right"){x=(screen.xMax*sx)-1920;y=(Screen.height-screen.yMax)*sy;}
+                if(n.anchor=="safe_bottom")y=canvas.rect.height-screen.y*sy-1080;
+                group.anchoredPosition=new Vector2(x,-y);
+            });
+            Image visual=null;
+            if(!string.IsNullOrEmpty(n.asset))visual=Image(group,n.asset,a[0],a[1],a[2],a[3]);
+            if(visual){visual.color=ColorOf(n.tint,Color.white);visual.preserveAspect=n.preserve_aspect||n.id=="BrandLogo";}
+            if(n.id=="Background")resize.Add(()=>{
+                group.anchoredPosition=Vector2.zero;
+                var t=visual.sprite.rect;float scale=Mathf.Max(canvas.rect.width/t.width,canvas.rect.height/t.height);
+                visual.rectTransform.sizeDelta=new Vector2(t.width,t.height)*scale;
+                visual.rectTransform.anchoredPosition=new Vector2((canvas.rect.width-t.width*scale)/2,-(canvas.rect.height-t.height*scale)/2);
+            });
+            if(n.id=="FooterShade")resize.Add(()=>{group.anchoredPosition=Vector2.zero;visual.rectTransform.anchoredPosition=new Vector2(0,-canvas.rect.height+210);visual.rectTransform.sizeDelta=new Vector2(canvas.rect.width,210);});
+            if(n.type=="text")
+            {
+                var t=Text(group,n.text,a[0],a[1],a[2],a[3],n.font_size,ColorOf(n.color,Color.white));
+                if(n.id=="EnterLabel")t.fontStyle=FontStyle.BoldAndItalic;
+            }
+            if(n.type!="button"&&n.type!="text_button")return;
+            if(n.icon_rect_xywh!=null){var q=n.icon_rect_xywh;Image(group,n.icon,q[0],q[1],q[2],q[3]);Text(group,n.label,a[0]-8,a[1]+96,112,32,n.font_size,Color.white);}
+            if(n.type=="text_button")Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,Color.white);
+            var hit=n.hit_rect??a;var area=Rect("Hit area",group,hit[0],hit[1],hit[2],hit[3]).gameObject.AddComponent<Image>();area.color=Color.clear;
+            var b=area.gameObject.AddComponent<Button>();
+            if(visual){b.targetGraphic=visual;b.transition=Selectable.Transition.SpriteSwap;var state=new SpriteState();state.pressedSprite=Load(n.pressed_asset);state.disabledSprite=Load(n.disabled_asset);b.spriteState=state;}
+            else b.transition=Selectable.Transition.None;
+            b.onClick.AddListener(()=>Open(n.id));
+        }
+        private void LateUpdate(){foreach(var action in resize)action();}
+        private void Open(string id)
+        {
+            if(modal)return;
+            string title="帮助中心",body="当前为本地开发版本，尚未连接登录和热更新服务。";
+            if(id=="EnterButton"){title="登录流程待接入";body="启动页资源已就绪。下一步制作登录／协议页，当前不会执行真实登录。";}
+            if(id=="Toolbar_settings"){title="设置";body="设置功能将在后续页面实现。";}
+            if(id=="Toolbar_notice"){title="公告";body="公告服务尚未接入，暂无缓存公告。";}
+            if(id=="Footer_agreement"){title="用户协议";body="正式用户协议尚未提供，当前无法确认或接受协议。";}
+            if(id=="Footer_privacy"){title="隐私政策";body="正式隐私政策尚未提供，当前无法确认或接受政策。";}
+            modal=Rect("Modal",canvas,0,0,canvas.rect.width,canvas.rect.height);modal.anchorMin=Vector2.zero;modal.anchorMax=Vector2.one;modal.offsetMin=modal.offsetMax=Vector2.zero;
+            var shade=modal.gameObject.AddComponent<Image>();shade.color=new Color(0,0,0,.6f);
+            var p=Rect("Dialog",modal,0,0,810,420);p.anchorMin=p.anchorMax=p.pivot=new Vector2(.5f,.5f);p.anchoredPosition=Vector2.zero;
+            var bg=p.gameObject.AddComponent<Image>();bg.color=new Color(.98f,.99f,1);
+            Text(p,title,40,40,730,70,40,new Color(.07f,.23f,.39f));Text(p,body,60,125,690,140,27,new Color(.36f,.47f,.57f));
+            var close=Text(p,"返回",55,310,310,75,30,new Color(.07f,.23f,.39f));close.raycastTarget=true;close.gameObject.AddComponent<Button>().onClick.AddListener(()=>{Destroy(modal.gameObject);modal=null;});
+            if(id=="Toolbar_help"||id=="Footer_help"){
+                var dev=Text(p,"本地演练（开发）",420,310,335,75,27,new Color(.07f,.23f,.39f));dev.raycastTarget=true;dev.gameObject.AddComponent<Button>().onClick.AddListener(()=>practice());
+            }
+        }
+        private void OnDestroy(){foreach(var s in allocated)if(s)Destroy(s);}
+    }
+}

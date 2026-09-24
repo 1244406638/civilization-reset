@@ -87,17 +87,18 @@ namespace CivilizationReset
             if (content) { content.gameObject.SetActive(false); Destroy(content.gameObject); }
             page=next; modal=null; paused=false; joystick=null; content=Node("Page " + next,safe,0,0,1920,1080);
             switch(next) {case Page.Boot: Boot();break;case Page.Character: Character();break;case Page.Lobby: Lobby();break;case Page.Round: Arena();break;case Page.Result: Result();break;}
+            if(next==Page.Boot)return;
             Box(0,1040,1920,40,new Color(.04f,.09f,.15f,.94f));
             Label("本地开发原型 · 未连接服务器 · 不产生账号奖励、排行榜或全服贡献",30,1040,1860,40,23,Color.white,TextAnchor.MiddleCenter);
         }
         private void Boot()
         {
-            Picture("boot",0,0,1920,1080); Picture("logo",580,60,760,360,true);
-            Box(510,490,900,220,new Color(.04f,.1f,.18f,.85f));
-            Label("第一阶段 · 完整可玩流程",550,510,820,70,42,gold,TextAnchor.MiddleCenter);
-            Label("选择角色 → 大厅 → 本地演练 → 结算\n正式登录、热更新和多人匹配尚未接入",560,590,800,95,30,Color.white,TextAnchor.MiddleCenter);
-            Button("开始本地体验",670,760,580,180,()=>Show(Page.Character));
+            content.SetParent(root, false);
+            content.anchorMin=Vector2.zero; content.anchorMax=Vector2.one;
+            content.offsetMin=content.offsetMax=Vector2.zero;
+            content.gameObject.AddComponent<BootPage>().Initialize(font, ()=>Show(Page.Character));
         }
+
         private void Character()
         {
             Picture("character_bg",0,0,1920,1080); Picture("logo",40,25,380,180,true);
