@@ -7,7 +7,11 @@ namespace CivilizationReset
     {
         private bool prepared, policyOpen;
         private string kind="用户协议";
-        private void Start(){Prepare();}
+        private void Start(){Prepare();
+#if UNITY_EDITOR
+            if(!GetComponent<LocalApiTest>())gameObject.AddComponent<LocalApiTest>();
+#endif
+        }
         public void Prepare(){if(prepared)return;prepared=true;SetPolicy(false);}
         private void SetText(string id,string value){var child=transform.Find(id);if(child){var text=child.GetComponentInChildren<Text>(true);if(text)text.text=value;}}
         private void SetPolicy(bool visible){
@@ -35,3 +39,4 @@ namespace CivilizationReset
         }
     }
 }
+
