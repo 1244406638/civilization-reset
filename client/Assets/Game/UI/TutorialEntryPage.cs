@@ -1,0 +1,174 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+namespace CivilizationReset
+{
+    // Entry/skip/lobby adapter only. No training completion is inferred by this page.
+    public sealed class TutorialEntryPage : MonoBehaviour
+    {
+        [Serializable] private sealed class Role { public string role_id,display_name,appearance_id,onboarding_completion_kind;public int level; }
+        [Serializable] private sealed class Snapshot { public LobbyView.Feature[] features;public Role role;public bool can_skip,training_available,matching_available;public int progress_revision; }
+        [Serializable] private sealed class RequestData { public string server_id,role_id,mutation_id;public int expected_revision; }
+        [Serializable] private sealed class Status { public string kind; }
+        private CharacterPage previous;private string token,server,roleId,skipPayload,skipId,destination;private Snapshot snapshot;
+        [Serializable] private sealed class LobbyRequest {public string server_id,role_id,page_instance_id,request_id;}
+        [Serializable] private sealed class LobbyReply {public string server_id,role_id,page_instance_id,request_id,kind,message,code;public LobbyCampaign campaign;public LobbyRanking ranking;}
+        private readonly string pageId=Guid.NewGuid().ToString("N");private readonly LobbyCampaignStore campaigns=new LobbyCampaignStore();
+        private readonly LobbyRankingStore rankings=new LobbyRankingStore();private UnityWebRequest rankingRequest;private bool rankingBusy,rankingRequested=true;private float rankingExpires;private string rankingState="loading";
+        private UnityWebRequest campaignRequest;private bool foreground=true;private float nextCampaign;private Coroutine campaignLoop;
+        private UnityWebRequest admissionRequest;private int admissionGeneration;private bool admissionBusy;
+        private LobbyView lobbyView;private int requestGeneration;private bool connected,progressStale=true;private string lastSync="尚未同步";private readonly LobbyReconnect reconnect=new LobbyReconnect();
+        private RectTransform content;private Font font;private Text hint;private bool busy;private UnityWebRequest active;
+        private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
+        public static void Open(CharacterPage previous,string token,string server,string roleId,string destination)
+        {
+            var go=new GameObject("Tutorial and lobby entry",typeof(RectTransform),typeof(TutorialEntryPage));go.transform.SetParent(previous.transform.parent,false);
+            var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var page=go.GetComponent<TutorialEntryPage>();page.previous=previous;page.token=token;page.server=server;page.roleId=roleId;page.destination=destination;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
+            previous.gameObject.SetActive(false);page.StartCoroutine(page.Load());
+        }
+        private RectTransform Rect(string name,float x,float y,float w,float h,Transform parent=null)
+        {var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent?parent:content,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
+        private Image Art(string key,float x,float y,float w,float h,bool sliced=false)
+        {Sprite s;if(!sprites.TryGetValue(key,out s)){var texture=Resources.Load<Texture2D>(key);if(!texture)throw new InvalidOperationException("Missing entry asset: "+key);s=Sprite.Create(texture,new UnityEngine.Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,sliced?new Vector4(300,240,320,220):Vector4.zero);sprites[key]=s;}var image=Rect(key,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=s;image.raycastTarget=false;if(sliced)image.type=Image.Type.Sliced;return image;}
+        private Text Label(string value,float x,float y,float w,float h,int size=30,Color? color=null)
+        {var text=Rect("Label",x,y,w,h).gameObject.AddComponent<Text>();text.font=font;text.fontSize=size;text.color=color??new Color(.07f,.23f,.39f);text.text=value;text.alignment=TextAnchor.MiddleCenter;text.supportRichText=false;text.raycastTarget=false;return text;}
+        private void Button(string title,float x,float y,float w,Action action,bool enabled=true)
+        {var image=Art("UI04/btn_compact_normal",x,y,w,90);image.raycastTarget=true;var button=image.gameObject.AddComponent<Button>();button.interactable=enabled&&!busy;button.onClick.AddListener(()=>action());var state=button.spriteState;state.pressedSprite=GetSprite("UI04/btn_compact_pressed");button.transition=Selectable.Transition.SpriteSwap;button.spriteState=state;Label(title,x+8,y+12,w-16,60,27,Color.white);}
+        private Sprite GetSprite(string key){if(!sprites.ContainsKey(key)){var i=Art(key,-1000,-1000,1,1);i.gameObject.SetActive(false);}return sprites[key];}
+        private void Draw()
+        {
+            if(lobbyView!=null){lobbyView.Dispose();lobbyView=null;}
+            if(content){content.gameObject.SetActive(false);Destroy(content.gameObject);}content=Rect("Reference canvas",0,0,1920,1080,transform);
+            if(destination=="lobby"){
+                lobbyView=new LobbyView(content,font,LobbyEvent);lobbyView.ConfigureNotices(server+"/"+roleId,key=>PlayerPrefs.GetInt(key,0)==1,key=>{PlayerPrefs.SetInt(key,1);PlayerPrefs.Save();});lobbyView.Render(snapshot!=null?snapshot.role.display_name:null,snapshot!=null?snapshot.role.level:0,server,snapshot!=null?snapshot.role.appearance_id:null,snapshot!=null?snapshot.role.onboarding_completion_kind:null,snapshot==null);
+                lobbyView.SetFeatures(snapshot!=null?snapshot.features:null);if(snapshot!=null)lobbyView.SetConnection(connected,lastSync,false);if(campaigns.Current!=null)lobbyView.SetCampaign(campaigns.Current,null,progressStale);lobbyView.SetRanking(rankings.Current,rankingState);hint=Label("",500,920,950,80,26,Color.white);Resize();return;
+            }
+            Art("UI05/bg_tutorial_museum",0,0,1920,1080);Art("UI04/panel_celestial",455,203,1010,667,true);Label("欢迎来到训练场",570,280,780,90,42);
+            Label("私人训练将介绍移动、交互、身份与生存。\n可暂停、保存退出，或确认跳过后进入大厅。",565,400,790,155,30);
+            if(snapshot!=null)Button("开始 / 恢复训练",710,675,500,()=>StartTraining(false),snapshot.training_available);
+            hint=Label(busy?"正在连接服务器…":"",500,920,950,80,26,Color.white);
+            Button("返回角色",50,35,280,Back,skipPayload==null);
+            if(!busy&&snapshot==null)Button("重试连接",790,780,340,()=>StartCoroutine(Load()));
+            if(!busy&&skipPayload!=null)Button("查询保存结果",790,800,340,()=>StartCoroutine(Resolve()));
+            Resize();
+        }
+        private void Resize(){if(!content)return;var parent=(RectTransform)transform;var area=Screen.safeArea;float w=parent.rect.width,h=parent.rect.height;float scale=Mathf.Min(w*area.width/Mathf.Max(1,Screen.width)/1920f,h*area.height/Mathf.Max(1,Screen.height)/1080f);content.localScale=Vector3.one*scale;content.anchoredPosition=new Vector2(w*(area.x+area.width*.5f)/Mathf.Max(1,Screen.width)-960*scale,-h*(1-(area.y+area.height*.5f)/Mathf.Max(1,Screen.height))+540*scale);if(lobbyView!=null){float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;lobbyView.ApplyCompact(Mathf.Min(area.width/1920f,area.height/1080f)/density);}}
+        private void LobbyEvent(string evt){if(evt=="RankingRequested"||evt=="RankingRetryRequested"){if(evt=="RankingRetryRequested"||rankingState=="failed"||Time.realtimeSinceStartup>=rankingExpires)rankingRequested=true;return;}if(evt=="CampaignRetryRequested"){nextCampaign=0;return;}if(evt=="ReconnectRequested"||evt=="LobbyRetryRequested"){if(!busy){reconnect.Reset();StartCoroutine(RefreshLobby());}return;}if(evt=="MatchCancelled"){CancelAdmission();return;}if(busy||admissionBusy)return;if(!connected&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;if(evt=="MatchPrepareRequested"){StartCoroutine(CheckMatch());return;}if(evt=="TrainingRequested")StartTraining(true);else if(evt=="CharactersRequested")Back();else if(evt=="LobbyRetryRequested")StartCoroutine(Load());}
+        private void Update(){if(destination=="lobby"&&lobbyView==null&&content){rankingBusy=false;Draw();}if(destination=="lobby"&&foreground&&connected&&snapshot!=null&&!rankingBusy&&(rankingRequested||Time.realtimeSinceStartup>=rankingExpires))StartCoroutine(FetchRanking());if(destination=="lobby"&&reconnect.Take(Time.realtimeSinceStartup,foreground,busy))StartCoroutine(RefreshLobby());if(snapshot!=null&&Input.GetKeyDown(KeyCode.Escape)&&lobbyView!=null&&lobbyView.HasModal)lobbyView.Handle("ModalClosed");}
+        private void LateUpdate(){Resize();}
+        private string Payload(){return JsonUtility.ToJson(new RequestData{server_id=server,role_id=roleId});}
+        private IEnumerator Send(string path,string payload,Action<long,string> done)
+        {int generation=requestGeneration;using(var r=new UnityWebRequest("http://127.0.0.1:8787"+path,"POST")){active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);yield return r.SendWebRequest();if(active==r)active=null;if(generation!=requestGeneration||!isActiveAndEnabled)yield break;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
+        private IEnumerator Load()
+        {if(destination=="lobby"){reconnect.Reset();yield return RefreshLobby();yield break;}if(busy)yield break;busy=true;snapshot=null;Draw();string error=null;yield return Send(destination=="lobby"?"/lobby/open":"/tutorial/open",Payload(),(code,body)=>{if(body!=null){try{snapshot=JsonUtility.FromJson<Snapshot>(body);if(snapshot.role==null)snapshot=null;}catch{snapshot=null;}}if(snapshot==null)error=code==401?"登录已过期，请返回角色页重新登录。":(destination=="lobby"?"大厅加载失败，请重试连接。已保存的训练结果不会重复提交。":"加载失败，请重试。");});busy=false;Draw();if(error!=null){hint.text=error;if(lobbyView!=null){hint.text="";lobbyView.Failed(error);}}else if(destination=="tutorial"||TrainingPage.HasPending(server,roleId))StartTraining(false);else if(destination=="lobby"){nextCampaign=0;if(campaignLoop==null)campaignLoop=StartCoroutine(PollCampaign());}}
+        private IEnumerator RefreshLobby()
+        {
+            if(busy||!foreground)yield break;CancelAdmission();busy=true;connected=false;int generation=requestGeneration;
+            if(lobbyView==null||snapshot==null)Draw();else lobbyView.SetConnection(false,lastSync,false);
+            Snapshot next=null;long status=0;
+            yield return Send("/lobby/open",Payload(),(code,body)=>{status=code;if(body!=null)try{next=JsonUtility.FromJson<Snapshot>(body);if(next.role==null||next.role.role_id!=roleId)next=null;}catch{next=null;}});
+            if(generation!=requestGeneration||!isActiveAndEnabled||!foreground)yield break;
+            busy=false;
+            if(status==401){reconnect.Reset();TrainingAuthExpired();yield break;}
+            if(next==null){
+                progressStale=true;if(campaigns.Current!=null)lobbyView.CampaignFailed("核心资料待重新连接");
+                reconnect.Failed(Time.realtimeSinceStartup);
+                if(snapshot!=null)lobbyView.SetConnection(false,lastSync,true);else lobbyView.Failed("读取失败，可重试连接或返回角色。");
+                yield break;
+            }
+            reconnect.Reset();snapshot=next;connected=true;rankingRequested=true;lastSync=DateTime.Now.ToString("HH:mm:ss");Draw();
+            if(TrainingPage.HasPending(server,roleId)){StartTraining(false);yield break;}
+            nextCampaign=0;if(campaignLoop==null)campaignLoop=StartCoroutine(PollCampaign());
+        }
+        private LobbyRequest LobbyScope(){return new LobbyRequest{server_id=server,role_id=roleId,page_instance_id=pageId,request_id=Guid.NewGuid().ToString("N")};}
+        private static LobbyReply ParseLobby(string body,LobbyRequest scope)
+        {
+            if(body==null)return null;
+            try{var reply=JsonUtility.FromJson<LobbyReply>(body);return reply!=null&&reply.server_id==scope.server_id&&reply.role_id==scope.role_id&&reply.page_instance_id==scope.page_instance_id&&reply.request_id==scope.request_id?reply:null;}catch{return null;}
+        }
+        private void CancelAdmission()
+        {
+            admissionGeneration++;admissionBusy=false;
+            if(admissionRequest!=null){admissionRequest.Abort();admissionRequest=null;}
+        }
+        private IEnumerator CheckMatch()
+        {
+            if(admissionBusy||snapshot==null||lobbyView==null||!connected||!foreground)yield break;
+            admissionBusy=true;int generation=++admissionGeneration;int pageGeneration=requestGeneration;var scope=LobbyScope();
+            using(var r=new UnityWebRequest("http://127.0.0.1:8787/lobby/prepare","POST")){
+                admissionRequest=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;
+                r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);
+                yield return r.SendWebRequest();
+                if(admissionRequest==r)admissionRequest=null;
+                if(generation!=admissionGeneration)yield break;
+                admissionBusy=false;
+                if(pageGeneration!=requestGeneration||!foreground||!isActiveAndEnabled||lobbyView==null)yield break;
+                if(r.responseCode==401){TrainingAuthExpired();yield break;}
+                var reply=ParseLobby(r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null,scope);
+                if(r.responseCode==0){lobbyView.AdmissionFailed("连接中断或检查超时，请重试。此次检查未创建匹配队列。");yield break;}
+                lobbyView.AdmissionFailed(reply!=null&&reply.kind=="blocked"&&!string.IsNullOrEmpty(reply.message)?reply.message:"准入结果无法确认，请重试检查。此次检查未创建匹配队列。");
+            }
+        }
+        private IEnumerator PollCampaign()
+        {
+            while(isActiveAndEnabled&&destination=="lobby"){
+                if(!foreground||!connected||snapshot==null||Time.realtimeSinceStartup<nextCampaign){yield return null;continue;}
+                nextCampaign=Time.realtimeSinceStartup+30;var scope=LobbyScope();int generation=requestGeneration;
+                using(var r=new UnityWebRequest("http://127.0.0.1:8787/lobby/campaign","POST")){
+                    campaignRequest=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=6;r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);
+                    yield return r.SendWebRequest();campaignRequest=null;
+                    if(!foreground||!isActiveAndEnabled||generation!=requestGeneration)continue;
+                    var reply=ParseLobby(r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null,scope);
+                    bool ready=reply!=null&&reply.kind=="ready"&&reply.campaign!=null&&reply.campaign.Valid();
+                    if(ready&&campaigns.Current!=null&&campaigns.Current.campaign_id==reply.campaign.campaign_id&&reply.campaign.revision<campaigns.Current.revision)ready=false;
+                    progressStale=!ready;if(ready)campaigns.Apply(reply.campaign);
+                    if(r.responseCode==0&&connected&&!busy)StartCoroutine(RefreshLobby());
+                    if(lobbyView!=null){if(ready)lobbyView.SetCampaign(campaigns.Current,null);else lobbyView.CampaignFailed(reply!=null&&reply.kind=="unavailable"?reply.message:"进度读取失败，点击重试。");}
+                }
+            }
+            campaignLoop=null;
+        }
+        private IEnumerator FetchRanking()
+        {
+            // A script reload can preserve page state while dropping the plain C# view.
+            // Do not start a request until that view exists again.
+            if(rankingBusy||!foreground||!connected||lobbyView==null)yield break;
+            rankingBusy=true;rankingRequested=false;rankingExpires=Time.realtimeSinceStartup+60;rankingState="loading";lobbyView.SetRanking(null,rankingState);
+            int generation=requestGeneration;var scope=LobbyScope();
+            using(var r=new UnityWebRequest("http://127.0.0.1:8787/lobby/ranking","POST")){
+                rankingRequest=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=6;r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);
+                yield return r.SendWebRequest();rankingRequest=null;rankingBusy=false;
+                if(generation!=requestGeneration||!foreground||!isActiveAndEnabled||lobbyView==null){rankingRequested=true;yield break;}
+                if(r.responseCode==401){TrainingAuthExpired();yield break;}
+                var reply=ParseLobby(r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null,scope);
+                bool valid=reply!=null&&reply.kind=="ready"&&rankings.Apply(reply.ranking,roleId);
+                rankingState=valid?"ready":"failed";lobbyView.SetRanking(valid?rankings.Current:null,rankingState);
+            }
+        }
+        private void OnApplicationPause(bool paused)
+        {
+            foreground=!paused;
+            if(destination!="lobby")return;
+            if(paused){CancelAdmission();rankingRequested=true;if(rankingRequest!=null)rankingRequest.Abort();progressStale=true;requestGeneration++;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();connected=false;busy=false;if(lobbyView!=null)lobbyView.SetConnection(false,lastSync,false);}
+            else{nextCampaign=0;reconnect.Reset();StartCoroutine(RefreshLobby());}
+        }
+        private IEnumerator Skip()
+        {if(busy||snapshot==null||!snapshot.can_skip||skipPayload!=null)yield break;skipId=Guid.NewGuid().ToString("N");skipPayload=JsonUtility.ToJson(new RequestData{server_id=server,role_id=roleId,mutation_id=skipId,expected_revision=snapshot.progress_revision});yield return Submit();}
+        private IEnumerator Submit()
+        {busy=true;Draw();long response=0;yield return Send("/tutorial/skip",skipPayload,(code,body)=>response=body!=null?code:code==200?0:code);busy=false;if(response==200){skipPayload=null;destination="lobby";snapshot=null;yield return Load();}else if(response==409){skipPayload=null;snapshot=null;yield return Load();hint.text="进度已变化，已重新读取，请再次确认。";}else{Draw();hint.text=response==401?"登录已过期，保存结果未确认。":"保存结果待确认，请查询原操作；不要重复创建角色。";}}
+        private IEnumerator Resolve()
+        {if(busy||skipPayload==null)yield break;busy=true;Draw();string kind=null;yield return Send("/tutorial/status",JsonUtility.ToJson(new RequestData{server_id=server,role_id=roleId,mutation_id=skipId}),(code,body)=>{if(body!=null)kind=JsonUtility.FromJson<Status>(body).kind;});busy=false;if(kind=="committed"){skipPayload=null;destination="lobby";snapshot=null;yield return Load();}else if(kind=="not_received")yield return Submit();else{Draw();hint.text="尚未确认，请恢复网络后继续查询。";}}
+        private void Back(){if(busy||skipPayload!=null)return;previous.gameObject.SetActive(true);previous.RefreshAfterEntry();gameObject.SetActive(false);Destroy(gameObject);}
+        private void StartTraining(bool replay){if(!busy&&!admissionBusy&&snapshot!=null)TrainingPage.Open(this,token,server,roleId,snapshot.role.appearance_id,replay,snapshot.can_skip);}
+        public void TrainingReturn(bool lobby){gameObject.SetActive(true);busy=false;if(lobby){destination="lobby";snapshot=null;StartCoroutine(Load());}else Back();}
+        public void TrainingAuthExpired(){previous.gameObject.SetActive(true);previous.GetComponent<BootPage>().ShowLogin();Destroy(gameObject);}
+        private void OnDisable(){CancelAdmission();requestGeneration++;if(rankingRequest!=null)rankingRequest.Abort();rankingBusy=false;rankingRequested=true;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();StopAllCoroutines();campaignLoop=null;busy=false;}
+        private void OnDestroy(){if(lobbyView!=null)lobbyView.Dispose();foreach(var s in sprites.Values)if(s)Destroy(s);}
+    }
+}

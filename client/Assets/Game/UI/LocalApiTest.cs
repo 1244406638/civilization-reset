@@ -10,13 +10,17 @@ namespace CivilizationReset
     public sealed class LocalApiTest : MonoBehaviour
     {
         [Serializable] private class Policy { public bool is_production_document,allow_publish; public string version,terms,privacy; }
-        [Serializable] private class Session { public string token,mode; }
+        [Serializable] private class Session { public string token,mode,account_id; }
+        [Serializable] private class LoginRequest { public bool acknowledge_test_mode=true;public string policy_version,resume_key; }
         private Policy policy;
-        private bool consent,busy;
+        private bool consent,busy,foreground=true,routeIssued;
+        private int generation;
         private UnityWebRequest active;
         private LoginPage page;
         private Sprite check;
         private Sprite uncheckedSprite;
+        public bool IsBusy=>busy;
+        public bool HasConsent=>consent;
         private const string BaseUrl="http://127.0.0.1:8787";
         private void Start(){
             page=GetComponent<LoginPage>();
@@ -25,9 +29,10 @@ namespace CivilizationReset
             StartCoroutine(LoadPolicy());
         }
         private IEnumerator LoadPolicy(){
-            if(busy)yield break;busy=true;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
+            if(busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
             using(var r=UnityWebRequest.Get(BaseUrl+"/policies")){
                 active=r;r.timeout=8;yield return r.SendWebRequest();
+                if(!IsCurrent(request))yield break;
                 if(r.result==UnityWebRequest.Result.Success){
                     try{policy=JsonUtility.FromJson<Policy>(r.downloadHandler.text);}catch{policy=null;}
                 }else policy=null;
@@ -37,10 +42,10 @@ namespace CivilizationReset
         }
         public bool Handle(string id){
             if(id!="ConsentCheckbox"&&id!="TermsLink"&&id!="PrivacyLink"&&id!="LoginButton"&&id!="PolicyRetry")return false;
-            if(busy)return true;
+            if(busy||!foreground||routeIssued)return true;
             if(policy==null){StartCoroutine(LoadPolicy());return true;}
             if(id=="TermsLink"||id=="PrivacyLink"){
-                page.TestPolicy(id=="TermsLink"?"测试用户协议":"测试隐私说明",id=="TermsLink"?policy.terms:policy.privacy);return true;
+                page.TestPolicy(id=="TermsLink"?"测试用户协议":"测试隐私说明",id=="TermsLink"?policy.terms:policy.privacy,policy.version);return true;
             }
             if(id=="ConsentCheckbox"){consent=!consent;UpdateCheck();page.TestHint(consent?"已勾选测试协议，可以测试登录":"本地测试：请阅读并勾选测试协议");return true;}
             if(id=="LoginButton"){
@@ -54,20 +59,29 @@ namespace CivilizationReset
             image.sprite=consent?check:uncheckedSprite;
         }
         private IEnumerator Login(){
+            if(busy||!foreground||routeIssued||!consent||policy==null)yield break;
+            int request=++generation;string acceptedVersion=policy.version;
             busy=true;page.TestHint("正在登录本地测试服务…");
             using(var r=new UnityWebRequest(BaseUrl+"/dev/login","POST")){
-                active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes("{\"acknowledge_test_mode\":true,\"policy_version\":\""+policy.version+"\"}"));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;
+                string key;try{key=DevelopmentIdentity.ResumeKey();}catch{busy=false;page.TestHint("无法读取开发身份，请检查本机存储。");yield break;}
+                active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LoginRequest{policy_version=acceptedVersion,resume_key=key})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;
                 yield return r.SendWebRequest();
-                if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();}Fail();yield break;}
+                if(!IsCurrent(request))yield break;
+                if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();active=null;busy=false;page.TestHint("测试协议已更新，请重新加载并勾选。");}else Fail();yield break;}
                 Session session=null;try{session=JsonUtility.FromJson<Session>(r.downloadHandler.text);}catch{}
-                if(session==null||session.mode!="local-test"||string.IsNullOrEmpty(session.token)){Fail();yield break;}
-                active=null;busy=false;
+                if(!ValidSession(session)){Fail();yield break;}
+                active=null;busy=false;routeIssued=true;
+                DevelopmentIdentity.AccountId=session.account_id;
                 ServerSelectPage.Open(GetComponent<BootPage>(),session.token);
                 yield break;
             }
         }
         private void Fail(){active=null;busy=false;page.TestHint("请求失败，请检查本地服务后重试");}
-        private void OnDisable(){if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;}
+        private static bool ValidSession(Session session)=>session!=null&&session.mode=="local-test"&&!string.IsNullOrWhiteSpace(session.token)&&!string.IsNullOrWhiteSpace(session.account_id);
+        private bool IsCurrent(int request)=>request==generation&&foreground&&isActiveAndEnabled&&!routeIssued;
+        private void Suspend(){generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;consent=false;policy=null;if(page){UpdateCheck();page.Handle("PolicyClose");}}
+        private void OnApplicationPause(bool paused){foreground=!paused;Suspend();if(!page||routeIssued)return;if(paused)page.TestHint("登录已暂停，返回前台后重新读取测试协议。");else StartCoroutine(LoadPolicy());}
+        private void OnDisable(){Suspend();}
         private void OnDestroy(){if(check)Destroy(check);}
     }
 }

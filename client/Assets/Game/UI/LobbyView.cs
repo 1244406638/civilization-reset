@@ -1,0 +1,194 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CivilizationReset
+{
+    // Metadata describes artwork. All personal values are supplied by the existing lobby adapter.
+    public sealed partial class LobbyView : IDisposable
+    {
+        [Serializable] public sealed class Feature {public string module,reason;public bool enabled;}
+        private readonly Dictionary<string,Feature> features=new Dictionary<string,Feature>();
+        public void SetFeatures(Feature[] values)
+        {
+            features.Clear();if(values==null)return;
+            foreach(var value in values)if(value!=null&&!string.IsNullOrEmpty(value.module)&&!features.ContainsKey(value.module))features[value.module]=value;
+        }
+        private string ModuleReason(string evt)
+        {
+            string module=evt=="OutfitRequested"?"character_outfit":evt=="InventoryRequested"?"inventory":evt=="CodexRequested"||evt=="MapInfoRequested"?"civilization_codex":evt=="NoticeRequested"?"notice":evt=="SettingsRequested"?"settings":null;
+            Feature feature;
+            if(module==null||!features.TryGetValue(module,out feature))return "尚未取得该功能的开放状态，请刷新大厅后重试。";
+            if(feature.enabled)return "当前客户端尚未接入此功能页面。";
+            return string.IsNullOrEmpty(feature.reason)?"服务器暂未开放此功能。":feature.reason;
+        }
+        [Serializable] public sealed class Node {public string id,type,asset,text,@event,svg,color;public float[] rect,hit;public float size,baseline,anchorX;public bool center;}
+        [Serializable] public sealed class State {public string name;public Node[] nodes;}
+        [Serializable] private sealed class Catalog {public State[] states;}
+        private readonly Catalog catalog;private readonly Font font,boldFont;private readonly Transform parent;private readonly Action<string> dispatch;
+        private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
+        private readonly Dictionary<string,Text> labels=new Dictionary<string,Text>();private Image progress;private LobbyCampaign campaign;private string campaignError="正在读取全服进度…",modalState;private bool checking;
+        private LobbyRanking ranking;private string rankingState="loading";
+        private bool online=true,campaignStale;private string roleScope;private Func<string,bool> noticeRead;private Action<string> noticeRemember;
+        private GameObject modal;private string appearance,completion,fullRoleName;private bool ready;
+        public LobbyView(Transform parent,Font font,Action<string> dispatch){this.parent=parent;this.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");boldFont=Resources.Load<Font>("GameUI/LobbyChineseBold");if(!this.font||!boldFont)throw new InvalidOperationException("Missing UI bold font");this.dispatch=dispatch;catalog=JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("UI06/states").text);}
+        private Sprite Art(string name){Sprite result;if(sprites.TryGetValue(name,out result))return result;var t=Resources.Load<Texture2D>("UI06/"+name);if(!t)throw new InvalidOperationException("Missing lobby asset: "+name);result=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,name=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);sprites[name]=result;return result;}
+        private static RectTransform RectNode(string name,Transform parent,float[] rect){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(rect[0],-rect[1]);r.sizeDelta=new Vector2(rect[2],rect[3]);return r;}
+        public void Render(string roleName,int level,string server,string appearance,string completion,bool loading)
+        {
+            fullRoleName=roleName;this.appearance=appearance;this.completion=completion;ready=!loading;
+            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",server??""},
+                {"NextZone","全服进度暂不可用"},{"GlobalPercentage","—"},{"GlobalContributionCount","尚未接入进度服务"},
+                {"MyRank","正在加载排行…"},{"MyScore",""},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
+                {"MatchStartLabel",loading?"加载中…":"开始匹配"},{"RandomRuleCaption","私人训练不计排行与全服进度"}};
+            for(int i=0;i<3;i++){copy["RankNumber"+i]="";copy["RankName"+i]="";copy["RankScore"+i]="";}
+            Draw(parent,loading?"loading":appearance=="appearance_male_01"?"ready_male":"ready",false,copy);
+        }
+        private void Draw(Transform root,string state,bool overlay,Dictionary<string,string> copy)
+        {
+            foreach(var s in catalog.states){if(s.name!=state)continue;bool inModal=false;
+                foreach(var n in s.nodes){if(n.id=="ModalScrim")inModal=true;if(overlay&&!inModal)continue;
+
+                    var r=RectNode(n.id,root,n.rect);
+                    if(n.type=="text"){
+                        var text=r.gameObject.AddComponent<LobbyBaselineText>();text.font=n.svg.Contains("700")?boldFont:font;text.fontSize=Mathf.RoundToInt(n.size);text.fontStyle=FontStyle.Normal;text.supportRichText=false;text.raycastTarget=false;
+                        string replacement;text.text=copy!=null&&copy.TryGetValue(n.id,out replacement)?replacement:n.text;
+                        Color color;ColorUtility.TryParseHtmlString(n.color=="white"?"#FFFFFF":n.color,out color);text.color=color;
+                        text.alignment=n.center?TextAnchor.UpperCenter:TextAnchor.UpperLeft;text.horizontalOverflow=HorizontalWrapMode.Overflow;text.verticalOverflow=VerticalWrapMode.Overflow;
+                        float width=n.rect[2];if(n.center)width=Mathf.Max(width,900);
+                        r.anchoredPosition=new Vector2(n.center?n.anchorX-width/2:n.anchorX,-n.baseline);r.sizeDelta=new Vector2(width,Mathf.Max(100,n.rect[3]));
+                        text.contentWidth=n.id=="RoleName"?116:n.id=="ServerName"?285:n.id.StartsWith("RankName")?175:n.id.StartsWith("RankScore")||n.id=="MyScore"?100:n.id=="MyRank"?230:n.id=="NextZone"?330:n.id=="GlobalContributionCount"?210:n.id.StartsWith("EraTitle")?565:n.id.StartsWith("ModalBody")?800:0;
+                        text.SetContent(text.text);
+                        if(!overlay)labels[n.id]=text;
+                        if(n.svg.Contains("stroke=")){var outline=r.gameObject.AddComponent<Outline>();outline.effectColor=new Color32(36,69,102,255);outline.effectDistance=new Vector2(1.5f,-1.5f);}
+                    }else{
+                        var image=r.gameObject.AddComponent<Image>();image.color=Color.white;image.raycastTarget=n.id=="ModalScrim";
+                        if(!string.IsNullOrEmpty(n.asset)){image.sprite=Art(n.asset);if(n.asset=="panel_celestial")image.type=Image.Type.Sliced;}
+                        else image.color=Color.clear;
+                        if(!overlay&&n.id=="GlobalProgressFill"){progress=image;r.sizeDelta=new Vector2(322,r.sizeDelta.y);image.type=Image.Type.Filled;image.fillMethod=Image.FillMethod.Horizontal;image.fillAmount=0;image.enabled=false;}
+                        if(n.type=="button"){
+                            var hit=RectNode(n.id+" touch",root,n.hit);var touch=hit.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;
+                            var button=hit.gameObject.AddComponent<Button>();button.targetGraphic=image;button.interactable=(overlay||ready)&&(online||n.@event!="TrainingRequested");
+                            string evt=n.@event;button.onClick.AddListener(()=>Handle(evt));
+                            if(!string.IsNullOrEmpty(n.asset)&&n.asset.EndsWith("_normal")){string pressed=n.asset.Replace("_normal","_pressed");if(Resources.Load<Texture2D>("UI06/"+pressed)){var ss=button.spriteState;ss.pressedSprite=Art(pressed);button.spriteState=ss;button.transition=Selectable.Transition.SpriteSwap;}}
+                        }
+                    }
+                }
+            }
+        }
+        public void CloseModal(){if(modal){modal.SetActive(false);DestroyOwned(modal);}modal=null;modalState=null;}
+        public bool HasModal {get{return modal!=null;}}
+        public void Show(string state,Dictionary<string,string> copy=null){CloseModal();modalState=state;modal=RectNode("Lobby modal",parent,new float[]{0,0,1920,1080}).gameObject;Draw(modal.transform,state,true,copy??new Dictionary<string,string>());}
+        public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
+        public void Handle(string evt)
+        {
+            if(evt=="ModalClosed"||evt=="PrepareCancelled"){if(checking){checking=false;dispatch("MatchCancelled");}CloseModal();TryReleaseNotice();return;}
+            if(evt=="ReconnectRequested"){dispatch(evt);return;}
+            if(!online&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;
+            if(evt=="MatchPrepareRequested"){if(checking)return;checking=true;Show("match_check");dispatch(evt);return;}
+            if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
+            if(evt=="RoleSwitchRequested"){Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")},{"ModalBody2","返回当前服务器的角色列表，不会删除角色。"}});return;}
+            if(evt=="RankingRequested"){ShowRanking();dispatch("RankingRequested");return;}
+            if(evt=="GrowthRequested"){
+                ShowGrowth();return;
+            }
+            if(evt=="TrainingRequested"||evt=="CharactersRequested"||evt=="LobbyRetryRequested"){dispatch(evt);return;}
+            string title=evt=="MatchPrepareRequested"?"匹配尚未开放":evt=="OutfitRequested"?"角色装扮":evt=="InventoryRequested"?"背包":evt=="CodexRequested"||evt=="MapInfoRequested"?"文明图鉴":evt=="RankingRequested"?"综合排行":evt=="NoticeRequested"?"公告":"设置";
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",title},{"ModalBody1",ModuleReason(evt)},{"ModalBody2",evt=="MatchPrepareRequested"?"尚未创建匹配队列，可先在帮助中进行新手训练。":"返回大厅后可继续查看角色和新手训练。"},{"ModalPrimaryLabel","返回大厅"}});
+            var primary=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();primary.onClick.RemoveAllListeners();primary.onClick.AddListener(CloseModal);
+        }
+        private void SetLabel(string id,string value){Text label;if(labels.TryGetValue(id,out label)&&label)((LobbyBaselineText)label).SetContent(value);}
+        public void SetCampaign(LobbyCampaign value,string error,bool stale=false)
+        {
+            campaign=value;campaignError=error;
+            campaignStale=stale;
+            SetLabel("NextZone",value==null?"全服进度暂不可用":value.next_zone_name+" · "+LobbyCampaign.StateName(value.release_state));
+            SetLabel("GlobalPercentage",value==null?"—":Math.Floor(Math.Min(100,100.0*value.current/value.target))+"%");
+            SetLabel("GlobalContributionCount",value==null?"数据暂不可用":value.current.ToString("N0")+" / "+value.target.ToString("N0"));
+            if(progress){progress.enabled=value!=null;progress.fillAmount=value==null?0:(float)Math.Min(1,(double)value.current/value.target);}
+            if(stale&&value!=null){SetLabel("NextZone","进度待刷新 · "+value.next_zone_name);SetLabel("GlobalContributionCount","旧数据 · 点击长卷重试");}
+            if(modalState=="growth")ShowGrowth();
+            TryReleaseNotice();
+        }
+        private void ShowGrowth()
+        {
+            var copy=new Dictionary<string,string>{{"GrowthSubtitle",campaign==null?campaignError:campaignStale?"旧进度，仅供参考 · 点击下方重新读取":campaign.release_state=="preparing"?"达标，等待开放 · 以服务端发布为准":"全服共享进度 · "+LobbyCampaign.StateName(campaign.release_state)}};
+            for(int i=0;i<4;i++){
+                bool exists=campaign!=null&&i<campaign.stages.Length;
+                copy["EraTitle"+i]=exists?campaign.stages[i].title:"待公布";
+                copy["EraState"+i]=exists?LobbyCampaign.StateName(campaign.stages[i].state):"待接入";
+                copy["EraSubtitle"+i]=exists?(campaign.stages[i].category=="history"?"历史文明":campaign.stages[i].category=="myth"?"神话文明":"架空文明"):"开放状态以服务端发布为准";
+            }
+            Show("growth",copy);
+            if(campaign==null||campaignStale){
+                var refresh=RectNode("Progress retry",modal.transform,new float[]{610,786,700,50});var touch=refresh.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;
+                var button=refresh.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>{dispatch("CampaignRetryRequested");});
+                var label=RectNode("Retry label",refresh,new float[]{0,0,700,50}).gameObject.AddComponent<Text>();label.font=font;label.fontSize=24;label.color=new Color32(20,63,105,255);label.text="进度待刷新 · 点击重试";label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
+                var old=modal.transform.Find("ContributionRule");if(old)old.gameObject.SetActive(false);
+            }
+        }
+        public static string ShortNumber(long value){return value>=1000000000000L?(value/1000000000000d).ToString("0.#")+"万亿":value>=100000000?(value/100000000d).ToString("0.#")+"亿":value>=10000?(value/10000d).ToString("0.#")+"万":value.ToString();}
+        public void SetRanking(LobbyRanking value,string state)
+        {
+            ranking=value;rankingState=state;
+            for(int i=0;i<3;i++){
+                var row=state=="ready"&&value!=null&&i<value.rows.Length?value.rows[i]:null;
+                SetLabel("RankNumber"+i,row==null?"":ShortNumber(row.rank));SetLabel("RankName"+i,row==null?"":row.name);SetLabel("RankScore"+i,row==null?"":ShortNumber(row.score));
+            }
+            string status=state=="loading"?"正在加载排行…":state!="ready"||value==null?"排行不可用，点击重试":value.rows.Length==0?"还没有排行记录":value.self==null?"暂未上榜":"我的排名 "+ShortNumber(value.self.rank);
+            SetLabel("MyRank",status);SetLabel("MyScore",state=="ready"&&value!=null&&value.self!=null?ShortNumber(value.self.score):"");
+            if(modalState=="ranking")ShowRanking();
+        }
+        private void ShowRanking()
+        {
+            bool available=rankingState=="ready"&&ranking!=null;
+            var copy=new Dictionary<string,string>{{"GrowthTitle","综合排行 · 大厅预览"},{"GrowthSubtitle",rankingState=="loading"?"正在读取排行…":!available?"排行暂不可用，请点击下方重试":ranking.rows.Length==0?"还没有排行记录":"全服前三与我的排名"},{"ContributionRule",rankingState=="loading"?"正在刷新…":"点击刷新排行 · 私人训练不计分"}};
+            for(int i=0;i<4;i++){
+                var row=!available?null:i==3?ranking.self:i<ranking.rows.Length?ranking.rows[i]:null;
+                copy["EraNumber"+i]=i==3?"我":row==null?"":ShortNumber(row.rank);
+                copy["EraTitle"+i]=row!=null?row.name:i==3&&available&&ranking.rows.Length>0?"暂未上榜":available?"暂无记录":"—";
+                copy["EraSubtitle"+i]=row!=null?"积分 "+row.score.ToString("N0"):"";
+                copy["EraState"+i]=row!=null&&i==3?"第"+ShortNumber(row.rank)+"名":"";
+            }
+            Show("growth",copy);modalState="ranking";
+            var touch=RectNode("Rank refresh",modal.transform,new float[]{610,780,700,56});var image=touch.gameObject.AddComponent<Image>();image.color=Color.clear;image.raycastTarget=true;
+            var button=touch.gameObject.AddComponent<Button>();button.interactable=rankingState!="loading"&&online;button.onClick.AddListener(()=>dispatch("RankingRetryRequested"));
+        }
+        public void ConfigureNotices(string scope,Func<string,bool> read,Action<string> remember){roleScope=scope;noticeRead=read;noticeRemember=remember;}
+        public void TryReleaseNotice()
+        {
+            if(!ready||!online||campaignStale||HasModal||campaign==null||noticeRead==null||noticeRemember==null)return;
+            string key=campaign.NoticeKey(roleScope);if(key==null||noticeRead(key))return;
+            Show("unlocked",new Dictionary<string,string>{{"ModalBody1",campaign.next_zone_name},{"ModalBody2","全服目标已达成；进入仍需资源与准入检查。"}});noticeRemember(key);
+        }
+        public void CampaignFailed(string message)
+        {
+            campaignError=message;campaignStale=campaign!=null;
+            if(campaign==null){SetCampaign(null,message);return;}
+            SetLabel("NextZone","进度待刷新 · "+campaign.next_zone_name);
+            SetLabel("GlobalContributionCount","旧数据 · 点击长卷重试");
+            if(modalState=="growth")ShowGrowth();
+        }
+        public void SetConnection(bool connected,string lastSync,bool showDialog)
+        {
+            online=connected;if(!connected)checking=false;
+            var match=parent.Find("MatchStart touch");if(match)match.GetComponent<Button>().interactable=connected&&ready;
+            SetLabel("MatchStartLabel",connected?"开始匹配":"离线，无法匹配");
+            SetLabel("RandomRuleCaption",connected?"私人训练不计排行与全服进度":"离线 · 上次同步 "+lastSync+" · 点击重连");
+            var retry=parent.Find("Offline reconnect");
+            if(!connected&&!retry){var r=RectNode("Offline reconnect",parent,new float[]{1200,995,600,72});var image=r.gameObject.AddComponent<Image>();image.color=Color.clear;image.raycastTarget=true;r.gameObject.AddComponent<Button>().onClick.AddListener(()=>dispatch("ReconnectRequested"));retry=r;}
+            if(retry){retry.gameObject.SetActive(!connected);if(modal)retry.SetSiblingIndex(modal.transform.GetSiblingIndex());}
+            if(!connected&&showDialog)Show("offline",new Dictionary<string,string>{{"ModalBody1","上次同步："+lastSync},{"ModalBody2","资料仅供查看，重连后才能匹配或训练。"}});
+            if(!connected&&!showDialog&&modalState=="match_check")CloseModal();
+        }
+
+        public void AdmissionFailed(string message)
+        {
+            checking=false;Show("match_failed",new Dictionary<string,string>{{"ModalTitle","暂时无法匹配"},{"ModalBody1",message},{"ModalBody2","尚未加入队列，可返回大厅或重试。"},{"ModalPrimaryLabel","重试检查"}});
+            var primary=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();primary.onClick.RemoveAllListeners();primary.onClick.AddListener(()=>Handle("MatchPrepareRequested"));
+        }
+        private static void DestroyOwned(UnityEngine.Object value){if(Application.isPlaying)UnityEngine.Object.Destroy(value);else UnityEngine.Object.DestroyImmediate(value);}
+        public void Dispose(){CloseModal();if(compactRoot)DestroyOwned(compactRoot.gameObject);foreach(var sprite in sprites.Values)if(sprite)DestroyOwned(sprite);}
+    }
+}

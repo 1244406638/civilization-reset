@@ -1,0 +1,20 @@
+[Unit]
+Description=Civilization Reset development test API (loopback only)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/civilization-reset-test
+ExecStart=/usr/bin/python3 -B /home/ubuntu/civilization-reset-test/app.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+StateDirectory=civilization-reset-test
+Environment=CR_TEST_STATE=/var/lib/civilization-reset-test/state.sqlite3
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

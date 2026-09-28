@@ -1,0 +1,200 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+namespace CivilizationReset
+{
+    // UI04 development adapter. The server decides capacity, ownership and entry destination.
+    public sealed partial class CharacterPage : MonoBehaviour
+    {
+        [Serializable] private sealed class Role { public string role_id,display_name,appearance_id,onboarding_state,onboarding_checkpoint,onboarding_completion_kind; public int level; }
+        [Serializable] private sealed class Context { public string context_version,session_handle,account_scope; public int recovery_version; public bool can_create; public Role[] roles; }
+        [Serializable] private sealed class Entry { public string destination,checkpoint_id,navigation_id,server_id,role_id; }
+        [Serializable] private sealed class Result {public string kind;public Role role;public Entry entry;public Error error;}
+        [Serializable] private sealed class OperationStatus {public string kind,server_id,operation,mutation_id;public Result result;}
+        [Serializable] private sealed class StatusRequest {public string server_id,operation,mutation_id;}
+        [Serializable] private sealed class Error { public string code; }
+        [Serializable] private sealed class ContextRequest { public string server_id; }
+        [Serializable] private sealed class CreateRequest { public int recovery_version=1;public string server_id,session_handle,context_version,mutation_id,appearance_id,normalized_name; }
+        [Serializable] private sealed class EnterRequest { public int recovery_version=1;public string server_id,session_handle,mutation_id,role_id; }
+        private const string BaseUrl="http://127.0.0.1:8787";
+        private string token,serverId,appearance="appearance_female_01";
+        private Context context; private Role selected; private bool prepared,busy; private InputField input;
+        private string message="";private int candidate=-1;private float lastRandom=-1;private bool leaveConfirm;
+        private string account,journalPath;private CharacterRecovery.Operation pending;private bool recoveryBlocked,foreground=true,retryBegun,waitShown,authExpired;
+        private readonly TrainingSaveRetry recoveryRetry=new TrainingSaveRetry();private UnityWebRequest active;private int generation;
+        private readonly System.Collections.Generic.Dictionary<string,Sprite> sprites=new System.Collections.Generic.Dictionary<string,Sprite>();
+        private Sprite Art(string key){Sprite s;if(sprites.TryGetValue(key,out s))return s;var t=Resources.Load<Texture2D>("UI04/"+key);if(!t)return null;s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=s;return s;}
+        private static int Count(string s){int n=0;for(int i=0;i<s.Length;i++,n++)if(char.IsHighSurrogate(s[i])&&i+1<s.Length&&char.IsLowSurrogate(s[i+1]))i++;return n;}
+        private void InputChanged(){message="";Text("NameHint","允许 2—12 个汉字、字母或数字");Text("NameCount",Count(input.text)+" / 12");SaveDraft();}
+        private void SaveDraft(){if(selected==null&&input&&!string.IsNullOrEmpty(account))CharacterRecovery.SaveDraft(account,serverId,input.text,appearance);}
+        public static void Open(BootPage previous,string session,string server)
+        {
+            var page=new GameObject("UI04 Character",typeof(RectTransform),typeof(BootPage),typeof(CharacterPage));
+            page.transform.SetParent(previous.transform.parent,false);var r=page.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
+            var boot=page.GetComponent<BootPage>();boot.ResourceFolder="UI04";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
+            var character=page.GetComponent<CharacterPage>();character.token=session;character.serverId=server;character.account=DevelopmentIdentity.AccountId;character.Prepare();
+            if(!string.IsNullOrEmpty(character.account)){var draft=CharacterRecovery.GetDraft(character.account,server);if(draft!=null){character.appearance=draft.Appearance;character.input.text=draft.Name;}}
+            character.StartCoroutine(character.LoadContext());
+            previous.gameObject.SetActive(false);Destroy(previous.gameObject);
+        }
+        private Transform Node(string id){return transform.Find(id);}
+        private void Show(string id,bool visible){var n=Node(id);if(n)n.gameObject.SetActive(visible);}
+        private void Text(string id,string value){var n=Node(id);if(n){var t=n.GetComponentInChildren<Text>(true);if(t)t.text=value;}}
+        public void Prepare()
+        {
+            if(prepared)return;prepared=true;
+            ApplyTypography();
+            var scrim=Node("ModalScrim");if(scrim)scrim.GetComponentInChildren<Image>(true).raycastTarget=true;
+            foreach(var id in new[]{"ModalScrim","ModalPanel","ModalBadge","ModalIcon","ModalTitle","ModalBody1","ModalBody2","EnteringSpinner","SessionReturn","create_failed_left","create_failed_right","enter_failed_left","enter_failed_right","leave_confirm_left","leave_confirm_right"})Show(id,false);
+            var n=Node("NameInput");if(n){var value=Node("NameText").GetComponentInChildren<Text>(true);var field=new GameObject("NicknameField",typeof(RectTransform),typeof(Image),typeof(InputField));var r=field.GetComponent<RectTransform>();r.SetParent(n,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(1107,-659);r.sizeDelta=new Vector2(397,68);var hit=field.GetComponent<Image>();hit.color=Color.clear;value.transform.SetParent(r,false);value.rectTransform.anchorMin=Vector2.zero;value.rectTransform.anchorMax=Vector2.one;value.rectTransform.offsetMin=value.rectTransform.offsetMax=Vector2.zero;value.alignment=TextAnchor.MiddleLeft;value.supportRichText=false;input=field.GetComponent<InputField>();input.targetGraphic=hit;input.textComponent=value;input.lineType=InputField.LineType.SingleLine;input.onValueChanged.AddListener(_=>InputChanged());input.onEndEdit.AddListener(_=>{if(string.IsNullOrEmpty(Input.compositionString)){input.text=input.text.Normalize(NormalizationForm.FormKC).Trim();InputChanged();}});var placeholder=Instantiate(value,r);placeholder.text="请输入昵称";placeholder.fontSize=28;placeholder.color=new Color(.35f,.45f,.55f);placeholder.fontStyle=FontStyle.Normal;input.placeholder=placeholder;}
+            Render();
+        }
+        private void ApplyTypography()
+        {
+            var ink=new Color(18/255f,58/255f,99/255f);var hint=new Color(88/255f,117/255f,143/255f);
+            foreach(var id in new[]{"Title","AppearanceHeading","NameHeading","RoleName","RoleLevel","RoleOutfit","OutfitRow","OnboardingRow"})SetColor(id,ink);
+            foreach(var id in new[]{"Subtitle","AppearanceHint","NameHint","NameCount","SelectHint"})SetColor(id,hint);
+            foreach(var id in new[]{"ServerLabel","GameCaption"}){SetColor(id,Color.white);var t=Node(id).GetComponentInChildren<Text>(true);t.alignment=TextAnchor.MiddleLeft;var shadow=t.gameObject.AddComponent<Shadow>();shadow.effectColor=new Color(0,.08f,.16f,.85f);shadow.effectDistance=new Vector2(1,-1);}
+            SetColor("NameText",ink);SetColor("PrimaryLabel",Color.white);
+        }
+        private void SetColor(string id,Color color){var n=Node(id);if(n){var text=n.GetComponentInChildren<Text>(true);if(text)text.color=color;}}
+        private IEnumerator Request(string path,string body,Action<long,string> done)
+        {
+            int expected=generation;
+            using(var r=new UnityWebRequest(BaseUrl+path,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=8;yield return r.SendWebRequest();if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
+        }
+        private IEnumerator FetchContext()
+        {
+            context=null;
+            yield return Request("/character/context",JsonUtility.ToJson(new ContextRequest{server_id=serverId}),(code,body)=>{
+                try{if(body!=null)context=JsonUtility.FromJson<Context>(body);}catch{context=null;}
+                if(context!=null&&(string.IsNullOrEmpty(account)||context.account_scope!=account||string.IsNullOrEmpty(context.session_handle))){context=null;Message("角色服务缺少账号恢复信息，请更新开发服务。");}
+                else if(context==null)Message(code==401?"登录已失效，请返回选服重新登录。":"角色服务暂不可用，请重试。");
+                else if(context.recovery_version!=1)Message("开发服务需更新，当前不能创建或进入角色。");
+            });
+        }
+        private IEnumerator LoadContext()
+        {
+            if(busy)yield break;busy=true;Render();yield return FetchContext();
+            if(!string.IsNullOrEmpty(account))try{
+                journalPath=CharacterRecovery.PathFor(Application.persistentDataPath,account,serverId);
+                pending=CharacterRecovery.Read(journalPath,account,serverId);recoveryBlocked=false;
+                if(pending!=null)BeginRecovery();
+            }catch{recoveryBlocked=true;Message("操作日志无法读取，已停止提交，请保留日志以便恢复。");}
+            busy=false;Render();if(pending!=null&&!recoveryBlocked&&!authExpired)yield return ResolveOperation();
+        }
+        private void Render()
+        {
+            bool existing=context!=null&&context.roles!=null&&context.roles.Length>0;if(existing&&selected==null)selected=context.roles[0];
+            bool create=selected==null;
+            if(selected!=null)appearance=selected.appearance_id;
+            foreach(var sex in new[]{"male","female"}){bool chosen=appearance=="appearance_"+sex+"_01";var n=Node("Appearance_"+sex);var image=n.GetComponentInChildren<Image>(true);image.sprite=Art(chosen?"btn_compact_normal":"btn_secondary_normal");var size=image.rectTransform.sizeDelta;size.y=chosen?73:63;image.rectTransform.sizeDelta=size;var b=n.GetComponentInChildren<Button>(true);var state=b.spriteState;state.pressedSprite=Art(chosen?"btn_compact_pressed":"btn_secondary_pressed");b.spriteState=state;SetColor("Appearance_"+sex,chosen?Color.white:new Color(.07f,.23f,.39f));}
+            // The reference layout contains every visual state. Only the current state may remain visible.
+            foreach(var id in new[]{"PortraitPlaceholder","PortraitLoadingSpinner","PortraitLoadingText","PortraitFailedText","PortraitRetry","CreatingSpinner","CreateAnother","OutfitCaption"})Show(id,false);
+            foreach(var id in new[]{"AppearanceHeading","Appearance_male","Appearance_female","AppearanceHint","NameHeading","NameInput","NameText","RandomName","NameHint","NameCount"})Show(id,create);
+            foreach(var id in new[]{"RoleCard","RoleThumb","RoleName","RoleLevel","RoleOutfit","RoleSelectedMarker","OutfitRow","OnboardingRow","SelectHint"})Show(id,!create);
+            Show("Portrait_female",appearance=="appearance_female_01");Show("Portrait_male",appearance!="appearance_female_01");
+            Text("ServerLabel","当前服务器："+serverId);Text("Title",create?"创建角色":"选择角色");Text("Subtitle",create?"选择外观并填写昵称":"选择角色，进入属于你的世界。");
+            Text("NameHint",string.IsNullOrEmpty(message)?"允许 2—12 个汉字、字母或数字":message);Text("NameCount",create?(input==null?"0 / 12":Count(input.text)+" / 12"):"");
+            foreach(var button in GetComponentsInChildren<Button>(true))button.interactable=!busy;
+            bool recoverable=context!=null&&context.recovery_version==1&&!recoveryBlocked&&!authExpired;
+            if(input)input.interactable=!busy&&!leaveConfirm&&pending==null&&recoverable&&context.can_create;
+            foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName"}){var item=Node(id);if(item)item.GetComponentInChildren<Button>(true).interactable=!busy&&pending==null&&recoverable;}
+            Text("PrimaryLabel",busy?"处理中…":pending!=null?"查询原操作":context==null?"重试加载":create?"创建角色":"进入游戏");var primary=Node("PrimaryAction");if(primary)primary.GetComponentInChildren<Button>().interactable=!busy&&!recoveryBlocked&&!authExpired&&(pending!=null||context==null||recoverable&&(!create||context.can_create));
+            if(!string.IsNullOrEmpty(message))Text("SelectHint",message);
+            if(selected!=null){Text("RoleName",selected.display_name);Text("RoleLevel","Lv. "+selected.level);Text("RoleOutfit","初始装扮");Text("OnboardingRow","新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
+            RefreshCompact();
+        }
+        private void Message(string text){message=text;Text("NameHint",text);Text("SelectHint",text);}
+        private IEnumerator CreateRole()
+        {
+            if(context==null||context.recovery_version!=1||busy||pending!=null||recoveryBlocked||authExpired)yield break;
+            if(!string.IsNullOrEmpty(Input.compositionString)){Message("请先完成昵称输入。");yield break;}
+            var name=(input?input.text:"").Normalize(NormalizationForm.FormKC).Trim();if(Count(name)<2||Count(name)>12){Message("昵称需为2—12个字。");yield break;}
+            if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="create",id=Guid.NewGuid().ToString("N"),contextVersion=context.context_version,appearance=appearance,name=name,started=DateTime.UtcNow.Ticks}))yield break;
+            yield return SubmitOperation();
+        }
+        private IEnumerator EnterRole()
+        {
+            if(context==null||context.recovery_version!=1||selected==null||busy||pending!=null||recoveryBlocked||authExpired)yield break;
+            if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="enter",id=Guid.NewGuid().ToString("N"),role=selected.role_id,started=DateTime.UtcNow.Ticks}))yield break;
+            yield return SubmitOperation();
+        }
+        private void BeginRecovery(){if(retryBegun)return;retryBegun=true;waitShown=false;recoveryRetry.Begin(Time.realtimeSinceStartup,Math.Max(0,(DateTime.UtcNow.Ticks-pending.started)/(double)TimeSpan.TicksPerSecond));}
+        private bool SaveOperation(CharacterRecovery.Operation value)
+        {
+            try{journalPath=CharacterRecovery.PathFor(Application.persistentDataPath,account,serverId);CharacterRecovery.Write(journalPath,value);pending=value;retryBegun=false;BeginRecovery();return true;}
+            catch{recoveryBlocked=true;Message("无法保存操作日志，未发送请求。请检查存储后重新进入。");Render();return false;}
+        }
+        private static Result ParseResult(string body){try{return string.IsNullOrEmpty(body)?null:JsonUtility.FromJson<Result>(body);}catch{return null;}}
+        private bool ApplyResult(Result result)
+        {
+            if(result==null||pending==null)return false;
+            bool created=pending.kind=="create"&&result.kind=="created"&&result.role!=null&&!string.IsNullOrEmpty(result.role.role_id)&&result.role.display_name==pending.name&&result.role.appearance_id==pending.appearance;
+            bool entered=pending.kind=="enter"&&result.kind=="entered"&&result.entry!=null&&result.entry.server_id==serverId&&result.entry.role_id==pending.role&&!string.IsNullOrEmpty(result.entry.navigation_id)&&(result.entry.destination=="tutorial"||result.entry.destination=="lobby");
+            bool rejected=result.kind=="rejected"&&result.error!=null&&!string.IsNullOrEmpty(result.error.code);
+            if(!created&&!entered&&!rejected)return false;
+            try{File.Delete(journalPath);}catch{Message("结果已返回，但日志清理失败，请继续查询原操作。");return false;}
+            string role=pending.role;pending=null;retryBegun=false;
+            if(created){selected=result.role;if(context!=null)context.roles=new[]{selected};CharacterRecovery.ClearDraft(account,serverId);Message("角色已创建，请进入游戏。");}
+            if(rejected){Message(result.error.code=="NAME_TAKEN"?"昵称已被使用，请换一个。":result.error.code=="CONTEXT_CHANGED"?"角色资料已变化，请重新进入角色页。":"操作未完成："+result.error.code);if(result.error.code=="CONTEXT_CHANGED")context=null;}
+            Render();
+            if(entered&&CharacterRecovery.ConsumeNavigation(account,serverId,result.entry.navigation_id))TutorialEntryPage.Open(this,token,serverId,role,result.entry.destination);
+            return true;
+        }
+        private IEnumerator SubmitOperation()
+        {
+            if(pending==null||context==null||context.recovery_version!=1||authExpired||!foreground)yield break;
+            busy=true;Message("正在提交，请稍候。");Render();string body=null;
+            string payload=pending.kind=="create"?JsonUtility.ToJson(new CreateRequest{server_id=serverId,session_handle=context.session_handle,context_version=pending.contextVersion,mutation_id=pending.id,appearance_id=pending.appearance,normalized_name=pending.name}):JsonUtility.ToJson(new EnterRequest{server_id=serverId,session_handle=context.session_handle,mutation_id=pending.id,role_id=pending.role});
+            yield return Request(pending.kind=="create"?"/characters":"/character/enter",payload,(code,response)=>body=response);
+            busy=false;recoveryRetry.QueryFinished(Time.realtimeSinceStartup);
+            if(!ApplyResult(ParseResult(body))){Message(authExpired?"登录失效，请重新登录后恢复原操作。":"结果尚未确认，将查询原操作。请勿重新创建。");Render();}
+        }
+        private IEnumerator ResolveOperation(bool automatic=false)
+        {
+            if(pending==null||busy||recoveryBlocked||authExpired||!foreground)yield break;
+            busy=true;Render();OperationStatus status=null;
+            yield return Request("/character/operation-status",JsonUtility.ToJson(new StatusRequest{server_id=serverId,operation=pending.kind,mutation_id=pending.id}),(code,body)=>{try{if(body!=null)status=JsonUtility.FromJson<OperationStatus>(body);}catch{status=null;}});
+            busy=false;recoveryRetry.QueryFinished(Time.realtimeSinceStartup);
+            if(status!=null&&status.server_id==serverId&&status.operation==pending.kind&&status.mutation_id==pending.id){
+                if(status.kind=="committed"&&ApplyResult(status.result))yield break;
+                if(status.kind=="not_received"){
+                    if(automatic&&recoveryRetry.Expired(Time.realtimeSinceStartup)){Message("超过30秒仍未确认，请点击查询原操作。");Render();yield break;}
+                    busy=true;yield return FetchContext();busy=false;
+                    if(context!=null&&context.recovery_version==1){yield return SubmitOperation();yield break;}
+                }
+            }
+            Message(authExpired?"登录失效，请重新登录后恢复原操作。":"原操作结果待确认，请恢复连接后继续查询。");Render();
+        }
+        private void Update()
+        {
+            if(pending==null||recoveryBlocked)return;
+            if(recoveryRetry.Expired(Time.realtimeSinceStartup)&&!waitShown){waitShown=true;Message("超过30秒仍未确认，日志已保留，请点击查询原操作。");Render();}
+            if(recoveryRetry.ShouldQuery(Time.realtimeSinceStartup,busy,foreground,authExpired))StartCoroutine(ResolveOperation(true));
+        }
+        public void RefreshAfterEntry(){selected=null;message="";StartCoroutine(LoadContext());}
+        public bool Handle(string id)
+        {
+            if(busy)return true;
+            if(leaveConfirm){if(id=="leave_confirm_left")ServerSelectPage.Open(GetComponent<BootPage>(),token);if(id=="leave_confirm_right"){leaveConfirm=false;foreach(var key in new[]{"ModalScrim","ModalPanel","ModalTitle","ModalBody1","leave_confirm_left","leave_confirm_right"})Show(key,false);Render();}return true;}
+            if(id=="BackToServers"){SaveDraft();if(pending!=null||selected==null&&input&&!string.IsNullOrEmpty(input.text)){leaveConfirm=true;if(input){input.DeactivateInputField();input.interactable=false;}foreach(var key in new[]{"ModalScrim","ModalPanel","ModalTitle","ModalBody1","leave_confirm_left","leave_confirm_right"})Show(key,true);SetColor("ModalTitle",new Color(.07f,.23f,.39f));SetColor("ModalBody1",new Color(.07f,.23f,.39f));Text("ModalTitle","返回选服？");Text("ModalBody1",pending!=null?"操作结果仍待确认，返回后将保留日志。":"草稿会保留在当前应用，返回此服可继续编辑。");}else ServerSelectPage.Open(GetComponent<BootPage>(),token);return true;}
+            if(id=="FinishInput"){if(input&&string.IsNullOrEmpty(Input.compositionString))input.DeactivateInputField();return true;}
+            if(id=="PrimaryAction"&&pending!=null){StartCoroutine(ResolveOperation());return true;}
+            if(pending!=null||recoveryBlocked||authExpired)return true;
+            if(id=="Appearance_female"){appearance="appearance_female_01";SaveDraft();Render();return true;}if(id=="Appearance_male"){appearance="appearance_male_01";SaveDraft();Render();return true;}
+            if(id=="RandomName"&&input){if(Time.unscaledTime-lastRandom<.3f)return true;lastRandom=Time.unscaledTime;var names=new[]{"星禾","晴川","行舟","追光者","向阳","逐风"};candidate=(candidate+1)%names.Length;input.text=names[candidate];return true;}
+            if(id=="Settings"||id=="Notice"||id=="Help"){Message(id=="Help"?"选择外观并输入昵称，再点击创建角色。":"该功能尚未开放。");return true;}
+            if(id=="PrimaryAction"){if(context==null)StartCoroutine(LoadContext());else if(selected==null)StartCoroutine(CreateRole());else StartCoroutine(EnterRole());return true;}return true;
+        }
+        private void SuspendRequests(){generation++;if(active!=null){active.Abort();active=null;}StopAllCoroutines();busy=false;}
+        private void OnApplicationPause(bool paused){foreground=!paused;if(paused){SaveDraft();SuspendRequests();}else if(prepared)StartCoroutine(LoadContext());}
+        private void OnDisable(){SaveDraft();SuspendRequests();}
+        private void OnDestroy(){foreach(var s in sprites.Values)if(s)Destroy(s);}
+    }
+}

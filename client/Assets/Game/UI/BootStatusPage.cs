@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+namespace CivilizationReset
+{
+    public sealed class BootStatusPage : MonoBehaviour
+    {
+        public enum Stage {Ready,Checking,Downloading,Verifying,Activating,Offline,Maintenance,UpgradeRequired}
+        public sealed class Snapshot {
+            public Stage State;public ulong Downloaded;public ulong? Total;public bool CanEnter,RequestPending;public string Version,MaintenanceMessage;public uint RetryAfterMs;
+        }
+        // A view contract, not a production network protocol. The updater owns all state transitions.
+        public Action<string> Requested;
+        private Snapshot state=new Snapshot{State=Stage.Ready,CanEnter=true};
+        private bool prepared,issued;private float retryAt;private string hint="";
+        private RectTransform root,panel,viewport,content,track,fill;private Text title,detail,progress,buttonLabel,helpLabel;private Button primary,help,closeHelp;
+        private readonly Dictionary<Transform,Vector3> scales=new Dictionary<Transform,Vector3>();
+        private bool helpOpen;private Vector2 lastSize;private bool lastSmall;
+        public Stage Current=>state.State;
+        public float? Progress=>state.State==Stage.Verifying||state.State==Stage.Activating?1f:state.State==Stage.Downloading&&state.Total.HasValue&&state.Total.Value>0?(float?)Math.Min(1d,(double)state.Downloaded/state.Total.Value):null;
+        public void Prepare(){
+            if(prepared)return;prepared=true;
+            root=ServerListView.Rect("Boot state view",transform,0,0,1,1);root.gameObject.AddComponent<Image>().color=new Color(0,.025f,.065f,.94f);
+            panel=ServerListView.Rect("Panel",root,0,0,1,1);panel.gameObject.AddComponent<Image>().color=new Color(.035f,.13f,.23f,1);
+            title=Label("Title",panel,24);progress=Label("Progress",panel,18);
+            viewport=ServerListView.Rect("Viewport",panel,0,0,1,1);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;
+            content=ServerListView.Rect("Content",viewport,0,0,1,1);detail=Label("Detail",content,16);var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=36;
+            track=ServerListView.Rect("Progress track",panel,0,0,1,12);track.gameObject.AddComponent<Image>().color=new Color(.1f,.25f,.4f,1);fill=ServerListView.Rect("Progress fill",track,0,0,1,12);fill.gameObject.AddComponent<Image>().color=new Color(.25f,.7f,1,1);
+            primary=Button("Primary",panel,()=>Handle("Primary"),out buttonLabel);help=Button("Help",panel,()=>Handle("Help"),out helpLabel);
+            Text close;closeHelp=Button("Close help",panel,()=>{helpOpen=false;hint="";Render();},out close);close.text="返回";
+            Render();
+        }
+        private static Text Label(string name,Transform parent,int size){var t=ServerListView.Rect(name,parent,0,0,1,1).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.color=Color.white;t.supportRichText=false;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
+        private static Button Button(string name,Transform parent,Action action,out Text text){var r=ServerListView.Rect(name,parent,0,0,1,48);r.gameObject.AddComponent<Image>().color=new Color(.12f,.36f,.56f,1);var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>action());text=Label("Label",r,18);text.alignment=TextAnchor.MiddleCenter;text.rectTransform.anchorMin=Vector2.zero;text.rectTransform.anchorMax=Vector2.one;text.rectTransform.offsetMin=text.rectTransform.offsetMax=Vector2.zero;return b;}
+        public void Apply(Snapshot value){
+            if(value==null||!Enum.IsDefined(typeof(Stage),value.State))throw new ArgumentException("Invalid boot snapshot");
+            state=new Snapshot{State=value.State,Downloaded=value.Downloaded,Total=value.Total,CanEnter=value.CanEnter,RequestPending=value.RequestPending,Version=value.Version,MaintenanceMessage=value.MaintenanceMessage,RetryAfterMs=value.RetryAfterMs};
+            issued=false;retryAt=Time.realtimeSinceStartup+state.RetryAfterMs/1000f;hint="";Prepare();Render();
+        }
+        private bool Enabled()=>!issued&&!state.RequestPending&&(state.State==Stage.Ready?state.CanEnter:state.State==Stage.Offline?Time.realtimeSinceStartup>=retryAt:state.State==Stage.Maintenance||state.State==Stage.UpgradeRequired);
+        public bool Handle(string id){
+            Prepare();if(helpOpen)return true;
+            bool main=id=="Primary"||id=="EnterButton";
+            if(main){if(id=="EnterButton"&&state.State!=Stage.Ready||!Enabled())return true;string action=state.State==Stage.Ready?"EnterRequested":state.State==Stage.Offline?"RetryRequested":state.State==Stage.Maintenance?"AnnouncementsRequested":"PlatformUpdateRequested";
+                if(Requested!=null){issued=true;Render();Requested(action);}else if(action=="EnterRequested"){issued=true;GetComponent<BootPage>().ShowLogin();}else{hint="此操作尚未接入对应服务，请联系开发者。";Render();}return true;}
+            if(id=="Help"||id=="Toolbar_help"||id=="Footer_help"){helpOpen=true;Render();return true;}
+            if(state.State!=Stage.Ready)return true;return false;
+        }
+        private void Render(){
+            if(!prepared)return;
+            string[] names={"资源准备就绪","正在检查资源版本","正在下载更新资源","正在校验资源","正在准备游戏","连接暂时中断","服务器维护中","发现必要更新"};
+            title.text=helpOpen?"启动帮助":names[(int)state.State];var p=Progress;progress.text=p.HasValue?Mathf.FloorToInt(p.Value*100)+"%":"—";
+            if(helpOpen)detail.text="检查网络连接后重试。维护时请查看公告，必要更新需要平台更新服务。当前开发工程尚未接入正式更新服务。";
+            else if(hint!="")detail.text=hint;
+            else switch(state.State){
+                case Stage.Ready:detail.text="资源已就绪，进入后完成登录。";break;
+                case Stage.Checking:detail.text="正在连接更新服务，请稍候。";break;
+                case Stage.Downloading:detail.text=state.Downloaded.ToString()+" B / "+(state.Total.HasValue&&state.Total>0?state.Total.Value+" B":"—")+"\n下载完成后将校验资源，请保持网络连接。";break;
+                case Stage.Verifying:detail.text="下载已完成，正在检查资源完整性。100%表示下载进度。";break;
+                case Stage.Activating:detail.text="资源校验完成，正在准备游戏。100%表示下载进度。";break;
+                case Stage.Offline:detail.text="请检查网络连接后重试。重试不会主动清除已下载资源。";break;
+                case Stage.Maintenance:detail.text=string.IsNullOrWhiteSpace(state.MaintenanceMessage)?"当前服务器正在维护，请稍后再来。":state.MaintenanceMessage;break;
+                default:detail.text="请更新小游戏后继续进入。";break;
+            }
+            content.anchoredPosition=Vector2.zero;viewport.GetComponent<ScrollRect>().StopMovement();
+            buttonLabel.text=state.State==Stage.Ready?"点击进入":state.State==Stage.Offline?"重新连接":state.State==Stage.Maintenance?"查看公告":state.State==Stage.UpgradeRequired?"立即更新":"请稍候";helpLabel.text="查看帮助";
+            primary.gameObject.SetActive(!helpOpen);help.gameObject.SetActive(!helpOpen);closeHelp.gameObject.SetActive(helpOpen);primary.interactable=Enabled();
+            bool showProgress=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);track.gameObject.SetActive(showProgress);progress.gameObject.SetActive(showProgress);fill.gameObject.SetActive(p.HasValue);RefreshLayout();
+        }
+        private void LateUpdate(){if(!prepared)return;primary.interactable=Enabled();var enter=transform.Find("EnterButton");if(enter){var b=enter.GetComponentInChildren<Button>(true);if(b)b.interactable=state.State==Stage.Ready&&Enabled()&&!helpOpen;}RefreshLayout();}
+        private void RefreshLayout(){var parent=(RectTransform)transform;var safe=Screen.safeArea;float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;float scale=Mathf.Min(Screen.width/Mathf.Max(1,parent.rect.width),Screen.height/Mathf.Max(1,parent.rect.height));float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;LayoutForSize(24*scale/density<16,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);}
+        private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
+        public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
+            if(!prepared)return;bool visible=small||state.State!=Stage.Ready||helpOpen;root.gameObject.SetActive(visible);
+            foreach(Transform child in transform){if(child==root)continue;if(visible){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!visible)scales.Clear();
+            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(900,w-32),ph=small?h-16:Mathf.Min(540,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
+            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2((pw-40)*(Progress??0),12);
+            float bw=(pw-48)/2;Place(primary.GetComponent<RectTransform>(),20,ph-68,bw,48);Place(help.GetComponent<RectTransform>(),28+bw,ph-68,bw,48);Place(closeHelp.GetComponent<RectTransform>(),20,ph-68,pw-40,48);
+            detail.rectTransform.sizeDelta=new Vector2(pw-40,1);float ch=Mathf.Max(viewport.rect.height,detail.preferredHeight+12);content.sizeDelta=new Vector2(pw-40,ch);detail.rectTransform.sizeDelta=content.sizeDelta;
+            if(lastSize!=new Vector2(w,h)||lastSmall!=small){content.anchoredPosition=Vector2.zero;lastSize=new Vector2(w,h);lastSmall=small;}
+        }
+    }
+}

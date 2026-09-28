@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CivilizationReset
+{
+    public sealed partial class ServerSelectPage
+    {
+        private RectTransform compactRoot,refreshRoot;
+        private readonly Dictionary<Transform,Vector3> originalScales=new Dictionary<Transform,Vector3>();
+        private readonly Dictionary<string,Text> compactLabels=new Dictionary<string,Text>();
+        private readonly Dictionary<string,Button> compactButtons=new Dictionary<string,Button>();
+        private Vector2 compactSize;
+        private Text CompactLabel(string id,Transform root,string value,float x,float y,float w,float h,int size)
+        {
+            var text=ServerListView.Rect(id,root,x,y,w,h).gameObject.AddComponent<Text>();text.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=size;text.color=Color.white;text.supportRichText=false;text.raycastTarget=false;text.alignment=TextAnchor.MiddleLeft;text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Overflow;text.text=value;compactLabels[id]=text;return text;
+        }
+        private void CompactButton(string id,string title,float x,float y,float w,float h)
+        {
+            var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);var image=rect.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);var button=rect.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>Handle(id));
+            var text=CompactLabel(id+" label",rect,title,4,0,w-8,h,18);text.alignment=TextAnchor.MiddleCenter;compactButtons[id]=button;
+        }
+        private void CreateRefreshButton()
+        {
+            refreshRoot=ServerListView.Rect("Refresh list",transform,1490,360,152,44);var image=refreshRoot.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);refreshRoot.gameObject.AddComponent<Button>().onClick.AddListener(()=>Handle("ListRetry"));
+            var text=ServerListView.Rect("Label",refreshRoot,0,0,152,44).gameObject.AddComponent<Text>();text.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=22;text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;text.text="刷新列表";
+        }
+        private void RefreshLayout()
+        {
+            if(list==null)return;
+            var parent=(RectTransform)transform;var safe=Screen.safeArea;
+            float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;
+            float canvasScale=Mathf.Min(Screen.width/Mathf.Max(1,parent.rect.width),Screen.height/Mathf.Max(1,parent.rect.height));
+            bool small=23*canvasScale/density<16;
+            float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;
+            LayoutForSize(small,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);
+        }
+        // Explicit safe logical size also makes layout checks independent of the editor Game View.
+        public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit)
+        {
+            if(list==null)return;
+            if(!small){
+                list.Root.SetParent(transform,false);list.Root.localScale=Vector3.one;
+                foreach(var item in originalScales)if(item.Key)item.Key.localScale=item.Value;originalScales.Clear();
+                if(compactRoot){compactRoot.gameObject.SetActive(false);DestroyNode(compactRoot.gameObject);compactRoot=null;compactLabels.Clear();compactButtons.Clear();}
+                var size=((RectTransform)transform).rect.size;list.Root.anchoredPosition=new Vector2(898+(size.x-1920)/2,-504+(1080-size.y)/2);list.Layout(798,302,false);
+                if(refreshRoot){refreshRoot.anchoredPosition=new Vector2(1490+(size.x-1920)/2,-360+(1080-size.y)/2);refreshRoot.GetComponent<Button>().interactable=!busy&&!string.IsNullOrEmpty(token);}
+                return;
+            }
+            if(!compactRoot||compactSize!=new Vector2(w,h)){
+                list.Root.SetParent(transform,false);
+                if(compactRoot){compactRoot.gameObject.SetActive(false);DestroyNode(compactRoot.gameObject);}
+                compactLabels.Clear();compactButtons.Clear();compactSize=new Vector2(w,h);
+                compactRoot=ServerListView.Rect("Compact server select",transform,0,0,w,h);
+                var backdrop=compactRoot.gameObject.AddComponent<Image>();backdrop.color=new Color(.025f,.095f,.18f,1);backdrop.raycastTarget=false;
+                CompactButton("BackToLogin","返回",8,8,88,44);CompactLabel("Heading",compactRoot,"选择服务器",108,8,w-336,44,22);
+                CompactButton("ListRetry","刷新列表",w-220,8,124,44);CompactButton("Help","帮助",w-88,8,80,44);
+                float tabWidth=(w-32)/3;
+                var ids=new[]{"recommended","recent","all"};var names=new[]{"推荐","最近登录","全部"};
+                for(int i=0;i<3;i++)CompactButton("Tab_"+ids[i],names[i],8+i*(tabWidth+8),60,tabWidth,44);
+                CompactLabel("Empty",compactRoot,"",24,118,w-48,h-224,18).alignment=TextAnchor.MiddleCenter;
+                CompactLabel("Selected",compactRoot,"",12,h-100,w-24,32,16);
+                CompactLabel("Message",compactRoot,"",12,h-62,w-224,54,13);
+                CompactButton("EnterServer","进入角色页",w-204,h-56,196,48);
+            }
+            foreach(Transform child in transform){if(child==compactRoot||child==list.Root)continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
+            compactRoot.anchoredPosition=origin;compactRoot.localScale=Vector3.one*unit;
+            list.Root.SetParent(compactRoot,false);list.Root.localScale=Vector3.one;list.Root.anchoredPosition=new Vector2(8,-112);list.Layout(w-16,Mathf.Max(120,h-216),true);
+            bool hasRows=!busy&&listReady&&tab=="all"&&catalog.Entries.Length>0;
+            compactLabels["Empty"].gameObject.SetActive(!hasRows);
+            compactLabels["Empty"].text=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";
+            compactLabels["Selected"].text=catalog.Selected==null?"请选择服务器":"已选："+catalog.Selected;
+            compactLabels["Message"].text=string.IsNullOrEmpty(message)?"选择后查看角色，尚未进入对局。":message;
+            compactButtons["EnterServer"].interactable=CanEnter();compactButtons["ListRetry"].interactable=!busy&&!string.IsNullOrEmpty(token);
+            foreach(var id in new[]{"recommended","recent","all"}){var button=compactButtons["Tab_"+id];button.interactable=!busy;button.GetComponent<Image>().color=tab==id?new Color(.14f,.4f,.61f,1):new Color(.065f,.2f,.34f,1);}
+        }
+        private static void DestroyNode(GameObject node){if(Application.isPlaying)Destroy(node);else DestroyImmediate(node);}
+    }
+}

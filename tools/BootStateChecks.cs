@@ -1,0 +1,31 @@
+using System;
+using System.IO;
+using System.Reflection;
+using CivilizationReset;
+using UnityEngine;
+using UnityEngine.UI;
+public static class BootStateChecks
+{
+    static void Check(bool v,string m){if(!v)throw new Exception(m);}
+    public static void Run(){Render(1920,1080,0);Render(640,360,0);Render(390,844,12);Debug.Log("UI01 PASS: 8 states x 3 sizes, unknown/clamped progress, copy isolation, entry/action locks, retry delay, modal help and compact targets");}
+    static void Render(int w,int h,int inset){
+        var folder=Path.GetFullPath("../ui01-states");Directory.CreateDirectory(folder);var co=new GameObject("Camera",typeof(Camera));var camera=co.GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=h/2f;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.02f,.08f,.15f);var target=new RenderTexture(w,h,24);camera.targetTexture=target;
+        for(int stage=0;stage<8;stage++){
+            var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
+            var go=new GameObject("Boot",typeof(RectTransform),typeof(BootPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;Canvas.ForceUpdateCanvases();
+            go.GetComponent<BootPage>().Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.AddComponent<BootStatusPage>();page.Prepare();int calls=0;string action=null;page.Requested=e=>{calls++;action=e;};
+            var snapshot=new BootStatusPage.Snapshot{State=(BootStatusPage.Stage)stage,CanEnter=true,Downloaded=73,Total=100,MaintenanceMessage="服务器正在维护。\n"+new string('测',2000)};page.Apply(snapshot);snapshot.State=BootStatusPage.Stage.Ready;Check(page.Current==(BootStatusPage.Stage)stage,"Mutable snapshot leaked");
+            if(stage==0){page.Handle("EnterButton");page.Handle("EnterButton");Check(calls==1&&action=="EnterRequested","Entry issued twice");page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Ready,CanEnter=false});page.Handle("EnterButton");Check(calls==1,"Entry ignored permission");page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Ready,CanEnter=true});}
+            else {page.Handle("EnterButton");Check(calls==0,"Blocked stage entered login");}
+            if(stage==2){page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=15});Check(!page.Progress.HasValue,"Unknown total fakes percentage");page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=15,Total=0});Check(!page.Progress.HasValue,"Zero total fakes percentage");page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=150,Total=100});Check(page.Progress==1,"Progress not clamped");page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=73,Total=100});}
+            if(stage==5){page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Offline,RetryAfterMs=10000});page.Handle("Primary");Check(calls==0,"Retry ignored cooldown");typeof(BootStatusPage).GetField("retryAt",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(page,Time.realtimeSinceStartup-1);page.Handle("Primary");page.Handle("Primary");Check(calls==1&&action=="RetryRequested","Retry lock/event invalid");page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Offline});}
+            if(stage>=6){page.Handle("Primary");page.Handle("Primary");Check(calls==1&&action==(stage==6?"AnnouncementsRequested":"PlatformUpdateRequested"),"Wrong blocked action");page.Apply(new BootStatusPage.Snapshot{State=(BootStatusPage.Stage)stage,MaintenanceMessage="服务器正在维护。\n"+new string('测',2000)});}
+            int before=calls;page.Handle("Help");page.Handle("Primary");Check(calls==before,"Help allowed background action");go.transform.Find("Boot state view/Panel/Close help").GetComponent<Button>().onClick.Invoke();
+            page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);Canvas.ForceUpdateCanvases();
+            if(w<1000){foreach(var b in go.transform.Find("Boot state view").GetComponentsInChildren<Button>()){var bounds=b.GetComponent<RectTransform>().rect;Check(bounds.width>=44&&bounds.height>=44,"Compact touch too small");}foreach(var t in go.transform.Find("Boot state view").GetComponentsInChildren<Text>())Check(t.fontSize>=16&&!t.supportRichText,"Unsafe/small text");}
+            if(stage==6){var scroll=go.transform.Find("Boot state view/Panel/Viewport").GetComponent<ScrollRect>();Check(scroll.content.rect.height>scroll.viewport.rect.height,"Long maintenance cannot scroll");}
+            camera.Render();var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,stage+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);UnityEngine.Object.DestroyImmediate(root);
+        }
+        camera.targetTexture=null;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(co);
+    }
+}

@@ -1,0 +1,46 @@
+param(
+    [ValidateSet('package','deploy','source','push','resource-https','resource-upload')][string]$Action = 'package',
+    [string]$ServerHost,
+    [switch]$PushLogs,
+    [string]$Python
+)
+$ErrorActionPreference = 'Stop'
+if ($Action -eq 'resource-upload') {
+    if ($ServerHost -ne '193.112.177.60') { throw 'Unapproved resource host.' }
+    $build = Join-Path $PSScriptRoot '../client/Builds/WeChat'
+    $game = Get-Content -Raw (Join-Path $build 'minigame/game.js')
+    $names = @()
+    foreach ($pair in @(@('DATA_FILE_MD5','webgl.data.unityweb.bin.br'),@('CODE_FILE_MD5','webgl.wasm.code.unityweb.wasm.br'))) {
+        $match = [regex]::Match($game, ($pair[0]+": '([a-f0-9]{16,32})'"))
+        if (-not $match.Success) { throw 'Missing resource hash.' }
+        $names += $match.Groups[1].Value+'.'+$pair[1]
+    }
+    foreach ($name in $names) {
+        $file = Join-Path $build "webgl/$name"
+        $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+        scp $file "ubuntu@${ServerHost}:/home/ubuntu/$name.upload"
+        if ($LASTEXITCODE -ne 0) { throw 'Resource upload failed.' }
+        ssh -o BatchMode=yes "ubuntu@$ServerHost" "echo '$hash  /home/ubuntu/$name.upload' | sha256sum -c - && sudo install -m 644 /home/ubuntu/$name.upload /srv/civilization-reset-res/$name && rm /home/ubuntu/$name.upload"
+        if ($LASTEXITCODE -ne 0) { throw 'Resource verification/install failed.' }
+        Write-Output "$name SHA256=$hash"
+    }
+    return
+}
+if ($Action -eq 'resource-https') {
+    if ($ServerHost -ne '193.112.177.60') { throw 'Resource setup is restricted to the approved host.' }
+    $resourceScript = (Get-Content -Raw (Join-Path $PSScriptRoot 'resource-https.sh')).Replace("`r", '')
+    $resourceEncoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($resourceScript))
+    ssh -o BatchMode=yes -o ConnectTimeout=10 "ubuntu@$ServerHost" "printf '%s' '$resourceEncoded' | base64 -d | bash -se"
+    if ($LASTEXITCODE -ne 0) { throw 'Resource HTTPS setup failed; inspect remote status.' }
+    return
+}
+if (-not $Python) {
+    $bundled = Join-Path $env:USERPROFILE '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
+    if (Test-Path -LiteralPath $bundled) { $Python = $bundled }
+    else { $Python = 'python' }
+}
+$arguments = @('-B', (Join-Path $PSScriptRoot 'deploy.py'), $Action)
+if ($ServerHost) { $arguments += @('--host', $ServerHost) }
+if ($PushLogs) { $arguments += '--push-logs' }
+& $Python @arguments
+if ($LASTEXITCODE -ne 0) { throw 'Deployment failed. See evidence.json and local step logs.' }

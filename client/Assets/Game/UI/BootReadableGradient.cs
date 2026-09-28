@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace CivilizationReset
 {
+    [RequireComponent(typeof(RectTransform), typeof(CanvasRenderer))]
     public sealed class BootReadableGradient : MaskableGraphic
     {
         protected override void OnPopulateMesh(VertexHelper vh)

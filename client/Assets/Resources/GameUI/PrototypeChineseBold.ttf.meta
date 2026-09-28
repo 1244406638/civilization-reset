@@ -1,2 +1,9 @@
 fileFormatVersion: 2
-guid: 591ee9ea49484775ab374d10f5443122
+guid: fe685423367f4308bfa6601734fc8ded
+TrueTypeFontImporter:
+  serializedVersion: 4
+  fontSize: 16
+  includeFontData: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:

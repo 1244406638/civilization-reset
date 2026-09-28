@@ -20,3 +20,95 @@
 | 2026-09-24 | Codex | 接通测试协议、勾选、登录和服务器列表展示 | 编辑器本地流程、协议版本检查 | 用户明确要求测试协议 | API测试及编译通过，实际点击待确认 |
 | 2026-09-24 | Codex | UI03布局及测试登录后服务器列表 | 选服控制器、素材、预制体生成器、加载与返回 | 待用户验收 | 代码编译通过，准入未实现 |
 | 2026-09-24 | Codex | 按UI03 SVG纠正字体和布局 | 左右对齐、返回标签、实际字重、Prefab迁移 | 待截图验收 | 两类代码编译通过 |
+# 2026-09-24 云端测试部署补充
+
+Codex：部署现有 Python 测试接口至用户授权的 Ubuntu 主机，添加 systemd 单元及无密码的 SSH 隧道脚本。未修改接口协议或客户端代码。云端 2 项集成测试与本机隧道登录/选服及 401/409 检查通过；编辑器点击、微信构建和负载测试未执行。
+
+## 2026-09-24 部署工具
+Codex 根据用户要求及开发流程 v1.1 实现 tools/deploy.py、PowerShell 入口和 5 项测试，补充 AI 开发与证据要求。人工修改/审核：待审核。未改变游戏协议；未执行真实部署、Git 推送或日志上传。
+
+部署补充：修复 Windows 到 Linux 部署脚本的 CRLF 换行传输问题，改用 UTF-8 字节传输，并由操作者配置 SSH 公钥。人工确认后执行测试服务器部署；远端测试、重启、health 和摘要日志上传均成功。未涉及游戏玩法、客户端、正式协议或奖励裁决；人工审核待完成。
+# 2026-09-24 UI04 角色联调
+
+Codex：依据已提供 UI04 使用说明与契约，实现单角色内存测试接口及团结客户端 UI04 接入。人工限定为开发联调，不采用效果图示例昵称或正式角色规则。Python 3 项接口测试、客户端编译及云端 create/enter smoke 通过；编辑器点击和微信真机未执行。
+# 2026-09-24 UI04 截图修订
+
+依据用户运行截图修正图标坐标兼容、标签定位、输入控件层级与点击区域、码点计数、外观选中态、随机候选、请求锁定、提示保留与返回选服。运行时代码含 UNITY_EDITOR 编译通过；未执行引擎视觉/交互验收，人工审核待完成。无新增第三方依赖或素材。
+# 2026-09-24 UI05 入口跳过与大厅
+
+输入：继续接通角色后的新手页与大厅。依据 UI05/06 使用说明，实现介绍、服务端确认 skipped、保存结果查询、大厅角色读取及返回；未伪造六步训练完成。代码与资源复用由 Codex 完成，人工审核待完成。4项API测试、客户端编译通过；引擎视觉及微信验收未执行。
+
+## 2026-09-24 UI05 六步训练与恢复
+
+15态视觉修订：用户指出preview差异后，逐项读取布局并制作参考总览；新增TrainingVisuals和元数据导入工具，用原素材/坐标构建状态弹窗和提示。工具TrainingStatesRender在独立工程注入15个测试快照，生成实际引擎截图，仅用于QA。游戏运行不加载效果图或测试快照。Codex完成代码与图形检查，人工审核待进行；地图/动画和实时全链路未声称完成。
+
+移动优化追加：按用户授权增加TrainingMotion表现层预测、开发几何碰撞、领先限幅、350ms失联冻结与服务端位置校正；不上传预测位置或修改玩法裁决。增加F3帧耗时/往返诊断及tools/TrainingMotionChecks.cs引擎验证。未找到现成动画资源，未伪造骨骼/行走完成。使用本机隧道12次health测得中位数140.5ms（非动作RTT或真机帧率基准），真人手感仍待验收。无新增第三方依赖。
+
+显示与卡顿反馈修订：按用户截图和原layout_ui05恢复素材布局，修复HTTP busy锁输入与回包后额外等待，逐帧平滑显示权威位置；不修改服务器裁决。Codex建立独立临时引擎工程，实际渲染交互/暂停页并验证Graphic依赖及输入许可，无需修改用户打开的场景。运行截图已检查；网络实时手感/真机帧率未实测。复用原交付素材，无新增第三方来源。
+
+后续截图故障修复：根据MissingComponentException，为危险范围图形在创建时显式添加CanvasRenderer，将TrainingDangerCircle拆入同名文件并声明RequireComponent；同类BootReadableGradient补齐依赖。团结自带编译器校验通过，编辑器重进训练验收待执行。无协议、服务端或第三方素材变更。
+
+按用户“实现一下”授权实现 UI05 六步开发训练及第7节流程；Codex 编写权威模拟、客户端交互/保存日志、SQLite开发存档、稳定开发身份与测试，复用用户提供UI05素材并重建中文字体子集。10项本机/远端测试、C#编译、云端保存重登smoke通过，已部署测试服务器。人工视觉/交互、微信构建与真机未执行；开发地图与速度半径为明确的测试配置，正式规则仍待正式实现。无模型在线裁决。人工审核待完成。
+
+2026-09-24 UI05抖动后续：Codex修改local-test-v0输入确认扩展、TrainingMotion/TrainingPage及Python权威模拟和回归工具。原因是RTT猜测校正与请求间隔模拟不一致，改为60Hz输入批次/服务端预算/确认重演，显示偏移不反向污染预测。13项本机和远端测试、团结移动测试和15状态静态渲染、云端协议smoke通过；无在线模型裁决，无新第三方素材。真人手感、动画及手机验证尚未完成。
+
+2026-09-24 用户确认不再卡顿后，Codex继续UI05第3/6节：统一交互/攻击输入许可、扩大透明触控区但保留图案尺寸、补生命恢复短提示、修复暂停请求在途输入窗口。复用原素材与Noto Sans中文字体子集，无新增依赖；骨骼/动画和正式地图数据仍待提供。
+
+2026-09-24 按用户要求暂缓动画，继续UI05保存恢复。Codex加入TrainingSaveRetry单调计时策略，保存未知结果自动查询原ID，明确not_received后才同负载重发；30秒转手动确认，后台/认证失效不自动请求。恢复日志校验角色和版本。大厅Load加并发保护、清旧快照与失败文案。不涉及服务端或协议变化；真实弱网/强杀/手机验证未执行。
+
+2026-09-24 Codex按用户要求继续UI05手机小屏适配，新增TrainingPage.Compact.cs及小尺寸引擎渲染检查，复用控制组件和素材、未改变服务端。验收与未执行项见BuildManifest本批记录。动画继续暂缓。
+
+2026-09-24 用户请求下一步微信构建，并确认没有AppID/HTTPS域名。Codex只读核对锁定SDK、引擎模块、平台配置、编译条件及启动场景，添加tools/wechat_preflight.py和wechat-build-readiness.md。实际运行发现4项阻塞，未导出或上传，不把旧包/编辑器测试算真机验收。
+
+2026-09-24 用户要求按UI06效果图实现大厅。Codex读取使用说明/接口建议/布局与preview，新增布局导入工具和LobbyView，替换原入口占位大厅、导入56PNG、更新字体子集。实际角色数据复用/lobby/open，其余服务缺失显示明确状态；无伪造排名/进度/匹配结果。9状态引擎渲染及绑定检查通过，人工产品验收待完成。
+
+2026-09-25：用户授权同时推进大厅服务，并指出字体和位置不符。Codex读取UI06 SVG/布局，增加真实粗体和基线文字组件、只读匹配检查及全服快照展示、取消/重试和接口测试。所有活动fixture仅测试使用；正式规则未补造。人工修改/审核待完成；部署被自动审批拒绝，未执行云端变更。
+
+2026-09-25 后续：用户要求修复字体位置并说明HTTPS。Codex获取官方Noto CJK SC两字重与OFL许可证，新增字体子集工具，直接导入SVG文字x锚点、增加动态文本宽度约束；22张两尺寸渲染通过。编写针对现有开发登录服务的受限HTTPS配置说明，无远端变更。人工审核待完成。
+
+2026-09-25 用户要求继续UI06：Codex对照UI06第3/6节和30项清单，补连接恢复、旧进度和发布通知逻辑，扩充引擎检查并输出逐项审计。截图使用显式测试快照，不写入线上数据；人工修改/审核待完成。
+
+2026-09-25 用户要求继续UI06，Codex按第4节排行契约补读取适配、预览状态与重试；不新增计分规则，测试玩家只存在测试工具中。人工修改/审核待完成，未推送Git，云端未更新。
+
+## 2026-09-25 UI06 开发服务部署
+用户明确批准上传到 193.112.177.60 并重启开发服务。通过 tools/deploy.ps1 -Action deploy -ServerHost 193.112.177.60 -PushLogs 完成部署，运行编号 0bafaa87d2df4b8c8c96d3afa785c516。本地与远端各 15 项 API 测试通过，包 SHA-256 校验、服务重启、健康检查、证据摘要上传均成功。app.py SHA-256 为 e161bde975bd9f5c8dd34636492f4dc6503fcf50670f2ba1bb3e99aa88d01f65，与此前本地验证包一致。原始记录保存在 .artifacts/0bafaa87d2df4b8c8c96d3afa785c516/。未配置真实排行数据、未实现正式计分或完整排行页；客户端/微信构建与人工验收未执行，代码人工审核待完成。未推送 Git。
+
+2026-09-25 自动连接配置完成：用户授权配置自动连接。新增 tools/keep-cloud-test-connected.ps1，当前用户 Startup/CivilizationReset-CloudTunnel.lnk 登录启动隐藏 PowerShell，使用已有 SSH 密钥、严格主机校验及 BatchMode；每 10 秒重试，15 秒保活、3 次失败断开，互斥防重复，端口占用等待。实测关闭此前手动建立的 SSH 隧道后，后台进程自动建立新隧道，health 返回 local-test/protocol 0。当前连接已恢复。未执行整机重启验收，人工代码审核待完成；无新第三方依赖，无服务器修改或密码保存。停用方法：在 Win+R 输入 shell:startup，删除 CivilizationReset-CloudTunnel 快捷方式；下次登录不再自动启动。脚本依赖当前工程路径，移动工程需更新快捷方式。
+
+2026-09-25 用户截图文字偏移修复：LobbyBaselineText 按 fontSize*pixelsPerUnit 请求并读取实际栅格字形，以相同 pixelsPerUnit 换算 SVG 基线；原字号查询在 CanvasScaler 下可能失败而跳过校正。LobbyRenderChecks 改为实际 Canvas.scaleFactor，20 状态×2 尺寸通过，日志 .artifacts/ui06-baseline-canvas.log；查看 female-scaled.png 确认按钮文案回到按钮内、左卡标题与说明分离、右标题不再被地图遮挡。用户编辑器实际画面仍待重启播放验收。无协议或服务器变更，无新增依赖；人工代码审核待完成。
+
+2026-09-25 排行空引用回归：用户截图定位 TutorialEntryPage.FetchRanking 初始 SetRanking 调用。加入视图缺失时拒绝发请求、返回时视图失效丢弃并允许重试、Update 重建热重载丢失的大厅视图；移除只赋值未使用 confirm 字段。隔离引擎 missing-view 回归通过，20状态×2尺寸渲染通过，日志 .artifacts/ui06-ranking-null.log。实际编辑器热重载人工验收未执行，代码待人工审核。无协议、服务端或第三方依赖变更。
+
+2026-09-25 UI06 准入等待生命周期：独立 admissionRequest/admissionGeneration/admissionBusy；取消不再污染核心资料、排行和进度代次。8秒超时显示真实未入队说明且可重试，重复请求拒绝，后台/停用/核心恢复中止原检查。未接UI07队列、ready句柄、原局恢复，服务器仍明确MODE_LOCKED。隔离引擎取消隔离/重复请求/缺失视图断言和20状态×2尺寸渲染通过，日志 .artifacts/ui06-admission-lifecycle.log；真实弱网与人工点击验收未执行，代码待审核。无服务器或协议变化，无新增第三方依赖。用户确认UI07资源目录已存在，本批未制作UI07页面。
+
+2026-09-25 UI06 功能开关接入：lobby/open新增6个模块能力及独立原因；客户端每次核心快照重建能力，缺字段保守不可用，服务enabled但客户端无路由也不跳空页。15项API测试通过（含客户端伪造功能开关不生效），隔离引擎20状态×2尺寸通过（含关闭原因、缺字段、未实现路由断言），日志.artifacts/ui06-features.log。各完整模块本身仍未实现。本批仅本地验证，未部署云端，人工审核/真机验收未执行。无新增依赖或素材。
+
+2026-09-28 UI07视图基础：输入为“根据文档开发下一步”，依据UI06对接清单、UI07说明/布局/参考契约与local-test-v0，先记录验收和缺失正式协议。AI产物：MatchView/MatchSeats、独立编辑器预览、布局导入器、8套生成布局和7张既有素材副本、引擎行为/渲染检查及任务文档；未新增网络接口。团结1.10.4隔离编译与9情形×两尺寸检查通过，18张截图，最终进程退出0；原始日志.artifacts/ui07-view-final.log。人工修改/审核未发生，待审核。首次沙箱引擎未产生日志，终止本次挂起进程后在许可环境重新验证；未修改用户正在运行的主工程进程。正式匹配/恢复、客户端与微信构建、真机及人工验收未执行；无部署/提交/推送。Git基线、输入摘要、输出及文档哈希见.artifacts/ui07-view-evidence.json。
+
+2026-09-28 历史欠项续做：用户要求“之前的步骤有什么没有完成的也要继续完成”。先复核UI01–UI07和平台记录，将旧路由/内存状态纠正并建立docs/tasks/remaining-work.md。AI修改UI04账号/服隔离草稿、带哈希的不可变操作日志、状态查询与30秒自动恢复限制、页面代次/后台请求清理、返回确认遮罩/输入焦点、应用内导航去重；开发协议recovery_version=1及服务端原子重名/存储失败回滚；UI06新增按逻辑像素排列的紧凑大厅与可滚动模态，复用原事件与离线许可。19项API/模拟测试通过；团结1.10.4 UI04恢复逻辑与4张渲染、UI06小屏14张/桌面40张、UI07回归18张通过，最终退出0。日志：.artifacts/character-recovery-api.log、previous-steps-final.log、ui04-recovery-final.log、ui06-compact-final.log。初次Python临时目录被沙箱ACL拒绝，隔离引擎首次缺UI04布局和新脚本导入短暂报错，补齐后最终验证通过；不把初次失败标成功。微信实际预检AppID/SDK ready，地址/包内登录/启动场景blocked，无构建。新恢复服务尚未部署云端，新客户端遇旧服务禁止创建/进入，需同步更新服务。未执行真实断包/真人完整流程/手机/客户端或微信构建、云端部署、Git提交推送；人工修改和代码审核未发生，待审核。Git基线、输入摘要、文件/日志/截图哈希记录.artifacts/previous-steps-evidence.json。
+
+
+2026-09-28 UI03续做：用户输入“继续实现吧”，依据UI03说明、local-test-v0与历史欠项先记录验收。AI产物：ServerListCatalog、ServerListView、ServerCardButton、ServerSelectPage.Layout及页面接入、ServerListChecks、任务/欠项文档。虚拟两列列表、异常响应/状态许可、失效选择提示、生命周期和安全区紧凑布局已实现。隔离引擎ServerListChecks.Run逻辑断言及6状态×3尺寸渲染通过，18张截图，最终退出0，日志.artifacts/ui03-list-final.log；初次脚本导入临时编译错误保留在ui03-list.log，最终复跑无CS错误。未修改协议/服务端，未执行网络故障端到端、真机、客户端/微信构建、部署或Git提交推送。人工修改/审核未发生，待审核。Git基线、输入摘要及源码/文档/日志/截图哈希见.artifacts/ui03-list-evidence.json。
+
+
+2026-09-28 UI02生命周期续做：输入为“那继续补齐”。依据UI02第5/6/8节与现有开发协议，先写docs/tasks/UI02-lifecycle.md验收。AI修改LoginPage模态事件入口和LocalApiTest请求代次、后台/停用失效、恢复重读并清同意、重复登录/路由保护、会话字段验证及409协议更新提示。工具LoginLifecycleChecks在隔离团结引擎中验证模态隔离、关闭保留同意、重复请求、旧代次拒绝、后台/停用与非法会话，通过，进程退出0；日志.artifacts/ui02-lifecycle.log无CS编译错误。没有修改服务端或协议，没有新增依赖。未执行真实HTTP断包/409端到端、微信认证、手机适配验收、客户端构建、部署、Git提交推送；人工修改/审核未发生，待审核。Git基线与文件哈希见.artifacts/ui02-lifecycle-evidence.json。
+
+
+2026-09-28 UI02阅读/小屏续做：用户要求“继续补齐没完成的”。按UI02第6/10节先记录验收，再实现PolicyReader普通文本滚动、文档位置/版本隔离、失败重试及LoginPage.Layout紧凑安全区布局；修改LoginPage和LocalApiTest传递既有测试协议版本并复用状态，未改网络协议或服务端。LoginReaderChecks及登录生命周期回归通过，4状态×4尺寸16张渲染；最终.artifacts/ui02-reader-verified.log无CS错误，退出0。首次新脚本导入临时编译错误留存ui02-reader.log，不标为初次无错误。未执行真机/真实HTTP/正式认证/客户端或微信构建/部署/Git提交推送。人工修改/审核未发生，待审核。基线及源码、文档、日志、截图哈希见.artifacts/ui02-reader-evidence.json。
+
+2026-09-28 资源HTTPS实际部署完成：用户明确授权，tools/deploy.ps1新增resource-https入口（限定既有主机），调用tools/resource-https.sh。安装Ubuntu仓库Caddy，原配置备份/etc/caddy/Caddyfile.before-resources，新增resources.d/civilization-reset.caddy；静态根/srv/civilization-reset-res，仅health.txt公开，无业务反代。证书签发成功，Caddy自动管理续期（尚未经历实际续期周期）。公网curl默认验证证书成功，health.txt=200、HTTP=308、根目录=404；原8787 health正常。首次运行尾部CRLF导致非零退出，修正为Base64传输后重复执行成功。日志.artifacts/resource-https-setup.log与resource-https-final.log；未上传游戏包、未修改微信后台、未核实备案，未完成微信真机验收。人工审核待完成。
+
+
+2026-09-28 UI04小屏续做：输入“那你继续”，依据UI04第5/6/8节与local-test-v0先写验收。AI产物CharacterPage.Compact、CharacterPage布局/完成输入事件接入、CharacterCompactChecks及文档。复用原InputField、草稿和业务逻辑；紧凑滚动表单、角色摘要、锁定与返回确认，已知原生键盘区域避让。隔离团结8状态×3尺寸24张紧凑渲染及既有CharacterRecoveryChecks（4张）通过；最终.artifacts/ui04-compact-final.log无CS错误，进程退出0。初次导入临时报错留存在ui04-compact.log。未执行真实IME/键盘/触控/DPI、微信SDK编辑浮层、真实HTTP、客户端/微信构建、部署、Git提交推送。未修改服务端或协议，无新增依赖。人工修改/审核未发生，待审核。基线与文件哈希见.artifacts/ui04-compact-evidence.json。
+
+
+2026-09-28 UI01及文档补齐：用户要求“那你补一下”，依据UI01说明/绑定先记录验收。新增BootStatusPage宿主快照视图、八状态、已知/未知进度、进入与动作锁、retry_after_ms、缓存帮助、滚动说明与安全区紧凑布局；BootPage运行时接入本地ready入口。测试fixture不进入正常业务状态，不新增网络协议。未接真实更新服务/平台更新/超时重试与资源缓存校验；非ready高保真装配及动效仍待补齐。创建acceptance-status统一清单，修正旧UI05测试范围、AppID、资源HTTPS与业务HTTPS记录。
+
+隔离团结BootStateChecks.Run通过：8状态×3尺寸24张截图，进度/快照隔离/操作锁/重试等待/帮助遮挡/触点/长文案滚动断言；最终日志.artifacts/ui01-states-verified.log无CS错误，进程退出0。首次新脚本导入临时报错且长文案测试样本不足以溢出桌面导致断言失败，增加测试样本后复跑通过，原日志ui01-states.log保留。未运行实际下载/真实更新/HTTP故障/真机/客户端与微信构建/部署/Git提交推送；人工修改/审核未发生，待审核。Git基线与源码/文档/日志/截图哈希见.artifacts/ui01-states-evidence.json。
+
+2026-09-28 已上传本次WeChat导出的2个远程资源至res.likebing.asia根目录，文件名/哈希见.artifacts/wechat-resource-upload.log；远端SHA256与本地一致。开发工具导入client/Builds/WeChat/minigame。未提交微信代码包，未执行真机验收；手机登录仍待适配。
+
+2026-09-28 微信资源下载故障：公网HTTP health返回302至腾讯云dnspod.qcloud.com/static/webblock.html?d=res.likebing.asia（备案拦截页）；HTTPS从Windows Schannel在握手前断开，TLS1.2同样失败；DNS正确，无WinHTTP代理；服务器Caddy active且内网HTTPS 200。公网不可用不能标完成，需处理域名备案/接入状态。截图另有customVersion插件异常，尚未诊断完成。未关闭证书校验或变更SDK。
+
+
+2026-09-28 GitHub补同步：用户明确要求补推此前累计修改，并持续在每轮检查后提交推送。按文件清单检查UI01–UI07客户端、运行资源/场景、开发服务/协议、工具及文档；排除本机插件依赖、微信账号/构建配置、编辑器生成日志和缓存。敏感模式扫描未发现明显密钥，无单文件超过90 MiB。提交前复跑19项API测试与5项部署工具单测全部通过；首次沙箱临时目录权限失败，正常权限复跑通过，日志.artifacts/github-sync-api.log与github-sync-tools.log。此前各模块引擎记录按原批次保留，本轮未重新生成客户端或微信构建，也未部署服务。人工审核仍待完成。用户授权与持续同步约定写入AGENTS.md；推送提交号与远端校验由最终交付报告提供。

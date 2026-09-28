@@ -1,0 +1,70 @@
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location('deploy', Path(__file__).parents[1] / 'deploy.py')
+d = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(d)
+
+
+class DeployTests(unittest.TestCase):
+    def test_host_injection_rejected(self):
+        for host in ['-oProxyCommand=x', 'host;id', 'user@host', 'host/path', 'a\nb']:
+            with self.assertRaises(ValueError):
+                d.target(host)
+        self.assertEqual(d.target('example.test'), 'ubuntu@example.test')
+
+    def test_package_allowlist_and_hash(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):
+            folder = Path(tmp) / 'server/local'
+            folder.mkdir(parents=True)
+            (folder / 'app.py').write_text('print(1)')
+            (folder / 'test_api.py').write_text('print(2)')
+            (folder / '.env').write_text('SECRET')
+            p = d.Pipeline('package')
+            with patch.object(p, 'run') as run:
+                archive = p.package()
+            run.assert_called_once()
+            with tarfile.open(archive) as tar:
+                self.assertEqual(set(tar.getnames()), {'app.py', 'test_api.py'})
+                self.assertEqual(d.digest(tar.extractfile('app.py').read()), p.report['files']['app.py'])
+            self.assertEqual(d.digest(archive.read_bytes()), p.report['archive_sha256'])
+
+    def test_failed_tests_block_archive(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):
+            folder = Path(tmp) / 'server/local'
+            folder.mkdir(parents=True)
+            for name in d.FILES:
+                (folder / name).write_text('')
+            p = d.Pipeline('package')
+            with patch.object(p, 'run', side_effect=RuntimeError('test failed')):
+                with self.assertRaises(RuntimeError):
+                    p.package()
+            self.assertFalse((p.out / 'package.tar.gz').exists())
+
+    def test_failed_command_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):
+            p = d.Pipeline('deploy')
+            with patch.object(d.subprocess, 'run', return_value=subprocess.CompletedProcess([], 7, '', 'failure')):
+                with self.assertRaises(RuntimeError):
+                    p.run('upload', ['scp'])
+            report = json.loads((p.out / 'evidence.json').read_text())
+            self.assertEqual(report['steps'][0]['exit_code'], 7)
+            self.assertNotIn('failure', json.dumps(report))
+
+    def test_remote_validation(self):
+        with self.assertRaises(ValueError):
+            d.remote_script('../../x', '0' * 64)
+        script = d.remote_script('a' * 32, 'b' * 64)
+        self.assertIn('flock -n 9', script)
+        self.assertIn('previous-app.py', script)
+        self.assertIn('sha256sum -c -', script)
+
+
+if __name__ == '__main__':
+    unittest.main()

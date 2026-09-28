@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace CivilizationReset
+{
+    public sealed class ServerListView : IDisposable
+    {
+        public readonly RectTransform Root;
+        public readonly ScrollRect Scroll;
+        private readonly RectTransform content,viewport;
+        private readonly Scrollbar scrollbar;
+        private readonly Func<string,Sprite> art;
+        private readonly Action<string> select;
+        private readonly Font regular,bold;
+        private readonly List<Cell> cells=new List<Cell>();
+        private ServerSelectPage.Entry[] entries=new ServerSelectPage.Entry[0];
+        private string selected;
+        private float width,height,cardHeight=94,gap=10;
+        private bool compact,enabled=true;
+        private sealed class Cell {public RectTransform Rect;public ServerCardButton Button;public Image Image;public Text Title,Status,Latency;}
+        public int PoolSize=>cells.Count;
+        public ServerListView(Transform parent,Func<string,Sprite> art,Action<string> select)
+        {
+            this.art=art;this.select=select;regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
+            Root=Rect("Server scroll list",parent,0,0,746,302);
+            viewport=Rect("Viewport",Root,0,0,726,302);viewport.gameObject.AddComponent<RectMask2D>();var hit=viewport.gameObject.AddComponent<Image>();hit.color=Color.clear;
+            content=Rect("Content",viewport,0,0,726,302);
+            Scroll=Root.gameObject.AddComponent<ScrollRect>();Scroll.viewport=viewport;Scroll.content=content;Scroll.horizontal=false;Scroll.movementType=ScrollRect.MovementType.Clamped;Scroll.scrollSensitivity=40;
+            var track=Rect("Scrollbar",Root,750,0,44,302);var background=track.gameObject.AddComponent<Image>();background.color=new Color(.1f,.25f,.4f,.25f);
+            var handle=Rect("Handle",track,0,0,44,302);handle.anchorMin=Vector2.zero;handle.anchorMax=Vector2.one;handle.sizeDelta=Vector2.zero;var thumb=handle.gameObject.AddComponent<Image>();thumb.color=new Color(.55f,.7f,.85f,1);
+            scrollbar=track.gameObject.AddComponent<Scrollbar>();scrollbar.handleRect=handle;scrollbar.targetGraphic=thumb;scrollbar.direction=Scrollbar.Direction.BottomToTop;Scroll.verticalScrollbar=scrollbar;Scroll.onValueChanged.AddListener(_=>RefreshCells());
+        }
+        public static RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
+        {var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(w,h);return rect;}
+        private Text TextNode(string name,Transform parent)
+        {var text=Rect(name,parent,0,0,1,1).gameObject.AddComponent<LobbyBaselineText>();text.font=regular;text.supportRichText=false;text.raycastTarget=false;text.color=new Color(.07f,.23f,.39f);text.alignment=TextAnchor.UpperLeft;text.horizontalOverflow=HorizontalWrapMode.Overflow;text.verticalOverflow=VerticalWrapMode.Overflow;return text;}
+        private void AddCell()
+        {
+            var rect=Rect("Server card",content,0,0,1,1);var image=rect.gameObject.AddComponent<Image>();var button=rect.gameObject.AddComponent<ServerCardButton>();button.targetGraphic=image;
+            button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=art("server_card_pressed")};
+            var cell=new Cell{Rect=rect,Image=image,Button=button,Title=TextNode("Name",rect),Status=TextNode("Status",rect),Latency=TextNode("Latency",rect)};
+            button.onClick.AddListener(()=>select(button.BoundId));cells.Add(cell);
+        }
+        public void Layout(float w,float h,bool compactMode)
+        {
+            if(Mathf.Approximately(width,w)&&Mathf.Approximately(height,h)&&compact==compactMode)return;
+            width=w;height=h;compact=compactMode;cardHeight=compact?Mathf.Max(60,(h-8)/2):94;gap=compact?8:10;
+            Root.sizeDelta=new Vector2(w,h);viewport.sizeDelta=new Vector2(w-52,h);
+            var track=(RectTransform)scrollbar.transform;track.anchoredPosition=new Vector2(w-44,0);track.sizeDelta=new Vector2(44,h);
+            int count=(Mathf.CeilToInt(h/(cardHeight+gap))+2)*2;while(cells.Count<count)AddCell();ResizeContent();RefreshCells();
+        }
+        public void SetEntries(ServerSelectPage.Entry[] values,string selection,bool interactive,bool resetScroll=false)
+        {entries=values;selected=selection;enabled=interactive;ResizeContent();if(resetScroll){Scroll.StopMovement();content.anchoredPosition=Vector2.zero;}RefreshCells();}
+        private void ResizeContent()
+        {
+            content.sizeDelta=new Vector2(Mathf.Max(1,width-52),Mathf.Max(height,Mathf.Ceil(entries.Length/2f)*(cardHeight+gap)-gap));
+            content.anchoredPosition=new Vector2(0,Mathf.Clamp(content.anchoredPosition.y,0,Mathf.Max(0,content.rect.height-height)));
+            scrollbar.gameObject.SetActive(content.rect.height>height+.1f);
+        }
+        public void RefreshCells()
+        {
+            int first=Mathf.Max(0,Mathf.FloorToInt(content.anchoredPosition.y/(cardHeight+gap)))*2;float cardWidth=(width-52-18)/2;
+            for(int i=0;i<cells.Count;i++){
+                var cell=cells[i];int index=first+i;cell.Rect.gameObject.SetActive(index<entries.Length);if(index>=entries.Length)continue;
+                var entry=entries[index];if(cell.Button.BoundId!=entry.id&&EventSystem.current&&EventSystem.current.currentSelectedGameObject==cell.Rect.gameObject)EventSystem.current.SetSelectedGameObject(null);
+                cell.Button.BoundId=entry.id;cell.Button.interactable=enabled;cell.Rect.anchoredPosition=new Vector2((index%2)*(cardWidth+18),-(index/2)*(cardHeight+gap));cell.Rect.sizeDelta=new Vector2(cardWidth,cardHeight);
+                cell.Image.sprite=art(entry.id==selected?"server_card_selected":"server_card_normal");
+                float inset=compact?28:41,titleWidth=cardWidth-inset-36,baseline=compact?cardHeight-17:73;
+                Position(cell.Title,inset,compact?27:40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.id+" "+entry.name;
+                string title=cell.Title.text;while(cell.Title.preferredWidth>titleWidth&&title.Length>1){title=title.Substring(0,title.Length-1);cell.Title.text=title+"…";}
+                Position(cell.Status,inset,baseline,cardWidth-inset-116,100);cell.Status.fontSize=compact?13:18;cell.Status.text=ServerListCatalog.StatusLabel(entry.status);
+                string status=cell.Status.text;while(cell.Status.preferredWidth>cardWidth-inset-116&&status.Length>1){status=status.Substring(0,status.Length-1);cell.Status.text=status+"…";}
+                Position(cell.Latency,cardWidth-108,baseline,72,100);cell.Latency.fontSize=compact?13:18;cell.Latency.alignment=TextAnchor.UpperRight;cell.Latency.text=ServerListCatalog.CanEnter(entry)?"延迟 —":"查看说明";
+            }
+        }
+        private static void Position(Text text,float x,float y,float w,float h){text.rectTransform.anchoredPosition=new Vector2(x,-y);text.rectTransform.sizeDelta=new Vector2(w,h);}
+        public void Dispose(){Root.gameObject.SetActive(false);if(Application.isPlaying)UnityEngine.Object.Destroy(Root.gameObject);else UnityEngine.Object.DestroyImmediate(Root.gameObject);}
+    }
+}

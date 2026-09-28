@@ -2,6 +2,10 @@
 
 已实现 M1 本地客户端原型：启动、外观选择、大厅、移动与藏匿、300秒演练和结算。进入 client 的 SampleScene 点击播放即可启动；正式联网玩法仍待开发。详见 docs/tasks/M1-local-prototype.md。
 
+2026-09-28：新增 UI07 匹配视图基础，可从团结编辑器菜单 `Civilization Reset > UI07 开发预览` 查看。该入口使用明确标注的测试数据；大厅正式匹配仍未开放。范围与验证见 docs/tasks/UI07-view-foundation.md。
+
+历史欠项汇总与当前状态见 `docs/tasks/remaining-work.md`。已补UI04开发操作恢复/会话草稿和UI06紧凑大厅；恢复版服务尚未部署云端，新客户端需要同步更新开发服务。AppID已配置，HTTPS地址、正式登录和微信验收仍待完成。
+
 GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 
 ## 目录

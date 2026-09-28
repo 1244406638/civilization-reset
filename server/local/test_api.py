@@ -3,9 +3,66 @@ import threading
 import unittest
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-from app import LocalServer
+from app import LocalServer, TutorialSimulation
+import tempfile
+import os
 
 class ApiTests(unittest.TestCase):
+    def test_lobby_services(self):
+        from unittest.mock import patch
+        from app import valid_campaign
+        import copy
+        _,login=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'});token=login['token']
+        _,context=self.request('/character/context',{'server_id':'local-1'},token)
+        _,created=self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'lobby-role','appearance_id':'appearance_female_01','normalized_name':'大厅验证'},token)
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'page_instance_id':'page','request_id':'request'}
+        for path in ('/lobby/prepare','/lobby/campaign','/lobby/ranking'):
+            self.assertEqual(self.request(path,scope)[0],401)
+            self.assertEqual(self.request(path,scope,token)[0],409)
+        self.assertEqual(self.request('/tutorial/skip',{**scope,'mutation_id':'lobby-skip','expected_revision':0},token)[0],200)
+        before=copy.deepcopy((self.server.roles,self.server.mutations))
+        for path in ('/lobby/prepare','/lobby/campaign','/lobby/ranking'):
+            self.assertEqual(self.request(path,{**scope,'role_id':'other'},token)[0],404)
+            self.assertEqual(self.request(path,{**scope,'request_id':''},token)[0],400)
+        code,reply=self.request('/lobby/prepare',scope,token)
+        self.assertEqual(code,200);self.assertEqual(reply['kind'],'blocked')
+        for key,value in scope.items():self.assertEqual(reply[key],value)
+        fixture={'campaign_id':'qa-only','scope':'global','revision':1,'current':0,'target':100,'release_state':'collecting','next_zone_name':'测试区域','as_of':'test','stages':[{'zone_id':'qa','title':'测试区域','state':'collecting','category':'fiction'}]}
+        self.assertTrue(valid_campaign(fixture))
+        for change in ({'current':True},{'target':0},{'current':-1},{'release_state':'published'},{'scope':'player'},{'stages':[]}):self.assertFalse(valid_campaign({**fixture,**change}))
+        with tempfile.TemporaryDirectory() as directory:
+            path=os.path.join(directory,'campaign.json')
+            with patch.dict(os.environ,{'CR_CAMPAIGN_SNAPSHOT':path}):
+                self.assertEqual(self.request('/lobby/campaign',scope,token)[1]['kind'],'unavailable')
+                with open(path,'w',encoding='utf-8') as f:json.dump(fixture,f)
+                self.assertEqual(self.request('/lobby/campaign',scope,token)[1]['campaign'],fixture)
+                self.assertTrue(valid_campaign({**fixture,'current':100,'release_state':'preparing'}))
+                self.assertTrue(valid_campaign({**fixture,'current':100,'release_state':'published','published_revision':1}))
+                with open(path,'w') as f:f.write('{invalid')
+                self.assertEqual(self.request('/lobby/campaign',scope,token)[1]['kind'],'unavailable')
+        with tempfile.TemporaryDirectory() as directory:
+            path=os.path.join(directory,'rank.json')
+            with patch.dict(os.environ,{'CR_RANKING_SNAPSHOT':path}):
+                self.assertEqual(self.request('/lobby/ranking',scope,token)[1]['kind'],'unavailable')
+                board={'rank_board_id':'qa-board','season_id':'qa-season','scope':'global','revision':1,'as_of':'test','rows':[{'role_id':'peer-'+str(i),'name':'测试玩家'+str(i),'rank':i+1,'score':100} for i in range(3)]+[{'role_id':scope['role_id'],'name':'本人','rank':4,'score':10}]}
+                with open(path,'w',encoding='utf-8') as f:json.dump(board,f)
+                reply=self.request('/lobby/ranking',{**scope,'self':{'score':999999}},token)[1]
+                self.assertEqual(reply['ranking']['rows'],board['rows'][:3]);self.assertEqual(reply['ranking']['self'],board['rows'][3]);self.assertEqual(reply['request_id'],scope['request_id'])
+                board.update(season_id='new-season',revision=0,rows=[])
+                with open(path,'w',encoding='utf-8') as f:json.dump(board,f)
+                result=self.request('/lobby/ranking',scope,token)[1]['ranking'];self.assertEqual(result['rows'],[]);self.assertIsNone(result['self']);self.assertEqual(result['season_id'],'new-season')
+                with open(path,'w') as f:f.write('{invalid')
+                self.assertEqual(self.request('/lobby/ranking',scope,token)[1]['kind'],'unavailable')
+        self.assertEqual(before,(self.server.roles,self.server.mutations))
+
+    def test_ranking_validation(self):
+        from app import ranking_preview
+        value={'rank_board_id':'board','season_id':'season','scope':'global','revision':0,'as_of':'test','rows':[{'role_id':'a','name':'甲','rank':1,'score':100},{'role_id':'b','name':'乙','rank':1,'score':100}]}
+        self.assertEqual(ranking_preview(value,'a')['rows'],value['rows'])
+        self.assertIsNone(ranking_preview(value,'absent')['self'])
+        for change in ({'scope':'local'},{'revision':True},{'rows':None},{'rows':[value['rows'][0]]*2}):self.assertIsNone(ranking_preview({**value,**change},'a'))
+        for change in ({'rank':0},{'score':-1},{'score':float('nan')},{'score':True},{'rank':9007199254740992}):self.assertIsNone(ranking_preview({**value,'rows':[{**value['rows'][0],**change}]},'a'))
+        self.assertIsNone(ranking_preview({**value,'rows':[{**value['rows'][0],'rank':2},value['rows'][1]]},'a'))
     @classmethod
     def setUpClass(cls):
         cls.server=LocalServer(('127.0.0.1',0))
@@ -31,7 +88,274 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request('/servers',token=token)[1]['servers'][0]['id'],'local-1')
         with self.server.lock:self.server.sessions[token]=0
         self.assertEqual(self.request('/servers',token=token)[0],401)
+    def test_input_confirmation_api_validation_and_retry(self):
+        _,login=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'});token=login['token']
+        _,context=self.request('/character/context',{'server_id':'local-1'},token)
+        _,created=self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'motion-role','appearance_id':'appearance_male_01','normalized_name':'移动验证'},token)
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0'}
+        clock=self.server.clock
+        try:
+            self.server.clock=lambda:100.
+            _,state=self.request('/training/open',{**scope,'open_id':'motion'},token)
+            self.assertEqual(state['motion_version'],2)
+            action={**scope,'runtime_id':state['runtime_id'],'motion_version':2,'seq':1,'command':'resume','inputs':[]}
+            self.assertEqual(self.request('/training/action',action,token)[0],200)
+            self.server.clock=lambda:100.1
+            action.update(seq=2,command='move',inputs=[{'seq':i+1,'x':1,'y':0} for i in range(6)])
+            code,result=self.request('/training/action',action,token)
+            self.assertEqual(code,200);self.assertEqual(result['input_ack'],6);self.assertAlmostEqual(result['x'],426)
+            self.assertEqual(self.request('/training/action',action,token)[1],result)
+            invalid={**action,'seq':3}
+            self.assertEqual(self.request('/training/action',invalid,token)[0],400)
+            for frames in ([{'seq':7,'x':float('nan'),'y':0}],[{'seq':7,'x':True,'y':0}],[{'seq':i+7,'x':1,'y':0} for i in range(31)]):
+                self.assertEqual(self.request('/training/action',{**invalid,'inputs':frames},token)[0],400)
+            self.assertEqual(self.request('/training/action',{**invalid,'inputs':[]},token)[1]['input_ack'],6)
+        finally:self.server.clock=clock
+
     def test_policy_is_not_production(self):
         self.assertFalse(self.request('/policies')[1]['allow_publish'])
         self.assertEqual(self.request('/unknown')[0],404)
+    def test_character_create_is_authoritative_and_idempotent(self):
+        _,login=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'});token=login['token']
+        code,context=self.request('/character/context',{'server_id':'local-1'},token);self.assertEqual(code,200);self.assertTrue(context['can_create'])
+        request={'server_id':'local-1','session_handle':context['session_handle'],'context_version':context['context_version'],'mutation_id':'create-1','appearance_id':'appearance_female_01','normalized_name':'测试者'}
+        code,created=self.request('/characters',request,token);self.assertEqual(code,200);self.assertEqual(created['kind'],'created')
+        self.assertEqual(self.request('/characters',request,token)[1],created)
+        self.assertEqual(self.request('/characters',{**request,'mutation_id':'create-2','normalized_name':'另一个'},token)[1]['error']['code'],'ROLE_LIMIT')
+        enter={'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'enter-1','role_id':created['role']['role_id']}
+        self.assertEqual(self.request('/character/enter',enter,token)[1]['entry']['destination'],'tutorial')
+    def test_skip_lobby_and_status(self):
+        _,login=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'});token=login['token']
+        _,context=self.request('/character/context',{'server_id':'local-1'},token)
+        _,created=self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'skip-role','appearance_id':'appearance_male_01','normalized_name':'测试路由'},token)
+        scope={'server_id':'local-1','role_id':created['role']['role_id']}
+        self.assertEqual(self.request('/tutorial/open',scope)[0],401)
+        self.assertEqual(self.request('/tutorial/open',{**scope,'role_id':'other'},token)[0],404)
+        self.assertEqual(self.request('/lobby/open',scope,token)[0],409)
+        self.assertEqual(self.request('/tutorial/status',{**scope,'mutation_id':'skip'},token)[1]['kind'],'not_received')
+        request={**scope,'mutation_id':'skip','expected_revision':0}
+        _,receipt=self.request('/tutorial/skip',request,token)
+        self.assertEqual(receipt['completion_kind'],'skipped')
+        self.assertEqual(self.request('/tutorial/skip',request,token)[1],receipt)
+        self.assertEqual(self.request('/tutorial/skip',{**request,'expected_revision':1},token)[0],409)
+        self.assertEqual(self.request('/tutorial/status',{**scope,'mutation_id':'skip'},token)[1]['result'],receipt)
+        code,lobby=self.request('/lobby/open',scope,token);self.assertEqual(code,200);self.assertFalse(lobby['matching_available'])
+        self.assertEqual(lobby['role']['appearance_id'],'appearance_male_01')
+        self.assertEqual({f['module'] for f in lobby['features']},{'character_outfit','inventory','civilization_codex','notice','settings','global_composite_rank'})
+        self.assertTrue(all(f['enabled'] is False and f['reason'] for f in lobby['features']))
+        self.assertEqual(self.request('/lobby/open',{**scope,'features':[{'module':'inventory','enabled':True}]},token)[1]['features'],lobby['features'])
+        _,entry=self.request('/character/enter',{**scope,'session_handle':context['session_handle'],'mutation_id':'after-skip'},token)
+        self.assertEqual(entry['entry']['destination'],'lobby')
+        with self.server.lock:self.server.roles[(token,'local-1')][0]['onboarding_completion_kind']='finished'
+        self.assertEqual(self.request('/tutorial/skip',{**scope,'mutation_id':'later','expected_revision':1},token)[1]['completion_kind'],'finished')
+    def test_training_authority_idempotency_and_checkpoint(self):
+        _,login=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':'a'*64});token=login['token']
+        _,context=self.request('/character/context',{'server_id':'local-1'},token)
+        _,created=self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'training-role','appearance_id':'appearance_male_01','normalized_name':'教学验证'},token)
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0'}
+        code,state=self.request('/training/open',{**scope,'open_id':'one'},token);self.assertEqual(code,200)
+        self.assertEqual(self.request('/training/open',{**scope,'open_id':'one'},token)[1]['runtime_id'],state['runtime_id'])
+        self.assertEqual(self.request('/training/open',{**scope,'open_id':'x','tutorial_version':'unknown'},token)[0],409)
+        base={**scope,'runtime_id':state['runtime_id']}
+        action={**base,'seq':1,'command':'move','x':1000000,'health':100,'complete':True}
+        code,paused=self.request('/training/action',action,token);self.assertEqual(code,200);self.assertEqual(paused['x'],400);self.assertFalse(paused['complete'])
+        self.assertEqual(self.request('/training/action',action,token)[1],paused)
+        self.assertEqual(self.request('/training/action',{**action,'x':0},token)[0],409)
+        save={**base,'mutation_id':'training-save','expected_revision':0,'kind':'finished'}
+        self.assertEqual(self.request('/training/save',save,token)[0],409)
+        with self.server.lock:self.server.roles[(login['account_id'],'local-1')][0]['can_skip']=False
+        self.assertEqual(self.request('/training/save',{**save,'kind':'skipped'},token)[0],409)
+        with self.server.lock:self.server.roles[(login['account_id'],'local-1')][0]['can_skip']=True
+        save['kind']='skipped';code,result=self.request('/training/save',save,token);self.assertEqual(code,200)
+        self.assertEqual(result['learned_steps'],[]);self.assertEqual(result['completion_kind'],'skipped')
+        self.assertEqual(self.request('/training/save',save,token)[1],result)
+        self.assertEqual(self.request('/training/status',save,token)[1]['result'],result)
+        self.assertEqual(self.request('/training/save',{**save,'kind':'checkpoint'},token)[0],409)
+        _,again=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':'a'*64})
+        self.assertNotEqual(token,again['token']);self.assertEqual(login['account_id'],again['account_id'])
+        self.assertEqual(self.request('/training/status',save,again['token'])[1]['kind'],'committed')
+        self.assertEqual(self.request('/training/status',{**save,'role_id':'wrong'},token)[0],404)
+        # Replay completion upgrades skipped; later skip cannot downgrade finished.
+        _,practice=self.request('/training/open',{**scope,'open_id':'replay','replay':True},token)
+        with self.server.lock:
+            runtime=self.server.runtimes[(login['account_id'],'local-1',scope['role_id'])][1]
+            runtime.complete=True;runtime.learned=[1,2,3,4,5,6];runtime.step=6
+        finished={**scope,'runtime_id':practice['runtime_id'],'mutation_id':'finished','expected_revision':1,'kind':'finished'}
+        self.assertEqual(self.request('/training/save',finished,token)[1]['completion_kind'],'finished')
+        later={**finished,'mutation_id':'later-skip','expected_revision':2,'kind':'skipped'}
+        self.assertEqual(self.request('/training/save',later,token)[1]['completion_kind'],'finished')
+        _,practice=self.request('/training/open',{**scope,'open_id':'failure-test'},token)
+        failing={**scope,'runtime_id':practice['runtime_id'],'mutation_id':'disk-failure','expected_revision':3,'kind':'checkpoint'}
+        persist=self.server.persist
+        def fail():raise OSError('test disk unavailable')
+        self.server.persist=fail
+        try:self.assertEqual(self.request('/training/save',failing,token)[0],503)
+        finally:self.server.persist=persist
+        self.assertEqual(self.request('/training/status',failing,token)[1]['kind'],'not_received')
+
+class SimulationTests(unittest.TestCase):
+    def test_fixed_inputs_budget_stop_reverse_and_transition(self):
+        s=self.sim()
+        frames=lambda start,count,x:[{'seq':n,'x':x,'y':0} for n in range(start,start+count)]
+        s.fixed_action(.1,'move',frames(1,30,1000))
+        self.assertEqual(s.input_ack,6);self.assertAlmostEqual(s.x,426)
+        s.fixed_action(.1,'move',frames(7,24,1))
+        self.assertEqual(s.input_ack,6);self.assertAlmostEqual(s.x,426)
+        s.fixed_action(.2,'move',frames(7,6,0));self.assertAlmostEqual(s.x,426)
+        s.fixed_action(.3,'move',frames(13,6,-1));self.assertAlmostEqual(s.x,400)
+        s.fixed_action(.4,'pause',frames(19,6,1));self.assertEqual(s.input_ack,18)
+        s.fixed_action(.9,'resume',[])
+        s.fixed_action(.9,'move',frames(19,6,1));self.assertEqual(s.input_ack,18)
+        s.fixed_action(2,'move',frames(19,6,1));self.assertTrue(s.paused)
+        s.fixed_action(2,'resume',[]);s.x=689
+        s.fixed_action(2.1,'move',frames(19,6,1))
+        self.assertEqual(s.step,2);self.assertEqual(s.input_ack,24);self.assertEqual(s.x,400)
+
+    def test_fixed_warning_clock_and_collision(self):
+        s=self.sim(3)
+        for batch in range(151):
+            frames=[{'seq':batch*6+i+1,'x':0,'y':0} for i in range(6)]
+            s.fixed_action((batch+1)*.1,'move',frames)
+            if s.step==4:break
+        self.assertEqual(s.step,4)
+        s=self.sim();s.x=870;s.y=450
+        s.fixed_action(.25,'move',[{'seq':i+1,'x':1,'y':0} for i in range(15)])
+        self.assertLessEqual(s.x,878);self.assertEqual(s.input_ack,15)
+
+    def sim(self,step=1):
+        s=TutorialSimulation({'training_step':step,'learned_steps':list(range(1,step))},0)
+        s.tick(0,'resume');return s
+    def tick(self,s,command='move',x=0,y=0,count=1):
+        for _ in range(count):s.tick(s.last+.25,command,x,y)
+    def test_actual_movement_and_interaction(self):
+        s=self.sim();self.tick(s,'interact');self.assertEqual(s.step,1)
+        self.tick(s,x=1,count=5);self.assertEqual(s.step,2);self.assertEqual(s.learned,[1])
+        self.tick(s,'interact');self.assertEqual(s.step,2)
+        self.tick(s,x=1,count=12);self.tick(s,'interact');self.assertEqual(s.step,3);self.assertEqual(s.task_count,1)
+        self.assertFalse(s.walk(1000,450));self.assertFalse(s.walk(0,0))
+    def test_pause_disconnect_and_full_warnings(self):
+        s=self.sim(3);self.tick(s,count=20);self.assertEqual(s.timer,10)
+        s.tick(s.last,'pause');self.tick(s,count=40);self.assertEqual(s.timer,10)
+        s.tick(s.last,'resume');s.tick(s.last+50,'move');self.assertTrue(s.paused);self.assertEqual(s.timer,10)
+        s.tick(s.last,'resume');self.tick(s,count=39);self.assertEqual(s.step,3)
+        self.tick(s);self.assertEqual(s.step,4);self.assertEqual(s.identity,'attacker')
+        self.tick(s,'attack');self.assertEqual(s.bot_health,3)
+        self.tick(s,x=1,count=2);self.tick(s,'attack');self.assertEqual(s.bot_health,2);self.assertEqual(s.timer,15)
+        self.tick(s,'attack',count=59);self.assertEqual(s.phase,'reverse_warning');self.assertEqual(s.bot_health,2)
+        self.tick(s);self.assertEqual(s.identity,'defender')
+        self.tick(s);self.assertEqual(s.phase,'stone');self.assertEqual(s.health,2)
+        x=s.x;self.tick(s,'attack',x=1,count=7);self.assertEqual(s.x,x);self.assertEqual(s.step,4)
+        self.tick(s);self.assertEqual(s.step,5);self.assertEqual(s.health,3)
+    def test_patrol_instant_elimination_and_retry(self):
+        s=self.sim(5);s.x=s.enemy_x;s.y=s.enemy_y;self.tick(s)
+        self.assertFalse(s.alive);self.assertEqual(s.health,0)
+        self.tick(s,'retry');self.assertTrue(s.alive);self.assertEqual(s.step,5);self.assertTrue(s.paused)
+    def test_final_full_time_and_task_requirement(self):
+        s=self.sim(6)
+        # Move enemy away each frame to isolate timing from pursuit, tested separately.
+        for _ in range(239):s.enemy_x=2300;self.tick(s)
+        self.assertFalse(s.complete);self.assertEqual(s.timer,.25)
+        s.task_count=0;s.enemy_x=2300;self.tick(s);self.assertFalse(s.complete)
+        s.task_count=1;s.enemy_x=2300;self.tick(s);self.assertTrue(s.complete);self.assertEqual(s.learned,[1,2,3,4,5,6])
+        s=self.sim(6);self.tick(s,count=10);s.enemy_x=s.x;s.enemy_y=s.y;self.tick(s);self.assertFalse(s.alive)
+        self.tick(s,'retry');self.assertEqual(s.timer,60);self.assertTrue(s.paused)
+    def test_persistence_and_unknown_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=os.path.join(folder,'state.sqlite3');s=LocalServer(('127.0.0.1',0),path)
+            s.roles[('account','local-1')]=[{'training_step':4,'learned_steps':[1,2,3],'onboarding_completion_kind':'finished'}]
+            s.mutations[('account','local-1','role','training-save','id')]=('payload',{'kind':'committed'})
+            s.persist();s.server_close();s=LocalServer(('127.0.0.1',0),path)
+            role=s.roles[('account','local-1')][0];self.assertEqual(TutorialSimulation(role,0).step,4)
+            self.assertEqual(TutorialSimulation(role,0,True).step,1)
+            self.assertEqual(s.mutations[('account','local-1','role','training-save','id')][1]['kind'],'committed');s.server_close()
+        with self.assertRaises(ValueError):TutorialSimulation({'training_step':99},0)
+
+class CharacterRecoveryTests(unittest.TestCase):
+    request=ApiTests.request
+
+    def setUp(self):
+        self.directory=tempfile.TemporaryDirectory()
+        self.path=os.path.join(self.directory.name,'characters.sqlite3')
+        self.start_server()
+
+    def start_server(self):
+        self.server=LocalServer(('127.0.0.1',0),self.path)
+        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True)
+        self.thread.start();self.base='http://127.0.0.1:'+str(self.server.server_port)
+
+    def stop_server(self):
+        self.server.shutdown();self.thread.join();self.server.server_close()
+
+    def tearDown(self):
+        self.stop_server();self.directory.cleanup()
+
+    def login(self,key='ab'):
+        code,result=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':key*32})
+        self.assertEqual(code,200)
+        return result['token']
+
+    def create_payload(self,token,name='恢复角色',mid='create'):
+        code,context=self.request('/character/context',{'server_id':'local-1'},token)
+        self.assertEqual(code,200);self.assertEqual(context['recovery_version'],1)
+        return {'server_id':'local-1','recovery_version':1,'session_handle':context['session_handle'],'context_version':context['context_version'],'mutation_id':mid,'appearance_id':'appearance_female_01','normalized_name':name}
+
+    def status(self,token,operation='create',mid='create'):
+        return self.request('/character/operation-status',{'server_id':'local-1','operation':operation,'mutation_id':mid},token)
+
+    def test_lost_response_relogin_restart_and_scope(self):
+        token=self.login();payload=self.create_payload(token)
+        self.assertEqual(self.status(token)[1]['kind'],'not_received')
+        created=self.request('/characters',payload,token)[1]  # Simulate losing this response at the client.
+        self.assertEqual(created['kind'],'created')
+        self.assertEqual(self.status(token)[1]['result'],created)
+        self.assertEqual(self.status(self.login('cd'))[1]['kind'],'not_received')
+        self.assertEqual(self.status(None)[0],401)
+        new_token=self.login();new_payload=self.create_payload(new_token)
+        self.assertEqual(self.request('/characters',{**payload,'session_handle':new_payload['session_handle']},new_token)[1],created)
+        self.assertEqual(self.request('/characters',{**payload,'session_handle':new_payload['session_handle'],'normalized_name':'不同名字'},new_token)[0],409)
+        entered=self.request('/character/enter',{'server_id':'local-1','session_handle':new_payload['session_handle'],'mutation_id':'enter','recovery_version':1,'role_id':created['role']['role_id']},new_token)[1]
+        self.assertEqual(entered['kind'],'entered')
+        self.stop_server();self.start_server()
+        restored=self.login()
+        self.assertEqual(self.status(restored)[1]['result'],created)
+        self.assertEqual(self.status(restored,'enter','enter')[1]['result'],entered)
+        self.assertEqual(len(next(iter(self.server.roles.values()))),1)
+
+    def test_atomic_name_uniqueness(self):
+        from concurrent.futures import ThreadPoolExecutor
+        tokens=[self.login('ab'),self.login('cd')]
+        payloads=[self.create_payload(tokens[0],'ＲＡＣＥ'),self.create_payload(tokens[1],'race')]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda pair:self.request('/characters',pair[1],pair[0]),zip(tokens,payloads)))
+        self.assertEqual(sorted(r[1]['kind'] for r in results),['created','rejected'])
+        rejected=next(r[1] for r in results if r[1]['kind']=='rejected')
+        self.assertEqual(rejected['error']['code'],'NAME_TAKEN')
+        for token,(_,result) in zip(tokens,results):self.assertEqual(self.status(token)[1]['result'],result)
+
+    def test_storage_failure_rolls_back_and_same_id_recovers(self):
+        from unittest.mock import patch
+        import sqlite3
+        token=self.login();payload=self.create_payload(token)
+        with patch.object(self.server,'persist',side_effect=sqlite3.OperationalError('test-only')):
+            self.assertEqual(self.request('/characters',payload,token)[0],503)
+        self.assertEqual(self.status(token)[1]['kind'],'not_received')
+        self.assertEqual(sum(map(len,self.server.roles.values())),0)
+        result=self.request('/characters',payload,token)[1]
+        self.assertEqual(result['kind'],'created')
+        self.assertEqual(self.status(token)[1]['result'],result)
+
+    def test_lease_expiry_rejected_context_and_invalid_requests(self):
+        token=self.login();payload=self.create_payload(token)
+        self.server.leases[payload['session_handle']]=(self.server.accounts[token],'local-1',0)
+        self.assertEqual(self.request('/characters',payload,token)[0],409)
+        self.assertEqual(self.status(token)[1]['kind'],'not_received')
+        renewed=self.create_payload(token)
+        rejected=self.request('/characters',{**renewed,'context_version':'stale'},token)[1]
+        self.assertEqual(rejected['error']['code'],'CONTEXT_CHANGED')
+        self.assertEqual(self.status(token)[1]['result'],rejected)
+        for change in ({'session_handle':[]},{'mutation_id':'x'*65},{'recovery_version':True},{'normalized_name':[]}):
+            self.assertEqual(self.request('/characters',{**renewed,**change},token)[0],400)
+        for operation in ('unknown',[],None):
+            self.assertEqual(self.status(token,operation)[0],400)
+
 if __name__=='__main__':unittest.main()

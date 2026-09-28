@@ -12,7 +12,7 @@ namespace CivilizationReset
         [Serializable] public sealed class Node
         {
             public string id,type,asset,text,label,color,tint,anchor,pressed_asset,disabled_asset,icon;
-            public float[] rect_xywh,hit_rect,icon_rect_xywh;
+            public float[] rect_xywh,hit_rect,icon_rect_xywh,icon_rect,label_baseline;
             public int font_size, font_weight;
             public float letter_spacing_px, skew_x_degrees;
             public string align;
@@ -63,6 +63,7 @@ namespace CivilizationReset
                 });
                 var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
             }
+            if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();}
         }
         public void ShowLogin()
         {
@@ -103,6 +104,7 @@ namespace CivilizationReset
         }
         private void Build(Node n)
         {
+            if(ResourceFolder=="UI04" && n.icon_rect_xywh==null)n.icon_rect_xywh=n.icon_rect;
             var a=n.rect_xywh;var group=Rect(n.id,canvas,0,0,1920,1080);
             resize.Add(()=>{
                 var screen=Screen.safeArea;float sx=canvas.rect.width/Mathf.Max(1,Screen.width),sy=canvas.rect.height/Mathf.Max(1,Screen.height);
@@ -121,7 +123,7 @@ namespace CivilizationReset
                 visual.rectTransform.anchoredPosition=new Vector2((canvas.rect.width-t.width*scale)/2,-(canvas.rect.height-t.height*scale)/2);
             });
             if(n.id=="FooterShade")resize.Add(()=>{group.anchoredPosition=Vector2.zero;visual.rectTransform.anchoredPosition=new Vector2(0,-canvas.rect.height+210);visual.rectTransform.sizeDelta=new Vector2(canvas.rect.width,210);});
-            if(n.id=="BrandTagline")
+            if(n.id=="BrandTagline" && ResourceFolder=="UI01")
             {
                 var shade=Rect("Readable gradient",group,830,586,820,121).gameObject.AddComponent<BootReadableGradient>();
                 shade.raycastTarget=false;
@@ -134,9 +136,11 @@ namespace CivilizationReset
                 if(n.letter_spacing_px!=0 || n.skew_x_degrees!=0){var effect=t.gameObject.AddComponent<BootTextSpacing>();effect.Spacing=n.letter_spacing_px;effect.Skew=n.skew_x_degrees;effect.Centered=n.align!="left";}
             }
             if(n.id=="ModalScrim"&&visual)visual.raycastTarget=true;
-            if(n.type!="button"&&n.type!="text_button")return;
-            if(n.type=="button"&&n.icon_rect_xywh==null&&!string.IsNullOrEmpty(n.label))Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,n.id=="PolicyRetry"?Color.white:ColorOf("#123A63",Color.black));
-            if(n.icon_rect_xywh!=null){var q=n.icon_rect_xywh;Image(group,n.icon,q[0],q[1],q[2],q[3]);Text(group,n.label,a[0]-8,a[1]+96,112,32,n.font_size,Color.white);}
+            if(n.type!="button"&&n.type!="text_button"&&n.type!="tab")return;
+            if((n.type=="button"||n.type=="tab")&&n.icon_rect_xywh==null&&!string.IsNullOrEmpty(n.label))Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,n.id=="PolicyRetry"?Color.white:ColorOf("#123A63",Color.black));
+            if(n.icon_rect_xywh!=null){var q=n.icon_rect_xywh;Image(group,n.icon,q[0],q[1],q[2],q[3]);
+                if(ResourceFolder=="UI04"&&n.label_baseline!=null){var p=n.label_baseline;bool back=n.id=="BackToServers";var label=Text(group,n.label,back?p[0]:p[0]-70,p[1]-n.font_size*1.15f,back?170:140,n.font_size*1.5f,n.font_size,n.id=="RandomName"?new Color(.07f,.23f,.39f):Color.white);if(back)label.alignment=TextAnchor.MiddleLeft;}
+                else Text(group,n.label,a[0]-8,a[1]+96,112,32,n.font_size,Color.white);}
             if(n.type=="text_button")Text(group,n.label,a[0],a[1],a[2],a[3],n.font_size,ColorOf(n.color,Color.white));
             var hit=n.hit_rect??a;var area=Rect("Hit area",group,hit[0],hit[1],hit[2],hit[3]).gameObject.AddComponent<Image>();area.color=Color.clear;
             var b=area.gameObject.AddComponent<Button>();
@@ -147,9 +151,11 @@ namespace CivilizationReset
         private void LateUpdate(){foreach(var action in resize)action();}
         private void Open(string id)
         {
+            if(ResourceFolder=="UI01"&&GetComponent<BootStatusPage>()&&GetComponent<BootStatusPage>().Handle(id))return;
             if(ResourceFolder=="UI01"&&id=="EnterButton"){ShowLogin();return;}
             if(ResourceFolder=="UI02"&&GetComponent<LoginPage>().Handle(id))return;
             if(ResourceFolder=="UI03"&&GetComponent<ServerSelectPage>().Handle(id))return;
+            if(ResourceFolder=="UI04"&&GetComponent<CharacterPage>().Handle(id))return;
             if(modal)return;
             string title="帮助中心",body="当前为本地开发版本，尚未连接登录和热更新服务。";
             if(id=="EnterButton"){title="登录流程待接入";body="启动页资源已就绪。下一步制作登录／协议页，当前不会执行真实登录。";}

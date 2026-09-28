@@ -1,0 +1,83 @@
+// Run only in an isolated Unity Editor QA project; synthetic snapshots never enter gameplay.
+using System;
+using System.IO;
+using System.Reflection;
+using CivilizationReset;
+using UnityEngine;
+using UnityEngine.UI;
+public static class TrainingStatesRender
+{
+    static void Set(object p,string k,object v){p.GetType().GetField(k,BindingFlags.NonPublic|BindingFlags.Instance).SetValue(p,v);}
+    static void Call(object p,string k,params object[] args){p.GetType().GetMethod(k,BindingFlags.NonPublic|BindingFlags.Instance).Invoke(p,args);}
+    static object Get(object p,string k){return p.GetType().GetField(k,BindingFlags.NonPublic|BindingFlags.Instance).GetValue(p);}
+    static void Check(bool ok,string why){if(!ok)throw new Exception("Interaction: "+why);}
+    static void CheckControls(TrainingPage page,TrainingPage.State state){
+        var button=(Button)Get(page,"action");var stick=(PrototypeJoystick)Get(page,"joystick");
+        Check(button.GetComponent<RectTransform>().sizeDelta==new Vector2(250,250),"action capture dimensions");
+        Check(stick.GetComponent<RectTransform>().sizeDelta==new Vector2(300,300),"joystick capture dimensions");
+        if(state.step==2){
+            Set(page,"displayedPlayer",new Vector2(state.target_x-111,state.target_y));Call(page,"UpdateControls");Check(!button.interactable,"out-of-range interaction");
+            Call(page,"QueueAction");Check((string)Get(page,"queued")=="","keyboard bypassed range");
+            Set(page,"displayedPlayer",new Vector2(state.target_x-110,state.target_y));Call(page,"UpdateControls");Check(button.interactable,"valid interaction disabled");
+            Call(page,"QueueAction");Check((string)Get(page,"queued")=="interact","interaction not queued");Set(page,"queued","");
+            state.paused=true;Call(page,"UpdateControls");Check(!button.interactable&&!stick.InputEnabled,"pause did not block controls");state.paused=false;
+            Set(page,"pausePending",true);Call(page,"UpdateControls");Check(!button.interactable&&!stick.InputEnabled,"in-flight pause reopened controls");Set(page,"pausePending",false);
+            Set(page,"skipConfirm",true);Call(page,"UpdateControls");Check(!button.interactable&&!stick.InputEnabled,"skip modal reopened controls");Set(page,"skipConfirm",false);
+        }
+        if(state.step==4&&state.phase=="attack"){
+            Set(page,"displayedPlayer",new Vector2(state.enemy_x-100,state.enemy_y));Call(page,"UpdateControls");Check(button.interactable,"attacker in range disabled");
+            state.identity="defender";Call(page,"UpdateControls");Check(!button.interactable,"defender attack enabled");state.identity="attacker";
+        }
+        if(state.phase=="stone")Check(!button.interactable&&!stick.InputEnabled,"stone controls enabled");
+        Set(page,"displayedPlayer",new Vector2(state.x,state.y));Call(page,"UpdateControls");Call(page,"DrawWorld");
+    }
+    public static void Run()
+    {
+        TrainingMotionChecks.Run();
+        var retry=new TrainingSaveRetry();retry.Begin(100);
+        Check(!retry.ShouldQuery(101,false,true,false),"save retry interval");
+        Check(retry.ShouldQuery(102,false,true,false),"save retry not scheduled");
+        Check(!retry.ShouldQuery(102,true,true,false)&&!retry.ShouldQuery(102,false,false,false)&&!retry.ShouldQuery(102,false,true,true),"save busy/background/auth gate");
+        retry.QueryFinished(108);Check(!retry.ShouldQuery(109,false,true,false)&&retry.ShouldQuery(110,false,true,false),"save backoff after slow request");
+        Check(retry.Expired(130)&&!retry.ShouldQuery(130,false,true,false),"30 second confirmation boundary");
+        retry.Begin(200,40);Check(retry.Expired(200),"old journal lost wait deadline");
+        Check(!TrainingSaveRetry.MayResubmit(null)&&!TrainingSaveRetry.MayResubmit("pending")&&!TrainingSaveRetry.MayResubmit("committed")&&TrainingSaveRetry.MayResubmit("not_received"),"unknown save result resubmitted");
+        var parse=typeof(TrainingPage).GetMethod("SaveStatus",BindingFlags.NonPublic|BindingFlags.Static);
+        Check(parse.Invoke(null,new object[]{"broken response"})==null,"malformed save response");
+        Debug.Log("UI05 save recovery policy PASS: polling, busy/background/auth, 30s, restored age, unknown/pending, malformed response");
+        string[] names={"welcome","move","interact","role_warning","attack","stone","patrol","final","complete","skip_confirm","save_failed","reconnecting","paused","retry_step","move_male"};
+        int[] steps={1,1,2,3,4,4,5,6,6,1,6,2,5,6,1};
+        var directory=Path.GetFullPath("../ui05-states");Directory.CreateDirectory(directory);
+        var camera=new GameObject("QA Camera",typeof(Camera)).GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=540;camera.clearFlags=CameraClearFlags.SolidColor;
+        var rt=new RenderTexture(1920,1080,24);camera.targetTexture=rt;
+        for(int i=0;i<names.Length;i++){
+            var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
+            var go=new GameObject("Training",typeof(RectTransform),typeof(TrainingPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var page=go.GetComponent<TrainingPage>();Set(page,"font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set(page,"appearance",i==14?"appearance_male_01":"appearance_female_01");Set(page,"canSkip",true);Call(page,"Build");
+            var state=new TrainingPage.State{motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
+            if(i==9)Set(page,"skipConfirm",true);if(i==11){Set(page,"offline",true);Set(page,"busy",true);}
+            if(i==10){var type=typeof(TrainingPage).GetNestedType("Journal",BindingFlags.NonPublic);var j=Activator.CreateInstance(type);type.GetField("payload").SetValue(j,"{}");type.GetField("started").SetValue(j,DateTime.UtcNow.Ticks);Set(page,"journal",j);}
+            Call(page,"Accept",state);Call(page,"Refresh");
+            if(i==10){((TrainingSaveRetry)Get(page,"saveRetry")).Begin(Time.realtimeSinceStartup-31);Set(page,"busy",true);Call(page,"UpdateSaveRecovery");Check((bool)Get(page,"saveWaitShown")&&((string)Get(page,"notice")).Contains("30"),"30 second notice missing during request");Set(page,"busy",false);Call(page,"Refresh");}
+            if(i==2||i==4||i==5)CheckControls(page,state);Canvas.ForceUpdateCanvases();var safe=go.transform.Find("Safe canvas").GetComponent<RectTransform>();safe.localScale=Vector3.one;safe.anchoredPosition=Vector2.zero;Canvas.ForceUpdateCanvases();camera.Render();
+            var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(1920,1080,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,1920,1080),0,0);png.Apply();File.WriteAllBytes(Path.Combine(directory,(i+1).ToString("D2")+"-"+names[i]+".png"),png.EncodeToPNG());RenderTexture.active=previous;
+            if(i==2||i==10||i==11||i==12){
+                Call(page,"ApplyCompact",1f/3);Canvas.ForceUpdateCanvases();
+                var small=new RenderTexture(640,360,24);camera.targetTexture=small;safe.localScale=Vector3.one/3;Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=small;
+                var shot=new Texture2D(640,360,TextureFormat.RGB24,false);shot.ReadPixels(new Rect(0,0,640,360),0,0);shot.Apply();File.WriteAllBytes(Path.Combine(directory,"compact-"+names[i]+".png"),shot.EncodeToPNG());
+                var compact=(RectTransform)Get(page,"compactRoot");foreach(var text in compact.GetComponentsInChildren<Text>())Check(text.fontSize>=16,"compact font too small");
+                Check(((RectTransform)((Button)Get(page,"action")).transform).localScale.x*250/3>=44,"compact action too small");
+                RenderTexture.active=previous;camera.targetTexture=rt;safe.localScale=Vector3.one;Canvas.ForceUpdateCanvases();small.Release();UnityEngine.Object.DestroyImmediate(shot);
+                if(i==2){
+                    float q=390f/1080;Call(page,"ApplyCompact",q);var wide=new RenderTexture(844,390,24);camera.targetTexture=wide;safe.localScale=Vector3.one*q;safe.anchoredPosition=new Vector2((844-1920*q)/2,0);Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=wide;
+                    var wideShot=new Texture2D(844,390,TextureFormat.RGB24,false);wideShot.ReadPixels(new Rect(0,0,844,390),0,0);wideShot.Apply();File.WriteAllBytes(Path.Combine(directory,"compact-safe-844.png"),wideShot.EncodeToPNG());
+                    Check(safe.anchoredPosition.x>=40,"safe area left margin");RenderTexture.active=previous;camera.targetTexture=rt;safe.localScale=Vector3.one;safe.anchoredPosition=Vector2.zero;Canvas.ForceUpdateCanvases();wide.Release();UnityEngine.Object.DestroyImmediate(wideShot);
+                }
+                Call(page,"ApplyCompact",1f);Check(((PrototypeJoystick)Get(page,"joystick")).transform.localScale==Vector3.one,"desktop controls not restored");
+            }
+            foreach(var g in go.GetComponentsInChildren<Graphic>(true))if(!g.GetComponent<CanvasRenderer>())throw new Exception("Missing CanvasRenderer: "+g.name);
+            UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(png);
+        }
+        UnityEngine.Object.DestroyImmediate(camera.gameObject);rt.Release();Debug.Log("UI05 interaction checks and 15-state engine render PASS");
+    }
+}

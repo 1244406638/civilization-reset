@@ -1,0 +1,69 @@
+using System;
+using System.IO;
+using System.Reflection;
+using CivilizationReset;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public static class ServerListChecks
+{
+    private const BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
+    private static void Require(bool ok,string message){if(!ok)throw new Exception(message);}
+    private static void Set(object value,string key,object data){value.GetType().GetField(key,Flags).SetValue(value,data);}
+    private static object Get(object value,string key)=>value.GetType().GetField(key,Flags).GetValue(value);
+    private static object Call(object value,string key,params object[] args)=>value.GetType().GetMethod(key,Flags).Invoke(value,args);
+    private static ServerSelectPage.Entry Entry(string id,string status="api-only")=>new ServerSelectPage.Entry{id=id,name="测试服务器",status=status};
+    public static void Run()
+    {
+        CheckSelection();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);
+        Debug.Log("UI03 list checks PASS: catalog validation/selection, virtual scroll/drag, status/foreground/account gates, 6 states x 3 sizes");
+    }
+    private static void CheckSelection()
+    {
+        var model=new ServerListCatalog();Require(!model.Apply(null),"Null list accepted");Require(!model.Apply(new[]{Entry("duplicate"),Entry("duplicate")}),"Duplicate IDs accepted");Require(!model.Apply(new[]{Entry("")}),"Empty ID accepted");
+        var input=new[]{Entry("local-1"),Entry("maintenance","maintenance")};Require(model.Apply(input)&&model.Selected=="local-1","Initial usable selection missing");input[0].status="maintenance";Require(ServerListCatalog.CanEnter(model.Current),"Input mutation leaked into catalog");
+        model.Apply(new[]{Entry("local-1","maintenance"),Entry("other")});Require(model.Selected=="local-1"&&!ServerListCatalog.CanEnter(model.Current)&&model.Notice!="","Refresh silently changed unavailable selection");
+        model.Apply(new[]{Entry("other")});Require(model.Selected==null&&model.Notice!="","Removed server not explained");
+        model.Apply(new[]{Entry("local-1"),Entry("other")});Require(model.Selected==null,"Refresh auto-switched server");
+        model.ChangeTab("all");Require(model.Selected=="local-1","Tab fallback missing");Require(!model.Select("absent"),"Nonexistent selection accepted");
+        model.ChangeTab("recent");Require(model.Selected==null,"Unavailable recent history retained selection");
+        foreach(var status in new[]{"open","busy","maintenance","not_open","queue",null,"future"})Require(!ServerListCatalog.CanEnter(Entry("local-1",status)),"Status granted unimplemented admission");
+    }
+    private static void Render(int width,int height,int inset)
+    {
+        string folder=Path.GetFullPath("../ui03-list");Directory.CreateDirectory(folder);
+        var cameraObject=new GameObject("Camera",typeof(Camera));var camera=cameraObject.GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=height/2f;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.025f,.095f,.18f,1);var rt=new RenderTexture(width,height,24);camera.targetTexture=rt;
+        var eventsObject=new GameObject("Event system",typeof(EventSystem));var eventSystem=eventsObject.GetComponent<EventSystem>();
+        for(int state=0;state<6;state++){
+            var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
+            var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;Canvas.ForceUpdateCanvases();
+            var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();
+            DevelopmentIdentity.AccountId="qa-server-account";Set(page,"account","qa-server-account");Set(page,"token","qa-not-a-token");Set(page,"listReady",true);Set(page,"message","");
+            var catalog=(ServerListCatalog)Get(page,"catalog");var data=new ServerSelectPage.Entry[1000];for(int i=0;i<data.Length;i++)data[i]=Entry(i==0?"local-1":"fixture-"+i,i%3==0?"maintenance":"unknown");data[0].status="api-only";data[1].name="长名称测试不应覆盖状态或无限缩小文字";catalog.Apply(data);
+            if(state==1){catalog.Select("fixture-3");Set(page,"message",catalog.Notice);}
+            if(state==2){Set(page,"tab","recent");catalog.ChangeTab("recent");}
+            if(state==3){Set(page,"listReady",false);Set(page,"retry",true);Set(page,"message","列表加载失败，请重试");}
+            if(state==4){catalog.Apply(new[]{Entry("other")});Set(page,"message",catalog.Notice);}
+            if(state==5){Set(page,"busy",true);Set(page,"listReady",false);Set(page,"message","正在获取服务器列表…");}
+            Call(page,"Render");page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
+            var list=(ServerListView)Get(page,"list");Require(list.PoolSize<=12,"Long list created unbounded cells");
+            if(state==0){
+                Require((bool)Call(page,"CanEnter"),"Local development server blocked");
+                var card=list.Root.GetComponentInChildren<ServerCardButton>();int clicks=0;card.onClick.AddListener(()=>clicks++);
+                var press=new PointerEventData(eventSystem){button=PointerEventData.InputButton.Left,position=Vector2.zero};card.OnPointerDown(press);press.position=new Vector2(30,0);card.OnPointerClick(press);Require(clicks==0,"Drag selected card");
+                press.position=Vector2.zero;card.OnPointerDown(press);card.BoundId="recycled";card.OnPointerClick(press);Require(clicks==0,"Recycled card consumed stale press");list.RefreshCells();
+                card.OnPointerDown(press);card.OnPointerClick(press);Require(clicks==1,"Ordinary click suppressed");
+                page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
+                Canvas.ForceUpdateCanvases();list.Scroll.verticalNormalizedPosition=0;list.RefreshCells();bool last=false;foreach(var cell in list.Root.GetComponentsInChildren<ServerCardButton>())if(cell.BoundId=="fixture-999")last=true;Require(last,"Last server unreachable");
+                list.Scroll.verticalNormalizedPosition=1;list.RefreshCells();
+            }else Require(!(bool)Call(page,"CanEnter"),"Invalid state permits entry");
+            if(width<1000){var compact=go.transform.Find("Compact server select");Require(compact!=null,"Compact page missing");foreach(var button in compact.GetComponentsInChildren<Button>()){var bounds=button.GetComponent<RectTransform>().rect;Require(bounds.width>=44&&bounds.height>=44,"Small compact touch "+button.name);}foreach(var text in compact.GetComponentsInChildren<Text>())Require(text.fontSize>=13,"Small compact font");}
+            Canvas.ForceUpdateCanvases();camera.Render();var prior=RenderTexture.active;RenderTexture.active=rt;var image=new Texture2D(width,height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();File.WriteAllBytes(Path.Combine(folder,state+"-"+width+".png"),image.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(image);
+            if(state==0){int generation=(int)Get(page,"generation");Call(page,"OnApplicationPause",true);Require(!(bool)Call(page,"CanEnter")&&(int)Get(page,"generation")>generation,"Background failed to invalidate entry/request");DevelopmentIdentity.AccountId="other-account";Call(page,"LateUpdate");Require(Get(page,"token")==null,"Changed account retained authentication");}
+            page.LayoutForSize(false,1920,1080,Vector2.zero,1);Require(go.transform.Find("Compact server select")==null,"Desktop restore failed");
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+        UnityEngine.Object.DestroyImmediate(eventsObject);camera.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(cameraObject);
+    }
+}

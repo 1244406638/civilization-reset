@@ -6,4 +6,68 @@
 - build/：构建、版本清单和交付打包。
 - loadtest/：机器人与独立连接压测。
 
-这些目录目前是占位，尚无可执行工具。
+上述规划目录部分仍为占位；现已提供以下工具。
+
+## UI07 视图资源与验证
+
+历史欠项回归入口：服务端在 `server/local` 运行 `python -B -m unittest -v test_api`；`tools/CharacterRecoveryChecks.cs`、`tools/LobbyCompactChecks.cs`与既有LobbyRenderChecks/MatchRenderChecks放入隔离工程Assets/Editor，同步当前客户端源码/资源后执行 `PreviousStepsChecks.Run`。可单独执行 `CharacterRecoveryChecks.Run` 或 `LobbyCompactChecks.Run`。这些检查使用fixture与隔离文件，不连接云端；UI04检查输出 `ui04-recovery`，小屏输出 `ui06-compact`。不要在用户正在使用的主工程中运行批量测试。
+
+使用既有 Python 运行 `python -B tools/import_ui07_layout.py`，从已归档UI07资源生成8套支持布局；按SHA-256复用相同UI06图片，仅复制新增素材，不导入效果图。输出位于 `client/Assets/Resources/UI07`，生成文件不要手改，修改导入器后重新生成。
+
+`tools/MatchRenderChecks.cs` 是团结编辑器检查入口。将其放入隔离验证工程的 `Assets/Editor`，同步本项目 `Assets/Game/UI`、所需Resources（UI06、UI07及GameUI字体）和纹理导入器；使用原有引擎版本以 `-batchmode -quit -projectPath <隔离工程> -executeMethod MatchRenderChecks.Run -logFile <日志>` 执行。截图输出到隔离工程上一级的 `ui07-states`；仅验证视图与事件，不联网、不构建发布包。主工程的 `Civilization Reset > UI07 开发预览` 菜单用于人工查看，测试数据不连接大厅。
+
+## 一键流程
+
+在仓库根目录 PowerShell 执行，需要 Python 3、Git、OpenSSH。默认优先使用本机 Codex 附带 Python，也可传 `-Python <解释器路径>`。
+
+```powershell
+# 测试、打包、压缩、生成证据
+./tools/deploy.ps1 -Action package
+# 测试、打包、压缩、上传、校验、解压、远端测试、重启、健康检查、清理、日志推送
+./tools/deploy.ps1 -Action deploy -ServerHost <服务器IP> -PushLogs
+# Git HEAD 的源码 ZIP，不包含未提交文件
+./tools/deploy.ps1 -Action source
+# 当前分支已有提交推送到 origin 同名分支，不自动提交、不强推
+./tools/deploy.ps1 -Action push
+```
+
+部署使用固定 ubuntu 用户、`/home/ubuntu/civilization-reset-test` 及已安装的同名 systemd 服务，需要已配置的 SSH 密钥、known_hosts，以及 sudo -n 重启该服务的权限。远端依赖系统 python3、tar、sha256sum、flock，不安装新依赖。首次安装和正式房间服务不在本工具范围。
+
+服务包仅包含 app.py、test_api.py，测试和打包使用同一文件快照；失败立即中止。远端锁阻止同时部署，健康检查失败恢复旧 app 后重启，回退失败也返回失败。SSH 中断后需核对实际服务状态，不能凭客户端超时认定已回退。
+
+删除只清理本次远端压缩包与 stage 目录、本次成功部署的本机运输包；保留本机 `.artifacts/<run-id>/` 证据、源码快照和原始日志，以及远端 `deploy-runs/<run-id>/previous-app.py` 回退文件。上传中断或进程强制终止可能残留本次包，需人工核对后清理。不提供删除工程或整个服务的命令。
+
+evidence.json 记录 Git 提交、脏工作区、文档哈希、引擎版本、协议、文件和包 SHA-256、时间、步骤退出码、未执行客户端构建和待人工审核状态。服务包来自工作区，以哈希为准；源码 ZIP 来自 HEAD。
+
+`-PushLogs` 只通过 SSH 上传结构化摘要至本次远端目录，不上传原始日志或凭证；失败整体返回失败。本机摘要包含日志上传结果，远端副本不包含上传自身的结果。原始输出仅保存在本机 .log。
+
+AI 开发遵循 AGENTS.md，提交前人工维护需求状态、AI_USAGE、THIRD_PARTY_NOTICES 和 BuildManifest；文档哈希用于追溯，不代表内容已经审核。微信构建入口、平台版本及正式日志平台仍待确认。
+
+测试：`python -B tools/tests/test_deploy.py`。启动本机服务用 start-local-server.ps1；隧道用 connect-cloud-test.ps1。验收见 docs/tasks/deployment-tools.md。
+
+## 微信构建准备检查
+运行 `python tools/wechat_preflight.py` 生成 `.artifacts/wechat-preflight.json`。检查AppID格式、SDK依赖、loopback地址、登录占位和启用首场景；不执行构建、不输出平台标识/密钥。退出码2表示存在阻塞，0仍需人工审核和真实构建。详见docs/tasks/wechat-build-readiness.md。
+
+
+## UI03列表回归
+将 ServerListChecks.cs 复制到隔离团结工程 Assets/Editor，并同步当前客户端UI代码和UI03/GameUI资源；以 `-batchmode -quit -executeMethod ServerListChecks.Run` 执行。覆盖数据/选择校验、1000项虚拟滚动、防拖动误选、状态与生命周期，以及6状态×3尺寸渲染。截图输出调用工作目录下 `.artifacts/ui03-list/`；不代表手机或网络端到端验收。
+
+
+## UI02登录生命周期回归
+将LoginLifecycleChecks.cs放入隔离工程Assets/Editor，同步当前UI代码与UI02/GameUI资源，以 `-batchmode -quit -executeMethod LoginLifecycleChecks.Run` 执行。检查模态、重复操作、请求代次、后台/停用和会话校验，不发送认证请求，不代替真实网络端到端。
+
+
+## UI02协议阅读与适配回归
+隔离工程同步UI02/GameUI资源与UI代码，将LoginReaderChecks.cs和LoginLifecycleChecks.cs放入Assets/Editor，执行 `-batchmode -quit -executeMethod LoginReaderChecks.Run`。检查阅读状态、模态、字号/触点、桌面恢复及登录生命周期，渲染4状态×4尺寸至隔离工程同级ui02-reader目录；不替代真机或真实认证验收。
+
+资源HTTPS配置：./tools/deploy.ps1 -Action resource-https -ServerHost 193.112.177.60。仅配置已授权res.likebing.asia静态站，不上传构建或代理业务API；证据见docs/tasks/https-setup.md。
+
+
+## UI04紧凑角色页回归
+隔离工程同步当前UI源码及UI04/GameUI资源，将CharacterCompactChecks.cs和CharacterRecoveryChecks.cs置于Assets/Editor，运行 `-batchmode -quit -executeMethod CharacterCompactChecks.Run`。执行恢复回归、8状态×3尺寸渲染与输入/模态/键盘视口模拟；输出隔离工程同级ui04-compact和ui04-recovery目录，不等于真机键盘或网络验收。
+
+
+## UI01状态视图验证
+隔离工程同步UI源码及UI01/GameUI资源，将BootStateChecks.cs放入Assets/Editor，执行 `-batchmode -quit -executeMethod BootStateChecks.Run`。验证八状态视图、进度边界、事件锁和3尺寸渲染，输出隔离工程同级ui01-states目录。fixture不代表真实下载服务或平台更新验收。
+
+微信资源上传：./tools/deploy.ps1 -Action resource-upload -ServerHost 193.112.177.60，读取当前导出game.js的两项哈希，上传对应br资源并校验SHA256；不上传小游戏代码包。

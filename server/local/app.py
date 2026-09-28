@@ -2,14 +2,182 @@
 import json
 import secrets
 import time
+import unicodedata
+import os
+import math
+import hashlib
+import sqlite3
+import copy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 
+def ranking_preview(value,role_id):
+    if not isinstance(value,dict) or value.get('scope')!='global':return None
+    if any(not isinstance(value.get(k),str) or not 1<=len(value[k])<=128 for k in ('rank_board_id','season_id','as_of')):return None
+    if type(value.get('revision')) is not int or not 0<=value['revision']<=9007199254740991:return None
+    rows=value.get('rows')
+    if not isinstance(rows,list) or len(rows)>10000:return None
+    ids=set();previous=0;own=None;top=[]
+    for row in rows:
+        if not isinstance(row,dict):return None
+        if any(not isinstance(row.get(k),str) or not 1<=len(row[k])<=64 for k in ('role_id','name')):return None
+        if row['role_id'] in ids:return None
+        ids.add(row['role_id'])
+        if type(row.get('rank')) is not int or not previous<=row['rank']<=9007199254740991 or row['rank']<1:return None
+        if type(row.get('score')) is not int or not 0<=row['score']<=9007199254740991:return None
+        previous=row['rank'];clean={k:row[k] for k in ('role_id','name','rank','score')}
+        if len(top)<3:top.append(clean)
+        if row['role_id']==role_id:own=clean
+    return {**{k:value[k] for k in ('rank_board_id','season_id','scope','revision','as_of')},'rows':top,'self':own}
+
+def valid_campaign(value):
+    if not isinstance(value,dict):return False
+    for key in ('campaign_id','next_zone_name','as_of'):
+        if not isinstance(value.get(key),str) or not 1<=len(value[key])<=128:return False
+    if value.get('scope')!='global':return False
+    for key in ('revision','current','target'):
+        if type(value.get(key)) is not int or not 0<=value[key]<=9007199254740991:return False
+    if value['target']<=0 or value.get('release_state') not in ('locked','collecting','preparing','published'):return False
+    if value['release_state'] in ('preparing','published') and value['current']<value['target']:return False
+    if value['release_state']=='published' and (type(value.get('published_revision')) is not int or not 1<=value['published_revision']<=9007199254740991):return False
+    stages=value.get('stages')
+    if not isinstance(stages,list) or not 1<=len(stages)<=4:return False
+    ids=set()
+    for stage in stages:
+        if not isinstance(stage,dict):return False
+        if any(not isinstance(stage.get(k),str) or not 1<=len(stage[k])<=64 for k in ('zone_id','title')):return False
+        if stage['zone_id'] in ids:return False
+        ids.add(stage['zone_id'])
+        if stage.get('state') not in ('locked','collecting','preparing','published') or stage.get('category') not in ('fiction','myth','history'):return False
+    return True
+
+class TutorialSimulation:
+    """Development world geometry. Every gameplay fact is computed here, never accepted from UI."""
+    OBSTACLES=((900,300,220,300),(1400,900,240,240))
+    def __init__(self, role, now, replay=False):
+        self.runtime_id=secrets.token_hex(16)
+        self.replay=replay
+        self.learned=[] if replay else list(role.get('learned_steps',[]))
+        self.step=1 if replay else role.get('training_step',1)
+        if self.step not in range(1,7):raise ValueError('CHECKPOINT_UNKNOWN')
+        self.seq=0;self.previous_payload=None;self.previous_reply=None
+        self.input_ack=0;self.input_credit=0.;self.budget_last=now
+        self.complete=False;self.paused=True;self.last=now;self.simulation_time=0
+        self.reset()
+
+    def reset(self):
+        self.alive=True;self.health=3;self.identity='defender';self.phase='active';self.timer=0
+        self.x,self.y=400.,700.;self.enemy_x,self.enemy_y=1000.,800.
+        self.target_x,self.target_y=(750.,700.) if self.step==1 else (1250.,700.)
+        self.task_count=1 if self.step>=3 else 0
+        self.bot_health=3;self.loot=False;self.health_pack=False
+        if self.step==3:self.phase='warning';self.timer=15
+        if self.step==4:self.phase='attack';self.identity='attacker';self.x=800.;self.y=800.
+        if self.step==5:self.target_x,self.target_y=1750.,700.;self.enemy_x,self.enemy_y=1250.,700.
+        if self.step==6:self.timer=60.;self.enemy_x,self.enemy_y=1650.,700.
+
+    def walk(self,x,y):
+        if not (40<=x<=2360 and 40<=y<=1560):return False
+        return not any(a-22<x<a+w+22 and b-22<y<b+h+22 for a,b,w,h in self.OBSTACLES)
+
+    def advance(self):
+        if self.step not in self.learned:self.learned.append(self.step)
+        if self.step==6:self.complete=True;self.paused=True;return
+        self.step+=1;self.reset()
+
+    def tick(self,now,command,x=0,y=0):
+        gap=max(0,now-self.last);self.last=now
+        if command=='pause':self.paused=True;return
+        if command=='resume':self.paused=False;return
+        if command=='retry':
+            if not self.alive:self.reset();self.paused=True
+            return
+        if gap>1:self.paused=True;return
+        if self.paused or not self.alive or self.complete:return
+        dt=min(gap,.25);self.simulation_time+=dt
+        length=max(1,math.hypot(x,y));x/=length;y/=length
+        if self.phase!='stone':
+            nx=self.x+x*260*dt;ny=self.y+y*260*dt
+            if self.walk(nx,self.y):self.x=nx
+            if self.walk(self.x,ny):self.y=ny
+        if self.step==1 and math.hypot(self.x-self.target_x,self.y-self.target_y)<=60:self.advance()
+        elif self.step==2 and command=='interact' and math.hypot(self.x-self.target_x,self.y-self.target_y)<=110:
+            self.task_count=1;self.advance()
+        elif self.step==3:
+            self.timer=max(0,self.timer-dt)
+            if self.timer==0:self.advance()
+        elif self.step==4:
+            distance=math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)
+            if self.phase=='attack' and command=='attack' and distance<=110:
+                self.bot_health-=1;self.phase='reverse_warning';self.timer=15;self.loot=True;self.health_pack=True
+            elif self.phase=='reverse_warning':
+                self.timer=max(0,self.timer-dt)
+                if self.timer==0:self.identity='defender';self.phase='receive_hit'
+            elif self.phase=='receive_hit':
+                scale=min(1,300*dt/max(.001,distance));self.enemy_x+=(self.x-self.enemy_x)*scale;self.enemy_y+=(self.y-self.enemy_y)*scale
+                if math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)<=55:self.health=2;self.phase='stone';self.timer=2;self.loot=True;self.health_pack=True
+            elif self.phase=='stone':
+                self.timer=max(0,self.timer-dt)
+                if self.timer==0:self.advance()
+        elif self.step==5:
+            self.enemy_y=700+210*math.sin(self.simulation_time*.7)
+            if math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)<=95:self.alive=False;self.health=0;self.paused=True
+            elif math.hypot(self.x-self.target_x,self.y-self.target_y)<=60:self.advance()
+        elif self.step==6:
+            distance=math.hypot(self.x-self.enemy_x,self.y-self.enemy_y);scale=min(1,110*dt/max(.001,distance))
+            nx=self.enemy_x+(self.x-self.enemy_x)*scale;ny=self.enemy_y+(self.y-self.enemy_y)*scale
+            if self.walk(nx,self.enemy_y):self.enemy_x=nx
+            if self.walk(self.enemy_x,ny):self.enemy_y=ny
+            if math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)<=55:self.alive=False;self.health=0;self.paused=True
+            else:
+                self.timer=max(0,self.timer-dt)
+                if self.timer==0 and self.task_count==1:self.advance()
+
+    def fixed_action(self,now,command,frames):
+        gap=max(0,now-self.budget_last);self.budget_last=now
+        if command in ('pause','resume','retry'):
+            self.input_credit=0.;self.tick(self.last,command);return
+        if gap>1:
+            self.input_credit=0.;self.paused=True;return
+        if self.paused or not self.alive or self.complete:return
+        step_time=1/60
+        self.input_credit=min(.5,self.input_credit+gap)
+        count=min(len(frames),int((self.input_credit+1e-9)/step_time))
+        for index,frame in enumerate(frames[:count]):
+            old_step=self.step
+            self.tick(self.last+step_time,command if index==count-1 else 'move',frame['x'],frame['y'])
+            self.input_ack=frame['seq'];self.input_credit=max(0,self.input_credit-step_time)
+            if self.step!=old_step or self.paused or not self.alive or self.complete:
+                self.input_ack=frames[-1]['seq'];self.input_credit=0.;break
+        if count==0 and command in ('attack','interact'):
+            self.tick(self.last,command)
+
+    def snapshot(self,revision):
+        return {**{k:getattr(self,k) for k in ('runtime_id','step','phase','x','y','enemy_x','enemy_y','target_x','target_y','health','identity','alive','task_count','timer','paused','complete','bot_health','loot','health_pack','seq','input_ack')},'motion_version':2,'learned_steps':list(self.learned),'progress_revision':revision,'tutorial_version':'1.0'}
+
 class LocalServer(ThreadingHTTPServer):
-    def __init__(self, address=('127.0.0.1', 8787)):
+    def __init__(self, address=('127.0.0.1', 8787), state_path=None):
         super().__init__(address, Handler)
         self.sessions = {}
+        self.roles = {}
+        self.leases = {}
+        self.mutations = {}
+        self.accounts={}
+        self.runtimes={}
+        self.clock=time.monotonic
+        self.db=sqlite3.connect(state_path or ':memory:',check_same_thread=False)
+        self.db.execute('CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, body TEXT NOT NULL)')
+        row=self.db.execute('SELECT body FROM state WHERE id=1').fetchone()
+        if row:
+            saved=json.loads(row[0]);self.roles={tuple(k):v for k,v in saved['roles']};self.mutations={tuple(k):v for k,v in saved['mutations']}
         self.lock = Lock()
+
+    def persist(self):
+        body=json.dumps({'roles':list(self.roles.items()),'mutations':list(self.mutations.items())},ensure_ascii=False)
+        with self.db:self.db.execute('INSERT OR REPLACE INTO state VALUES (1,?)',(body,))
+
+    def server_close(self):
+        super().server_close();self.db.close()
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -38,31 +206,257 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {'servers': [{'id': 'local-1', 'name': '本地联调服', 'status': 'api-only'}]})
         self.reply(404, {'error': 'not_found'})
 
-    def do_POST(self):
-        if self.path != '/dev/login':
-            return self.reply(404, {'error': 'not_found'})
+    def session_token(self):
+        token=self.headers.get('Authorization', '').removeprefix('Bearer ')
+        with self.server.lock:
+            if self.server.sessions.get(token,0)<=time.time(): return None
+        return self.server.accounts.get(token,token)
+
+    def body(self):
         try:
-            length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 4096:
-                return self.reply(400, {'error': 'invalid_body'})
+            length=int(self.headers.get('Content-Length','0'))
+            if not 0<length<=4096: return None
             self.connection.settimeout(8)
-            data = json.loads(self.rfile.read(length))
-            if not isinstance(data, dict) or data.get('acknowledge_test_mode') is not True:
-                return self.reply(400, {'error': 'test_ack_required'})
-        except (ValueError, OSError):
-            return self.reply(400, {'error': 'invalid_body'})
+            value=json.loads(self.rfile.read(length))
+            return value if isinstance(value,dict) else None
+        except (ValueError,OSError): return None
+
+    @staticmethod
+    def nickname(value):
+        name=unicodedata.normalize('NFKC',str(value)).strip()
+        if not 2<=len(name)<=12:return None,'NAME_LENGTH' if name else 'NAME_EMPTY'
+        if not all(('A'<=c<='Z') or ('a'<=c<='z') or ('0'<=c<='9') or '\u4e00'<=c<='\u9fff' for c in name):return None,'NAME_CHARACTERS'
+        return name,None
+
+    def context(self,token,server_id):
+        roles=self.server.roles.get((token,server_id),[])
+        return {'context_version':'local-context-'+str(len(roles)),'role_capacity':1,'can_create':len(roles)<1,'roles':roles,
+          'allowed_appearances':['appearance_female_01','appearance_male_01'],'defaults':{'appearance_id':'appearance_female_01','min_name_length':2,'max_name_length':12}}
+
+    def do_POST(self):
+        data=self.body()
+        if data is None:return self.reply(400,{'error':'invalid_body'})
+        if self.path.startswith('/training/'):
+            account=self.session_token()
+            if account is None:return self.reply(401,{'error':'AUTH_EXPIRED'})
+            if data.get('tutorial_version')!='1.0':return self.reply(409,{'error':'VERSION_CHANGED'})
+            server_id=data.get('server_id');role_id=data.get('role_id')
+            if not isinstance(server_id,str) or not isinstance(role_id,str):return self.reply(400,{'error':'invalid_body'})
+            with self.server.lock:
+                role=next((r for r in self.server.roles.get((account,server_id),[]) if r['role_id']==role_id),None)
+                if not role:return self.reply(404,{'error':'ROLE_NOT_FOUND'})
+                before_roles=copy.deepcopy(self.server.roles);before_mutations=copy.deepcopy(self.server.mutations)
+                try:
+                    code,result=self.training(data,account,server_id,role)
+                    if self.server.roles!=before_roles or self.server.mutations!=before_mutations:self.server.persist()
+                except (sqlite3.Error,OSError):
+                    self.server.roles=before_roles;self.server.mutations=before_mutations;self.server.runtimes.pop((account,server_id,role_id),None)
+                    return self.reply(503,{'error':'SAVE_FAILED'})
+                return self.reply(code,result)
+        if self.path in ('/tutorial/open','/tutorial/skip','/tutorial/status','/lobby/open','/lobby/prepare','/lobby/campaign','/lobby/ranking'):
+            token=self.session_token()
+            if not token:return self.reply(401,{'error':'session_expired'})
+            server_id=data.get('server_id');role_id=data.get('role_id')
+            if not isinstance(server_id,str) or not isinstance(role_id,str):return self.reply(400,{'error':'invalid_body'})
+            with self.server.lock:
+                role=next((r for r in self.server.roles.get((token,server_id),[]) if r['role_id']==role_id),None)
+                if role is None:return self.reply(404,{'error':'ROLE_NOT_FOUND'})
+                if self.path in ('/lobby/prepare','/lobby/campaign','/lobby/ranking'):
+                    if role['onboarding_state']!='completed':return self.reply(409,{'error':'tutorial_required'})
+                    if any(not isinstance(data.get(k),str) or not 1<=len(data[k])<=64 for k in ('page_instance_id','request_id')):return self.reply(400,{'error':'invalid_scope'})
+                    scope={k:data[k] for k in ('server_id','role_id','page_instance_id','request_id')}
+                    if self.path=='/lobby/prepare':return self.reply(200,{**scope,'kind':'blocked','code':'MODE_LOCKED','message':'正式匹配服务尚未接入。'})
+                    if self.path=='/lobby/ranking':
+                        ranking=None;path=os.environ.get('CR_RANKING_SNAPSHOT')
+                        if path:
+                            try:
+                                with open(path,encoding='utf-8') as source:content=source.read(4194305)
+                                if len(content)<=4194304:ranking=ranking_preview(json.loads(content),role_id)
+                            except (ValueError,OSError):pass
+                        if ranking is None:return self.reply(200,{**scope,'kind':'unavailable','message':'排行数据暂不可用，请稍后重试。'})
+                        return self.reply(200,{**scope,'kind':'ready','ranking':ranking})
+                    campaign=None;path=os.environ.get('CR_CAMPAIGN_SNAPSHOT')
+                    if path:
+                        try:
+                            with open(path,encoding='utf-8') as source:
+                                content=source.read(65537)
+                            if len(content)<=65536:campaign=json.loads(content)
+                        except (ValueError,OSError):pass
+                    if not valid_campaign(campaign):return self.reply(200,{**scope,'kind':'unavailable','message':'全服活动数据尚未配置或暂不可用。'})
+                    return self.reply(200,{**scope,'kind':'ready','campaign':campaign})
+                snapshot={'role':role,'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),'completion_kind':role.get('onboarding_completion_kind',''),'matching_available':False}
+                if self.path=='/tutorial/open':return self.reply(200,snapshot)
+                if self.path=='/lobby/open':
+                    if role['onboarding_state']!='completed':return self.reply(409,{'error':'tutorial_required'})
+                    snapshot['features']=[{'module':module,'enabled':False,'reason':reason} for module,reason in (
+                        ('character_outfit','装扮保存与可用外观服务尚未接入。'),
+                        ('inventory','背包物品与库存服务尚未接入。'),
+                        ('civilization_codex','文明图鉴内容与解锁记录尚未接入。'),
+                        ('notice','公告发布服务尚未接入。'),
+                        ('settings','设置页面尚未接入。'),
+                        ('global_composite_rank','完整榜单尚未接入；大厅可查看排行预览。'))]
+                    return self.reply(200,snapshot)
+                mid=data.get('mutation_id')
+                if not isinstance(mid,str) or not 1<=len(mid)<=64:return self.reply(400,{'error':'invalid_mutation'})
+                key=(token,server_id,role_id,'tutorial-skip',mid)
+                prior=self.server.mutations.get(key)
+                if self.path=='/tutorial/status':return self.reply(200,{'kind':'committed','result':prior[1]} if prior else {'kind':'not_received'})
+                payload=json.dumps(data,sort_keys=True,ensure_ascii=False)
+                if prior:
+                    if payload!=prior[0]:return self.reply(409,{'error':'mutation_payload_mismatch'})
+                    return self.reply(200,prior[1])
+                if not role.get('can_skip',True):return self.reply(409,{'error':'SKIP_NOT_ALLOWED'})
+                if type(data.get('expected_revision')) is not int or data['expected_revision']!=role.get('progress_revision',0):return self.reply(409,{'error':'REVISION_CONFLICT'})
+                role['onboarding_state']='completed'
+                if role.get('onboarding_completion_kind')!='finished':role['onboarding_completion_kind']='skipped'
+                role['progress_revision']=role.get('progress_revision',0)+1
+                result={'kind':'committed','completion_kind':role['onboarding_completion_kind'],'progress_revision':role['progress_revision']}
+                self.server.mutations[key]=(payload,result)
+                self.server.persist()
+                return self.reply(200,result)
+        if self.path=='/character/context':
+            token=self.session_token();server_id=data.get('server_id')
+            if not token:return self.reply(401,{'error':'session_expired'})
+            if server_id!='local-1':return self.reply(404,{'error':'server_not_found'})
+            handle=secrets.token_urlsafe(24)
+            with self.server.lock:
+                self.server.leases[handle]=(token,server_id,time.time()+600)
+                result=copy.deepcopy(self.context(token,server_id))
+            result.update(session_handle=handle,recovery_version=1,account_scope=token)
+            return self.reply(200,result)
+        if self.path=='/character/operation-status':
+            account=self.session_token()
+            if not account:return self.reply(401,{'error':'session_expired'})
+            server_id=data.get('server_id');operation=data.get('operation');mutation=data.get('mutation_id')
+            if server_id!='local-1':return self.reply(404,{'error':'server_not_found'})
+            if operation not in ('create','enter') or not isinstance(mutation,str) or not 1<=len(mutation)<=64:return self.reply(400,{'error':'invalid_operation'})
+            path='/characters' if operation=='create' else '/character/enter'
+            with self.server.lock:
+                prior=self.server.mutations.get((account,server_id,path,mutation))
+                result={'kind':'committed','result':copy.deepcopy(prior[1])} if prior else {'kind':'not_received'}
+            return self.reply(200,{**result,'server_id':server_id,'operation':operation,'mutation_id':mutation})
+        if self.path in ('/characters','/character/enter'):
+            token=self.session_token()
+            if not token:return self.reply(401,{'error':'session_expired'})
+            handle=data.get('session_handle');server_id=data.get('server_id')
+            if not isinstance(handle,str) or server_id!='local-1':return self.reply(400,{'error':'invalid_scope'})
+            mutation=data.get('mutation_id')
+            if not isinstance(mutation,str) or not 1<=len(mutation)<=64:return self.reply(400,{'error':'invalid_mutation'})
+            version=data.get('recovery_version')
+            if version is not None and (type(version) is not int or version!=1):return self.reply(400,{'error':'invalid_recovery_version'})
+            fields=('context_version','appearance_id','normalized_name') if self.path=='/characters' else ('role_id',)
+            if version==1 and any(not isinstance(data.get(field),str) for field in fields):return self.reply(400,{'error':'invalid_business_payload'})
+            business={k:data[k] for k in ('server_id','recovery_version','mutation_id')+fields} if version==1 else data
+            key=(token,server_id,self.path,mutation);payload=json.dumps(business,sort_keys=True,ensure_ascii=False)
+            with self.server.lock:
+                lease=self.server.leases.get(handle)
+                if not lease or lease!=(token,server_id,lease[2]) or lease[2]<=time.time():return self.reply(409,{'error':'SESSION_EXPIRED'})
+                prior=self.server.mutations.get(key)
+                if prior:
+                    if prior[0]!=payload:return self.reply(409,{'error':'mutation_payload_mismatch'})
+                    return self.reply(200,prior[1])
+                before_roles=copy.deepcopy(self.server.roles);before_mutations=copy.deepcopy(self.server.mutations)
+                roles=self.server.roles.setdefault((token,server_id),[])
+                if self.path=='/characters':
+                    name,error=self.nickname(data.get('normalized_name',''))
+                    if error:result={'kind':'rejected','error':{'code':error,'retryable':False,'outcome_unknown':False}}
+                    elif data.get('appearance_id') not in ('appearance_female_01','appearance_male_01'):result={'kind':'rejected','error':{'code':'APPEARANCE_UNAVAILABLE','retryable':False,'outcome_unknown':False}}
+                    elif roles:result={'kind':'rejected','error':{'code':'ROLE_LIMIT','retryable':False,'outcome_unknown':False}}
+                    elif version==1 and data['context_version']!=self.context(token,server_id)['context_version']:result={'kind':'rejected','error':{'code':'CONTEXT_CHANGED','retryable':True,'outcome_unknown':False}}
+                    elif any(unicodedata.normalize('NFKC',r['display_name']).strip().lower()==name.lower() for (_,sid),saved_roles in self.server.roles.items() if sid==server_id for r in saved_roles):result={'kind':'rejected','error':{'code':'NAME_TAKEN','retryable':False,'outcome_unknown':False}}
+                    else:
+                        role={'role_id':'local-role-'+secrets.token_hex(6),'server_id':server_id,'display_name':name,'level':1,'appearance_id':data['appearance_id'],'outfit_id':'local-initial','onboarding_state':'not_started','onboarding_checkpoint':'tutorial_intro'}
+                        roles.append(role);result={'kind':'created','role':role,'context_version':'local-context-1'}
+                else:
+                    role=next((r for r in roles if r['role_id']==data.get('role_id')),None)
+                    result={'kind':'entered','entry':{'server_id':server_id,'role_id':role['role_id'],'destination':'tutorial' if role['onboarding_state']!='completed' else 'lobby','checkpoint_id':role['onboarding_checkpoint'],'navigation_id':'local-nav-'+secrets.token_hex(5)}} if role else {'kind':'rejected','error':{'code':'ROLE_NOT_FOUND','retryable':False,'outcome_unknown':False}}
+                self.server.mutations[key]=(payload,copy.deepcopy(result))
+                try:self.server.persist()
+                except (sqlite3.Error,OSError):
+                    self.server.roles=before_roles;self.server.mutations=before_mutations
+                    return self.reply(503,{'error':'SAVE_FAILED'})
+                return self.reply(200,result)
+        if self.path != '/dev/login':return self.reply(404, {'error': 'not_found'})
+        if data.get('acknowledge_test_mode') is not True:return self.reply(400, {'error': 'test_ack_required'})
         if data.get('policy_version') != 'local-test-v1':
             return self.reply(409, {'error': 'policy_version_changed'})
         token = secrets.token_urlsafe(32)
+        resume=data.get('resume_key')
+        if resume is not None and (not isinstance(resume,str) or len(resume)!=64 or any(c not in '0123456789abcdef' for c in resume)):return self.reply(400,{'error':'invalid_resume_key'})
+        account=hashlib.sha256(resume.encode()).hexdigest() if resume else token
         with self.server.lock:
             now = time.time()
             self.server.sessions = {k: v for k, v in self.server.sessions.items() if v > now}
             if len(self.server.sessions) >= 1000:
                 return self.reply(429, {'error': 'session_limit'})
             self.server.sessions[token] = now + 3600
-        self.reply(200, {'token': token, 'expires_in': 3600, 'mode': 'local-test'})
+            self.server.accounts[token]=account
+        self.reply(200, {'token': token, 'expires_in': 3600, 'mode': 'local-test','account_id':account})
+
+    def training(self,data,account,server_id,role):
+        scope=(account,server_id,role['role_id']);current=self.server.runtimes.get(scope)
+        if self.path=='/training/open':
+            open_id=data.get('open_id')
+            if not isinstance(open_id,str) or not 1<=len(open_id)<=64:return 400,{'error':'invalid_open_id'}
+            if not current or current[0]!=open_id:
+                try:runtime=TutorialSimulation(role,self.server.clock(),data.get('replay') is True)
+                except ValueError:return 409,{'error':'CHECKPOINT_UNKNOWN'}
+                self.server.runtimes[scope]=(open_id,runtime)
+            else:runtime=current[1]
+            return 200,runtime.snapshot(role.get('progress_revision',0))
+        mid=data.get('mutation_id');key=scope+('training-save',mid) if isinstance(mid,str) else None
+        if self.path=='/training/status':
+            if key is None:return 400,{'error':'invalid_mutation'}
+            prior=self.server.mutations.get(key)
+            return 200,{'kind':'committed','result':prior[1]} if prior else {'kind':'not_received'}
+        if self.path=='/training/save':
+            if key is None or not 1<=len(mid)<=64:return 400,{'error':'invalid_mutation'}
+            payload=json.dumps(data,sort_keys=True,ensure_ascii=False);prior=self.server.mutations.get(key)
+            if prior:return (200,prior[1]) if prior[0]==payload else (409,{'error':'mutation_payload_mismatch'})
+        if not current or data.get('runtime_id')!=current[1].runtime_id:return 409,{'error':'ENTRY_EXPIRED'}
+        runtime=current[1]
+        if self.path=='/training/action':
+            seq=data.get('seq');command=data.get('command');x=data.get('x',0);y=data.get('y',0)
+            if type(seq) is not int or command not in ('move','interact','attack','pause','resume','retry') or type(x) not in (int,float) or type(y) not in (int,float) or not math.isfinite(x) or not math.isfinite(y):return 400,{'error':'invalid_intent'}
+            payload=json.dumps(data,sort_keys=True)
+            if seq==runtime.seq and payload==runtime.previous_payload:return 200,runtime.previous_reply
+            if seq!=runtime.seq+1:return 409,{'error':'SEQUENCE_CONFLICT'}
+            version=data.get('motion_version',1);frames=data.get('inputs')
+            if type(version) is not int or version not in (1,2):return 400,{'error':'invalid_motion_version'}
+            if version==2:
+                if not isinstance(frames,list) or len(frames)>30:return 400,{'error':'invalid_inputs'}
+                for index,frame in enumerate(frames):
+                    if not isinstance(frame,dict) or type(frame.get('seq')) is not int or frame['seq']!=runtime.input_ack+index+1:return 400,{'error':'invalid_input_sequence'}
+                    if any(type(frame.get(axis)) not in (int,float) or not math.isfinite(frame[axis]) for axis in ('x','y')):return 400,{'error':'invalid_input_vector'}
+            previous_learned=list(runtime.learned)
+            if version==2:runtime.fixed_action(self.server.clock(),command,frames)
+            else:runtime.tick(self.server.clock(),command,x,y)
+            runtime.seq=seq
+            if previous_learned!=runtime.learned:
+                if not runtime.replay:
+                    role['learned_steps']=list(runtime.learned);role['training_step']=runtime.step;role['onboarding_checkpoint']='tutorial_step_'+str(runtime.step)
+                    if role.get('onboarding_state')!='completed':role['onboarding_state']='in_progress'
+                    role['progress_revision']=role.get('progress_revision',0)+1
+            result=runtime.snapshot(role.get('progress_revision',0));runtime.previous_payload=payload;runtime.previous_reply=copy.deepcopy(result)
+            return 200,result
+        if self.path=='/training/save':
+            kind=data.get('kind')
+            if kind not in ('checkpoint','finished','skipped'):return 400,{'error':'invalid_kind'}
+            if kind=='skipped' and not role.get('can_skip',True):return 409,{'error':'SKIP_NOT_ALLOWED'}
+            if type(data.get('expected_revision')) is not int or data.get('expected_revision')!=role.get('progress_revision',0):return 409,{'error':'REVISION_CONFLICT'}
+            if kind=='finished' and not runtime.complete:return 409,{'error':'TRAINING_NOT_FINISHED'}
+            runtime.paused=True
+            if not runtime.replay or kind=='finished':role['learned_steps']=list(runtime.learned);role['training_step']=runtime.step
+            if kind in ('finished','skipped'):
+                role['onboarding_state']='completed'
+                if role.get('onboarding_completion_kind')!='finished':role['onboarding_completion_kind']=kind
+            elif role.get('onboarding_state')!='completed':role['onboarding_state']='in_progress'
+            role['progress_revision']=role.get('progress_revision',0)+1
+            result={'kind':'committed','completion_kind':role.get('onboarding_completion_kind',''),'progress_revision':role['progress_revision'],'learned_steps':role.get('learned_steps',[])}
+            self.server.mutations[key]=(payload,copy.deepcopy(result));return 200,result
+        return 404,{'error':'not_found'}
 
 if __name__ == '__main__':
     print('Local test API: http://127.0.0.1:8787 (Ctrl+C to stop)', flush=True)
-    with LocalServer() as server:
+    with LocalServer(state_path=os.environ.get('CR_TEST_STATE')) as server:
         server.serve_forever()
