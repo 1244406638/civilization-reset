@@ -129,3 +129,6 @@ Codex：依据已提供 UI04 使用说明与契约，实现单角色内存测试
 
 2026-10-06 资源下载复核：用户提供浏览器health.txt成功截图并要求继续。读取现有game.js引用的两份br资源，服务器通过公网HTTPS完整下载并计算SHA256，与本地导出逐项一致：数据包75484298字节，SHA256 a42f5552d22afba5c7ef7b3efbbc389fcf218078b61952c1ac78fd040b906eca；代码包5204662字节，SHA256 388970268c9257d7cb0d3ec142e204178586b288731aa45145703207313a4e5c。数据包HEAD 200、长度匹配、CORS *。未重新上传或修改生成导出包。此为服务器侧HTTPS完整下载与本地文件对照，不是微信客户端加载或手机验收。
 当前源码wechat_preflight实际执行：AppID/SDK/boot_scene ready，device_endpoint/player_login blocked；未执行新构建。旧导出包含UnityPlugin 1.2.91配置，既往customVersion异常尚无新的开发者工具日志可验证，不推断已解决，不升级SDK。下一步需开发者工具加载现有包观察资源与插件错误；正式手机业务链路另需认证契约和业务HTTPS接通。人工审核待完成。
+
+
+2026-10-06 新导出补传完成：通过tools/deploy.ps1 resource-upload上传487810f42e286002数据包与eb2e0e10a01eac25代码包，远端SHA256校验均OK，服务器侧HTTPS HEAD均200，长度81535807/5208336与本地一致。旧资源保留。Windows直连新资源仍curl35握手失败，与用户开发者工具截图的TLS错误一致；未标记微信启动成功。截图已有插件初始化/wasm编译日志，本次未显示此前customVersion错误，但不视为插件全量验收。未执行构建，使用用户新导出；人工审核待完成。原始日志.artifacts/wechat-resource-refresh.log不提交。

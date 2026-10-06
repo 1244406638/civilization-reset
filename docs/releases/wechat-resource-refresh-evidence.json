@@ -1,0 +1,24 @@
+{
+  "baseline": "c661db3200e477aeed87f910ac2e2bc2db37be8f",
+  "human_review": "pending",
+  "upload_exit": 0,
+  "server_https_head": [
+    200,
+    200
+  ],
+  "windows_direct": "curl35",
+  "wechat_runtime": "failed TLS per user screenshot",
+  "log_sha256": "54f38217a6e7cd40d119c9efe67af44d9b26a5d5842aecdb95d3618e8f9e438a",
+  "resources": [
+    {
+      "name": "487810f42e286002.webgl.data.unityweb.bin.br",
+      "size": 81535807,
+      "sha256": "25d57d016e7f8eb0ee7b76e0da3549e54fa232fb8004bffdd3a39b66b74ca52c"
+    },
+    {
+      "name": "eb2e0e10a01eac25.webgl.wasm.code.unityweb.wasm.br",
+      "size": 5208336,
+      "sha256": "9690f17e7a6af86a9ac9c3203ddd1604e44bbe9dd952021f3661f0a26dc10123"
+    }
+  ]
+}
