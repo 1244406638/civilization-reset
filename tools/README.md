@@ -83,3 +83,7 @@ AI 开发遵循 AGENTS.md，提交前人工维护需求状态、AI_USAGE、THIRD
 
 ## UI05服务进程强杀恢复
 运行 `python -B -m unittest discover -s server/local -p "test*.py" -v` 包含独立spawn服务强杀恢复测试。仅kill测试自己创建的进程，使用随机loopback端口和临时SQLite；不等于Unity客户端强杀或事务中断电测试。
+
+
+### UI01客户端视图验收
+团结菜单 `Civilization Reset → UI01 开发预览` 使用独立预览场景，可切换八状态、三尺寸、未知下载总量与请求等待；操作只记录意图、不联网。`BootStateChecks.Run` 需在隔离工程同时放入客户端UI源码、BootViewPreview编辑器脚本及Resources素材；检查八状态×三尺寸、帮助/请求锁和进度裁切并导出截图。不是平台构建或真实更新服务测试。

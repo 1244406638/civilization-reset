@@ -1,0 +1,51 @@
+{
+  "date": "2026-10-06",
+  "baseline": "cf171bf8c032e7fb65352f3f11f3cd3fd54162ee",
+  "scope": "UI01 client view; no production updater integration",
+  "input_summary": "继续开发，把一整个板块先开发完；沿用UI01已有需求",
+  "review": "待审核",
+  "validation": {
+    "engine_exit": 0,
+    "states": 8,
+    "sizes": [
+      "1920x1080",
+      "640x360",
+      "390x844"
+    ],
+    "preview_creation": "passed",
+    "request_locks": "passed",
+    "filled_art": "passed",
+    "device": "not run",
+    "platform_build": "not run"
+  },
+  "sha256": {
+    "client/Assets/Game/UI/BootStatusPage.cs": "d159442495a751481aaf4071a538cf0eebb5505808411d62c2b35682a965b0c9",
+    "client/Assets/Game/Editor/BootViewPreview.cs": "a6a5434d721ad2c2da99dbe3c86a4da2e482ff6b564e32bc8f316e6b22b521b7",
+    "client/Assets/Game/Editor/BootViewPreview.cs.meta": "180c1f3512f8ae40f537567b635ab360b27b5be097869582af415f14db22af75",
+    "tools/BootStateChecks.cs": "cb988c643490b73aa210720bfe46abe053a1bad27ed734319b78b5ee873f3548",
+    "docs/tasks/UI01-module.md": "581a953d91d04d9a9e57cce16f3b3e59ea0e9bcde3543aa9ebee76c6879a718f",
+    "docs/tasks/UI01-state-layout.md": "cae405047a1e968de8b4db0c3a44aae8cc1dd48ff6c868df7476f24cd340c567",
+    "docs/tasks/acceptance-status.md": "7918ba259d171b16184b6fb0e6ca0f4310137525407bfda2ea755fbf85c20fba",
+    "docs/AI_USAGE.md": "8aa3439128cdb36406585961b3eabf8b0bd8ce9d2a79c995565e7e10a2371af2",
+    "docs/releases/BuildManifest.md": "dfc22ea3e7f991d9062ad933de4aa3f88a10a8d877735d8dc93a3b705f1e56df",
+    "docs/THIRD_PARTY_NOTICES.md": "ab1aa02b54da69b84497dbebde2319b9073cdac938880cd429dfdc401b0c04f8",
+    "tools/README.md": "5781947819484effad191fa7e9adaaf186babc781124d7fac3cbd455a8cb5150",
+    "client\\Assets\\Resources\\UI01\\panel_dialog.png": "f615b5e784cf38a8803fb965edee6d42baba492e8f1869b1846709914110aaf6",
+    "client\\Assets\\Resources\\UI01\\panel_dialog.png.meta": "6013014a4034a7e916b2ed6485c9f0fc1c7250e09b6113a3472b3ad301e8185a",
+    "client\\Assets\\Resources\\UI01\\panel_update.png": "e223e13fea9a73d59f79b66562d468a994c9583cf44cf4c60a7f2defa870a943",
+    "client\\Assets\\Resources\\UI01\\panel_update.png.meta": "3b3aa9a366e1832c8a51195a5bcdfcdec989a6f33d6a4cbf393cbb5a80ade09a",
+    "client\\Assets\\Resources\\UI01\\btn_compact_normal.png": "4b0e1d93f4c8ddf5ddf32e1093af07140ed794c00cf123cf17270850c4a5adb6",
+    "client\\Assets\\Resources\\UI01\\btn_compact_normal.png.meta": "72cbb7ea31cb120d3d653b5ab2fbc181c5250eac422deb4fe05afa9a39a5f113",
+    "client\\Assets\\Resources\\UI01\\btn_compact_pressed.png": "eaa460a7eea6c646422adc77fd536c85e427d2de9e050ec3d3b624e7df609dcc",
+    "client\\Assets\\Resources\\UI01\\btn_compact_pressed.png.meta": "32bba557e79d4df4ac6d9482b2c5ee3c95d183e1de38bc9cb0f4c3a4cdd06c1b",
+    "client\\Assets\\Resources\\UI01\\btn_secondary_normal.png": "7d1aaec82c54902efec2330ac124827b65fa1e2d2faa80d12a2eb364ad6ad719",
+    "client\\Assets\\Resources\\UI01\\btn_secondary_normal.png.meta": "fde19fc9eee67e7fadf959e8270efc5b39dd239a835cfd25aaf66618d764667c",
+    "client\\Assets\\Resources\\UI01\\btn_secondary_pressed.png": "b051643273e4f50886cfb26904f3951d5705fa7fef1f5d648dad90778052d830",
+    "client\\Assets\\Resources\\UI01\\btn_secondary_pressed.png.meta": "410b4e0df983db5d905a6b255d81f70c06214c7d0ed47e22985ce8588ea8dbf5",
+    "client\\Assets\\Resources\\UI01\\progress_track.png": "a68b44655df070efa22a0eb9fda4370a477cd35675ea80950ec8e791decba7af",
+    "client\\Assets\\Resources\\UI01\\progress_track.png.meta": "67bb8321eee640186334996e55e7aed6c6570416d3d0c3e3e2234c8c8228e7ef",
+    "client\\Assets\\Resources\\UI01\\progress_fill.png": "402806e99477515a85340335a50271b1181f86644fe4e1997e7e52f9d8c3f8cb",
+    "client\\Assets\\Resources\\UI01\\progress_fill.png.meta": "feca1706fc4cf4427c0777deda47f5c6e092259561620d844d533308bea0922b",
+    ".artifacts/ui01-module-acceptance.log": "4bd9dc7fa4b4282d6d6bf27422a6471951763e34a5ec18f11d00c6057427673b"
+  }
+}

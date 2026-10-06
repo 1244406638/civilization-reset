@@ -16,13 +16,15 @@ namespace CivilizationReset
         private bool prepared,issued;private float retryAt;private string hint="";
         private RectTransform root,panel,viewport,content,track,fill,indeterminate;private Text title,detail,progress,buttonLabel,helpLabel;private Button primary,help,closeHelp;
         private readonly Dictionary<Transform,Vector3> scales=new Dictionary<Transform,Vector3>();
+        private readonly List<Sprite> art=new List<Sprite>();
+        private Sprite dialogArt,updateArt;
         private bool helpOpen;private Vector2 lastSize;private bool lastSmall;
         public Stage Current=>state.State;
         public float? Progress=>state.State==Stage.Verifying||state.State==Stage.Activating?1f:state.State==Stage.Downloading&&state.Total.HasValue&&state.Total.Value>0?(float?)Math.Min(1d,(double)state.Downloaded/state.Total.Value):null;
         public void Prepare(){
             if(prepared)return;prepared=true;
-            root=ServerListView.Rect("Boot state view",transform,0,0,1,1);root.gameObject.AddComponent<Image>().color=new Color(0,.025f,.065f,.94f);
-            panel=ServerListView.Rect("Panel",root,0,0,1,1);panel.gameObject.AddComponent<Image>().color=new Color(.035f,.13f,.23f,1);
+            root=ServerListView.Rect("Boot state view",transform,0,0,1,1);root.gameObject.AddComponent<Image>().color=new Color(0,.025f,.065f,.38f);
+            panel=ServerListView.Rect("Panel",root,0,0,1,1);var plate=panel.gameObject.AddComponent<Image>();dialogArt=Art("panel_dialog",180);updateArt=Art("panel_update",96);plate.sprite=dialogArt;plate.type=Image.Type.Sliced;
             title=Label("Title",panel,24);progress=Label("Progress",panel,18);
             viewport=ServerListView.Rect("Viewport",panel,0,0,1,1);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;
             content=ServerListView.Rect("Content",viewport,0,0,1,1);detail=Label("Detail",content,16);var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=36;
@@ -31,9 +33,15 @@ namespace CivilizationReset
             indeterminate=ServerListView.Rect("Indeterminate light",track,0,0,1,12);var light=indeterminate.gameObject.AddComponent<Image>();light.color=new Color(.6f,.9f,1,1);light.raycastTarget=false;
             primary=Button("Primary",panel,()=>Handle("Primary"),out buttonLabel);help=Button("Help",panel,()=>Handle("Help"),out helpLabel);
             Text close;closeHelp=Button("Close help",panel,()=>{helpOpen=false;hint="";Render();},out close);close.text="返回";
+            Skin(primary,"btn_compact",Color.white);Skin(help,"btn_secondary",new Color(.07f,.23f,.39f));Skin(closeHelp,"btn_secondary",new Color(.07f,.23f,.39f));
+            var trackImage=track.GetComponent<Image>();trackImage.sprite=Art("progress_track");trackImage.color=Color.white;trackImage.raycastTarget=false;
+            var fillImage=fill.GetComponent<Image>();fillImage.sprite=Art("progress_fill");fillImage.color=Color.white;fillImage.type=Image.Type.Filled;fillImage.fillMethod=Image.FillMethod.Horizontal;fillImage.fillOrigin=0;fillImage.raycastTarget=false;
             Render();
         }
-        private static Text Label(string name,Transform parent,int size){var t=ServerListView.Rect(name,parent,0,0,1,1).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.color=Color.white;t.supportRichText=false;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
+        private Sprite Art(string key,float border=0){var t=Resources.Load<Texture2D>("UI01/"+key);if(!t)throw new InvalidOperationException("Missing boot art: "+key);var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,Vector4.one*border);art.Add(s);return s;}
+        private void Skin(Button button,string key,Color color){button.image.sprite=Art(key+"_normal");button.image.color=Color.white;button.transition=Selectable.Transition.SpriteSwap;var sprites=button.spriteState;sprites.pressedSprite=Art(key+"_pressed");button.spriteState=sprites;button.GetComponentInChildren<Text>().color=color;}
+        private void OnDestroy(){foreach(var sprite in art)if(sprite)Destroy(sprite);}
+        private static Text Label(string name,Transform parent,int size){var t=ServerListView.Rect(name,parent,0,0,1,1).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.color=new Color(.07f,.23f,.39f);t.supportRichText=false;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
         private static Button Button(string name,Transform parent,Action action,out Text text){var r=ServerListView.Rect(name,parent,0,0,1,48);r.gameObject.AddComponent<Image>().color=new Color(.12f,.36f,.56f,1);var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>action());text=Label("Label",r,18);text.alignment=TextAnchor.MiddleCenter;text.rectTransform.anchorMin=Vector2.zero;text.rectTransform.anchorMax=Vector2.one;text.rectTransform.offsetMin=text.rectTransform.offsetMax=Vector2.zero;return b;}
         public void Apply(Snapshot value){
             if(value==null||!Enum.IsDefined(typeof(Stage),value.State))throw new ArgumentException("Invalid boot snapshot");
@@ -71,6 +79,7 @@ namespace CivilizationReset
             bool showProgress=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);track.gameObject.SetActive(showProgress);progress.gameObject.SetActive(showProgress);fill.gameObject.SetActive(p.HasValue);RefreshLayout();
         }
         private void LateUpdate(){if(!prepared)return;AnimateProgress(Time.unscaledTime);primary.interactable=Enabled();var enter=transform.Find("EnterButton");if(enter){var b=enter.GetComponentInChildren<Button>(true);if(b)b.interactable=state.State==Stage.Ready&&Enabled()&&!helpOpen;}RefreshLayout();}
+        public void TickPreview(float now){if(prepared)AnimateProgress(now);}
         private void AnimateProgress(float now){
             if(!indeterminate)return;
             bool visible=!helpOpen&&(state.State==Stage.Checking||(state.State==Stage.Downloading&&!Progress.HasValue));
@@ -83,10 +92,14 @@ namespace CivilizationReset
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
             if(!prepared)return;bool visible=small||state.State!=Stage.Ready||helpOpen;root.gameObject.SetActive(visible);
-            foreach(Transform child in transform){if(child==root)continue;if(visible){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!visible)scales.Clear();
-            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(900,w-32),ph=small?h-16:Mathf.Min(540,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
-            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2((pw-40)*(Progress??0),12);AnimateProgress(Time.unscaledTime);
-            float bw=(pw-48)/2;Place(primary.GetComponent<RectTransform>(),20,ph-68,bw,48);Place(help.GetComponent<RectTransform>(),28+bw,ph-68,bw,48);Place(closeHelp.GetComponent<RectTransform>(),20,ph-68,pw-40,48);
+            foreach(Transform child in transform){if(child==root||child.name=="Background"||child.name=="BrandLogo"||child.name=="FooterShade")continue;if(visible){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!visible)scales.Clear();
+            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(810,w-32),ph=small?h-16:Mathf.Min(420,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
+            bool updating=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);
+            panel.GetComponent<Image>().sprite=updating?updateArt:dialogArt;
+            title.fontSize=small?24:36;detail.fontSize=small?16:24;progress.fontSize=small?18:22;
+            buttonLabel.fontSize=helpLabel.fontSize=small?18:24;closeHelp.GetComponentInChildren<Text>().fontSize=small?18:24;
+            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2(pw-40,12);fill.GetComponent<Image>().fillAmount=Progress??0;AnimateProgress(Time.unscaledTime);
+            float bw=(pw-48)/2,bh=small?48:64,by=ph-bh-16;Place(primary.GetComponent<RectTransform>(),20,by,bw,bh);Place(help.GetComponent<RectTransform>(),28+bw,by,bw,bh);Place(closeHelp.GetComponent<RectTransform>(),20,by,pw-40,bh);
             detail.rectTransform.sizeDelta=new Vector2(pw-40,1);float ch=Mathf.Max(viewport.rect.height,detail.preferredHeight+12);content.sizeDelta=new Vector2(pw-40,ch);detail.rectTransform.sizeDelta=content.sizeDelta;
             if(lastSize!=new Vector2(w,h)||lastSmall!=small){content.anchoredPosition=Vector2.zero;lastSize=new Vector2(w,h);lastSmall=small;}
         }

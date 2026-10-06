@@ -107,3 +107,6 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 
 
 2026-10-06 UI01光段使用原生UI几何和既有字体，无新增外部素材/依赖。
+
+
+2026-10-06 UI01运行素材复制自项目既有 client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/assets，8张底板/按钮/进度PNG；未使用preview整图，来源授权沿用原素材记录，无新增第三方依赖。
