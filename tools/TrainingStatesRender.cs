@@ -31,6 +31,18 @@ public static class TrainingStatesRender
         if(state.phase=="stone")Check(!button.interactable&&!stick.InputEnabled,"stone controls enabled");
         Set(page,"displayedPlayer",new Vector2(state.x,state.y));Call(page,"UpdateControls");Call(page,"DrawWorld");
     }
+    static void CaptureExtra(TrainingPage page,Camera camera,RenderTexture desktop,string folder,string name){
+        var safe=(RectTransform)Get(page,"canvas");
+        foreach(bool compact in new[]{false,true}){
+            int w=compact?640:1920,h=compact?360:1080;
+            Call(page,"ApplyCompact",compact?1f/3:1f);safe.localScale=Vector3.one*(compact?1f/3:1f);safe.anchoredPosition=Vector2.zero;
+            var target=new RenderTexture(w,h,24);camera.targetTexture=target;Canvas.ForceUpdateCanvases();camera.Render();
+            var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);
+            png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,"extra-"+name+"-"+w+".png"),png.EncodeToPNG());
+            RenderTexture.active=prior;camera.targetTexture=desktop;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(png);
+        }
+        Call(page,"ApplyCompact",1f);safe.localScale=Vector3.one;
+    }
     public static void Run()
     {
         var read=typeof(TrainingPage).GetMethod("ReadJournal",BindingFlags.NonPublic|BindingFlags.Static);
@@ -111,6 +123,7 @@ public static class TrainingStatesRender
                     string expected=target=="character"?"正在保存当前进度":target=="lobby"?"正在记录跳过选择":"正在同步训练结果";
                     Check(panel.transform.Find("ModalTitle").GetComponent<Text>().text==expected,"save waiting title mismatch");
                     foreach(var b in panel.GetComponentsInChildren<Button>())Check(!b.interactable,"saving modal button enabled");
+                    CaptureExtra(page,camera,rt,directory,target=="character"?"leave-saving":target=="lobby"?"skip-saving":"saving");
                 }
                 Set(page,"busy",false);Call(page,"Refresh");Debug.Log("UI05 saving/leave/skip presentation PASS");
             }
@@ -119,6 +132,7 @@ public static class TrainingStatesRender
                     Set(page,"busy",waiting);Call(page,"Refresh");var panel=(GameObject)Get(page,"modal");
                     Check(panel.transform.Find("ModalTitle").GetComponent<Text>().text==(waiting?"正在准备私人训练":"训练暂时无法恢复"),"restore loading/failure title mismatch");
                     if(waiting)foreach(var b in panel.GetComponentsInChildren<Button>())Check(!b.interactable,"loading button enabled");
+                    CaptureExtra(page,camera,rt,directory,waiting?"tutorial-loading":"restore-failed");
                 }
                 Debug.Log("UI05 loading/restore failure presentation PASS");
             }

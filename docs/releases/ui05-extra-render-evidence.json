@@ -1,0 +1,20 @@
+{
+  "baseline": "0a2ddf368df284d19321502bc7d0aac375d36d9e",
+  "human_review": "pending",
+  "engine_exit": 0,
+  "new_renders": 10,
+  "cloud_context": {
+    "recovery_version": 1,
+    "account_scope_present": true
+  },
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "8273d5e4df051e16aa79e26d43ed2cb53de46cd2e458329d275dc5409e35f9ee",
+    "tools/TrainingStatesRender.cs": "9f681b973e54dbd2fd592182509a26532c1a22979a7ea010d54124e3d2b31bfe",
+    "docs/tasks/UI05-runtime.md": "93269f3704999d71241ec155568ff5d0ad177ecf0230733c1f11f187d917c87b",
+    "docs/tasks/deployment-tools.md": "526036f116d2e4832a52dffbe43c4ac0efa27513a1929491498c931e6b23d19e",
+    "docs/AI_USAGE.md": "0cf339f29e1f354281a2274a23fb3642f8d2e988b6a563f961144207eaedf3cc",
+    "docs/releases/BuildManifest.md": "6f9513649f36daf9e8c19f571afcf076c3b495441c5107963e1b52bb9e572a94",
+    "docs/THIRD_PARTY_NOTICES.md": "24cb6bff37926148163af54a14edea8023f154ae5c201645c2f0d33014f70001",
+    ".artifacts/ui05-extra-render-final.log": "e30fc488bc0c89fca25e2be9ff35c1a3dbf2175472d8e9bd8c013f7ca2366d6f"
+  }
+}

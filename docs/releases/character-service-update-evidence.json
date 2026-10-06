@@ -1,0 +1,66 @@
+{
+  "run_id": "e8c2878bba7f4b699eb9c5a7319cd84a",
+  "action": "deploy",
+  "started_utc": "2026-10-06T06:55:45.325763+00:00",
+  "status": "passed",
+  "steps": [
+    {
+      "name": "git-head",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:55:45.350188+00:00"
+    },
+    {
+      "name": "git-status",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:55:45.391252+00:00"
+    },
+    {
+      "name": "api-tests",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:55:54.738930+00:00"
+    },
+    {
+      "name": "remote-prepare",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:55:55.208928+00:00"
+    },
+    {
+      "name": "upload",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:55:55.847133+00:00"
+    },
+    {
+      "name": "remote-deploy",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:56:03.000309+00:00"
+    },
+    {
+      "name": "push-logs",
+      "exit_code": 0,
+      "utc": "2026-10-06T06:56:03.618867+00:00"
+    }
+  ],
+  "protocol": "local-test-v0",
+  "client_build": "not-run",
+  "human_review": "pending",
+  "rules_version": "not-applicable",
+  "database_migration": "none",
+  "git_commit": "0a2ddf368df284d19321502bc7d0aac375d36d9e",
+  "dirty": true,
+  "documentation_sha256": {
+    "README.md": "80a402c5517ad83ed98cc2e9be4bd5a58108e0dc3eb865a328a6b1777ae7c5f2",
+    "AGENTS.md": "4474e50db169a4e9b0ce737e795c7112d348fc9f24b8a298e61285e137715c03",
+    "docs/tasks/deployment-tools.md": "58e46a77881606e0c466d941d4a486c3002c01a2209ebd8e8d8808b437deed60",
+    "docs/AI_USAGE.md": "f2e96d0e3221c98c2c30e8ee1ce4497af9d44df79425888c932ec8d982836bf5",
+    "docs/THIRD_PARTY_NOTICES.md": "fa7d071146390949b8c3a8019d6168d25d85219637905bc220b4b49efed5eb38",
+    "docs/releases/BuildManifest.md": "9edb30973796eb6cee168affd5461c50b7074efeb10bec90d0aa1c3519809203",
+    "tools/protocols/local-test-v0.md": "45f857e17376c3fca0008547534c0a037d75350e405a8bb08f378e761e59e868"
+  },
+  "engine": "m_EditorVersion: 2022.3.62t16\nm_EditorVersionWithRevision: 2022.3.62t16 (ab17684acf1d)\nm_TuanjieEditorVersion: 1.10.4",
+  "files": {
+    "app.py": "15c9f7a2e070cb020412a56be212615f193f06461be17e5b356da8cea024afc4",
+    "test_api.py": "f71c224b20c6b1fbb61f575306ce0df3092c0bb92961338585c1a91bd7bed834"
+  },
+  "archive_sha256": "8d0e5594b02a156200e246889cb9204cb8fb79445f5d97926ee0ddf19b20f04f",
+  "finished_utc": "2026-10-06T06:56:03.004945+00:00"
+}

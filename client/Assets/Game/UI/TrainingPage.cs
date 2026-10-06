@@ -50,7 +50,7 @@ namespace CivilizationReset
         {Sprite sprite;if(!sprites.TryGetValue(key,out sprite)){var t=Resources.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);sprite=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=sprite;}var image=Rect(key,parent,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=sprite;image.raycastTarget=false;return image;}
         private Image Box(Transform parent,float x,float y,float w,float h,Color color){var i=Rect("Geometry",parent,x,y,w,h).gameObject.AddComponent<Image>();i.color=color;i.raycastTarget=false;return i;}
         private Text Label(Transform parent,string value,float x,float y,float w,float h,int size=28){var t=Rect("Text",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.text=value;t.supportRichText=false;t.color=parent.name=="UI05/panel_celestial"?new Color(.06f,.2f,.33f):Color.white;t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;if(parent.name!="UI05/panel_celestial"){var shadow=t.gameObject.AddComponent<Shadow>();shadow.effectColor=new Color(0,.06f,.13f,.9f);shadow.effectDistance=new Vector2(1,-1);}return t;}
-        private Button Button(Transform parent,string label,float x,float y,float w,Action click){var i=Picture("UI04/btn_compact_normal",parent,x,y,w,82);i.raycastTarget=true;var b=i.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>click());Label(i.transform,label,8,4,w-16,70,25);return b;}
+        private Button Button(Transform parent,string label,float x,float y,float w,Action click){var i=Picture("UI04/btn_compact_normal",parent,x,y,w,82);i.raycastTarget=true;var b=i.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>click());Label(i.transform,label,8,4,w-16,70,25).color=new Color(.06f,.2f,.33f);return b;}
         private Sprite Cached(string key){Sprite result;if(sprites.TryGetValue(key,out result))return result;var t=Resources.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);result=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=result;return result;}
         private Button ArtButton(string asset,float x,float y,float w,float h,Action click){var i=Picture("UI05/"+asset,canvas,x,y,w,h);i.raycastTarget=true;var b=i.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>click());return b;}
         private Text LeftLabel(Transform parent,string text,float x,float y,float w,float h,int size){var t=Label(parent,text,x,y,w,h,size);t.alignment=TextAnchor.MiddleLeft;return t;}
@@ -188,7 +188,7 @@ namespace CivilizationReset
                 copy["ModalBody1"]=busy?"正在加载角色与训练检查点。":recoveryBlocked?"本机保存日志无法读取。":"请恢复连接后重试。";
                 copy["ModalBody2"]=busy?"请稍候，训练尚未开始。":recoveryBlocked?"日志已保留，暂不能开启新的训练。":"从本步检查点继续，不会重复创建角色。";
             }else if(busy)copy["ModalBody2"]="正在连接服务器，请稍候…";
-            if(!string.IsNullOrEmpty(notice)&&(offline||journal!=null))copy["ModalBody2"]=notice;
+            if(!busy&&!string.IsNullOrEmpty(notice)&&(offline||journal!=null))copy["ModalBody2"]=notice;
             if(authExpired){template="paused";copy["ModalTitle"]="登录已过期";copy["ModalBody1"]="重新登录后恢复原角色与待确认操作。";copy["ModalBody2"]="本机保存日志将保留。";copy["ModalPrimaryLabel"]="重新登录";copy["ModalSecondaryLabel"]="返回角色";}
             Action<string> callback=ModalAction;
             if(authExpired)callback=evt=>{owner.TrainingAuthExpired();Close();};

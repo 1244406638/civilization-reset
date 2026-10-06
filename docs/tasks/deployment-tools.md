@@ -19,3 +19,8 @@
 本机验收更新：5 项工具测试、2 项 API 测试、PowerShell package 流程通过。远端部署/失败回退、源码归档和推送尚未实测，不计为已通过；人工审核待完成。
 
 部署更新（2026-09-24）：已用 SSH 密钥连接 193.112.177.60，运行编号 `6e38816e972c49ea84bdddd5aac7c38e` 的远端准备、上传、SHA-256 校验、解压、远端 `test_api.py`、systemd 重启与 health 检查、证据摘要上传均返回 0。失败回退和 Git 源码归档/推送尚未实测；客户端/微信构建与人工审核仍待完成。
+
+2026-10-06 角色入口阻塞修复验收：用户截图提示缺少账号恢复字段；本机8787为既有SSH隧道，云端旧app没有recovery_version。先用SQLite backup备份现有数据库，再经tools/deploy.ps1部署当前开发服务；验证health和新测试会话的character/context含account_scope/recovery_version，不创建或修改用户角色。服务重启后需重新登录。
+
+
+2026-10-06 UI05扩展状态渲染及角色服务部署：新增五类状态×桌面/640小屏共10张真实运行渲染；AI查看小屏发现恢复按钮低对比及busy仍显示旧查询提示，改深色按钮文字、busy不覆盖过期notice，重跑引擎退出0，原回归通过，复看恢复失败截图可读。随后用户报告角色入口缺恢复信息，确认本机8787为SSH隧道、云端旧app缺恢复扩展。先SQLite backup保留原库，再tools/deploy.ps1 deploy -PushLogs，运行e8c2878bba7f4b699eb9c5a7319cd84a本地/远端22项测试及health通过；同一隧道新临时开发会话验证recovery_version=1/account_scope存在，不输出凭证或创建用户角色。首次备份命令引号失败未执行，stdin修正后备份成功。用户需重启播放重新登录；人工游戏入口复验仍待用户反馈。无微信构建，人工代码审核待完成。
