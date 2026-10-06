@@ -7,6 +7,7 @@ using System.Threading;
 using CivilizationReset;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 [InitializeOnLoad]
 public static class ServerHttpChecks
@@ -34,7 +35,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
     void Serve(){while(listener!=null){HttpListenerContext c;try{c=listener.GetContext();}catch{return;}var mode=scenario;ThreadPool.QueueUserWorkItem(_=>Reply(c,mode));}}
     void Reply(HttpListenerContext c,string mode){try{
         string body="{}";if(c.Request.Url.AbsolutePath=="/servers"){
-            Interlocked.Increment(ref requests);if(mode=="pause")Thread.Sleep(1000);
+            Interlocked.Increment(ref requests);if(mode=="pause"||mode=="back")Thread.Sleep(1000);
             if(mode=="unauthorized")c.Response.StatusCode=401;
             else if(mode=="failure")c.Response.StatusCode=503;
             else if(mode=="invalid")body="{\"servers\":[{\"id\":\"duplicate\",\"name\":\"QA\"},{\"id\":\"duplicate\",\"name\":\"QA\"}]}";
@@ -44,15 +45,23 @@ public sealed class ServerHttpRunner:MonoBehaviour
         var bytes=Encoding.UTF8.GetBytes(body);c.Response.ContentLength64=bytes.Length;c.Response.ContentType="application/json";c.Response.OutputStream.Write(bytes,0,bytes.Length);c.Response.Close();
     }catch{/* Client cancellation is intentional. */}}
     IEnumerator Suite(){
+        if(!EventSystem.current)new GameObject("QA EventSystem",typeof(EventSystem));
         Check(Application.persistentDataPath.Replace('\\','/').EndsWith("/CivilizationResetQA/UI03HttpChecks"),"Identity isolation failed");
         listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18790/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18790");
-        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","maintenance","removed","pause","route"}){
+        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","maintenance","removed","pause","back","route"}){
             scenario=mode=="maintenance"||mode=="removed"?"valid":mode;requests=0;DevelopmentIdentity.AccountId="qa-ui03";
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
             var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();Set(page,"account","qa-ui03");Set(page,"token","qa-only");
             page.Handle("ListRetry");page.Handle("ListRetry");float deadline=Time.realtimeSinceStartup+12;
+            if(mode=="back"){
+                while(requests==0&&Time.realtimeSinceStartup<deadline)yield return null;Check(requests==1,"Back case request missing");
+                page.Handle("Help");Check(EventSystem.current.currentSelectedGameObject==go.transform.Find("Policy reader/Panel/Return").gameObject,"PlayMode modal focus missing");page.Handle("SystemBack");Check(!(bool)Get(page,"modalOpen"),"PlayMode system back failed to close modal");page.Handle("SystemBack");page.Handle("SystemBack");
+                Check(root.GetComponentsInChildren<LoginPage>(true).Length==1,"System back duplicated login");yield return new WaitForSecondsRealtime(1.25f);
+                Check(root.GetComponentsInChildren<ServerSelectPage>(true).Length==0&&root.GetComponentsInChildren<CharacterPage>(true).Length==0,"Late response recreated server/character page");
+                Debug.Log("UI03 HTTP case PASS: back");Destroy(root);yield return null;continue;
+            }
             if(mode=="pause"){
                 while(requests==0&&Time.realtimeSinceStartup<deadline)yield return null;Check(requests==1,"Pending request missing");Call(page,"OnApplicationPause",true);yield return new WaitForSecondsRealtime(1.25f);
                 Check(!(bool)Get(page,"listReady")&&!(bool)Call(page,"CanEnter"),"Late list reenabled entry");Call(page,"OnApplicationFocus",false);Call(page,"OnApplicationPause",false);Check(!(bool)Get(page,"foreground")&&requests==1,"Pause resumed before focus");scenario="valid";Call(page,"OnApplicationFocus",true);

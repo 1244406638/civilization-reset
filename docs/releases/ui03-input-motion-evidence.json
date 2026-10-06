@@ -1,0 +1,18 @@
+{
+  "baseline": "8c4f92b2475ed2e7518da5ff9e6c4b12c2e07c5d",
+  "input": "继续补齐UI03",
+  "result": "2026-10-06 UI03输入动效补齐：说明/帮助模态将焦点移至返回，关闭恢复有效原焦点并校验复用卡片身份；Esc/SystemBack先关模态再返回登录。120ms淡入、spinner每秒一圈、ReduceMotion属性直接显示/固定指示，后台/停用不推进。ServerListChecks八态四尺寸及焦点/时间/后台断言通过，退出0；ServerHttpChecks九例含播放模式焦点、连续返回、迟到响应通过，退出0。首轮非播放焦点断言因测试未注册EventSystem失败，修复测试初始化；播放测试曾重复创建EventSystem，改为复用后最终无重复警告。ReduceMotion为组件配置接口，尚非全局设置页。真实Esc硬件输入/真机未验收。无协议变更/部署/平台构建/新增第三方来源。AI实现自检，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerSelectPage.cs": "041e20da17d7a4f6abb75b88acb8798887e1472db521dc022d5f4ab9ddc7c74b",
+    "tools/ServerListChecks.cs": "2826ddff18ae1a6591492bc39a80ef6ef2ca695260aaeec2dfeeecdf9a33a072",
+    "tools/ServerHttpChecks.cs": "5acaab8fc253a21da4654b4ac15252a6fc95664d2b9b5d5068956842b903419f",
+    "docs/tasks/UI03-module.md": "dda5814d91e1c20062afacfdafef3b081b7eecb07e565ac644dd0d91743d85ca",
+    "docs/tasks/acceptance-status.md": "77473872f224ed9b5ece12b18c409bce6889a455c3fddd417a94787145f6e501",
+    "docs/AI_USAGE.md": "fec510a66c040e0e76d6f3007768f878d5060e2eed55b6a890c4fb0c07fd0ffc",
+    "docs/releases/BuildManifest.md": "832ebaba04db76554b23e089adf14906429572509ed9791c3537c968552f36cf",
+    "docs/THIRD_PARTY_NOTICES.md": "cd58b2c003a34e9c882b59b3cd35dc0714a4676f41575c605dee7d9e71e31416",
+    ".artifacts/ui03-motion-final.log": "d68e968b46fa48103141235807bf57bfec8d1957ceedba4bd6fe124941261c6b",
+    ".artifacts/ui03-back-http-final.log": "3baa2eb3ec08e821656cff4fd662031c7f28c0d43599abd11a9f6785bef8e5bb"
+  }
+}

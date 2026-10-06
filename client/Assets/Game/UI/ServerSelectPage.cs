@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 namespace CivilizationReset
 {
     public sealed partial class ServerSelectPage : MonoBehaviour
@@ -16,6 +17,10 @@ namespace CivilizationReset
         private bool prepared,busy,listReady,foreground=true,retry;
         private bool focused=true,paused,routeIssued,modalOpen;
         private PolicyReader information;
+        private CanvasGroup informationFade;
+        private GameObject returnFocus;private string returnCardId;
+        private float modalAge,spinnerAngle;
+        public bool ReduceMotion {get;set;}
         private int generation;
         private UnityWebRequest active;
         private readonly Dictionary<string,Sprite> art=new Dictionary<string,Sprite>();
@@ -33,8 +38,22 @@ namespace CivilizationReset
         private void Show(string id,bool value){var n=Node(id);if(n)n.gameObject.SetActive(value);}
         private void Text(string id,string value){var n=Node(id);if(n){var t=n.GetComponentInChildren<Text>(true);if(t){t.text=value;t.supportRichText=false;}}}
         public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();Message("请从登录页完成本地测试登录",false);Render();}
-        private void CloseInformation(){modalOpen=false;information.Close();Render();}
-        private void OpenInformation(string title,string body){modalOpen=true;information.Open(title,body,"",false);information.ConfigureStatus("选服不会加入对局",false,"返回选服",dialog:true);Render();}
+        private void CloseInformation(){
+            modalOpen=false;information.Close();Render();
+            if(EventSystem.current){var button=returnFocus?returnFocus.GetComponent<Button>():null;var card=returnFocus?returnFocus.GetComponent<ServerCardButton>():null;EventSystem.current.SetSelectedGameObject(button&&button.IsActive()&&button.IsInteractable()&&(!card||card.BoundId==returnCardId)?returnFocus:null);}
+            returnFocus=null;returnCardId=null;
+        }
+        private void OpenInformation(string title,string body){
+            returnFocus=EventSystem.current?EventSystem.current.currentSelectedGameObject:null;var card=returnFocus?returnFocus.GetComponent<ServerCardButton>():null;returnCardId=card?card.BoundId:null;
+            modalOpen=true;modalAge=0;information.Open(title,body,"",false);information.ConfigureStatus("选服不会加入对局",false,"返回选服",dialog:true);
+            if(!informationFade)informationFade=information.Root.gameObject.AddComponent<CanvasGroup>();informationFade.alpha=ReduceMotion?1:0;Render();
+            if(EventSystem.current)EventSystem.current.SetSelectedGameObject(information.Root.Find("Panel/Return").gameObject);
+        }
+        public void TickMotion(float delta){
+            if(!prepared||!isActiveAndEnabled||!foreground)return;
+            if(modalOpen){modalAge+=Mathf.Max(0,delta);informationFade.alpha=ReduceMotion?1:Mathf.Clamp01(modalAge/.12f);}
+            if(busy&&!modalOpen){spinnerAngle=ReduceMotion?0:Mathf.Repeat(spinnerAngle+Mathf.Max(0,delta)*360,360);var spinner=Node("ListSpinner");if(spinner&&spinner.gameObject.activeInHierarchy)spinner.localRotation=Quaternion.Euler(0,0,-spinnerAngle);}
+        }
         private string SelectionSummary=>catalog.Current==null?"请选择服务器":"已选："+catalog.Current.id+" "+catalog.Current.name;
         private Sprite Art(string key){Sprite sprite;if(art.TryGetValue(key,out sprite))return sprite;var t=Resources.Load<Texture2D>("UI03/"+key);if(!t)return null;sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);art[key]=sprite;return sprite;}
         private void Message(string message,bool retry){
@@ -80,6 +99,7 @@ namespace CivilizationReset
         private bool CanEnter(){return isActiveAndEnabled&&!routeIssued&&!modalOpen&&foreground&&listReady&&!busy&&tab=="all"&&!string.IsNullOrEmpty(token)&&account==DevelopmentIdentity.AccountId&&ServerListCatalog.CanEnter(catalog.Current);}
         private void Select(string id){if(!isActiveAndEnabled||routeIssued||modalOpen||busy||!foreground||!listReady||tab!="all")return;if(catalog.Select(id)){message=catalog.Notice;if(!ServerListCatalog.CanEnter(catalog.Current))OpenInformation(ServerListCatalog.StatusLabel(catalog.Current.status),catalog.Current.id+" "+catalog.Current.name+"\n"+catalog.Notice);else Render();}}
         public bool Handle(string id){
+            if(id=="SystemBack"&&isActiveAndEnabled&&foreground&&!routeIssued){if(modalOpen)CloseInformation();else Handle("BackToLogin");return true;}
             if(!isActiveAndEnabled||!foreground||routeIssued||modalOpen||string.IsNullOrEmpty(id))return true;
             if(id=="BackToLogin"){Invalidate();token=null;GetComponent<BootPage>().ShowLogin();return true;}
             if(id=="Settings"||id=="Notice"||id=="Help"){OpenInformation(id=="Help"?"选服帮助":id=="Notice"?"公告":"设置",id=="Help"?"选择服务器后查看角色，选服不会加入对局。\n列表失败时请刷新；登录过期时请返回登录。\n推荐、历史和正式准入服务尚未接入。":"此功能尚未开放。");return true;}
@@ -96,7 +116,8 @@ namespace CivilizationReset
         private void OnApplicationFocus(bool value){focused=value;ForegroundChanged();}
         private void ForegroundChanged(){bool next=focused&&!paused;if(next==foreground)return;foreground=next;Invalidate();if(!prepared||routeIssued)return;modalOpen=false;information.Close();if(!foreground){message="返回前台后将重新读取服务器列表。";Render();}else if(isActiveAndEnabled&&!string.IsNullOrEmpty(token))StartCoroutine(Fetch());else Render();}
         private void OnDisable(){Invalidate();token=null;}
-        private void LateUpdate(){if(!prepared)return;if(token!=null&&account!=DevelopmentIdentity.AccountId){Invalidate();token=null;modalOpen=false;information.Close();message="账号已变化，请返回登录。";Render();}else RefreshLayout();if(busy){var spinner=Node("ListSpinner");if(spinner)spinner.localRotation=Quaternion.Euler(0,0,-Time.unscaledTime*180);}}
+        private void Update(){if(prepared&&Input.GetKeyDown(KeyCode.Escape))Handle("SystemBack");}
+        private void LateUpdate(){if(!prepared)return;if(token!=null&&account!=DevelopmentIdentity.AccountId){Invalidate();token=null;modalOpen=false;information.Close();message="账号已变化，请返回登录。";Render();}else RefreshLayout();TickMotion(Time.unscaledDeltaTime);}
         private void OnDestroy(){list?.Dispose();foreach(var sprite in art.Values)if(sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}}
     }
 }
