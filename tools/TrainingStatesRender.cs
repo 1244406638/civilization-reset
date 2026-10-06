@@ -86,6 +86,32 @@ public static class TrainingStatesRender
                 }
                 Call(page,"ApplyCompact",1f);Check(((PrototypeJoystick)Get(page,"joystick")).transform.localScale==Vector3.one,"desktop controls not restored");
             }
+            if(i==2){
+                var accepted=Get(page,"state");
+                foreach(var body in new[]{"{", "null", "{}", ""}){
+                    Set(page,"offline",false);Call(page,"AcceptBody",body);
+                    Check((bool)Get(page,"offline")&&ReferenceEquals(Get(page,"state"),accepted),"invalid response replaced state");
+                }
+                foreach(var field in new[]{"x","y","enemy_x","enemy_y","target_x","target_y","timer"}){
+                    var bad=JsonUtility.FromJson<TrainingPage.State>(JsonUtility.ToJson(accepted));typeof(TrainingPage.State).GetField(field).SetValue(bad,float.NaN);
+                    Set(page,"offline",false);Call(page,"Accept",bad);Check((bool)Get(page,"offline")&&ReferenceEquals(Get(page,"state"),accepted),"nonfinite snapshot accepted");
+                }
+                foreach(var field in new[]{"step","health","seq","input_ack"}){
+                    var bad=JsonUtility.FromJson<TrainingPage.State>(JsonUtility.ToJson(accepted));typeof(TrainingPage.State).GetField(field).SetValue(bad,-1);
+                    Set(page,"offline",false);Call(page,"Accept",bad);Check((bool)Get(page,"offline")&&ReferenceEquals(Get(page,"state"),accepted),"invalid snapshot range accepted");
+                }
+                Set(page,"offline",false);Call(page,"AcceptBody",JsonUtility.ToJson(accepted));Check(!(bool)Get(page,"offline"),"valid snapshot rejected");
+                Debug.Log("UI05 malformed snapshot fail-closed PASS");
+            }
+            if(i==10){
+                var pending=Get(page,"journal");
+                Call(page,"OnApplicationFocus",false);Call(page,"OnApplicationPause",false);Check(!(bool)Get(page,"foreground"),"pause(false) cleared focus loss");
+                Call(page,"OnApplicationPause",true);Call(page,"OnApplicationFocus",true);Check(!(bool)Get(page,"foreground"),"focus cleared pause");
+                Call(page,"FinishSave");Check(ReferenceEquals(pending,Get(page,"journal")),"background receipt cleared journal");
+                var open=(System.Collections.IEnumerator)typeof(TrainingPage).GetMethod("OpenRuntime",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(page,null);Check(!open.MoveNext(),"background opened runtime");
+                Call(page,"OnApplicationPause",false);Check((bool)Get(page,"foreground"),"foreground never restored");
+                Debug.Log("UI05 background receipt and interleaved lifecycle PASS");
+            }
             if(i==11){
                 var file=Path.Combine(directory,"invalid-journal-test.json");File.WriteAllText(file,"{invalid");Set(page,"journalPath",file);Set(page,"busy",false);
                 var init=(System.Collections.IEnumerator)typeof(TrainingPage).GetMethod("Initialize",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(page,null);

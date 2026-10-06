@@ -1,0 +1,15 @@
+{
+  "baseline": "bf2e15c103e3a113fa99da8fcbed183c127bae8b",
+  "human_review": "pending",
+  "engine_exit": 0,
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "698a1e3390a673988d71c3e4ffedb4ca9ebf9f7288270049fd43ef56aeb15795",
+    "tools/TrainingStatesRender.cs": "4187d1af9557c70055c901a1a9cdb4503bc7d3bf2e534dac8e44048e78a0cd75",
+    "docs/tasks/UI05-runtime.md": "c9ad952d31790cf7760b40224cf73e0d80558bd639d6de4e749a87b5282b7a0a",
+    "docs/tasks/acceptance-status.md": "b8b9695a451b89b180cc472fbd2819b3aaff5e2ff46fc10dfca2671494c3ea99",
+    "docs/AI_USAGE.md": "09fae2a25fbfa955b34e78cece2611b2ee641512bac380d58bd39bb263c9bc5a",
+    "docs/releases/BuildManifest.md": "0daa9f4af97da04f771ffc9c7026a9cebf01945e184053ffedeb65b3405a2c66",
+    "docs/THIRD_PARTY_NOTICES.md": "c983b34c09bf44ef0baf1af7276671f7ff481f1c4d3ff8f2123e80f16150f2c5",
+    ".artifacts/ui05-resilience-final.log": "c7d22cdf1a6acec8d5878914be4a7a04c3897753a2c4e96f7e1cfe9eaf7f9fd0"
+  }
+}
