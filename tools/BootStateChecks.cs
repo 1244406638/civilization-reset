@@ -23,6 +23,18 @@ public static class BootStateChecks
             int before=calls;page.Handle("Help");page.Handle("Primary");Check(calls==before,"Help allowed background action");go.transform.Find("Boot state view/Panel/Close help").GetComponent<Button>().onClick.Invoke();
             page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);Canvas.ForceUpdateCanvases();
             if(w<1000){foreach(var b in go.transform.Find("Boot state view").GetComponentsInChildren<Button>()){var bounds=b.GetComponent<RectTransform>().rect;Check(bounds.width>=44&&bounds.height>=44,"Compact touch too small");}foreach(var t in go.transform.Find("Boot state view").GetComponentsInChildren<Text>())Check(t.fontSize>=16&&!t.supportRichText,"Unsafe/small text");}
+            if(stage==1||stage==2){
+                page.Apply(new BootStatusPage.Snapshot{State=(BootStatusPage.Stage)stage,Downloaded=15});
+                page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);
+                var animate=typeof(BootStatusPage).GetMethod("AnimateProgress",BindingFlags.Instance|BindingFlags.NonPublic);
+                var band=go.transform.Find("Boot state view/Panel/Progress track/Indeterminate light").GetComponent<RectTransform>();
+                animate.Invoke(page,new object[]{.2f});var first=band.anchoredPosition;animate.Invoke(page,new object[]{.8f});
+                Check(band.gameObject.activeSelf&&band.anchoredPosition!=first&&!page.Progress.HasValue,"indeterminate motion invented progress or did not move");
+                page.Handle("EnterButton");Check(calls==before,"indeterminate enabled entry");
+                page.Handle("Help");animate.Invoke(page,new object[]{1f});Check(!band.gameObject.activeSelf,"help leaked animated progress");
+                go.transform.Find("Boot state view/Panel/Close help").GetComponent<Button>().onClick.Invoke();
+                page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);animate.Invoke(page,new object[]{.8f});Canvas.ForceUpdateCanvases();
+            }
             if(stage==6){var scroll=go.transform.Find("Boot state view/Panel/Viewport").GetComponent<ScrollRect>();Check(scroll.content.rect.height>scroll.viewport.rect.height,"Long maintenance cannot scroll");}
             camera.Render();var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,stage+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);UnityEngine.Object.DestroyImmediate(root);
         }

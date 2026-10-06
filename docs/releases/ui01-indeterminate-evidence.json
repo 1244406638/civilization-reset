@@ -1,0 +1,15 @@
+{
+  "baseline": "436cb487c4b19b33c8c3a3c39eac8e2f11674bed",
+  "human_review": "pending",
+  "engine_exit": 0,
+  "renders": 24,
+  "sha256": {
+    "client/Assets/Game/UI/BootStatusPage.cs": "7151b9b93fb930d8c63bb0ada15f49b78915a9adb1f754d33abc80e4604b1cab",
+    "tools/BootStateChecks.cs": "5abc8f7951ff47101e9eb4519bae9815b2d367b75a1ff69ac6dc58ec2c9f9c21",
+    "docs/tasks/UI01-indeterminate.md": "5078ddf22eaea90a3f75edfc350a075d943921b54f417cca376b683a66d8788b",
+    "docs/AI_USAGE.md": "2274061d5473d7a82f0272f5557387770684ee53063c3daedb8b741fe4382e5f",
+    "docs/releases/BuildManifest.md": "55f689056e9393ca4600d7aaa100fb6c4896221f01e3f9f9081185a9f2832bb1",
+    "docs/THIRD_PARTY_NOTICES.md": "e2a86210c85248dce6a80da527a7cfadba6b09750f3dec40549ca51b11caa51b",
+    ".artifacts/ui01-indeterminate.log": "7586fdbcb6e36577d4a6fd71812c5f9cd542cbe2c4cf92a46585352ddfd0508d"
+  }
+}

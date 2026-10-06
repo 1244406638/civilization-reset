@@ -14,7 +14,7 @@ namespace CivilizationReset
         public Action<string> Requested;
         private Snapshot state=new Snapshot{State=Stage.Ready,CanEnter=true};
         private bool prepared,issued;private float retryAt;private string hint="";
-        private RectTransform root,panel,viewport,content,track,fill;private Text title,detail,progress,buttonLabel,helpLabel;private Button primary,help,closeHelp;
+        private RectTransform root,panel,viewport,content,track,fill,indeterminate;private Text title,detail,progress,buttonLabel,helpLabel;private Button primary,help,closeHelp;
         private readonly Dictionary<Transform,Vector3> scales=new Dictionary<Transform,Vector3>();
         private bool helpOpen;private Vector2 lastSize;private bool lastSmall;
         public Stage Current=>state.State;
@@ -27,6 +27,8 @@ namespace CivilizationReset
             viewport=ServerListView.Rect("Viewport",panel,0,0,1,1);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;
             content=ServerListView.Rect("Content",viewport,0,0,1,1);detail=Label("Detail",content,16);var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=36;
             track=ServerListView.Rect("Progress track",panel,0,0,1,12);track.gameObject.AddComponent<Image>().color=new Color(.1f,.25f,.4f,1);fill=ServerListView.Rect("Progress fill",track,0,0,1,12);fill.gameObject.AddComponent<Image>().color=new Color(.25f,.7f,1,1);
+            track.gameObject.AddComponent<RectMask2D>();
+            indeterminate=ServerListView.Rect("Indeterminate light",track,0,0,1,12);var light=indeterminate.gameObject.AddComponent<Image>();light.color=new Color(.6f,.9f,1,1);light.raycastTarget=false;
             primary=Button("Primary",panel,()=>Handle("Primary"),out buttonLabel);help=Button("Help",panel,()=>Handle("Help"),out helpLabel);
             Text close;closeHelp=Button("Close help",panel,()=>{helpOpen=false;hint="";Render();},out close);close.text="返回";
             Render();
@@ -68,14 +70,22 @@ namespace CivilizationReset
             primary.gameObject.SetActive(!helpOpen);help.gameObject.SetActive(!helpOpen);closeHelp.gameObject.SetActive(helpOpen);primary.interactable=Enabled();
             bool showProgress=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);track.gameObject.SetActive(showProgress);progress.gameObject.SetActive(showProgress);fill.gameObject.SetActive(p.HasValue);RefreshLayout();
         }
-        private void LateUpdate(){if(!prepared)return;primary.interactable=Enabled();var enter=transform.Find("EnterButton");if(enter){var b=enter.GetComponentInChildren<Button>(true);if(b)b.interactable=state.State==Stage.Ready&&Enabled()&&!helpOpen;}RefreshLayout();}
+        private void LateUpdate(){if(!prepared)return;AnimateProgress(Time.unscaledTime);primary.interactable=Enabled();var enter=transform.Find("EnterButton");if(enter){var b=enter.GetComponentInChildren<Button>(true);if(b)b.interactable=state.State==Stage.Ready&&Enabled()&&!helpOpen;}RefreshLayout();}
+        private void AnimateProgress(float now){
+            if(!indeterminate)return;
+            bool visible=!helpOpen&&(state.State==Stage.Checking||(state.State==Stage.Downloading&&!Progress.HasValue));
+            indeterminate.gameObject.SetActive(visible);if(!visible)return;
+            float width=track.rect.width,band=Mathf.Max(24,width*.22f);
+            indeterminate.sizeDelta=new Vector2(band,12);
+            indeterminate.anchoredPosition=new Vector2(Mathf.Repeat(now*.55f,1)*(width+band)-band,0);
+        }
         private void RefreshLayout(){var parent=(RectTransform)transform;var safe=Screen.safeArea;float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;float scale=Mathf.Min(Screen.width/Mathf.Max(1,parent.rect.width),Screen.height/Mathf.Max(1,parent.rect.height));float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;LayoutForSize(24*scale/density<16,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);}
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
             if(!prepared)return;bool visible=small||state.State!=Stage.Ready||helpOpen;root.gameObject.SetActive(visible);
             foreach(Transform child in transform){if(child==root)continue;if(visible){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!visible)scales.Clear();
             root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(900,w-32),ph=small?h-16:Mathf.Min(540,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
-            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2((pw-40)*(Progress??0),12);
+            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2((pw-40)*(Progress??0),12);AnimateProgress(Time.unscaledTime);
             float bw=(pw-48)/2;Place(primary.GetComponent<RectTransform>(),20,ph-68,bw,48);Place(help.GetComponent<RectTransform>(),28+bw,ph-68,bw,48);Place(closeHelp.GetComponent<RectTransform>(),20,ph-68,pw-40,48);
             detail.rectTransform.sizeDelta=new Vector2(pw-40,1);float ch=Mathf.Max(viewport.rect.height,detail.preferredHeight+12);content.sizeDelta=new Vector2(pw-40,ch);detail.rectTransform.sizeDelta=content.sizeDelta;
             if(lastSize!=new Vector2(w,h)||lastSmall!=small){content.anchoredPosition=Vector2.zero;lastSize=new Vector2(w,h);lastSmall=small;}
