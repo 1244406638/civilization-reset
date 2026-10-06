@@ -178,7 +178,16 @@ namespace CivilizationReset
             if(template=="welcome")copy["ModalBody1"]="先学会移动、交互、身份互换与生存。";
             if(template=="skip_confirm"){copy["ModalBody1"]="跳过后进入大厅，不会标记已学完六步。";copy["ModalBody2"]="之后可在大厅点击「再次练习」补做。";}
             if(template=="save_failed"){copy["ModalBody1"]=saveWaitShown?"本次结果待确认，训练保持暂停。":"正在自动查询原操作，确认后继续。";copy["ModalPrimaryLabel"]="查询结果";}
-            if(busy)copy["ModalBody2"]="正在连接服务器，请稍候…";
+            if(template=="save_failed"&&busy){
+                var pending=JsonUtility.FromJson<Request>(journal.payload);
+                copy["ModalTitle"]=journal.destination=="character"?"正在保存当前进度":pending!=null&&pending.kind=="skipped"?"正在记录跳过选择":"正在同步训练结果";
+                copy["ModalBody1"]="正在确认原操作，请稍候。";
+                copy["ModalBody2"]=journal.destination=="character"?"确认保存后返回角色页。":"服务器确认前，训练保持暂停。";
+            }else if(template=="reconnecting"){
+                copy["ModalTitle"]=busy?"正在准备私人训练":"训练暂时无法恢复";
+                copy["ModalBody1"]=busy?"正在加载角色与训练检查点。":recoveryBlocked?"本机保存日志无法读取。":"请恢复连接后重试。";
+                copy["ModalBody2"]=busy?"请稍候，训练尚未开始。":recoveryBlocked?"日志已保留，暂不能开启新的训练。":"从本步检查点继续，不会重复创建角色。";
+            }else if(busy)copy["ModalBody2"]="正在连接服务器，请稍候…";
             if(!string.IsNullOrEmpty(notice)&&(offline||journal!=null))copy["ModalBody2"]=notice;
             if(authExpired){template="paused";copy["ModalTitle"]="登录已过期";copy["ModalBody1"]="重新登录后恢复原角色与待确认操作。";copy["ModalBody2"]="本机保存日志将保留。";copy["ModalPrimaryLabel"]="重新登录";copy["ModalSecondaryLabel"]="返回角色";}
             Action<string> callback=ModalAction;

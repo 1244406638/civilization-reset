@@ -1,0 +1,14 @@
+{
+  "baseline": "1fed35c58a22f152947b63108a393e9cb4d4166b",
+  "engine_exit": 0,
+  "human_review": "pending",
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "97c7f8ac74cb94fbddd3efa8e19ef18fd1922710b31bc679666fca7ab420c1d3",
+    "tools/TrainingStatesRender.cs": "733ecdc679519ed43dabef9f08fdad8dde37dfd4fd605a8a6de418d6697278fe",
+    "docs/tasks/UI05-runtime.md": "12234342399b75ef63fc68addae76ee80a06c33effcfd58f3ef2a96f5dd3cc06",
+    "docs/AI_USAGE.md": "f2e96d0e3221c98c2c30e8ee1ce4497af9d44df79425888c932ec8d982836bf5",
+    "docs/releases/BuildManifest.md": "9edb30973796eb6cee168affd5461c50b7074efeb10bec90d0aa1c3519809203",
+    "docs/THIRD_PARTY_NOTICES.md": "fa7d071146390949b8c3a8019d6168d25d85219637905bc220b4b49efed5eb38",
+    ".artifacts/ui05-waiting-states.log": "a76fab44283239a300ee62b06d48d050ad032e5eee2d488ae03095f9a3ab317d"
+  }
+}

@@ -104,6 +104,25 @@ public static class TrainingStatesRender
                 Debug.Log("UI05 malformed snapshot fail-closed PASS");
             }
             if(i==10){
+                var j=Get(page,"journal");var jt=j.GetType();
+                foreach(var target in new[]{"character","lobby","replay"}){
+                    jt.GetField("destination").SetValue(j,target);jt.GetField("payload").SetValue(j,target=="lobby"?"{\"kind\":\"skipped\"}":"{\"kind\":\"finished\"}");
+                    Set(page,"busy",true);Set(page,"modalKey","");Call(page,"Refresh");var panel=(GameObject)Get(page,"modal");
+                    string expected=target=="character"?"正在保存当前进度":target=="lobby"?"正在记录跳过选择":"正在同步训练结果";
+                    Check(panel.transform.Find("ModalTitle").GetComponent<Text>().text==expected,"save waiting title mismatch");
+                    foreach(var b in panel.GetComponentsInChildren<Button>())Check(!b.interactable,"saving modal button enabled");
+                }
+                Set(page,"busy",false);Call(page,"Refresh");Debug.Log("UI05 saving/leave/skip presentation PASS");
+            }
+            if(i==11){
+                foreach(bool waiting in new[]{true,false}){
+                    Set(page,"busy",waiting);Call(page,"Refresh");var panel=(GameObject)Get(page,"modal");
+                    Check(panel.transform.Find("ModalTitle").GetComponent<Text>().text==(waiting?"正在准备私人训练":"训练暂时无法恢复"),"restore loading/failure title mismatch");
+                    if(waiting)foreach(var b in panel.GetComponentsInChildren<Button>())Check(!b.interactable,"loading button enabled");
+                }
+                Debug.Log("UI05 loading/restore failure presentation PASS");
+            }
+            if(i==10){
                 var pending=Get(page,"journal");
                 Call(page,"OnApplicationFocus",false);Call(page,"OnApplicationPause",false);Check(!(bool)Get(page,"foreground"),"pause(false) cleared focus loss");
                 Call(page,"OnApplicationPause",true);Call(page,"OnApplicationFocus",true);Check(!(bool)Get(page,"foreground"),"focus cleared pause");
