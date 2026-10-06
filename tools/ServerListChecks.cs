@@ -63,9 +63,18 @@ public static class ServerListChecks
                 var press=new PointerEventData(eventSystem){button=PointerEventData.InputButton.Left,position=Vector2.zero};card.OnPointerDown(press);press.position=new Vector2(30,0);card.OnPointerClick(press);Require(clicks==0,"Drag selected card");
                 press.position=Vector2.zero;card.OnPointerDown(press);card.BoundId="recycled";card.OnPointerClick(press);Require(clicks==0,"Recycled card consumed stale press");list.RefreshCells();
                 card.OnPointerDown(press);card.OnPointerClick(press);Require(clicks==1,"Ordinary click suppressed");
+                Require(card.transform.Find("Selected marker").gameObject.activeSelf,"Selected checkmark missing");
                 page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
                 Canvas.ForceUpdateCanvases();list.Scroll.verticalNormalizedPosition=0;list.RefreshCells();bool last=false;foreach(var cell in list.Root.GetComponentsInChildren<ServerCardButton>())if(cell.BoundId=="fixture-999")last=true;Require(last,"Last server unreachable");
                 list.Scroll.verticalNormalizedPosition=1;list.RefreshCells();
+                card=list.Root.GetComponentInChildren<ServerCardButton>();eventSystem.SetSelectedGameObject(card.gameObject);
+                for(int step=0;step<20;step++){var focused=eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>();focused.OnMove(new AxisEventData(eventSystem){moveDir=MoveDirection.Down});}
+                var keyboard=eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>();int expected=width==390?20:40;Require(keyboard.BoundId=="fixture-"+expected,"Keyboard did not cross pooled window");
+                string submittedId=keyboard.BoundId;int submitted=0;keyboard.onClick.AddListener(()=>submitted++);keyboard.OnSubmit(new BaseEventData(eventSystem));Require(submitted==1&&catalog.Selected==submittedId,"Keyboard submit did not select current identity");
+                if((bool)Get(page,"modalOpen"))page.Handle("SystemBack");
+                Call(list,"MoveFocus","fixture-999",MoveDirection.Down);Require(eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>().BoundId=="fixture-999","Keyboard overflowed last entry");
+                Call(list,"MoveFocus","local-1",MoveDirection.Up);Require(eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>().BoundId=="local-1","Keyboard overflowed first entry");
+                catalog.Select("local-1");Set(page,"message",catalog.Notice);Call(page,"Render");page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
             }else Require(!(bool)Call(page,"CanEnter"),"Invalid state permits entry");
             if(width<1000){var compact=go.transform.Find("Compact server select");Require(compact!=null,"Compact page missing");foreach(var button in compact.GetComponentsInChildren<Button>()){var bounds=button.GetComponent<RectTransform>().rect;Require(bounds.width>=44&&bounds.height>=44,"Small compact touch "+button.name);}foreach(var text in compact.GetComponentsInChildren<Text>())Require(text.fontSize>=13,"Small compact font");}
             Canvas.ForceUpdateCanvases();camera.Render();var prior=RenderTexture.active;RenderTexture.active=rt;var image=new Texture2D(width,height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();File.WriteAllBytes(Path.Combine(folder,state+"-"+width+".png"),image.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(image);

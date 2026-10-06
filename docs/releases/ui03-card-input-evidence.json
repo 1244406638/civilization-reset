@@ -1,0 +1,18 @@
+{
+  "baseline": "4e3b4e669b4f52e503a877b09f4f8a895cf0b04b",
+  "input": "继续UI03",
+  "result": "2026-10-06 UI03卡片补齐：复用既有marker_selected独立选中勾号；虚拟列表方向键跨可见窗口自动滚动并将焦点绑定目标ID，Enter只触发当前卡片选择，首尾钳制。ServerListChecks新增千项列表双列/单列20步导航、提交前ID快照、首尾边界、勾号断言，八态四尺寸完整回归退出0，日志.artifacts/ui03-keyboard-final.log。首轮测试错误地比较提交后已复用卡片ID，已改为事件前ID；渲染夹具重置选择时同步提示后复跑通过。AI查看390竖屏勾号，硬件键盘/手机触控未验收。本轮不改协议/部署，无新增第三方素材依赖；AI自检完成，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerCardButton.cs": "b501300732f8bcc064091c1c44c19d3baf336503c0b2c15c87a945184d8d0c80",
+    "client/Assets/Game/UI/ServerListView.cs": "457c2d04b8b8c16e5411b203d67b13bb0960f84fa3640b2708019a41436860c7",
+    "tools/ServerListChecks.cs": "dedd0cd4490ffb06b5242dcd42cb783f9190e8d7c5078c5d0d60bac264a91d87",
+    "docs/tasks/UI03-module.md": "01ede125f639135697d3ac5fda50a30b6cf124a21463c027e83009e757de1300",
+    "docs/tasks/acceptance-status.md": "46619bb45febca2266687d2dd1154b980d60a84f65a6f4f159e8a8db7660a49e",
+    "docs/AI_USAGE.md": "f5a377b236f84d1b4fa73caf7b8e5c714f8e5a0d97f6c8aca83699c667cfd61f",
+    "docs/releases/BuildManifest.md": "27229292624da7a79d2f4d9e74d7017b2172bc419cba9288461ebb752d63d6de",
+    "docs/THIRD_PARTY_NOTICES.md": "771b2b64c95947aa60466a5b9da521d2d64ba02d226204af89dab26705f54ab4",
+    ".artifacts/ui03-keyboard-final.log": "359ecbae07ba02663ef440fb3b4376e651575da3481ad1b6c2a1714146d3fc53",
+    ".artifacts/ui03-list/0-390.png": "7b8d629eb9f5842659117b231f6ac52f9438ca477ac2df716a8b69ecdea06b49"
+  }
+}
