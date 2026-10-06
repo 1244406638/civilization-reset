@@ -54,7 +54,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
         foreach(string mode in new[]{"empty","invalid","unauthorized","failure","disconnect","timeout","stale","maintenance","removed","pause","back","route"}){
             scenario=mode=="maintenance"||mode=="removed"?"valid":mode;requests=0;DevelopmentIdentity.AccountId="qa-ui03";
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
-            var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
+            var go=mode=="route"?Instantiate(Resources.Load<GameObject>("UI03/ServerSelectPage")):new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();Set(page,"account","qa-ui03");Set(page,"token","qa-only");
             page.Handle("ListRetry");page.Handle("ListRetry");float deadline=Time.realtimeSinceStartup+12;
             if(mode=="back"){
@@ -80,6 +80,12 @@ public sealed class ServerHttpRunner:MonoBehaviour
                 Check(!(bool)Get(page,"busy")&&!(bool)Call(page,"CanEnter")&&!string.IsNullOrEmpty((string)Get(page,"message")),"Refresh failed to invalidate selection");
                 var catalog=(ServerListCatalog)Get(page,"catalog");Check(mode=="removed"?catalog.Selected==null:catalog.Selected=="local-1","Refresh silently changed server");
             }else if(mode=="route"){
+                var action=go.transform.Find("Help").GetComponentInChildren<ServerActionButton>();Check(action!=null,"Prefab/dynamic button migration missing");
+                var actionPointer=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};var actionImage=(UnityEngine.UI.Image)action.targetGraphic;
+                action.OnPointerEnter(actionPointer);action.OnPointerDown(actionPointer);action.TickFeedback(.04f);Check(actionImage.overrideSprite!=action.spriteState.pressedSprite,"Action pressed before 80ms");action.TickFeedback(.04f);Check(actionImage.overrideSprite==action.spriteState.pressedSprite,"Action missing 80ms sprite");action.OnPointerUp(actionPointer);action.OnPointerExit(actionPointer);
+                action.OnPointerDown(actionPointer);action.OnPointerUp(actionPointer);action.TickFeedback(.1f);Check(actionImage.overrideSprite!=action.spriteState.pressedSprite,"Short action click left pending sprite");
+                page.ReduceMotion=true;action.OnPointerDown(actionPointer);Check(actionImage.overrideSprite==action.spriteState.pressedSprite,"Action reduced motion delayed");action.OnPointerUp(actionPointer);page.ReduceMotion=false;
+                int actionClicks=0;action.onClick.AddListener(()=>actionClicks++);action.OnSubmit(new BaseEventData(EventSystem.current));Check(actionClicks==1&&(bool)Get(page,"modalOpen"),"Upgrade lost or duplicated click listener");page.Handle("SystemBack");
                 var card=go.GetComponentInChildren<ServerCardButton>();var badge=card.transform.Find("Selected marker").gameObject;
                 var normal=(UnityEngine.Sprite)Call(page,"Art","server_card_normal");var selected=(UnityEngine.Sprite)Call(page,"Art","server_card_selected");
                 card.BindVisual(normal,selected,badge,false);card.TickVisual(.05f);Check(badge.activeSelf,"Selection changed before 100ms");card.TickVisual(.05f);Check(!badge.activeSelf&&card.image.sprite==normal,"Selection did not change at 100ms");

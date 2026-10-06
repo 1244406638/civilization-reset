@@ -21,6 +21,7 @@ namespace CivilizationReset
         private GameObject returnFocus;private string returnCardId;
         private float modalAge,spinnerAngle;
         public bool ReduceMotion {get;set;}
+        public bool FeedbackActive=>isActiveAndEnabled&&foreground;
         private int generation;
         private float listLoadedAt=float.NegativeInfinity;
         private bool ListFresh=>Time.realtimeSinceStartup-listLoadedAt<30;
@@ -40,7 +41,7 @@ namespace CivilizationReset
         private Transform Node(string id){return transform.Find(id);}
         private void Show(string id,bool value){var n=Node(id);if(n)n.gameObject.SetActive(value);}
         private void Text(string id,string value){var n=Node(id);if(n){var t=n.GetComponentInChildren<Text>(true);if(t){t.text=value;t.supportRichText=false;}}}
-        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();Message("请从登录页完成本地测试登录",false);Render();}
+        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();foreach(var button in GetComponentsInChildren<Button>(true))if(!(button is ServerCardButton))ServerActionButton.Upgrade(button);Message("请从登录页完成本地测试登录",false);Render();}
         private void CloseInformation(){
             modalOpen=false;information.Close();Render();
             if(EventSystem.current){var button=returnFocus?returnFocus.GetComponent<Button>():null;var card=returnFocus?returnFocus.GetComponent<ServerCardButton>():null;EventSystem.current.SetSelectedGameObject(button&&button.IsActive()&&button.IsInteractable()&&(!card||card.BoundId==returnCardId)?returnFocus:null);}

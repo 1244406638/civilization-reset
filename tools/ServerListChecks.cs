@@ -50,6 +50,7 @@ public static class ServerListChecks
             if(state==7){Call(page,"Select","fixture-3");Require((bool)Get(page,"modalOpen"),"Maintenance explanation missing");}
             if(state==3){page.Handle("Tab_recent");Require((string)Get(page,"message")=="列表加载失败，请重试","Tab erased failure");page.Handle("Tab_all");}
             Call(page,"Render");page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
+            foreach(var action in go.GetComponentsInChildren<Button>(true))Require(action is ServerCardButton||action is ServerActionButton,"Ordinary button missed timing upgrade: "+action.name);
             if(state==6||state==7){
                 Require(eventSystem.currentSelectedGameObject==go.transform.Find("Policy reader/Panel/Return").gameObject,"Modal keyboard focus missing state="+state+" size="+width+" selected="+(eventSystem.currentSelectedGameObject?eventSystem.currentSelectedGameObject.name:"null"));
                 page.TickMotion(.06f);Require(Mathf.Abs(go.transform.Find("Policy reader").GetComponent<CanvasGroup>().alpha-.5f)<.01f,"Modal half fade timing wrong");page.TickMotion(.06f);Require(go.transform.Find("Policy reader").GetComponent<CanvasGroup>().alpha==1,"Modal fade did not finish");

@@ -1,0 +1,21 @@
+{
+  "baseline": "a8cdc84f3c77e9b75ad91ebbe8c752823cdfc6d4",
+  "input": "继续UI03",
+  "result": "2026-10-06 UI03普通按钮动效完成：新增ServerActionButton，对UI03运行实例的普通Button保留事件/导航/样式后升级，紧凑按钮直接创建专用类型；80ms按压、快按释放不残留、ReduceMotion即时、后台/停用取消。界面八态四尺寸及全按钮类型覆盖退出0（ui03-actions-final.log）；HTTP十二例及既有UI03预制体实例的按压时序/键盘Submit事件保留/单次UI04路由退出0（ui03-actions-prefab.log）。首次新脚本导入有临时CS错误，最终重跑无CS错误。未修改UI01/UI02实现，未新增第三方来源或依赖。AI自检完成，人工审核待审核；未平台构建/部署/硬件真机验收。前述普通按钮80ms欠项已关闭；正式推荐历史/准入排队、全局设置公告内容、正式列表版本有效期与真机仍待补。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerActionButton.cs": "ec32a3901d705bd4834ae5f8cf3010337af669642810aab06b8f730572411c6e",
+    "client/Assets/Game/UI/ServerActionButton.cs.meta": "d42a0e6e77eef6284431971d683474938fe710f46ac3493adad177b2b1f59af4",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "d9212018781ee0244b09414e3dcb02ea3ff190dcb09e6c2c3637c6f05b008d4e",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "ddfdcbc0ceae5aa83f670a83c8cccd941e4f31d3e5b3a4739367e21f6f3ea0f8",
+    "tools/ServerListChecks.cs": "0da2e247ec1d873e9e91d3a7245427d9cd39e40b7f307d6c2364355b282b791c",
+    "tools/ServerHttpChecks.cs": "dbe1dd2cc07eb79beedb9b1d5a531d33d23684b4dbf42ca9129c3d379a670ed5",
+    "docs/tasks/UI03-module.md": "5c570d07c5e2dae738f01f4bd1c86e1593df9e428fee8f9e46bbb530deb622e9",
+    "docs/tasks/acceptance-status.md": "8068333d1900bf7562c6f996d81497070ac4977a2cf9903a184d806b4fa205cb",
+    "docs/AI_USAGE.md": "62a018d494da7da2a35832f27e986800cd096bb09d0c9bd456b2768884209bcb",
+    "docs/releases/BuildManifest.md": "d8f2f964004f396fb2c1403f09f4854605c7976bdceef490f4dba17b8e9e38ef",
+    "docs/THIRD_PARTY_NOTICES.md": "c8419d8a2c7a8e4bd2298e6fc460758a0e27e070d2a5d4c7bf942b6609aff043",
+    ".artifacts/ui03-actions-final.log": "97d89b2261f5b6862dc4a20917e09659413f51c3dd843aa054b2813771d1cfd6",
+    ".artifacts/ui03-actions-prefab.log": "0d8c597f0f3d27f3a673f51160c15e9c6617b47648b3b816095273074127e82a"
+  }
+}

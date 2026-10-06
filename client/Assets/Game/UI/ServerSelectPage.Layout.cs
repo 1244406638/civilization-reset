@@ -18,7 +18,7 @@ namespace CivilizationReset
         }
         private void CompactButton(string id,string title,float x,float y,float w,float h)
         {
-            var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);var image=rect.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);var button=rect.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>Handle(id));
+            var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);var image=rect.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);var button=rect.gameObject.AddComponent<ServerActionButton>();button.onClick.AddListener(()=>Handle(id));
             var text=CompactLabel(id+" label",rect,title,4,0,w-8,h,18);text.alignment=TextAnchor.MiddleCenter;rect.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});compactButtons[id]=button;
         }
         private void CreateRefreshButton()
