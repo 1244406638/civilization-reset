@@ -25,6 +25,15 @@ public static class BootStateChecks
             page.Apply(new BootStatusPage.Snapshot{State=preservedStage,CanEnter=true,Downloaded=73,Total=100,MaintenanceMessage="服务器正在维护。\n"+new string('测',2000)});
             var fillImage=go.transform.Find("Boot state view/Panel/Progress track/Progress fill").GetComponent<Image>();Check(fillImage.sprite&&fillImage.type==Image.Type.Filled,"Progress art is not clipped Filled");
             page.Apply(new BootStatusPage.Snapshot{State=preservedStage,CanEnter=true,Version="dev-test",Downloaded=73,Total=100,MaintenanceMessage="维护说明"+new string('测',2000)});Check(go.transform.Find("Boot state view/Client version").GetComponent<Text>().text=="版本 dev-test","Version not bound");
+            if(stage==2){
+                page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=10,Total=100});page.TickMotion(1);
+                page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=90,Total=100});page.TickMotion(.075f);
+                Check(fillImage.fillAmount>.1f&&fillImage.fillAmount<.9f,"Progress did not interpolate");
+                page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Downloading,Downloaded=20,Total=100});page.TickMotion(0);Check(fillImage.fillAmount<=.2f,"Progress exceeded regressed truth");
+                page.ReduceMotion=true;page.TickMotion(0);Check(Mathf.Approximately(fillImage.fillAmount,.2f),"Reduced motion progress");page.ReduceMotion=false;
+            }
+            var press=go.transform.Find("Boot state view/Panel/Help").GetComponent<BootPressFeedback>();var label=press.GetComponentInChildren<Text>().rectTransform;var original=label.anchoredPosition;
+            var ev=new UnityEngine.EventSystems.PointerEventData(null);press.OnPointerDown(ev);Check(label.anchoredPosition==original+new Vector2(0,-2),"Pressed offset");press.OnPointerUp(ev);Check(label.anchoredPosition==original,"Release offset");press.OnPointerDown(ev);press.gameObject.SetActive(false);typeof(BootPressFeedback).GetMethod("OnDisable",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(press,null);Check(label.anchoredPosition==original,"Disable offset");press.gameObject.SetActive(true);
             int before=calls;page.Handle("Help");page.Handle("Primary");Check(calls==before,"Help allowed background action");go.transform.Find("Boot state view/Panel/Close help").GetComponent<Button>().onClick.Invoke();
             page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);Canvas.ForceUpdateCanvases();
             var panel=go.transform.Find("Boot state view/Panel").GetComponent<RectTransform>();Check(panel.anchoredPosition.x>=inset&&panel.anchoredPosition.x+panel.rect.width<=w-inset&&-panel.anchoredPosition.y>=0&&-panel.anchoredPosition.y+panel.rect.height<=h,"Panel outside safe bounds");
@@ -43,7 +52,7 @@ public static class BootStateChecks
                 page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);animate.Invoke(page,new object[]{.8f});Canvas.ForceUpdateCanvases();
             }
             if(stage==6){var scroll=go.transform.Find("Boot state view/Panel/Viewport").GetComponent<ScrollRect>();Check(scroll.content.rect.height>scroll.viewport.rect.height,"Long maintenance cannot scroll");scroll.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();var pos=scroll.content.anchoredPosition;page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);Check(scroll.content.anchoredPosition==pos,"Layout resets user scroll");scroll.verticalNormalizedPosition=1;}
-            go.GetComponent<BootPage>().RefreshLayout();camera.Render();var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,stage+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);UnityEngine.Object.DestroyImmediate(root);
+            go.GetComponent<BootPage>().RefreshLayout();page.TickMotion(1);Check(go.GetComponent<CanvasGroup>().alpha==1,"Fade not finished");camera.Render();var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,stage+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);UnityEngine.Object.DestroyImmediate(root);
         }
         camera.targetTexture=null;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(co);
     }

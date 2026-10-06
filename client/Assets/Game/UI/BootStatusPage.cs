@@ -19,14 +19,15 @@ namespace CivilizationReset
         private readonly List<Sprite> art=new List<Sprite>();
         private Sprite dialogArt,updateArt;
         private Text version;
+        private CanvasGroup pageFade,panelFade;private float age,modalAge=1,shownProgress,fromProgress,progressAge=1,targetProgress,layoutUnit=1;private bool modalVisible;
         public bool ReduceMotion {get;set;}
         private bool helpOpen;private Vector2 lastSize;private bool lastSmall;
         public Stage Current=>state.State;
         public float? Progress=>state.State==Stage.Verifying||state.State==Stage.Activating?1f:state.State==Stage.Downloading&&state.Total.HasValue&&state.Total.Value>0?(float?)Math.Min(1d,(double)state.Downloaded/state.Total.Value):null;
         public void Prepare(){
-            if(prepared)return;prepared=true;
+            if(prepared)return;prepared=true;pageFade=gameObject.AddComponent<CanvasGroup>();pageFade.alpha=ReduceMotion?1:0;
             root=ServerListView.Rect("Boot state view",transform,0,0,1,1);root.gameObject.AddComponent<Image>().color=new Color(0,.025f,.065f,.38f);
-            panel=ServerListView.Rect("Panel",root,0,0,1,1);var plate=panel.gameObject.AddComponent<Image>();dialogArt=Art("panel_dialog",180);updateArt=Art("panel_update",96);plate.sprite=dialogArt;plate.type=Image.Type.Sliced;
+            panel=ServerListView.Rect("Panel",root,0,0,1,1);panelFade=panel.gameObject.AddComponent<CanvasGroup>();var plate=panel.gameObject.AddComponent<Image>();dialogArt=Art("panel_dialog",180);updateArt=Art("panel_update",96);plate.sprite=dialogArt;plate.type=Image.Type.Sliced;
             version=Label("Client version",root,16);version.alignment=TextAnchor.MiddleRight;version.color=Color.white;
             title=Label("Title",panel,24);progress=Label("Progress",panel,18);
             viewport=ServerListView.Rect("Viewport",panel,0,0,1,1);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;
@@ -42,14 +43,16 @@ namespace CivilizationReset
             Render();
         }
         private Sprite Art(string key,float border=0){var t=Resources.Load<Texture2D>("UI01/"+key);if(!t)throw new InvalidOperationException("Missing boot art: "+key);var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,Vector4.one*border);art.Add(s);return s;}
-        private void Skin(Button button,string key,Color color){button.image.sprite=Art(key+"_normal");button.image.color=Color.white;button.transition=Selectable.Transition.SpriteSwap;var sprites=button.spriteState;sprites.pressedSprite=Art(key+"_pressed");button.spriteState=sprites;button.GetComponentInChildren<Text>().color=color;}
+        private void Skin(Button button,string key,Color color){button.image.sprite=Art(key+"_normal");button.image.color=Color.white;button.transition=Selectable.Transition.SpriteSwap;var sprites=button.spriteState;sprites.pressedSprite=Art(key+"_pressed");button.spriteState=sprites;button.GetComponentInChildren<Text>().color=color;button.gameObject.AddComponent<BootPressFeedback>().Bind(button.GetComponentsInChildren<Text>());}
         private void OnDestroy(){foreach(var sprite in art)if(sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}}
         public static string FormatBytes(ulong bytes){string[] units={"B","KB","MB","GB","TB","PB","EB"};double value=bytes;int i=0;while(value>=1024&&i<units.Length-1){value/=1024;i++;}return value.ToString(i==0?"0":"0.0",System.Globalization.CultureInfo.InvariantCulture)+" "+units[i];}
         private static Text Label(string name,Transform parent,int size){var t=ServerListView.Rect(name,parent,0,0,1,1).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.color=new Color(.07f,.23f,.39f);t.supportRichText=false;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
         private static Button Button(string name,Transform parent,Action action,out Text text){var r=ServerListView.Rect(name,parent,0,0,1,48);r.gameObject.AddComponent<Image>().color=new Color(.12f,.36f,.56f,1);var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>action());text=Label("Label",r,18);text.alignment=TextAnchor.MiddleCenter;text.rectTransform.anchorMin=Vector2.zero;text.rectTransform.anchorMax=Vector2.one;text.rectTransform.offsetMin=text.rectTransform.offsetMax=Vector2.zero;return b;}
         public void Apply(Snapshot value){
             if(value==null||!Enum.IsDefined(typeof(Stage),value.State))throw new ArgumentException("Invalid boot snapshot");
+            var oldStage=state.State;
             state=new Snapshot{State=value.State,Downloaded=value.Downloaded,Total=value.Total,CanEnter=value.CanEnter,RequestPending=value.RequestPending,Version=value.Version,MaintenanceMessage=value.MaintenanceMessage,RetryAfterMs=value.RetryAfterMs};
+            float next=Progress??0;if(oldStage!=state.State||next<shownProgress)shownProgress=next;fromProgress=shownProgress;targetProgress=next;progressAge=0;
             issued=false;retryAt=Time.realtimeSinceStartup+state.RetryAfterMs/1000f;hint="";Prepare();Render();
         }
         private bool Enabled()=>!issued&&!state.RequestPending&&(state.State==Stage.Ready?state.CanEnter:state.State==Stage.Offline?Time.realtimeSinceStartup>=retryAt:state.State==Stage.Maintenance||state.State==Stage.UpgradeRequired);
@@ -83,8 +86,17 @@ namespace CivilizationReset
             primary.gameObject.SetActive(!helpOpen);help.gameObject.SetActive(!helpOpen);closeHelp.gameObject.SetActive(helpOpen);primary.interactable=Enabled();
             bool showProgress=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);track.gameObject.SetActive(showProgress);progress.gameObject.SetActive(showProgress);fill.gameObject.SetActive(p.HasValue);RefreshLayout();
         }
-        private void LateUpdate(){if(!prepared)return;AnimateProgress(Time.unscaledTime);primary.interactable=Enabled();var enter=transform.Find("EnterButton");if(enter){var b=enter.GetComponentInChildren<Button>(true);if(b)b.interactable=state.State==Stage.Ready&&Enabled()&&!helpOpen;}RefreshLayout();}
+        private void LateUpdate(){if(!prepared)return;AnimateProgress(Time.unscaledTime);primary.interactable=Enabled();var enter=transform.Find("EnterButton");if(enter){var b=enter.GetComponentInChildren<Button>(true);if(b)b.interactable=state.State==Stage.Ready&&Enabled()&&!helpOpen;}RefreshLayout();TickMotion(Time.unscaledDeltaTime);}
         public void TickPreview(float now){if(prepared)AnimateProgress(now);}
+        public void TickMotion(float dt){
+            if(!prepared)return;age+=Mathf.Max(0,dt);modalAge+=Mathf.Max(0,dt);progressAge+=Mathf.Max(0,dt);
+            pageFade.alpha=ReduceMotion?1:Mathf.Clamp01(age/.25f);
+            panelFade.alpha=ReduceMotion?1:Mathf.Clamp01(modalAge/.18f);
+            panel.localScale=Vector3.one*layoutUnit*(ReduceMotion?1:Mathf.Lerp(.97f,1,Mathf.Clamp01(modalAge/.18f)));
+            root.GetComponent<Image>().color=new Color(0,.025f,.065f,modalVisible?.38f*(ReduceMotion?1:Mathf.Clamp01(modalAge/.15f)):0);
+            shownProgress=ReduceMotion?targetProgress:Mathf.Min(targetProgress,Mathf.Lerp(fromProgress,targetProgress,Mathf.Clamp01(progressAge/.15f)));
+            fill.GetComponent<Image>().fillAmount=shownProgress;
+        }
         private void AnimateProgress(float now){
             if(!indeterminate)return;
             bool visible=!helpOpen&&(state.State==Stage.Checking||(state.State==Stage.Downloading&&!Progress.HasValue));
@@ -97,9 +109,9 @@ namespace CivilizationReset
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
             if(!prepared)return;bool visible=small||state.State!=Stage.Ready||helpOpen||!string.IsNullOrWhiteSpace(state.Version);root.gameObject.SetActive(visible);
-            bool showPanel=small||state.State!=Stage.Ready||helpOpen;panel.gameObject.SetActive(showPanel);root.GetComponent<Image>().color=new Color(0,.025f,.065f,showPanel?.38f:0);root.GetComponent<Image>().raycastTarget=showPanel;
+            bool showPanel=small||state.State!=Stage.Ready||helpOpen;if(showPanel&&!modalVisible)modalAge=0;modalVisible=showPanel;layoutUnit=unit;panel.gameObject.SetActive(showPanel);root.GetComponent<Image>().color=new Color(0,.025f,.065f,showPanel?.38f:0);root.GetComponent<Image>().raycastTarget=showPanel;
             foreach(Transform child in transform){if(child==root||child.name=="Background"||child.name=="BrandLogo"||child.name=="FooterShade")continue;if(showPanel){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!showPanel)scales.Clear();
-            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(810,w-32),ph=small?h-16:Mathf.Min(420,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
+            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(810,w-32),ph=small?h-48:Mathf.Min(420,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(small?8:(h-ph)/2)*unit,pw,ph);
             primary.gameObject.SetActive(!helpOpen);
             bool updating=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);
             panel.GetComponent<Image>().sprite=updating?updateArt:dialogArt;
@@ -107,7 +119,7 @@ namespace CivilizationReset
             if(updating&&!small){pw=710;ph=205;Place(panel,origin.x+((w-1920)/2+885)*unit,-origin.y+((h-1080)/2+731)*unit,pw,ph);}
             title.fontSize=small?24:36;detail.fontSize=small?16:24;progress.fontSize=small?18:22;
             buttonLabel.fontSize=helpLabel.fontSize=small?18:24;closeHelp.GetComponentInChildren<Text>().fontSize=small?18:24;
-            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2(pw-40,12);fill.GetComponent<Image>().fillAmount=Progress??0;AnimateProgress(Time.unscaledTime);
+            Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2(pw-40,12);fill.GetComponent<Image>().fillAmount=shownProgress;AnimateProgress(Time.unscaledTime);
             float bw=(pw-48)/2,bh=small?48:64,by=ph-bh-16;Place(primary.GetComponent<RectTransform>(),20,by,bw,bh);Place(help.GetComponent<RectTransform>(),28+bw,by,bw,bh);Place(closeHelp.GetComponent<RectTransform>(),20,by,pw-40,bh);
             if(updating&&!small){title.fontSize=28;detail.fontSize=18;Place(title.rectTransform,40,18,500,40);Place(viewport,40,58,634,44);Place(progress.rectTransform,550,18,120,40);progress.alignment=TextAnchor.MiddleRight;Place(track,40,104,634,22);fill.sizeDelta=new Vector2(634,22);primary.gameObject.SetActive(false);Place(help.GetComponent<RectTransform>(),450,140,220,48);}else progress.alignment=TextAnchor.MiddleLeft;
             detail.rectTransform.sizeDelta=new Vector2(viewport.rect.width,1);float ch=Mathf.Max(viewport.rect.height,detail.preferredHeight+12);content.sizeDelta=new Vector2(viewport.rect.width,ch);detail.rectTransform.sizeDelta=content.sizeDelta;

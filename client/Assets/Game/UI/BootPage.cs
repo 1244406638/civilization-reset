@@ -146,6 +146,7 @@ namespace CivilizationReset
             var b=area.gameObject.AddComponent<Button>();
             if(visual){b.targetGraphic=visual;b.transition=Selectable.Transition.SpriteSwap;var state=new SpriteState();state.pressedSprite=Load(n.pressed_asset);state.disabledSprite=Load(n.disabled_asset);b.spriteState=state;}
             else b.transition=Selectable.Transition.None;
+            if(ResourceFolder=="UI01")b.gameObject.AddComponent<BootPressFeedback>().Bind(group.GetComponentsInChildren<Text>());
             b.onClick.AddListener(()=>Open(n.id));
         }
         public void RefreshLayout(){foreach(var action in resize)action();}

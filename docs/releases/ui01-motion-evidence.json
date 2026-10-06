@@ -1,0 +1,22 @@
+{
+  "baseline": "c050a6be5272c751ca376ed20ac4a05919e3c88f",
+  "input": "继续完成UI01尚可完成的动效和视觉复核",
+  "result": "2026-10-06 UI01轻量动效：补250ms首屏淡入、150ms遮罩、180ms面板0.97→1、150ms下载填充追随；回退立即钳制，不超过真实进度；减少动态直接终态。按钮按下文字下移2px、释放/离开/禁用恢复，原SpriteSwap保留。小屏版本页脚原与底板重叠，本轮缩短面板留出独立页脚。八状态×五尺寸回归退出0，新增进度插值/回退/减少动态、按下/释放/禁用回调断言通过；编辑模式不自动触发OnDisable，测试修正为反射调用生命周期后通过。首轮资源导入出现临时CS0246，最终ui01-motion-verified.log无CS错误并PASS。AI逐态查看桌面/640小屏总览（16张），未发现主要内容与按钮重叠；不是逐像素参考稿一致认证。用户截图已证明UI01→UI02真实操作成功；其他真实鼠标、真机、性能及服务接入仍未验收。无协议变更、部署或平台构建。人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/BootPressFeedback.cs": "ceec597278adbfc52bec4ed1bb146ea684a7726dd8ae5e01b5a9cf8c98ff5f80",
+    "client/Assets/Game/UI/BootPressFeedback.cs.meta": "2048ef02d7a4f3198e3e70631ba8ceebfb7541dafc9a36a4cefc3d30222c9a24",
+    "client/Assets/Game/UI/BootPage.cs": "7e357c02e8ef915aae5fe73f0fdc7e9fd9e828a7b2ce99ef5810825f3f9274c7",
+    "client/Assets/Game/UI/BootStatusPage.cs": "ab0aa8c8532d319e889b3dcf4b636dc12d7ef2e6e4b39cebd2c1c3592177e91c",
+    "client/Assets/Game/Editor/BootViewPreview.cs": "3bfd89f9cec55ad3b6dd9433a55d21511569c0b44ceb76719fc4a612376ee717",
+    "tools/BootStateChecks.cs": "e405d09a3c4a7ee8b8362f8be37e8f8b9b13db9c12b4dc08acb3000b3d6ef227",
+    "docs/tasks/UI01-module.md": "5187a032da73087be24803e6404c941c11dedf56370526d77f0c33664b0dfd47",
+    "docs/tasks/acceptance-status.md": "bfda966f1957b2b2f86bacef5c6855387a397a4b0469812f5d96d6fb16af8153",
+    "docs/AI_USAGE.md": "7cb052b34994dda0de79cf08a68ae562e8203106edce491241e9c169cb5e9c97",
+    "docs/releases/BuildManifest.md": "a402eb9dee3bbc42b088271e5646b5ac896aa32b0f5d4a1fb18a0f0c091d80b0",
+    "docs\\THIRD_PARTY_NOTICES.md": "a2af26072632fcc2c510c386bf405d57bdfac873609a8d802b6481ed1de09431",
+    ".artifacts/ui01-motion-verified.log": "7c739c5a4be361e9f7c31e26d22d99d6e717b2b2e8cead458b4025f377db8d9f",
+    ".artifacts/ui01-review-1920.png": "f48839e3ed0caa1a284815baee2a64a99ba43a907260e1f2eac884303ee63dd4",
+    ".artifacts/ui01-review-640.png": "f6db87e2d9c681a78a22ead1dcb9968f1194867634f1b81004b006adcf0c7fe6"
+  }
+}
