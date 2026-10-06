@@ -24,7 +24,7 @@ namespace CivilizationReset
         {
             Root=ServerListView.Rect("Policy reader",parent,0,0,1,1);var scrim=Root.gameObject.AddComponent<Image>();scrim.color=new Color(0,0,0,.75f);
             panel=ServerListView.Rect("Panel",Root,0,0,1,1);panelImage=panel.gameObject.AddComponent<Image>();panelImage.color=new Color(.96f,.98f,1,1);
-            var original=parent.Find("PolicyPanel");if(original)panelSprite=original.GetComponentInChildren<Image>(true).sprite;
+            var original=parent.Find("PolicyPanel")??parent.Find("ModalPanel")??parent.Find("ServerPanel");if(original)panelSprite=original.GetComponentInChildren<Image>(true).sprite;
             heading=Label("Heading",panel,24);subtitle=Label("Subtitle",panel,16);
             viewport=ServerListView.Rect("Viewport",panel,0,0,1,1);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;
             content=ServerListView.Rect("Content",viewport,0,0,1,1);Body=Label("Plain document",content,25);
@@ -36,7 +36,7 @@ namespace CivilizationReset
             var caption=Label("Label",back,18);caption.color=Color.white;caption.alignment=TextAnchor.MiddleCenter;caption.text="返回登录";Place(caption.rectTransform,0,0,180,48);
             retry=ServerListView.Rect("Retry",panel,0,0,88,48);retry.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);retry.gameObject.AddComponent<Button>().onClick.AddListener(()=>retryAction());
             var retryText=Label("Label",retry,18);retryText.color=Color.white;retryText.alignment=TextAnchor.MiddleCenter;retryText.text="重试";Place(retryText.rectTransform,0,0,88,48);
-            Skin(back,parent.Find("PolicyBack"));Skin(retry,parent.Find("PolicyRetry"));retry.GetComponentInChildren<Text>().color=Color.white;
+            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended"));Skin(retry,parent.Find("PolicyRetry"));retry.GetComponentInChildren<Text>().color=Color.white;
             Root.gameObject.SetActive(false);
         }
         private static void Skin(RectTransform target,Transform source){if(!source)return;var image=target.GetComponent<Image>();image.sprite=source.GetComponentInChildren<Image>(true).sprite;image.color=Color.white;var button=target.GetComponent<Button>();var original=source.GetComponentInChildren<Button>(true);if(original){button.transition=Selectable.Transition.SpriteSwap;button.spriteState=original.spriteState;}target.GetComponentInChildren<Text>().color=new Color(.07f,.23f,.39f);target.gameObject.AddComponent<BootPressFeedback>().Bind(target.GetComponentsInChildren<Text>());}

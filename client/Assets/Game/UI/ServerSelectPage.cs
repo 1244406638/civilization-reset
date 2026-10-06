@@ -14,6 +14,8 @@ namespace CivilizationReset
         private readonly ServerListCatalog catalog=new ServerListCatalog();
         private ServerListView list;
         private bool prepared,busy,listReady,foreground=true,retry;
+        private bool focused=true,paused,routeIssued,modalOpen;
+        private PolicyReader information;
         private int generation;
         private UnityWebRequest active;
         private readonly Dictionary<string,Sprite> art=new Dictionary<string,Sprite>();
@@ -30,7 +32,10 @@ namespace CivilizationReset
         private Transform Node(string id){return transform.Find(id);}
         private void Show(string id,bool value){var n=Node(id);if(n)n.gameObject.SetActive(value);}
         private void Text(string id,string value){var n=Node(id);if(n){var t=n.GetComponentInChildren<Text>(true);if(t){t.text=value;t.supportRichText=false;}}}
-        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();Message("请从登录页完成本地测试登录",false);Render();}
+        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();Message("请从登录页完成本地测试登录",false);Render();}
+        private void CloseInformation(){modalOpen=false;information.Close();Render();}
+        private void OpenInformation(string title,string body){modalOpen=true;information.Open(title,body,"",false);information.ConfigureStatus("选服不会加入对局",false,"返回选服",dialog:true);Render();}
+        private string SelectionSummary=>catalog.Current==null?"请选择服务器":"已选："+catalog.Current.id+" "+catalog.Current.name;
         private Sprite Art(string key){Sprite sprite;if(art.TryGetValue(key,out sprite))return sprite;var t=Resources.Load<Texture2D>("UI03/"+key);if(!t)return null;sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);art[key]=sprite;return sprite;}
         private void Message(string message,bool retry){
             this.message=message;this.retry=retry;
@@ -38,8 +43,8 @@ namespace CivilizationReset
             Show("EmptyOrFailureTitle",true);Show("EmptyOrFailureHint",false);Text("EmptyOrFailureTitle",message);Show("ListRetry",retry);
         }
         private IEnumerator Fetch(){
-            if(busy)yield break;
-            if(string.IsNullOrEmpty(token)){Message("登录已失效，请返回登录",false);yield break;}
+            if(!isActiveAndEnabled||busy||!foreground||routeIssued||modalOpen)yield break;
+            if(string.IsNullOrEmpty(token)){listReady=false;Message("登录已失效，请返回登录",false);Render();yield break;}
             busy=true;listReady=false;message="正在获取服务器列表…";retry=false;Render();int requestGeneration=++generation;string requestAccount=account;
             string url;if(!ServiceEndpoint.TryUrl("/servers",out url)){busy=false;message=ServiceEndpoint.ConfigurationError;retry=false;Render();yield break;}
             using(var r=UnityWebRequest.Get(url)){
@@ -60,33 +65,38 @@ namespace CivilizationReset
             foreach(var id in new[]{"ListSpinner","ListLoadingTitle","EmptyOrFailureIcon","EmptyOrFailureTitle","EmptyOrFailureHint","ListRetry","GoRecommended","RecommendedHint"})Show(id,false);
             for(int i=0;i<4;i++)foreach(var prefix in new[]{"ServerCard_","ServerTitle_","ServerStatus_","ServerTrailing_","ServerSelected_"})Show(prefix+i,false);
             bool showList=!busy&&listReady&&tab=="all";
-            if(list!=null)list.SetEntries(showList?catalog.Entries:new Entry[0],catalog.Selected,showList);
-            Text("SelectedSummary",catalog.Selected==null?"请选择服务器":"已选："+catalog.Selected);Text("RoleHint",string.IsNullOrEmpty(message)?"角色存档以服务器返回资料为准":message);
+            if(list!=null)list.SetEntries(showList?catalog.Entries:new Entry[0],catalog.Selected,showList&&!modalOpen&&foreground);
+            Text("SelectedSummary",SelectionSummary);Text("RoleHint",string.IsNullOrEmpty(message)?"角色存档以服务器返回资料为准":message);
             Node("EnterServer").GetComponentInChildren<Button>().interactable=CanEnter();
             Text("EnterLabel","进入角色页");
             foreach(var name in new[]{"recommended","recent","all"}){
-                var n=Node("Tab_"+name);var image=n.GetComponentInChildren<Image>();image.sprite=Art(tab==name?"btn_compact_normal":"btn_secondary_normal");n.GetComponentInChildren<Text>().color=tab==name?Color.white:new Color(.07f,.23f,.39f);n.GetComponentInChildren<Button>().interactable=!busy;
+                var n=Node("Tab_"+name);var image=n.GetComponentInChildren<Image>();image.sprite=Art(tab==name?"btn_compact_normal":"btn_secondary_normal");n.GetComponentInChildren<Text>().color=tab==name?Color.white:new Color(.07f,.23f,.39f);n.GetComponentInChildren<Button>().interactable=!busy&&!modalOpen&&foreground;
             }
             if(!showList||catalog.Entries.Length==0){string empty=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";Text("EmptyOrFailureTitle",empty);Show("EmptyOrFailureTitle",true);Show("ListRetry",retry&&!busy);}
             RefreshLayout();
+            foreach(var id in new[]{"BackToLogin","Settings","Notice","Help","ListRetry"}){var node=Node(id);if(node)foreach(var button in node.GetComponentsInChildren<Button>(true))button.interactable=foreground&&!modalOpen&&!routeIssued&&(id!="ListRetry"||!busy&&!string.IsNullOrEmpty(token));}
+            Show("ListSpinner",busy&&!modalOpen);if(modalOpen)information.Root.SetAsLastSibling();
         }
-        private bool CanEnter(){return foreground&&listReady&&!busy&&tab=="all"&&!string.IsNullOrEmpty(token)&&account==DevelopmentIdentity.AccountId&&ServerListCatalog.CanEnter(catalog.Current);}
-        private void Select(string id){if(busy||!foreground||!listReady||tab!="all")return;if(catalog.Select(id)){message=catalog.Notice;Render();}}
+        private bool CanEnter(){return isActiveAndEnabled&&!routeIssued&&!modalOpen&&foreground&&listReady&&!busy&&tab=="all"&&!string.IsNullOrEmpty(token)&&account==DevelopmentIdentity.AccountId&&ServerListCatalog.CanEnter(catalog.Current);}
+        private void Select(string id){if(!isActiveAndEnabled||routeIssued||modalOpen||busy||!foreground||!listReady||tab!="all")return;if(catalog.Select(id)){message=catalog.Notice;if(!ServerListCatalog.CanEnter(catalog.Current))OpenInformation(ServerListCatalog.StatusLabel(catalog.Current.status),catalog.Current.id+" "+catalog.Current.name+"\n"+catalog.Notice);else Render();}}
         public bool Handle(string id){
+            if(!isActiveAndEnabled||!foreground||routeIssued||modalOpen||string.IsNullOrEmpty(id))return true;
             if(id=="BackToLogin"){Invalidate();token=null;GetComponent<BootPage>().ShowLogin();return true;}
+            if(id=="Settings"||id=="Notice"||id=="Help"){OpenInformation(id=="Help"?"选服帮助":id=="Notice"?"公告":"设置",id=="Help"?"选择服务器后查看角色，选服不会加入对局。\n列表失败时请刷新；登录过期时请返回登录。\n推荐、历史和正式准入服务尚未接入。":"此功能尚未开放。");return true;}
             if(busy)return true;
-            if(id.StartsWith("Tab_")){string next=id.Substring(4);if(next!="all"&&next!="recent"&&next!="recommended")return true;if(tab!=next){tab=next;catalog.ChangeTab(tab);if(list!=null)list.Scroll.verticalNormalizedPosition=1;}message="";Render();return true;}
+            if(id.StartsWith("Tab_")){string next=id.Substring(4);if(next!="all"&&next!="recent"&&next!="recommended")return true;if(tab!=next){tab=next;catalog.ChangeTab(tab);if(list!=null)list.Scroll.verticalNormalizedPosition=1;}if(listReady)message=catalog.Notice;Render();return true;}
             if(id.StartsWith("ServerCard_")){int i;if(int.TryParse(id.Substring(11),out i)&&i>=0&&i<catalog.Entries.Length)Select(catalog.Entries[i].id);return true;}
-            if(id=="EnterServer"&&CanEnter()){CharacterPage.Open(GetComponent<BootPage>(),token,catalog.Selected);return true;}
+            if(id=="EnterServer"&&CanEnter()){routeIssued=true;CharacterPage.Open(GetComponent<BootPage>(),token,catalog.Selected);return true;}
             if(id=="ListRetry"){StartCoroutine(Fetch());return true;}
             if(id=="GoRecommended"){Handle("Tab_recommended");return true;}
-            if(id=="Settings"||id=="Notice"||id=="Help"){message=id=="Help"?"选择服务器后查看角色，选服不会加入对局。":"此功能尚未开放。";Render();return true;}
             return true;
         }
         private void Invalidate(){generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;listReady=false;}
-        private void OnApplicationPause(bool paused){foreground=!paused;Invalidate();if(paused){message="返回前台后将重新读取服务器列表。";Render();}else if(!string.IsNullOrEmpty(token))StartCoroutine(Fetch());}
+        private void OnApplicationPause(bool value){paused=value;ForegroundChanged();}
+        private void OnApplicationFocus(bool value){focused=value;ForegroundChanged();}
+        private void ForegroundChanged(){bool next=focused&&!paused;if(next==foreground)return;foreground=next;Invalidate();if(!prepared||routeIssued)return;modalOpen=false;information.Close();if(!foreground){message="返回前台后将重新读取服务器列表。";Render();}else if(isActiveAndEnabled&&!string.IsNullOrEmpty(token))StartCoroutine(Fetch());else Render();}
         private void OnDisable(){Invalidate();token=null;}
-        private void LateUpdate(){if(!prepared)return;if(token!=null&&account!=DevelopmentIdentity.AccountId){Invalidate();token=null;message="账号已变化，请返回登录。";Render();}else RefreshLayout();}
+        private void LateUpdate(){if(!prepared)return;if(token!=null&&account!=DevelopmentIdentity.AccountId){Invalidate();token=null;modalOpen=false;information.Close();message="账号已变化，请返回登录。";Render();}else RefreshLayout();if(busy){var spinner=Node("ListSpinner");if(spinner)spinner.localRotation=Quaternion.Euler(0,0,-Time.unscaledTime*180);}}
         private void OnDestroy(){list?.Dispose();foreach(var sprite in art.Values)if(sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}}
     }
 }

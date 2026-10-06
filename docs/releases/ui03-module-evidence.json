@@ -1,0 +1,25 @@
+{
+  "baseline": "82bbe780427814ae751c78568d6bffdc7e404221",
+  "input": "完成UI3开发",
+  "result": "2026-10-06 UI03开发板块补齐：加载帮助/返回、维护等状态说明模态、错误跨标签保留、focus/pause联合守卫、停用与单次路由保护、竖屏单列、选择摘要及按钮反馈。修复渲染发现的弹窗层级问题并加断言。ServerListChecks八态四尺寸32图/千项滚动通过；ServerHttpChecks真实回环八例通过；共用阅读窗UI02回归通过，三次最终引擎退出0。详情docs/tasks/UI03-module.md。无正式推荐历史/准入排队契约，不标生产完成；未部署/平台构建/手机真机验收。复用项目UI03及共用阅读器素材，无新增第三方依赖。AI实现自检，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/PolicyReader.cs": "30b5799d15db74f901a018e188bf00f92d79d30a0a99effd4c66bd9e2b956763",
+    "client/Assets/Game/UI/ServerListView.cs": "2397ce34fa03ab4c19ccc11cfb2cd47ad862f294d84ae4611a0f6402f7b87dfa",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "9cb8c30f61f3f5eb7874392bf76637a0eab00913eee52aded28592298bae1489",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "652ce83bda88ee67cd5d815097b0ea263074aef3100fe0847ce450d50272ed71",
+    "tools/ServerListChecks.cs": "220c024926f4d4e216c3738f1a2ea98c98ddc8a0154b6908b348fbe1ba1a4246",
+    "tools/ServerHttpChecks.cs": "0a40a73b405f3d48eb2c33e0e81f39c91ee290488f9edf73720305d930880f4f",
+    "docs/tasks/UI03-module.md": "7c630fb7f1bc7ab309a53d7cd58e2823c14b53be9087a9eb952f2db041b9c086",
+    "docs/tasks/UI03-list-completion.md": "59a50a832da6bad7b632b451c076bcfb8137a486e6609ebc87121ee32262dc2f",
+    "docs/tasks/acceptance-status.md": "b7160a2b74c9f58fbfa34a56bc3330a8c1cc356a54a290b550c801dfc6598434",
+    "docs/AI_USAGE.md": "d164a3883e324f258c273fec8d862c60f70eabef6531cfb60fa96f6cc26334aa",
+    "docs/releases/BuildManifest.md": "38c5b44afed54676218ff987db4b4a305a8064f8c6d84f24c742924cab21ee52",
+    "docs/THIRD_PARTY_NOTICES.md": "7d181c9f1a13d984511e9ae4495ba5f114f69f4df69be4161bc60e4a922b7ee2",
+    ".artifacts/ui03-module-final.log": "ce3daab9653079f926395cda75a861066d928846d02e49f19004a07f44e3011b",
+    ".artifacts/ui03-http.log": "0c126ce46d785a11c9457ad5907d54278aaf3e0cf1e4a40b59f333444f20865a",
+    ".artifacts/ui03-shared-reader-regression.log": "30e26b38acbf5787d73b285c5296943de199636b4fc59d7f93d59dda41997a21",
+    ".artifacts/ui03-list/0-390.png": "bb9672884090943a29ff6aec4c14010900f5cca9746bf34c3456d89555dd6c47",
+    ".artifacts/ui03-list/7-1920.png": "beaf0c6b9a69d29d027f85df65d34424bc31fa870a0c90bb7852a1f7817d57c5"
+  }
+}

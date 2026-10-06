@@ -1,0 +1,76 @@
+using System;
+using System.Collections;
+using System.Net;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using CivilizationReset;
+using UnityEditor;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class ServerHttpChecks
+{
+    static ServerHttpChecks(){EditorApplication.playModeStateChanged+=Entered;}
+    public static void Run(){
+        if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA project required");
+        PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="UI03HttpChecks";
+        SessionState.SetBool("ServerHttpChecks",true);EditorApplication.isPlaying=true;
+    }
+    static void Entered(PlayModeStateChange state){if(state!=PlayModeStateChange.EnteredPlayMode||!SessionState.GetBool("ServerHttpChecks",false))return;SessionState.SetBool("ServerHttpChecks",false);new GameObject("Server HTTP checks").AddComponent<ServerHttpRunner>();}
+}
+public sealed class ServerHttpRunner:MonoBehaviour
+{
+    HttpListener listener;volatile string scenario;int requests;
+    const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Instance;
+    static object Get(object o,string key)=>o.GetType().GetField(key,F).GetValue(o);
+    static void Set(object o,string key,object value)=>o.GetType().GetField(key,F).SetValue(o,value);
+    static object Call(object o,string key,params object[] args)=>o.GetType().GetMethod(key,F).Invoke(o,args);
+    static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
+    void Start(){StartCoroutine(Guard(Suite()));}
+    IEnumerator Guard(IEnumerator suite){while(true){object next;try{if(!suite.MoveNext())break;next=suite.Current;}catch(Exception e){Debug.LogException(e);Stop();EditorApplication.Exit(1);yield break;}yield return next;}Stop();Debug.Log("UI03 HTTP PASS: empty/invalid/401/failure, refresh maintenance/deletion, pause, single UI04 route");EditorApplication.Exit(0);}
+    void Stop(){if(listener!=null){listener.Close();listener=null;}}
+    void OnDestroy(){Stop();}
+    void Serve(){while(listener!=null){HttpListenerContext c;try{c=listener.GetContext();}catch{return;}var mode=scenario;ThreadPool.QueueUserWorkItem(_=>Reply(c,mode));}}
+    void Reply(HttpListenerContext c,string mode){try{
+        string body="{}";if(c.Request.Url.AbsolutePath=="/servers"){
+            Interlocked.Increment(ref requests);if(mode=="pause")Thread.Sleep(1000);
+            if(mode=="unauthorized")c.Response.StatusCode=401;
+            else if(mode=="failure")c.Response.StatusCode=503;
+            else if(mode=="invalid")body="{\"servers\":[{\"id\":\"duplicate\",\"name\":\"QA\"},{\"id\":\"duplicate\",\"name\":\"QA\"}]}";
+            else if(mode=="empty"||mode=="removed")body="{\"servers\":[]}";
+            else body="{\"servers\":[{\"id\":\"local-1\",\"name\":\"QA server\",\"status\":\""+(mode=="maintenance"?"maintenance":"api-only")+"\"}]}";
+        }else c.Response.StatusCode=503; // UI04 owns context failures; no invented role contract.
+        var bytes=Encoding.UTF8.GetBytes(body);c.Response.ContentLength64=bytes.Length;c.Response.ContentType="application/json";c.Response.OutputStream.Write(bytes,0,bytes.Length);c.Response.Close();
+    }catch{/* Client cancellation is intentional. */}}
+    IEnumerator Suite(){
+        Check(Application.persistentDataPath.Replace('\\','/').EndsWith("/CivilizationResetQA/UI03HttpChecks"),"Identity isolation failed");
+        listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18790/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
+        typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18790");
+        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","maintenance","removed","pause","route"}){
+            scenario=mode=="maintenance"||mode=="removed"?"valid":mode;requests=0;DevelopmentIdentity.AccountId="qa-ui03";
+            var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
+            var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
+            var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();Set(page,"account","qa-ui03");Set(page,"token","qa-only");
+            page.Handle("ListRetry");page.Handle("ListRetry");float deadline=Time.realtimeSinceStartup+12;
+            if(mode=="pause"){
+                while(requests==0&&Time.realtimeSinceStartup<deadline)yield return null;Check(requests==1,"Pending request missing");Call(page,"OnApplicationPause",true);yield return new WaitForSecondsRealtime(1.25f);
+                Check(!(bool)Get(page,"listReady")&&!(bool)Call(page,"CanEnter"),"Late list reenabled entry");Call(page,"OnApplicationFocus",false);Call(page,"OnApplicationPause",false);Check(!(bool)Get(page,"foreground")&&requests==1,"Pause resumed before focus");scenario="valid";Call(page,"OnApplicationFocus",true);
+            }
+            while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
+            Check(!(bool)Get(page,"busy"),"List remained busy");Check(requests==(mode=="pause"?2:1),"Duplicate/missing list requests");
+            if(mode=="maintenance"||mode=="removed"){
+                Check((bool)Call(page,"CanEnter"),"Initial server not selectable");scenario=mode;page.Handle("ListRetry");deadline=Time.realtimeSinceStartup+12;while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check(!(bool)Get(page,"busy")&&!(bool)Call(page,"CanEnter")&&!string.IsNullOrEmpty((string)Get(page,"message")),"Refresh failed to invalidate selection");
+                var catalog=(ServerListCatalog)Get(page,"catalog");Check(mode=="removed"?catalog.Selected==null:catalog.Selected=="local-1","Refresh silently changed server");
+            }else if(mode=="route"){
+                Check((bool)Call(page,"CanEnter"),"Valid server blocked");page.Handle("EnterServer");page.Handle("EnterServer");Check(root.GetComponentsInChildren<CharacterPage>(true).Length==1,"Duplicate/missing UI04 route");
+            }else if(mode=="pause")Check((bool)Call(page,"CanEnter"),"Resume did not reload valid list");
+            else{
+                Check(!(bool)Call(page,"CanEnter"),"Failure/empty list permits entry");if(mode=="unauthorized")Check(Get(page,"token")==null,"401 kept credential");
+                string before=(string)Get(page,"message");page.Handle("Tab_recent");if(mode!="empty")Check((string)Get(page,"message")==before&&!string.IsNullOrEmpty(before),"Tab erased error");
+            }
+            Debug.Log("UI03 HTTP case PASS: "+mode);Destroy(root);yield return null;
+        }
+    }
+}

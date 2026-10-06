@@ -16,8 +16,8 @@ public static class ServerListChecks
     private static ServerSelectPage.Entry Entry(string id,string status="api-only")=>new ServerSelectPage.Entry{id=id,name="测试服务器",status=status};
     public static void Run()
     {
-        CheckSelection();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);
-        Debug.Log("UI03 list checks PASS: catalog validation/selection, virtual scroll/drag, status/foreground/account gates, 6 states x 3 sizes");
+        CheckSelection();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);Render(390,844,0);
+        Debug.Log("UI03 list checks PASS: catalog, virtual scroll, modal/help, error retention, lifecycle, 8 states x 4 sizes");
     }
     private static void CheckSelection()
     {
@@ -35,7 +35,7 @@ public static class ServerListChecks
         string folder=Path.GetFullPath("../ui03-list");Directory.CreateDirectory(folder);
         var cameraObject=new GameObject("Camera",typeof(Camera));var camera=cameraObject.GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=height/2f;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.025f,.095f,.18f,1);var rt=new RenderTexture(width,height,24);camera.targetTexture=rt;
         var eventsObject=new GameObject("Event system",typeof(EventSystem));var eventSystem=eventsObject.GetComponent<EventSystem>();
-        for(int state=0;state<6;state++){
+        for(int state=0;state<8;state++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;Canvas.ForceUpdateCanvases();
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();
@@ -46,8 +46,12 @@ public static class ServerListChecks
             if(state==3){Set(page,"listReady",false);Set(page,"retry",true);Set(page,"message","列表加载失败，请重试");}
             if(state==4){catalog.Apply(new[]{Entry("other")});Set(page,"message",catalog.Notice);}
             if(state==5){Set(page,"busy",true);Set(page,"listReady",false);Set(page,"message","正在获取服务器列表…");}
+            if(state==6){Set(page,"busy",true);Set(page,"listReady",false);page.Handle("Help");Require((bool)Get(page,"modalOpen"),"Loading blocks help");page.Handle("Tab_recent");Require((string)Get(page,"tab")=="all","Modal allowed tab switch");}
+            if(state==7){Call(page,"Select","fixture-3");Require((bool)Get(page,"modalOpen"),"Maintenance explanation missing");}
+            if(state==3){page.Handle("Tab_recent");Require((string)Get(page,"message")=="列表加载失败，请重试","Tab erased failure");page.Handle("Tab_all");}
             Call(page,"Render");page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
             var list=(ServerListView)Get(page,"list");Require(list.PoolSize<=12,"Long list created unbounded cells");
+            if(state==6||state==7){var information=(PolicyReader)Get(page,"information");Require(information.Root.GetSiblingIndex()==go.transform.childCount-1,"List rendered above modal");Require(information.Root.Find("Panel").GetComponent<Image>().sprite!=null||width<1000,"Desktop modal skin missing");}
             if(state==0){
                 Require((bool)Call(page,"CanEnter"),"Local development server blocked");
                 var card=list.Root.GetComponentInChildren<ServerCardButton>();int clicks=0;card.onClick.AddListener(()=>clicks++);
@@ -60,7 +64,9 @@ public static class ServerListChecks
             }else Require(!(bool)Call(page,"CanEnter"),"Invalid state permits entry");
             if(width<1000){var compact=go.transform.Find("Compact server select");Require(compact!=null,"Compact page missing");foreach(var button in compact.GetComponentsInChildren<Button>()){var bounds=button.GetComponent<RectTransform>().rect;Require(bounds.width>=44&&bounds.height>=44,"Small compact touch "+button.name);}foreach(var text in compact.GetComponentsInChildren<Text>())Require(text.fontSize>=13,"Small compact font");}
             Canvas.ForceUpdateCanvases();camera.Render();var prior=RenderTexture.active;RenderTexture.active=rt;var image=new Texture2D(width,height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();File.WriteAllBytes(Path.Combine(folder,state+"-"+width+".png"),image.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(image);
-            if(state==0){int generation=(int)Get(page,"generation");Call(page,"OnApplicationPause",true);Require(!(bool)Call(page,"CanEnter")&&(int)Get(page,"generation")>generation,"Background failed to invalidate entry/request");DevelopmentIdentity.AccountId="other-account";Call(page,"LateUpdate");Require(Get(page,"token")==null,"Changed account retained authentication");}
+            if(state==0){int generation=(int)Get(page,"generation");Call(page,"OnApplicationPause",true);Require(!(bool)Call(page,"CanEnter")&&(int)Get(page,"generation")>generation,"Background failed to invalidate entry/request");Call(page,"OnApplicationFocus",false);Call(page,"OnApplicationPause",false);Require(!(bool)Get(page,"foreground"),"Resume ignored focus loss");DevelopmentIdentity.AccountId="other-account";Call(page,"LateUpdate");Require(Get(page,"token")==null,"Changed account retained authentication");}
+            if(state==7){Call(page,"CloseInformation");Require(!(bool)Get(page,"modalOpen"),"Modal did not close");}
+            page.enabled=false;string oldTab=(string)Get(page,"tab");page.Handle("Tab_recent");Require((string)Get(page,"tab")==oldTab&&!((System.Collections.IEnumerator)Call(page,"Fetch")).MoveNext(),"Disabled page accepted actions");
             page.LayoutForSize(false,1920,1080,Vector2.zero,1);Require(go.transform.Find("Compact server select")==null,"Desktop restore failed");
             UnityEngine.Object.DestroyImmediate(root);
         }

@@ -19,7 +19,7 @@ namespace CivilizationReset
         private ServerSelectPage.Entry[] entries=new ServerSelectPage.Entry[0];
         private string selected;
         private float width,height,cardHeight=94,gap=10;
-        private bool compact,enabled=true;
+        private bool compact,enabled=true;private int columns=2;
         private sealed class Cell {public RectTransform Rect;public ServerCardButton Button;public Image Image;public Text Title,Status,Latency;}
         public int PoolSize=>cells.Count;
         public ServerListView(Transform parent,Func<string,Sprite> art,Action<string> select)
@@ -47,29 +47,29 @@ namespace CivilizationReset
         public void Layout(float w,float h,bool compactMode)
         {
             if(Mathf.Approximately(width,w)&&Mathf.Approximately(height,h)&&compact==compactMode)return;
-            width=w;height=h;compact=compactMode;cardHeight=compact?Mathf.Max(60,(h-8)/2):94;gap=compact?8:10;
+            width=w;height=h;compact=compactMode;columns=compact&&w<500?1:2;cardHeight=compact?(columns==1?84:Mathf.Max(60,(h-8)/2)):94;gap=compact?8:10;
             Root.sizeDelta=new Vector2(w,h);viewport.sizeDelta=new Vector2(w-52,h);
             var track=(RectTransform)scrollbar.transform;track.anchoredPosition=new Vector2(w-44,0);track.sizeDelta=new Vector2(44,h);
-            int count=(Mathf.CeilToInt(h/(cardHeight+gap))+2)*2;while(cells.Count<count)AddCell();ResizeContent();RefreshCells();
+            int count=(Mathf.CeilToInt(h/(cardHeight+gap))+2)*columns;while(cells.Count<count)AddCell();ResizeContent();RefreshCells();
         }
         public void SetEntries(ServerSelectPage.Entry[] values,string selection,bool interactive,bool resetScroll=false)
         {entries=values;selected=selection;enabled=interactive;ResizeContent();if(resetScroll){Scroll.StopMovement();content.anchoredPosition=Vector2.zero;}RefreshCells();}
         private void ResizeContent()
         {
-            content.sizeDelta=new Vector2(Mathf.Max(1,width-52),Mathf.Max(height,Mathf.Ceil(entries.Length/2f)*(cardHeight+gap)-gap));
+            content.sizeDelta=new Vector2(Mathf.Max(1,width-52),Mathf.Max(height,Mathf.Ceil(entries.Length/(float)columns)*(cardHeight+gap)-gap));
             content.anchoredPosition=new Vector2(0,Mathf.Clamp(content.anchoredPosition.y,0,Mathf.Max(0,content.rect.height-height)));
             scrollbar.gameObject.SetActive(content.rect.height>height+.1f);
         }
         public void RefreshCells()
         {
-            int first=Mathf.Max(0,Mathf.FloorToInt(content.anchoredPosition.y/(cardHeight+gap)))*2;float cardWidth=(width-52-18)/2;
+            int first=Mathf.Max(0,Mathf.FloorToInt(content.anchoredPosition.y/(cardHeight+gap)))*columns;float cardWidth=(width-52-18*(columns-1))/columns;
             for(int i=0;i<cells.Count;i++){
                 var cell=cells[i];int index=first+i;cell.Rect.gameObject.SetActive(index<entries.Length);if(index>=entries.Length)continue;
                 var entry=entries[index];if(cell.Button.BoundId!=entry.id&&EventSystem.current&&EventSystem.current.currentSelectedGameObject==cell.Rect.gameObject)EventSystem.current.SetSelectedGameObject(null);
-                cell.Button.BoundId=entry.id;cell.Button.interactable=enabled;cell.Rect.anchoredPosition=new Vector2((index%2)*(cardWidth+18),-(index/2)*(cardHeight+gap));cell.Rect.sizeDelta=new Vector2(cardWidth,cardHeight);
+                cell.Button.BoundId=entry.id;cell.Button.interactable=enabled;cell.Rect.anchoredPosition=new Vector2((index%columns)*(cardWidth+18),-(index/columns)*(cardHeight+gap));cell.Rect.sizeDelta=new Vector2(cardWidth,cardHeight);
                 cell.Image.sprite=art(entry.id==selected?"server_card_selected":"server_card_normal");
-                float inset=compact?28:41,titleWidth=cardWidth-inset-36,baseline=compact?cardHeight-17:73;
-                Position(cell.Title,inset,compact?27:40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.id+" "+entry.name;
+                float inset=compact?28:41,titleWidth=cardWidth-inset-36,baseline=compact?cardHeight-(columns==1?25:17):73;
+                Position(cell.Title,inset,compact?(columns==1?36:27):40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.id+" "+entry.name;
                 string title=cell.Title.text;while(cell.Title.preferredWidth>titleWidth&&title.Length>1){title=title.Substring(0,title.Length-1);cell.Title.text=title+"…";}
                 Position(cell.Status,inset,baseline,cardWidth-inset-116,100);cell.Status.fontSize=compact?13:18;cell.Status.text=ServerListCatalog.StatusLabel(entry.status);
                 string status=cell.Status.text;while(cell.Status.preferredWidth>cardWidth-inset-116&&status.Length>1){status=status.Substring(0,status.Length-1);cell.Status.text=status+"…";}
