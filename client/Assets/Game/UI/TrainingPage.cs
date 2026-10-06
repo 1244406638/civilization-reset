@@ -36,7 +36,7 @@ namespace CivilizationReset
         private static readonly string[] StepTitles={"","移动到目标点","拾取任务物品","观察身份互换","攻击与石化","避开巡逻者","终局生存演练"};
         private static string JournalPath(string server,string role){var scope=(DevelopmentIdentity.AccountId??"anonymous")+"_"+server+"_"+role+"_1";using(var sha=System.Security.Cryptography.SHA256.Create()){scope=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(scope))).Replace("-","");}return Path.Combine(Application.persistentDataPath,"tutorial-"+scope+".json");}
         public static bool HasPending(string server,string role){return File.Exists(JournalPath(server,role));}
-        private bool canSkip;
+        private bool canSkip,recoveryBlocked;
         public static void Open(TutorialEntryPage owner,string token,string server,string role,string appearance,bool replay,bool canSkip)
         {
             var go=new GameObject("UI05 Private training",typeof(RectTransform),typeof(TrainingPage));go.transform.SetParent(owner.transform.parent,false);
@@ -107,11 +107,11 @@ namespace CivilizationReset
         }
         private IEnumerator Initialize()
         {
-            if(File.Exists(journalPath)){try{journal=ReadJournal(File.ReadAllText(journalPath),server,role);saveRetry.Begin(Time.realtimeSinceStartup,Math.Max(0,(DateTime.UtcNow.Ticks-journal.started)/(double)TimeSpan.TicksPerSecond));}catch{offline=true;notice="保存日志无法读取，已停止训练。请保留日志以便恢复。";Refresh();yield break;}yield return Resolve();yield break;}
+            if(File.Exists(journalPath)){try{journal=ReadJournal(File.ReadAllText(journalPath),server,role);saveRetry.Begin(Time.realtimeSinceStartup,Math.Max(0,(DateTime.UtcNow.Ticks-journal.started)/(double)TimeSpan.TicksPerSecond));}catch{recoveryBlocked=true;offline=true;notice="保存日志无法读取，已停止训练。请保留日志以便恢复。";Refresh();yield break;}yield return Resolve();yield break;}
             yield return OpenRuntime();
         }
         private IEnumerator OpenRuntime()
-        {if(busy)yield break;busy=true;offline=false;pausePending=false;state=null;Refresh();var data=Scope();data.open_id=openId;data.replay=replay;yield return Send("/training/open",JsonUtility.ToJson(data),(code,body)=>{if(body!=null)Accept(JsonUtility.FromJson<State>(body));else{offline=true;notice=code==409?"教程版本或检查点不兼容，请返回角色页。":"连接失败，恢复网络后重试。";}});busy=false;Refresh();if(!offline&&state!=null)StartCoroutine(Pump());}
+        {if(busy||recoveryBlocked||journal!=null)yield break;busy=true;offline=false;pausePending=false;state=null;Refresh();var data=Scope();data.open_id=openId;data.replay=replay;yield return Send("/training/open",JsonUtility.ToJson(data),(code,body)=>{if(body!=null)Accept(JsonUtility.FromJson<State>(body));else{offline=true;notice=code==409?"教程版本或检查点不兼容，请返回角色页。":"连接失败，恢复网络后重试。";}});busy=false;Refresh();if(!offline&&state!=null)StartCoroutine(Pump());}
         private bool CanAct(){return CanPlay()&&((state.step==2&&Vector2.Distance(displayedPlayer,new Vector2(state.target_x,state.target_y))<=110)||(state.step==4&&state.phase=="attack"&&state.identity=="attacker"&&Vector2.Distance(displayedPlayer,new Vector2(state.enemy_x,state.enemy_y))<=110));}
         private void QueueAction(){if(CanAct())queued=state.step==2?"interact":"attack";}
         private void UpdateControls(){if(!action||!joystick)return;joystick.InputEnabled=CanPlay()&&state.phase!="stone";bool ready=CanAct();action.interactable=ready;actionIcon.color=actionLabel.color=ready?Color.white:new Color(.65f,.7f,.75f);actionHint.text=!CanPlay()?"":state.phase=="stone"?"石化中":state.step==2?(ready?"交互（E）":"靠近记忆碎片"):state.step==4&&state.phase=="attack"?(ready?"攻击（E）":"靠近教学机器人"):"当前无需操作";recoveryHint.gameObject.SetActive(CanPlay()&&Time.unscaledTime<recoveryUntil);}
@@ -178,12 +178,12 @@ namespace CivilizationReset
             if(authExpired)callback=evt=>{owner.TrainingAuthExpired();Close();};
             modal=visuals.Modal(canvas,template,callback,copy,!busy);
             if(!canSkip&&template=="welcome"){var button=modal.transform.Find("ModalSecondary");if(button)button.GetComponent<Button>().interactable=false;}
-            if(template=="reconnecting"&&!busy){Button(modal.transform,"恢复检查点",600,700,340,()=>{openId=Guid.NewGuid().ToString("N");StartCoroutine(OpenRuntime());});Button(modal.transform,"返回角色",980,700,340,()=>{owner.TrainingReturn(false);Close();});}
+            if(template=="reconnecting"&&!busy){Button(modal.transform,"恢复检查点",600,700,340,()=>{openId=Guid.NewGuid().ToString("N");StartCoroutine(OpenRuntime());}).interactable=!recoveryBlocked;Button(modal.transform,"返回角色",980,700,340,()=>{owner.TrainingReturn(false);Close();});}
             LayoutCompactModal();
         }
         private IEnumerator Save(string kind,string destination)
         {
-            if(busy||journal!=null||state==null||kind=="skipped"&&!canSkip)yield break;
+            if(busy||recoveryBlocked||journal!=null||state==null||kind=="skipped"&&!canSkip)yield break;
             var data=Scope();data.runtime_id=state.runtime_id;data.mutation_id=Guid.NewGuid().ToString("N");data.expected_revision=state.progress_revision;data.kind=kind;
             var next=new Journal{payload=JsonUtility.ToJson(data),destination=destination,started=DateTime.UtcNow.Ticks};
             try{File.WriteAllText(journalPath+".tmp",JsonUtility.ToJson(next));if(File.Exists(journalPath))throw new IOException("pending operation");File.Move(journalPath+".tmp",journalPath);journal=next;saveWaitShown=false;notice="";saveRetry.Begin(Time.realtimeSinceStartup);}catch{notice="无法写入本机操作日志，未发送保存。";offline=true;Refresh();yield break;}

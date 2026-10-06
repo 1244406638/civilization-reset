@@ -86,6 +86,18 @@ public static class TrainingStatesRender
                 }
                 Call(page,"ApplyCompact",1f);Check(((PrototypeJoystick)Get(page,"joystick")).transform.localScale==Vector3.one,"desktop controls not restored");
             }
+            if(i==11){
+                var file=Path.Combine(directory,"invalid-journal-test.json");File.WriteAllText(file,"{invalid");Set(page,"journalPath",file);Set(page,"busy",false);
+                var init=(System.Collections.IEnumerator)typeof(TrainingPage).GetMethod("Initialize",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(page,null);
+                Check(!init.MoveNext()&&(bool)Get(page,"recoveryBlocked")&&Get(page,"journal")==null,"bad journal did not block recovery");
+                var open=(System.Collections.IEnumerator)typeof(TrainingPage).GetMethod("OpenRuntime",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(page,null);
+                Check(!open.MoveNext()&&!(bool)Get(page,"busy")&&Get(page,"active")==null,"bad journal opened runtime");
+                bool found=false;foreach(var b in ((GameObject)Get(page,"modal")).GetComponentsInChildren<Button>()){
+                    var label=b.GetComponentInChildren<Text>();if(label!=null&&label.text=="恢复检查点"){found=true;Check(!b.interactable,"bad journal restore button active");}
+                }
+                Check(found&&File.ReadAllText(file)=="{invalid","bad journal file changed or button missing");File.Delete(file);
+                Debug.Log("UI05 invalid journal entry lock PASS");
+            }
             foreach(var g in go.GetComponentsInChildren<Graphic>(true))if(!g.GetComponent<CanvasRenderer>())throw new Exception("Missing CanvasRenderer: "+g.name);
             UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(png);
         }
