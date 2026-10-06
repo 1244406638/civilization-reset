@@ -121,3 +121,6 @@ Git 基线 `a67aa9d2a9a781fe00db4550197d127c8f43ad7c`，工作区有未提交修
 
 
 2026-10-06 新导出补传完成：通过tools/deploy.ps1 resource-upload上传487810f42e286002数据包与eb2e0e10a01eac25代码包，远端SHA256校验均OK，服务器侧HTTPS HEAD均200，长度81535807/5208336与本地一致。旧资源保留。Windows直连新资源仍curl35握手失败，与用户开发者工具截图的TLS错误一致；未标记微信启动成功。截图已有插件初始化/wasm编译日志，本次未显示此前customVersion错误，但不视为插件全量验收。未执行构建，使用用户新导出；人工审核待完成。原始日志.artifacts/wechat-resource-refresh.log不提交。
+
+
+2026-10-06 UI05恢复日志修复：先完整解析并验证候选日志，再赋给活动journal；新增运行ID、操作ID及保存类型校验，保留原文件和有效payload。此前无效候选可能在校验异常后仍留在活动journal，现已消除该路径。隔离团结TrainingStatesRender.Run退出0，新日志校验、原移动/保存策略及状态渲染回归通过；日志.artifacts/ui05-journal-check.log。未进行真实网络/强杀/手机验收，未构建微信包或部署服务。人工修改/审核未发生，待审核。

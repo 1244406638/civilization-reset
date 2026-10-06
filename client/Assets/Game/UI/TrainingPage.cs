@@ -94,9 +94,20 @@ namespace CivilizationReset
         private Request Scope(){return new Request{server_id=server,role_id=role};}
         private IEnumerator Send(string path,string body,Action<long,string> callback)
         {string url;if(!ServiceEndpoint.TryUrl(path,out url)){callback(0,null);yield break;}using(var r=new UnityWebRequest(url,"POST")){active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=8;float started=Time.realtimeSinceStartup;yield return r.SendWebRequest();requestRtt=Time.realtimeSinceStartup-started;requestCount++;active=null;if(r.responseCode==401)authExpired=true;callback(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
+        private static Journal ReadJournal(string text,string server,string role)
+        {
+            var candidate=JsonUtility.FromJson<Journal>(text);
+            if(candidate==null||string.IsNullOrEmpty(candidate.payload))throw new InvalidDataException();
+            var saved=JsonUtility.FromJson<Request>(candidate.payload);
+            if(saved==null||saved.server_id!=server||saved.role_id!=role||saved.tutorial_version!="1.0"
+                ||string.IsNullOrWhiteSpace(saved.mutation_id)||string.IsNullOrWhiteSpace(saved.runtime_id)
+                ||(saved.kind!="checkpoint"&&saved.kind!="finished"&&saved.kind!="skipped")
+                ||(candidate.destination!="lobby"&&candidate.destination!="character"&&candidate.destination!="replay"))throw new InvalidDataException();
+            return candidate;
+        }
         private IEnumerator Initialize()
         {
-            if(File.Exists(journalPath)){try{journal=JsonUtility.FromJson<Journal>(File.ReadAllText(journalPath));if(journal==null||string.IsNullOrEmpty(journal.payload))throw new InvalidDataException();var saved=JsonUtility.FromJson<Request>(journal.payload);if(saved==null||saved.server_id!=server||saved.role_id!=role||saved.tutorial_version!="1.0"||string.IsNullOrEmpty(saved.mutation_id)||(journal.destination!="lobby"&&journal.destination!="character"&&journal.destination!="replay"))throw new InvalidDataException();saveRetry.Begin(Time.realtimeSinceStartup,Math.Max(0,(DateTime.UtcNow.Ticks-journal.started)/(double)TimeSpan.TicksPerSecond));}catch{offline=true;notice="保存日志无法读取，已停止训练。请保留日志以便恢复。";Refresh();yield break;}yield return Resolve();yield break;}
+            if(File.Exists(journalPath)){try{journal=ReadJournal(File.ReadAllText(journalPath),server,role);saveRetry.Begin(Time.realtimeSinceStartup,Math.Max(0,(DateTime.UtcNow.Ticks-journal.started)/(double)TimeSpan.TicksPerSecond));}catch{offline=true;notice="保存日志无法读取，已停止训练。请保留日志以便恢复。";Refresh();yield break;}yield return Resolve();yield break;}
             yield return OpenRuntime();
         }
         private IEnumerator OpenRuntime()

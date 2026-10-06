@@ -33,6 +33,17 @@ public static class TrainingStatesRender
     }
     public static void Run()
     {
+        var read=typeof(TrainingPage).GetMethod("ReadJournal",BindingFlags.NonPublic|BindingFlags.Static);
+        string valid="{\"server_id\":\"s\",\"role_id\":\"r\",\"tutorial_version\":\"1.0\",\"mutation_id\":\"m\",\"runtime_id\":\"run\",\"kind\":\"checkpoint\"}";
+        foreach(var payload in new[]{valid,valid.Replace("checkpoint","finished"),valid.Replace("checkpoint","skipped")}){
+            var wrapper="{\"destination\":\"character\",\"payload\":"+"\""+payload.Replace("\"","\\\"")+"\"}";
+            var result=read.Invoke(null,new object[]{wrapper,"s","r"});Check((string)result.GetType().GetField("payload").GetValue(result)==payload,"restored payload changed");
+        }
+        foreach(var payload in new[]{"{", "{}",valid.Replace("checkpoint","invalid"),valid.Replace("run",""),valid.Replace("\"m\"","\"\""),valid.Replace("1.0","2.0"),valid.Replace("\"r\"","\"other\"")}){
+            var wrapper="{\"destination\":\"character\",\"payload\":"+"\""+payload.Replace("\"","\\\"")+"\"}";bool rejected=false;
+            try{read.Invoke(null,new object[]{wrapper,"s","r"});}catch(TargetInvocationException){rejected=true;}Check(rejected,"invalid journal accepted");
+        }
+        Debug.Log("UI05 journal validation PASS: valid payload preserved; malformed/scope/version/id/kind rejected");
         TrainingMotionChecks.Run();
         var retry=new TrainingSaveRetry();retry.Begin(100);
         Check(!retry.ShouldQuery(101,false,true,false),"save retry interval");

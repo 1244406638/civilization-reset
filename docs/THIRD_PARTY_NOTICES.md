@@ -80,3 +80,6 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 
 
 2026-10-06 新导出资源同步：沿用项目既有引擎/SDK产物，未新增素材或升级依赖。
+
+
+2026-10-06 UI05日志修复复用System.IO及Unity JsonUtility；无新增第三方代码、素材或依赖升级。
