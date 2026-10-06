@@ -75,3 +75,7 @@ AI 开发遵循 AGENTS.md，提交前人工维护需求状态、AI_USAGE、THIRD
 
 ## 业务服务地址配置
 见docs/tasks/service-endpoint.md；Resources/ServiceEndpoint.json分别配置编辑器和player origin。运行 `python -B tools/tests/test_wechat_preflight.py` 检查预检逻辑；隔离引擎导入ServiceEndpointChecks.cs后以 `-executeMethod ServiceEndpointChecks.Run` 验证地址与无网络短路。2026-10-06权限恢复后，引擎检查实际通过。
+
+
+## UI07紧凑匹配视图回归
+隔离工程同步UI源码和UI07/GameUI资源，将MatchRenderChecks.cs和MatchCompactChecks.cs置于Assets/Editor，执行 `-batchmode -quit -executeMethod MatchCompactChecks.Run`。输出同级ui07-compact（27张）与ui07-states（18张）。编辑器UI07开发预览可切换桌面、640×360、844×390安全区与390×844；不发送网络请求。

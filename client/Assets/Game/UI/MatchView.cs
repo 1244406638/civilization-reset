@@ -19,7 +19,7 @@ namespace CivilizationReset
             && (Phase=="queued" || Phase=="filling" || (Phase=="allocated" && Humans+Bots==50 && !CanCancel));
     }
 
-    public sealed class MatchView : IDisposable
+    public sealed partial class MatchView : IDisposable
     {
         [Serializable] private sealed class Catalog { public LobbyView.State[] states; }
         private readonly Catalog catalog;
@@ -89,6 +89,7 @@ namespace CivilizationReset
             if(cancelPending){copy["StatusTitle"]="取消结果待确认";copy["StatusHint"]="正在确认取消结果，请稍候。";}
             if(seats!=null && seats.Phase=="allocated"){copy["StatusTitle"]="阵容已锁定";copy["StatusHint"]="等待原对局入场许可。";copy["MainActionLabel"]="准备入场…";}
             if(rejection!=null){copy["StatusTitle"]="暂时无法加入匹配";copy["PhaseLabel"]="匹配不可用";copy["WaitTimer"]="本次没有加入队列";copy["StatusHint"]="返回大厅后可重新检查。";copy["MainActionLabel"]="匹配暂不可用";copy["ModalBody1"]=rejection;}
+            if(compact){DrawCompact(state,copy);return;}
             Draw(state,false,copy);
             if(modal!=null)Draw(modal,true,copy);
         }

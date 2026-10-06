@@ -1,0 +1,29 @@
+{
+  "baseline": "e51b5079a80865bf00f947d7a0bd278c8b6d430d",
+  "date": "2026-10-06",
+  "human_review": "pending",
+  "tests": {
+    "compact_renders": 27,
+    "desktop_renders": 18,
+    "final_exit_code": 0,
+    "initial_failure": "500-character rejection did not overflow portrait viewport; fixture increased to 2000"
+  },
+  "sha256": {
+    "client/Assets/Game/Editor/MatchViewPreview.cs": "a609052eeaf8960935ac97b132f3125720006ae45f956d81a1643daaf68d4b82",
+    "client/Assets/Game/UI/MatchView.cs": "472898e0a5fd66f7c57304f4860fc08b89ab2288306b0c2d88d58824f64270ce",
+    "client/Assets/Game/UI/MatchView.Compact.cs": "c8eddd873a8be8043d3517e20bbc60975815f6ed4687a19d06369174655ae5e8",
+    "client/Assets/Game/UI/MatchView.Compact.cs.meta": "69053905fafa85fd03648dc72685610d843f313ebaa2d7a3a5379b8f894754ca",
+    "tools/MatchCompactChecks.cs": "c92823a14bb70071ccaee365e5ea7516faceea6c26d3848370646f9feb5d4e43",
+    "docs/tasks/UI07-compact.md": "361402d2f2e19591ea4ab7034eef15586ce46b4a6fd9e1e06203cca99d0f4f5c",
+    "docs/tasks/UI07-view-foundation.md": "fbbdf4ceb6aec962b9658808aa8437a5dfeae1fafb4a1cdf40d9445476d7ff1b",
+    "docs/tasks/remaining-work.md": "14e44330de29b8e37a4e470bc9021ed4347f2388689480e0100652b4fcc54291",
+    "docs/tasks/acceptance-status.md": "0f454592db26d80900c072e8264a4ca5cb324e8e2e469eeef44440d743fa350e",
+    "tools/README.md": "d766f759d81eaff2d5487fbf850c4ef8d3b541394c0aafc662e9affdce1906a0",
+    "docs/AI_USAGE.md": "fa6ee4de13fb8830a86c498a25a61fa78162c6d7173627533971046a5c01ffa9",
+    "docs/releases/BuildManifest.md": "a58d80c9166193e5678551704ac56790f899d1e018b459489b8ce624a6f32d49",
+    "docs/THIRD_PARTY_NOTICES.md": "0571c841058d3feffac451cbb6d32d7293cf4e67f7c722a59c00736f1dca4f43",
+    "docs/tasks/https-setup.md": "2d3877e4899d026c2f74a3998ecbc2fd1e8fe4f2147d0b16adbe2292cca44471",
+    ".artifacts/ui07-compact.log": "ea67b6ec8ea37e94662e0bb6cc1d2bfd81dfe737a27594bb5c1babe05cbb478a",
+    ".artifacts/ui07-compact-final.log": "fad910e47db60c5fefa29514885bf78ecfb8230474617a1469ddbad6d459b4f3"
+  }
+}

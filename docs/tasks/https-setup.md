@@ -78,3 +78,7 @@ sudo systemctl status caddy --no-pager
 2026-09-28 首次资源上传验收：根据用户提供WeChat导出目录，读取game.js中的两个哈希资源名，只上传对应bin.br和wasm.br至静态站根；远端SHA256应与本地一致，公网HEAD 200且长度一致。不上传源码、配置凭证或minigame代码包，不标记真机成功。
 
 2026-09-28 微信资源下载故障：公网HTTP health返回302至腾讯云dnspod.qcloud.com/static/webblock.html?d=res.likebing.asia（备案拦截页）；HTTPS从Windows Schannel在握手前断开，TLS1.2同样失败；DNS正确，无WinHTTP代理；服务器Caddy active且内网HTTPS 200。公网不可用不能标完成，需处理域名备案/接入状态。截图另有customVersion插件异常，尚未诊断完成。未关闭证书校验或变更SDK。
+
+
+## 2026-10-06只读复核
+用户确认仅有likebing.asia且已配置DNS。res.likebing.asia解析193.112.177.60；当前解析器未取得根域A/AAAA，api子域不存在。Caddy active；服务器使用正确SNI并保留证书验证，将res域443解析到127.0.0.1，health.txt返回HTTP/2 200，正文civilization-reset resource endpoint ready；同方式/health返回404。Windows公网HTTP health.txt返回Caddy 308至HTTPS，本次未复现此前302备案拦截；公网HTTPS两次均Schannel握手失败，尚无HTTP响应，原因未确定，不能归因DNS未配置或认定当前仍被备案拦截。无需购买新域名；现有资源站没有证实业务API可用。未更改DNS、Caddy或客户端配置，真实公网HTTPS与业务接口联调仍待完成。
