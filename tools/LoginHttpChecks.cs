@@ -30,7 +30,7 @@ public sealed class LoginHttpRunner:MonoBehaviour
     const BindingFlags Fields=BindingFlags.NonPublic|BindingFlags.Instance;
     static void Check(bool value,string message){if(!value)throw new Exception(message);}
     void Start(){StartCoroutine(Guard(Suite()));}
-    IEnumerator Guard(IEnumerator suite){while(true){object next;try{if(!suite.MoveNext())break;next=suite.Current;}catch(Exception e){Debug.LogException(e);StopServer();EditorApplication.Exit(1);yield break;}yield return next;}StopServer();Debug.Log("UI02 HTTP PASS: 409, disconnect, 8s timeout, success delay and single route/request");EditorApplication.Exit(0);}
+    IEnumerator Guard(IEnumerator suite){while(true){object next;try{if(!suite.MoveNext())break;next=suite.Current;}catch(Exception e){Debug.LogException(e);StopServer();EditorApplication.Exit(1);yield break;}yield return next;}StopServer();Debug.Log("UI02 HTTP PASS: failures, success, pause/resume, success interruption, closed policy response");EditorApplication.Exit(0);}
     void StopServer(){if(listener!=null){listener.Close();listener=null;}}
     void OnDestroy(){StopServer();}
     void Serve(){
@@ -40,11 +40,15 @@ public sealed class LoginHttpRunner:MonoBehaviour
     }
     void Reply(HttpListenerContext context,string mode){try{
         var path=context.Request.Url.AbsolutePath;string body;
-        if(path=="/policies")body="{\"is_production_document\":false,\"allow_publish\":false,\"version\":\"local-test-v1\",\"terms\":\"QA terms\",\"privacy\":\"QA privacy\"}";
+        if(path=="/policies"){
+            if(mode=="policy-close")Thread.Sleep(750);
+            body="{\"is_production_document\":false,\"allow_publish\":false,\"version\":\"local-test-v1\",\"terms\":\"QA terms\",\"privacy\":\"QA privacy\"}";
+        }
         else if(path=="/servers")body="{\"servers\":[]}";
         else if(path=="/dev/login"){
             Interlocked.Increment(ref requests);
             if(mode=="timeout")Thread.Sleep(10000);
+            if(mode=="pause")Thread.Sleep(1000);
             if(mode=="disconnect"){context.Response.ContentLength64=1000;context.Response.OutputStream.WriteByte(123);context.Response.Abort();return;}
             if(mode=="conflict"){context.Response.StatusCode=409;body="{}";}else body="{\"mode\":\"local-test\",\"token\":\"qa-only\",\"account_id\":\"qa-http\"}";
         }else{context.Response.StatusCode=404;body="{}";}
@@ -55,7 +59,7 @@ public sealed class LoginHttpRunner:MonoBehaviour
         listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18789/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18789");
-        foreach(var mode in new[]{"conflict","disconnect","timeout","success"}){
+        foreach(var mode in new[]{"conflict","disconnect","timeout","pause","success-interrupt","policy-close","success"}){
             scenario=mode;requests=0;
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
             var go=new GameObject("Login",typeof(RectTransform),typeof(BootPage),typeof(LoginPage));go.transform.SetParent(root.transform,false);
@@ -64,7 +68,35 @@ public sealed class LoginHttpRunner:MonoBehaviour
             var api=go.GetComponent<LocalApiTest>();float deadline=Time.realtimeSinceStartup+12;
             while(api.IsBusy&&Time.realtimeSinceStartup<deadline)yield return null;
             Check(!api.IsBusy&&typeof(LocalApiTest).GetField("policy",Fields).GetValue(api)!=null,"Policy HTTP load failed");
+            if(mode=="policy-close"){
+                page.Handle("TermsLink");page.Handle("PolicyRetry");Check(api.IsBusy&&page.PolicyVisible,"Policy reload not started");
+                page.Handle("PolicyClose");Check(!page.PolicyVisible,"Loading policy did not close");
+                deadline=Time.realtimeSinceStartup+5;while(api.IsBusy&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check(!api.IsBusy&&typeof(LocalApiTest).GetField("policy",Fields).GetValue(api)!=null,"Closed policy did not finish loading");
+                Check(!page.PolicyVisible&&!api.HasConsent&&requests==0,"Policy response reopened modal or granted consent/login");
+                Debug.Log("UI02 HTTP case PASS: "+mode);Destroy(root);yield return null;continue;
+            }
             page.Handle("ConsentCheckbox");Check(api.HasConsent,"Consent not set");page.Handle("LoginButton");page.Handle("LoginButton");
+            if(mode=="pause"){
+                deadline=Time.realtimeSinceStartup+5;while(requests==0&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check(requests==1&&api.IsBusy,"Delayed request not pending");string accountBefore=DevelopmentIdentity.AccountId;
+                typeof(LocalApiTest).GetMethod("OnApplicationPause",Fields).Invoke(api,new object[]{true});
+                Check(!api.IsBusy&&!api.HasConsent&&!page.IsWaiting,"Pause retained busy/consent");
+                yield return new WaitForSecondsRealtime(1.25f);
+                Check(root.GetComponentsInChildren<ServerSelectPage>(true).Length==0&&DevelopmentIdentity.AccountId==accountBefore,"Late response routed or changed account");
+                typeof(LocalApiTest).GetMethod("OnApplicationPause",Fields).Invoke(api,new object[]{false});
+                deadline=Time.realtimeSinceStartup+5;while(api.IsBusy&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check(!api.IsBusy&&!api.HasConsent&&typeof(LocalApiTest).GetField("policy",Fields).GetValue(api)!=null,"Resume failed to reload without consent");
+                Check(requests==1,"Resume automatically logged in");Debug.Log("UI02 HTTP case PASS: "+mode);Destroy(root);yield return null;continue;
+            }
+            if(mode=="success-interrupt"){
+                deadline=Time.realtimeSinceStartup+5;
+                while(go&&go.transform.Find("LoginLabel").GetComponentInChildren<Text>().text!="登录成功"&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check(go&&page.IsWaiting&&go.transform.Find("LoginLabel").GetComponentInChildren<Text>().text=="登录成功","Success phase missing");
+                string accountBefore=DevelopmentIdentity.AccountId;go.SetActive(false);yield return new WaitForSecondsRealtime(.75f);
+                Check(root.GetComponentsInChildren<ServerSelectPage>(true).Length==0&&DevelopmentIdentity.AccountId==accountBefore,"Disabled success routed or changed account");
+                Check(!api.IsBusy&&!api.HasConsent&&requests==1,"Disabled success retained state");Debug.Log("UI02 HTTP case PASS: "+mode);Destroy(root);yield return null;continue;
+            }
             float started=Time.realtimeSinceStartup,successAt=-1;deadline=started+15;
             while(go&&api.IsBusy&&Time.realtimeSinceStartup<deadline){
                 var label=go.transform.Find("LoginLabel").GetComponentInChildren<Text>().text;

@@ -126,3 +126,5 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 2026-10-06 UI02入口与超时补齐：停用组件的Handle/Login/LoadPolicy拒绝操作；timeout和timed out（忽略大小写）统一映射TIMEOUT，401优先AUTH_EXPIRED，其余NETWORK。新增停用勾选/请求及错误分类断言。隔离团结引擎LoginModuleChecks.Run退出0，生命周期、阅读器、十态三尺寸回归均PASS；日志.artifacts/ui02-entry-guards.log。未执行真实HTTP故障注入、微信SDK、真机或平台构建；不等同正式登录验收。未修改协议或部署，未新增第三方资源。AI自检完成，人工审核待审核。此前blocked by policy仅表示策略拒绝，不能据此认定由自动审批造成。
 
 2026-10-06 UI02真实HTTP验收完成：新增tools/LoginHttpChecks.cs，仅允许隔离QA工程运行，独立QA持久化目录及127.0.0.1:18789故障服务。真实UnityWebRequest的409、截断响应、8秒超时、成功500ms展示与单次UI03路由四例PASS，重复点击仅一次登录请求；引擎退出0。日志.artifacts/ui02-http.log，故障注入Curl18/28及退出取消42为预期。此前HTTP策略阻断本轮未再出现。未连接云端、未部署或平台构建，正式协议/认证和微信真机仍待完成；HTTP故障服务不等同真实后端验收。AI实现及自检，人工审核待审核，无新增第三方素材或依赖。
+
+2026-10-06 UI02中断HTTP验收：扩展LoginHttpChecks为七例，新增延迟登录期间pause/resume（清锁与同意、旧响应不改账号/不路由、恢复重读不自动登录）、成功500ms期间停用（不改账号/不路由）、协议重读期间关闭（响应仅缓存、不重开/不同意）。连同409/断连/8秒超时/成功路由全部PASS，团结隔离PlayMode退出0，日志.artifacts/ui02-http-interruption.log。真实回环HTTP，系统生命周期通知由测试注入，不等同手机切后台或平台授权验收。本轮无需运行时代码修改；正式协议、认证接口、微信真机仍待补，未部署/平台构建。AI自检完成，人工审核待审核；无新增第三方来源。
