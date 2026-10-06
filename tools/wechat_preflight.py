@@ -1,8 +1,38 @@
 """Read-only project readiness check; never prints platform identifiers or secrets."""
 import json
 import re
+import ipaddress
+import socket
+from urllib.parse import urlsplit
 from pathlib import Path
 from datetime import datetime, timezone
+
+
+
+def valid_player_origin(value):
+    if not isinstance(value, str) or not re.fullmatch(r'https://[^/?#\\%]+/?', value, re.IGNORECASE):
+        return False
+    if any(c.isspace() or ord(c) < 32 for c in value):
+        return False
+    try:
+        uri = urlsplit(value)
+        if not uri.hostname or uri.username is not None or uri.password is not None:
+            return False
+        if uri.port is not None and not 1 <= uri.port <= 65535:
+            return False
+        host = uri.hostname.lower().rstrip('.')
+        if host == 'localhost':
+            return False
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            try:
+                address = ipaddress.IPv4Address(socket.inet_aton(host))
+            except OSError:
+                address = None
+        return not (address and (address.is_loopback or address.is_unspecified))
+    except (ValueError, TypeError):
+        return False
 
 
 def inspect(root):
@@ -24,7 +54,13 @@ def inspect(root):
     for path in sorted((root / 'client/Assets/Game').rglob('*.cs')):
         if 'http://127.0.0.1:8787' in path.read_text(encoding='utf-8-sig'):
             loopbacks.append(path.relative_to(root).as_posix())
-    add('device_endpoint', not loopbacks, 'Loopback endpoints require replacement by an approved device-accessible service configuration.')
+    try:
+        endpoint = json.loads(read('client/Assets/Resources/ServiceEndpoint.json') or '{}')
+        candidate = endpoint.get('player_base_url') if isinstance(endpoint, dict) else None
+    except (ValueError, TypeError):
+        candidate = None
+    add('device_endpoint', valid_player_origin(candidate) and not loopbacks,
+        'Requires a non-loopback HTTPS player origin and no hardcoded loopback bypass; reachability, ownership and WeChat allowlist require separate verification.')
     login = read('client/Assets/Game/UI/LoginPage.cs')
     add('player_login', '正式协议尚未配置' not in login and bool(login),
         'Current player login is a placeholder; editor-only development login does not validate WeChat authentication.')

@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-06",
+  "input": "统一业务服务地址配置，测试后同步GitHub",
+  "baseline": "732431aa9afa393afbe1fa631808a96195c6c80a",
+  "tests": {
+    "python_preflight": {
+      "count": 2,
+      "result": "PASS"
+    },
+    "actual_preflight": {
+      "exit_code": 2,
+      "blocked": [
+        "device_endpoint",
+        "player_login"
+      ]
+    },
+    "engine": {
+      "result": "PASS",
+      "exit_code": 0,
+      "log_sha256": "b962788e5e2a676914122dfd1f8c89ca92c207fd06bc3098288e2befccdc13e7",
+      "scope": "Six UI sources match tested isolated project; origin/path/default configuration and no-network failure callbacks"
+    }
+  },
+  "human_review": "待审核",
+  "not_executed": [
+    "client/wechat build",
+    "deployment",
+    "device tests"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/ServiceEndpoint.cs": "e9c5ce8a31eef923a551ec7189d5e4de5698be1b7d0a1a4e7837e7dc04c8d7c2",
+    "client/Assets/Game/UI/ServiceEndpoint.cs.meta": "22181a5e2787d30ddf60a77ad94256d54d47187849261cfcaaa3b931b13b7c51",
+    "client/Assets/Game/UI/LocalApiTest.cs": "abc085e1c44219729690f15908ef56a7186dd23b7eba6c54b813e2a773e093c9",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "de84daba06663232598ffe7bb7cb81ede74cd74a2b79d0c46b351c2ceb6c6e25",
+    "client/Assets/Game/UI/CharacterPage.cs": "cf56dc03c209fd307ca815c4167e575bc895feb24ad90708d727077007b8c889",
+    "client/Assets/Game/UI/TrainingPage.cs": "86dc282b464a3463b07d7c7933c4c581176686ed84382cf841a6592617848227",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "55236f492bf14009e786f6110a4d303277831e4aac32326dd3bcb8e372b8bd08",
+    "client/Assets/Resources/ServiceEndpoint.json": "cc4ea8a85398cd4016be2714c228d59ed08cd036cae8c5abaaef446e755ae86b",
+    "client/Assets/Resources/ServiceEndpoint.json.meta": "256c1e22fcfa9dba3e833d51a1f72494d8c8379dcc4a2b7cfab8a9f8d65e758a",
+    "tools/wechat_preflight.py": "fc45730a588b35d8ddaf7e5aeb32b89c40f835e2871e74581afe98c77bad1e97",
+    "tools/tests/test_wechat_preflight.py": "e2a86b515f966e66fa4c7f8ffbc11883218898cb93a708ad424f9cc3f10d3a6d",
+    "tools/ServiceEndpointChecks.cs": "f61afbca5eb5864aec991d50b70e50e7be56b8a0da6bdbb504b5c2fd6542a6b0",
+    "tools/README.md": "9770b4d09316c27feb1d124372be5abe0045527a1ee00155bd4e094658b3f7e2",
+    "docs/tasks/service-endpoint.md": "ed4cf24e990d1b27bef1536367d706bb4fc6939099e6b2b9f42f6a5ab9513e1b",
+    "docs/tasks/acceptance-status.md": "83e55e81fa6b571b1634ba2f5bebc715a84606e2744c1b08618ef6babfac7d54",
+    "docs/tasks/remaining-work.md": "4a7f25932dd830c9487f94b09461fece90f73c7f534f262226ee6a9a7e01521b",
+    "docs/AI_USAGE.md": "4e076284a44a7e282f8ddf2295e16dea6302f6253b7df6cdeba4e1e4e75f4ec2",
+    "docs/releases/BuildManifest.md": "1cdb126f7bc3ee0108c5648309729608535a9a97b50eb353b02c5fbae9e72df6",
+    "docs/THIRD_PARTY_NOTICES.md": "aaa40b2abfe7934a3df349baab5f94ed332b23e273acd997f351a93fe7eeea88"
+  },
+  "github_sync": {
+    "result": "PREPARED_FOR_COMMIT",
+    "note": "Previous approval failure resolved by user permission change; final remote SHA will be checked after push."
+  }
+}

@@ -21,7 +21,6 @@ namespace CivilizationReset
         private Sprite uncheckedSprite;
         public bool IsBusy=>busy;
         public bool HasConsent=>consent;
-        private const string BaseUrl="http://127.0.0.1:8787";
         private void Start(){
             page=GetComponent<LoginPage>();
             transform.Find("LoginLabel").GetComponentInChildren<Text>().text="测试登录";
@@ -30,7 +29,8 @@ namespace CivilizationReset
         }
         private IEnumerator LoadPolicy(){
             if(busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
-            using(var r=UnityWebRequest.Get(BaseUrl+"/policies")){
+            string url;if(!ServiceEndpoint.TryUrl("/policies",out url)){busy=false;page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
+            using(var r=UnityWebRequest.Get(url)){
                 active=r;r.timeout=8;yield return r.SendWebRequest();
                 if(!IsCurrent(request))yield break;
                 if(r.result==UnityWebRequest.Result.Success){
@@ -62,7 +62,8 @@ namespace CivilizationReset
             if(busy||!foreground||routeIssued||!consent||policy==null)yield break;
             int request=++generation;string acceptedVersion=policy.version;
             busy=true;page.TestHint("正在登录本地测试服务…");
-            using(var r=new UnityWebRequest(BaseUrl+"/dev/login","POST")){
+            string url;if(!ServiceEndpoint.TryUrl("/dev/login",out url)){busy=false;page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
+            using(var r=new UnityWebRequest(url,"POST")){
                 string key;try{key=DevelopmentIdentity.ResumeKey();}catch{busy=false;page.TestHint("无法读取开发身份，请检查本机存储。");yield break;}
                 active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LoginRequest{policy_version=acceptedVersion,resume_key=key})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;
                 yield return r.SendWebRequest();

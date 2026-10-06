@@ -71,3 +71,7 @@ AI 开发遵循 AGENTS.md，提交前人工维护需求状态、AI_USAGE、THIRD
 隔离工程同步UI源码及UI01/GameUI资源，将BootStateChecks.cs放入Assets/Editor，执行 `-batchmode -quit -executeMethod BootStateChecks.Run`。验证八状态视图、进度边界、事件锁和3尺寸渲染，输出隔离工程同级ui01-states目录。fixture不代表真实下载服务或平台更新验收。
 
 微信资源上传：./tools/deploy.ps1 -Action resource-upload -ServerHost 193.112.177.60，读取当前导出game.js的两项哈希，上传对应br资源并校验SHA256；不上传小游戏代码包。
+
+
+## 业务服务地址配置
+见docs/tasks/service-endpoint.md；Resources/ServiceEndpoint.json分别配置编辑器和player origin。运行 `python -B tools/tests/test_wechat_preflight.py` 检查预检逻辑；隔离引擎导入ServiceEndpointChecks.cs后以 `-executeMethod ServiceEndpointChecks.Run` 验证地址与无网络短路。2026-10-06权限恢复后，引擎检查实际通过。

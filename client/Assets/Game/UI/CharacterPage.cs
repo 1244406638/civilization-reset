@@ -21,7 +21,6 @@ namespace CivilizationReset
         [Serializable] private sealed class ContextRequest { public string server_id; }
         [Serializable] private sealed class CreateRequest { public int recovery_version=1;public string server_id,session_handle,context_version,mutation_id,appearance_id,normalized_name; }
         [Serializable] private sealed class EnterRequest { public int recovery_version=1;public string server_id,session_handle,mutation_id,role_id; }
-        private const string BaseUrl="http://127.0.0.1:8787";
         private string token,serverId,appearance="appearance_female_01";
         private Context context; private Role selected; private bool prepared,busy; private InputField input;
         private string message="";private int candidate=-1;private float lastRandom=-1;private bool leaveConfirm;
@@ -65,8 +64,9 @@ namespace CivilizationReset
         private void SetColor(string id,Color color){var n=Node(id);if(n){var text=n.GetComponentInChildren<Text>(true);if(text)text.color=color;}}
         private IEnumerator Request(string path,string body,Action<long,string> done)
         {
+            string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}
             int expected=generation;
-            using(var r=new UnityWebRequest(BaseUrl+path,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=8;yield return r.SendWebRequest();if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
+            using(var r=new UnityWebRequest(url,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=8;yield return r.SendWebRequest();if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
         }
         private IEnumerator FetchContext()
         {

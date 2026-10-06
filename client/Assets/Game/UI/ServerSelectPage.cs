@@ -41,7 +41,8 @@ namespace CivilizationReset
             if(busy)yield break;
             if(string.IsNullOrEmpty(token)){Message("登录已失效，请返回登录",false);yield break;}
             busy=true;listReady=false;message="正在获取服务器列表…";retry=false;Render();int requestGeneration=++generation;string requestAccount=account;
-            using(var r=UnityWebRequest.Get("http://127.0.0.1:8787/servers")){
+            string url;if(!ServiceEndpoint.TryUrl("/servers",out url)){busy=false;message=ServiceEndpoint.ConfigurationError;retry=false;Render();yield break;}
+            using(var r=UnityWebRequest.Get(url)){
                 active=r;r.timeout=8;r.SetRequestHeader("Authorization","Bearer "+token);yield return r.SendWebRequest();
                 if(requestGeneration!=generation||!foreground||!isActiveAndEnabled||account!=requestAccount||DevelopmentIdentity.AccountId!=requestAccount)yield break;
                 if(r.result!=UnityWebRequest.Result.Success){
