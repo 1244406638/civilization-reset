@@ -35,6 +35,13 @@ public static class LoginLifecycleChecks
         var sessionType=typeof(LocalApiTest).GetNestedType("Session",BindingFlags.NonPublic);var valid=typeof(LocalApiTest).GetMethod("ValidSession",BindingFlags.NonPublic|BindingFlags.Static);
         foreach(var json in new[]{"{}","{\"mode\":\"local-test\",\"token\":\"qa\"}","{\"mode\":\"other\",\"token\":\"qa\",\"account_id\":\"qa\"}","{\"mode\":\"local-test\",\"token\":\" \",\"account_id\":\"qa\"}"})Check(!(bool)valid.Invoke(null,new[]{JsonUtility.FromJson(json,sessionType)}),"Invalid session accepted");
         Check((bool)valid.Invoke(null,new[]{JsonUtility.FromJson("{\"mode\":\"local-test\",\"token\":\"qa\",\"account_id\":\"qa\"}",sessionType)}),"Valid development session rejected");
-        UnityEngine.Object.DestroyImmediate(canvas);Debug.Log("UI02 lifecycle PASS: modal isolation, consent preservation, duplicate lock, stale response gate, pause/disable invalidation, session validation");
+        api.enabled=false;Set(api,"policy",policy);Set(api,"consent",false);Set(api,"foreground",true);
+        Check(api.Handle("ConsentCheckbox")&&!api.HasConsent,"Disabled component changed consent");
+        Set(api,"consent",true);Check(!((IEnumerator)Call(api,"Login")).MoveNext()&&!((IEnumerator)Call(api,"LoadPolicy")).MoveNext(),"Disabled component started request");
+        var classify=typeof(LocalApiTest).GetMethod("ClassifyNetworkFailure",BindingFlags.NonPublic|BindingFlags.Static);
+        foreach(var error in new[]{"Request timeout","Request TIMED OUT","Connection timed out after 8000 milliseconds"})Check((string)classify.Invoke(null,new object[]{0L,error})=="TIMEOUT","Timeout classified as network failure");
+        Check((string)classify.Invoke(null,new object[]{401L,"timeout"})=="AUTH_EXPIRED","401 lost priority");
+        foreach(var error in new[]{null,"Connection reset"})Check((string)classify.Invoke(null,new object[]{0L,error})=="NETWORK","Connection failure mapping wrong");
+        UnityEngine.Object.DestroyImmediate(canvas);Debug.Log("UI02 lifecycle PASS: modal isolation, consent preservation, duplicate lock, stale response gate, pause/disable invalidation, session validation, disabled entry guards, timeout variants");
     }
 }

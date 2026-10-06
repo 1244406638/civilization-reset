@@ -1,0 +1,16 @@
+{
+  "baseline": "fa54bfa0d6ffb7c1af389c7168cf81cd206a3c16",
+  "input": "继续UI02",
+  "result": "2026-10-06 UI02入口与超时补齐：停用组件的Handle/Login/LoadPolicy拒绝操作；timeout和timed out（忽略大小写）统一映射TIMEOUT，401优先AUTH_EXPIRED，其余NETWORK。新增停用勾选/请求及错误分类断言。隔离团结引擎LoginModuleChecks.Run退出0，生命周期、阅读器、十态三尺寸回归均PASS；日志.artifacts/ui02-entry-guards.log。未执行真实HTTP故障注入、微信SDK、真机或平台构建；不等同正式登录验收。未修改协议或部署，未新增第三方资源。AI自检完成，人工审核待审核。此前blocked by policy仅表示策略拒绝，不能据此认定由自动审批造成。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/LocalApiTest.cs": "bbba3997cdfd58979b00f2ae4c208d7a9359c554528f99eb1d10681cb7b1ee3c",
+    "tools/LoginLifecycleChecks.cs": "ce92ed07eaf0ec1e6397585217de0f48bd34bb80d68a488dfd258e9212a10332",
+    "docs/tasks/UI02-module.md": "fb5f83a0c7f9525e4f01e65796b35cb4bb709bf7dc1a266eb9fc80189bdab061",
+    "docs/tasks/acceptance-status.md": "b212737f587b65013d46b6d9b4a8800a84bc7215c98f3877b3253da0baa05290",
+    "docs/AI_USAGE.md": "44b5aa43bcdf24d8fbc0340a8445ac674cd2b83f6805be378dbd6672be2fcb84",
+    "docs/releases/BuildManifest.md": "f57267d92aca59df04ab83ab61cd21fb2850a40fa71b624747664667db35f6d5",
+    "docs/THIRD_PARTY_NOTICES.md": "913d00b0f1b67db1d8a0e82895abd065a9f7538934afae5144713fdc63263742",
+    ".artifacts/ui02-entry-guards.log": "518b19cd01c03da0d25bc50881e7e628ccf8e39e3489e6614491c6c91e40b42f"
+  }
+}

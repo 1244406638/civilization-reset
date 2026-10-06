@@ -28,7 +28,7 @@ namespace CivilizationReset
             StartCoroutine(LoadPolicy());
         }
         private IEnumerator LoadPolicy(){
-            if(busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
+            if(!isActiveAndEnabled||busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
             string url;if(!ServiceEndpoint.TryUrl("/policies",out url)){busy=false;if(pendingPolicy!=null&&page.PolicyVisible)page.ShowPolicyStatus(pendingPolicy,false);page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
             using(var r=UnityWebRequest.Get(url)){
                 active=r;r.timeout=8;yield return r.SendWebRequest();
@@ -42,7 +42,7 @@ namespace CivilizationReset
         }
         public bool Handle(string id){
             if(id!="ConsentCheckbox"&&id!="TermsLink"&&id!="PrivacyLink"&&id!="LoginButton"&&id!="PolicyRetry")return false;
-            if(busy||!foreground||routeIssued)return true;
+            if(!isActiveAndEnabled||busy||!foreground||routeIssued)return true;
             if(policy==null||id=="PolicyRetry"){pendingPolicy=ResolvePolicyTitle(id,pendingPolicy);page.ShowPolicyStatus(pendingPolicy,true);StartCoroutine(LoadPolicy());return true;}
             if(id=="TermsLink"||id=="PrivacyLink"){
                 pendingPolicy=id=="TermsLink"?"测试用户协议":"测试隐私说明";page.TestPolicy(id=="TermsLink"?"测试用户协议":"测试隐私说明",id=="TermsLink"?policy.terms:policy.privacy,policy.version);return true;
@@ -61,7 +61,7 @@ namespace CivilizationReset
             image.sprite=consent?check:uncheckedSprite;
         }
         private IEnumerator Login(){
-            if(busy||!foreground||routeIssued||!consent||policy==null)yield break;
+            if(!isActiveAndEnabled||busy||!foreground||routeIssued||!consent||policy==null)yield break;
             int request=++generation;string acceptedVersion=policy.version;
             busy=true;page.SetWaiting(true);
             string url;if(!ServiceEndpoint.TryUrl("/dev/login",out url)){busy=false;page.SetWaiting(false);page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
@@ -70,7 +70,7 @@ namespace CivilizationReset
                 active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LoginRequest{policy_version=acceptedVersion,resume_key=key})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;
                 yield return r.SendWebRequest();
                 if(!IsCurrent(request))yield break;
-                if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();active=null;busy=false;page.SetWaiting(false);page.ShowFailure("LEGAL_VERSION_CHANGED");}else Fail(r.responseCode==401?"AUTH_EXPIRED":r.error!=null&&r.error.ToLowerInvariant().Contains("timeout")?"TIMEOUT":"NETWORK");yield break;}
+                if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();active=null;busy=false;page.SetWaiting(false);page.ShowFailure("LEGAL_VERSION_CHANGED");}else Fail(ClassifyNetworkFailure(r.responseCode,r.error));yield break;}
                 Session session=null;try{session=JsonUtility.FromJson<Session>(r.downloadHandler.text);}catch{}
                 if(!ValidSession(session)){Fail();yield break;}
                 active=null;page.SetWaiting(true,success:true);yield return new WaitForSecondsRealtime(.5f);if(!IsCurrent(request))yield break;busy=false;routeIssued=true;
@@ -80,6 +80,11 @@ namespace CivilizationReset
             }
         }
         private void Fail(string code="UNKNOWN"){active=null;busy=false;page.ShowFailure(code);}
+        private static string ClassifyNetworkFailure(long status,string error){
+            if(status==401)return "AUTH_EXPIRED";
+            if(error!=null&&(error.IndexOf("timeout",StringComparison.OrdinalIgnoreCase)>=0||error.IndexOf("timed out",StringComparison.OrdinalIgnoreCase)>=0))return "TIMEOUT";
+            return "NETWORK";
+        }
         private static bool ValidSession(Session session)=>session!=null&&session.mode=="local-test"&&!string.IsNullOrWhiteSpace(session.token)&&!string.IsNullOrWhiteSpace(session.account_id);
         private bool IsCurrent(int request)=>request==generation&&foreground&&isActiveAndEnabled&&!routeIssued;
         private void Suspend(){generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;consent=false;policy=null;if(page){page.SetWaiting(false);UpdateCheck();page.Handle("PolicyClose");}}
