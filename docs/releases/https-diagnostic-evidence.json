@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-06",
+  "baseline": "bd01b51ca74da8cc132051ba6558304c7d1198ce",
+  "human_review": "pending",
+  "results": {
+    "windows_direct": "TLS handshake failure",
+    "openssl_tls12_tls13": "unexpected EOF",
+    "server_public": "200 certificate verified",
+    "windows_ssh_forward": "200 certificate verified",
+    "remote_mutations": false,
+    "platform_build": "not run"
+  },
+  "sha256": {
+    "docs/tasks/https-setup.md": "7ea283c866472cd8f98c69564dfa6468a2cefc37cd202bf17fbbfc7526fed29d",
+    "docs/AI_USAGE.md": "113ec85530bb64289f2300e05de271c89f6307bc4290cf1e87dc35dfe2daddc8",
+    "docs/releases/BuildManifest.md": "c27673e6859310edf0ebfc26e97987230729343d2d34f0a210018cd6c43e78d8",
+    "docs/THIRD_PARTY_NOTICES.md": "9a5ee1b5790ed88f1e2c9c2c001eed9bfbe3e43d3a4985ad6e10b46aa534ee6e"
+  }
+}

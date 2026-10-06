@@ -71,3 +71,6 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 
 
 2026-10-06 UI07紧凑视图：复用现有UnityEngine.UI、项目字体与UI07资源，未新增外部素材、库或版本升级；新增代码由AI辅助生成，人工审核待完成。
+
+
+2026-10-06 TLS诊断复用系统curl、SSH、tcpdump及已有Python ssl；未安装依赖或引入第三方代码/素材。

@@ -82,3 +82,16 @@ sudo systemctl status caddy --no-pager
 
 ## 2026-10-06只读复核
 用户确认仅有likebing.asia且已配置DNS。res.likebing.asia解析193.112.177.60；当前解析器未取得根域A/AAAA，api子域不存在。Caddy active；服务器使用正确SNI并保留证书验证，将res域443解析到127.0.0.1，health.txt返回HTTP/2 200，正文civilization-reset resource endpoint ready；同方式/health返回404。Windows公网HTTP health.txt返回Caddy 308至HTTPS，本次未复现此前302备案拦截；公网HTTPS两次均Schannel握手失败，尚无HTTP响应，原因未确定，不能归因DNS未配置或认定当前仍被备案拦截。无需购买新域名；现有资源站没有证实业务API可用。未更改DNS、Caddy或客户端配置，真实公网HTTPS与业务接口联调仍待完成。
+
+
+## 2026-10-06公网TLS定位
+验收范围：只读比较本机Schannel/OpenSSL、服务器公网域名及临时SSH转发；保持证书/主机名校验，不改DNS、证书、云安全策略或业务暴露范围。依据https-setup与deployment-tools既有入口；无协议/代码改动。
+
+- Windows curl直连443握手失败（35）；Python OpenSSL固定TLS1.2和TLS1.3均UNEXPECTED_EOF，curl固定TLS1.2也失败。
+- 服务器通过公网域名访问health.txt返回200；TLS1.3证书验证通过，CN/SAN匹配res.likebing.asia，有效期2026-09-28至2026-12-27。
+- 服务器只采集本次来源443包头：TCP建立、203字节入站数据后入站RST，未观察到服务端TLS响应。不持久保存其他流量或正文；首次抓包窗口没有覆盖请求，第二次并行探测捕获6包。
+- 同一Windows curl通过临时127.0.0.1:19443 SSH转发至服务器127.0.0.1:443，使用--connect-to保留res.likebing.asia的SNI和正常证书验证，health.txt返回200。临时SSH进程已结束。
+- WinHTTP无代理，curl均--noproxy；服务器原127.0.0.1:8787/health返回local-test/protocol0。
+
+结论：DNS、证书和Caddy可用；故障集中于本机到服务器公网443直连路径或安全策略。尚不能区分本机网络防护、运营商/中间设备及云端域名接入策略，不能据RST断言由哪一方注入。服务器访问自身公网成功不等于其他公网网络成功。下一项需不同出口（例如手机关闭Wi-Fi）访问https://res.likebing.asia/health.txt，对比是否显示civilization-reset resource endpoint ready；失败时核对云域名接入/备案及安全拦截记录。未修改远端配置；未完成微信真机验收，未接通业务HTTPS。人工审核待完成。
+
