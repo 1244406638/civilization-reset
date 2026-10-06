@@ -1,0 +1,15 @@
+{
+  "baseline": "6c009b5397333fcf389f2f2ebaa841e451a44c00",
+  "tests_passed": 21,
+  "human_review": "pending",
+  "unity_interactive_e2e": false,
+  "process_kill": false,
+  "sha256": {
+    "server/local/test_api.py": "5acc35dc6ebeaa13b30def507246b6ef64fe029ee09300331860bc4028c89300",
+    "docs/tasks/UI05-runtime.md": "33a7d517487fae94a333f6428b95d6a4a8fb20d640f9a97922e41c9e15cff82d",
+    "docs/AI_USAGE.md": "7af7f8ec3661f72ccbb8afe63617928f9708887902be0c7f38283f920186798f",
+    "docs/releases/BuildManifest.md": "ca2b2603adba8cf407ff05c0b7740e8aaf79914ebcd08b5ac096861f7731bfe5",
+    "docs/THIRD_PARTY_NOTICES.md": "c160e43bca0151e29da8260f9d4e688e5b6bad75f543b38a3ce8d772288da381",
+    ".artifacts/ui05-http-recovery.log": "fe8fa738c2383d44ea18169aac63edc7d14f5a88bc009c408102b91b68661d77"
+  }
+}

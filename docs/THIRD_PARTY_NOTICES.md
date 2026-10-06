@@ -83,3 +83,6 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 
 
 2026-10-06 UI05日志修复复用System.IO及Unity JsonUtility；无新增第三方代码、素材或依赖升级。
+
+
+2026-10-06 UI05 HTTP恢复测试仅使用Python标准库和既有本地服务，无第三方依赖/素材变化。

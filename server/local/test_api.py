@@ -321,6 +321,47 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertEqual(self.status(restored,'enter','enter')[1]['result'],entered)
         self.assertEqual(len(next(iter(self.server.roles.values()))),1)
 
+    def test_training_http_restart_recovery(self):
+        token=self.login()
+        created=self.request('/characters',self.create_payload(token),token)[1]
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0'}
+        self.assertEqual(self.request('/lobby/open',scope,token)[0],409)
+        state=self.request('/training/open',{**scope,'open_id':'before'},token)[1]
+        save={**scope,'runtime_id':state['runtime_id'],'mutation_id':'original','expected_revision':state['progress_revision'],'kind':'skipped'}
+        self.assertEqual(self.request('/training/status',save,token)[1]['kind'],'not_received')
+        # Retain the receipt only as an oracle, not as input to recovery.
+        code,receipt=self.request('/training/save',save,token)
+        self.assertEqual(code,200)
+        self.stop_server();self.start_server()
+        self.assertEqual(self.request('/training/status',save,token)[0],401)
+        token=self.login()
+        self.assertEqual(self.request('/training/status',save,token),(200,{'kind':'committed','result':receipt}))
+        self.assertEqual(self.request('/training/save',save,token),(200,receipt))
+        self.assertEqual(self.request('/training/save',{**save,'kind':'finished'},token)[0],409)
+        self.assertEqual(self.request('/training/status',save,self.login('cd'))[0],404)
+        self.assertEqual(self.request('/lobby/open',scope,token)[1]['role']['onboarding_completion_kind'],'skipped')
+        replay=self.request('/training/open',{**scope,'open_id':'replay','replay':True},token)[1]
+        self.assertEqual(replay['step'],1)
+        checkpoint={**scope,'runtime_id':replay['runtime_id'],'mutation_id':'checkpoint','expected_revision':replay['progress_revision'],'kind':'checkpoint'}
+        self.assertEqual(self.request('/training/save',checkpoint,token)[0],200)
+        self.stop_server();self.start_server();token=self.login()
+        self.assertEqual(self.request('/training/status',checkpoint,token)[1]['kind'],'committed')
+        self.assertEqual(self.request('/lobby/open',scope,token)[1]['role']['onboarding_completion_kind'],'skipped')
+
+    def test_training_unsent_save_restart(self):
+        token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0'}
+        state=self.request('/training/open',{**scope,'open_id':'before'},token)[1]
+        save={**scope,'runtime_id':state['runtime_id'],'mutation_id':'unsent','expected_revision':state['progress_revision'],'kind':'checkpoint'}
+        self.stop_server();self.start_server();token=self.login()
+        self.assertEqual(self.request('/training/status',save,token)[1]['kind'],'not_received')
+        self.assertEqual(self.request('/training/save',save,token)[0],409)
+        self.assertEqual(self.request('/training/status',save,token)[1]['kind'],'not_received')
+        restored=self.request('/training/open',{**scope,'open_id':'after'},token)[1]
+        self.assertNotEqual(restored['runtime_id'],state['runtime_id'])
+        self.assertTrue(restored['paused']);self.assertFalse(restored['complete'])
+        self.assertEqual(self.request('/lobby/open',scope,token)[0],409)
+
     def test_atomic_name_uniqueness(self):
         from concurrent.futures import ThreadPoolExecutor
         tokens=[self.login('ab'),self.login('cd')]
