@@ -1,0 +1,88 @@
+using System;
+using System.Collections;
+using System.Net;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using CivilizationReset;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Copy into the isolated QA project's Assets/Editor. Never run in the client project.
+[InitializeOnLoad]
+public static class LoginHttpChecks
+{
+    static LoginHttpChecks(){EditorApplication.playModeStateChanged+=Entered;}
+    public static void Run(){
+        if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA project required");
+        PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="UI02HttpChecks";
+        SessionState.SetBool("LoginHttpChecks",true);EditorApplication.isPlaying=true;
+    }
+    static void Entered(PlayModeStateChange state){
+        if(state!=PlayModeStateChange.EnteredPlayMode||!SessionState.GetBool("LoginHttpChecks",false))return;
+        SessionState.SetBool("LoginHttpChecks",false);new GameObject("HTTP checks").AddComponent<LoginHttpRunner>();
+    }
+}
+public sealed class LoginHttpRunner:MonoBehaviour
+{
+    HttpListener listener;volatile string scenario;int requests;
+    const BindingFlags Fields=BindingFlags.NonPublic|BindingFlags.Instance;
+    static void Check(bool value,string message){if(!value)throw new Exception(message);}
+    void Start(){StartCoroutine(Guard(Suite()));}
+    IEnumerator Guard(IEnumerator suite){while(true){object next;try{if(!suite.MoveNext())break;next=suite.Current;}catch(Exception e){Debug.LogException(e);StopServer();EditorApplication.Exit(1);yield break;}yield return next;}StopServer();Debug.Log("UI02 HTTP PASS: 409, disconnect, 8s timeout, success delay and single route/request");EditorApplication.Exit(0);}
+    void StopServer(){if(listener!=null){listener.Close();listener=null;}}
+    void OnDestroy(){StopServer();}
+    void Serve(){
+        while(listener!=null){HttpListenerContext context;try{context=listener.GetContext();}catch{return;}
+            var mode=scenario;ThreadPool.QueueUserWorkItem(_=>Reply(context,mode));
+        }
+    }
+    void Reply(HttpListenerContext context,string mode){try{
+        var path=context.Request.Url.AbsolutePath;string body;
+        if(path=="/policies")body="{\"is_production_document\":false,\"allow_publish\":false,\"version\":\"local-test-v1\",\"terms\":\"QA terms\",\"privacy\":\"QA privacy\"}";
+        else if(path=="/servers")body="{\"servers\":[]}";
+        else if(path=="/dev/login"){
+            Interlocked.Increment(ref requests);
+            if(mode=="timeout")Thread.Sleep(10000);
+            if(mode=="disconnect"){context.Response.ContentLength64=1000;context.Response.OutputStream.WriteByte(123);context.Response.Abort();return;}
+            if(mode=="conflict"){context.Response.StatusCode=409;body="{}";}else body="{\"mode\":\"local-test\",\"token\":\"qa-only\",\"account_id\":\"qa-http\"}";
+        }else{context.Response.StatusCode=404;body="{}";}
+        var bytes=Encoding.UTF8.GetBytes(body);context.Response.ContentType="application/json";context.Response.ContentLength64=bytes.Length;context.Response.OutputStream.Write(bytes,0,bytes.Length);context.Response.Close();
+    }catch{/* Expected when the timed-out client closes its connection. */}}
+    IEnumerator Suite(){
+        Check(Application.persistentDataPath.Replace('\\','/').EndsWith("/CivilizationResetQA/UI02HttpChecks"),"QA identity isolation failed");
+        listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18789/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
+        typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18789");
+        foreach(var mode in new[]{"conflict","disconnect","timeout","success"}){
+            scenario=mode;requests=0;
+            var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
+            var go=new GameObject("Login",typeof(RectTransform),typeof(BootPage),typeof(LoginPage));go.transform.SetParent(root.transform,false);
+            var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI02";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
+            var page=go.GetComponent<LoginPage>();page.Prepare();yield return null;yield return null;
+            var api=go.GetComponent<LocalApiTest>();float deadline=Time.realtimeSinceStartup+12;
+            while(api.IsBusy&&Time.realtimeSinceStartup<deadline)yield return null;
+            Check(!api.IsBusy&&typeof(LocalApiTest).GetField("policy",Fields).GetValue(api)!=null,"Policy HTTP load failed");
+            page.Handle("ConsentCheckbox");Check(api.HasConsent,"Consent not set");page.Handle("LoginButton");page.Handle("LoginButton");
+            float started=Time.realtimeSinceStartup,successAt=-1;deadline=started+15;
+            while(go&&api.IsBusy&&Time.realtimeSinceStartup<deadline){
+                var label=go.transform.Find("LoginLabel").GetComponentInChildren<Text>().text;
+                if(label=="登录成功"&&successAt<0)successAt=Time.realtimeSinceStartup;
+                yield return null;
+            }
+            Check(requests==1,"Duplicate login request");
+            if(mode=="success"){
+                Check(successAt>=0&&Time.realtimeSinceStartup-successAt>=.48f,"Success delay missing");
+                Check(root.GetComponentsInChildren<ServerSelectPage>(true).Length==1,"Single UI03 route missing");
+            }else{
+                Check(go&&!api.IsBusy&&!page.IsWaiting,"Failure left login locked");
+                if(mode=="conflict")Check(!api.HasConsent&&typeof(LocalApiTest).GetField("policy",Fields).GetValue(api)==null,"409 retained agreement");
+                else Check(page.PolicyVisible,"Network failure modal missing");
+                if(mode=="timeout")Check(Time.realtimeSinceStartup-started>=7&&Time.realtimeSinceStartup-started<14,"8s timeout outside tolerance");
+                Check(root.GetComponentsInChildren<ServerSelectPage>(true).Length==0,"Failure routed to UI03");
+            }
+            Debug.Log("UI02 HTTP case PASS: "+mode);Destroy(root);yield return null;
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "baseline": "e8f252a7632fde197ccc41ca9b07f27b38a00ca4",
+  "input": "继续下一步",
+  "result": "2026-10-06 UI02真实HTTP验收完成：新增tools/LoginHttpChecks.cs，仅允许隔离QA工程运行，独立QA持久化目录及127.0.0.1:18789故障服务。真实UnityWebRequest的409、截断响应、8秒超时、成功500ms展示与单次UI03路由四例PASS，重复点击仅一次登录请求；引擎退出0。日志.artifacts/ui02-http.log，故障注入Curl18/28及退出取消42为预期。此前HTTP策略阻断本轮未再出现。未连接云端、未部署或平台构建，正式协议/认证和微信真机仍待完成；HTTP故障服务不等同真实后端验收。AI实现及自检，人工审核待审核，无新增第三方素材或依赖。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/LoginHttpChecks.cs": "2270ef41ca49ffa4ee8248dfc3b4381ce7c08d2213f532c346976502f24b6558",
+    "docs/tasks/UI02-module.md": "f5447b6b66322e4178176c8140282c2eed924f37b9b7a4ed6d5a2d0164c4696e",
+    "docs/tasks/acceptance-status.md": "0f4e2b1aee78ff90e57dc244add37bf1ad610d627d013c7d0f6d74eb0a4e16a8",
+    "docs/AI_USAGE.md": "7f149cfd1d5410bd767c610e80dbe9c2fdfa3d38a62087db9de4a25724682ac9",
+    "docs/releases/BuildManifest.md": "2ffc86f03647f7202694612da436f717e7ac9cead6f7d79c64d3e3820cbba7d7",
+    "docs/THIRD_PARTY_NOTICES.md": "5435f9b3044482c4d412e4ad65ad4122ddf1e5fb687610e75524b34538ab5eb7",
+    ".artifacts/ui02-http.log": "923366d4fa7f1e94062ba9a1e8026be5a8cfd961f2f7af8e3ec42f0fd3d5ef48"
+  }
+}
