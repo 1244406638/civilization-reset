@@ -79,3 +79,7 @@ AI 开发遵循 AGENTS.md，提交前人工维护需求状态、AI_USAGE、THIRD
 
 ## UI07紧凑匹配视图回归
 隔离工程同步UI源码和UI07/GameUI资源，将MatchRenderChecks.cs和MatchCompactChecks.cs置于Assets/Editor，执行 `-batchmode -quit -executeMethod MatchCompactChecks.Run`。输出同级ui07-compact（27张）与ui07-states（18张）。编辑器UI07开发预览可切换桌面、640×360、844×390安全区与390×844；不发送网络请求。
+
+
+## UI05服务进程强杀恢复
+运行 `python -B -m unittest discover -s server/local -p "test*.py" -v` 包含独立spawn服务强杀恢复测试。仅kill测试自己创建的进程，使用随机loopback端口和临时SQLite；不等于Unity客户端强杀或事务中断电测试。

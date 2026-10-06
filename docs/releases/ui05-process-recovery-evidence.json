@@ -1,0 +1,16 @@
+{
+  "baseline": "562f89a57ffac4344376e91d6c48bcf99acff243",
+  "tests_passed": 23,
+  "human_review": "pending",
+  "service_process_kill": true,
+  "client_process_kill": false,
+  "sha256": {
+    "server/local/test_training_process.py": "cb636d9abe7c1144c59cc9cad64f9d1ec8188fbac1a89784350f4fde81f85d4c",
+    "docs/tasks/UI05-runtime.md": "7d2aef1ec3e7e9e397656f499595dcd380edd14ff3813c4a41383857a10e54b3",
+    "docs/AI_USAGE.md": "04867df799988190f7442c28e2b805e12e21f0fd25c3f5d4d75ae3b4adab1174",
+    "docs/releases/BuildManifest.md": "627b265e102610eaf1b74a0adce605cef655e92bb160a05936ff33b62d3b557d",
+    "docs/THIRD_PARTY_NOTICES.md": "effe5fcd79590bce99c5d18a2fa30d5324f90d2207c3820850d2d9c44ed56034",
+    "tools/README.md": "49bda1998b73042f08ee5db987df6faa6688a3143689ec57e51cb8ad148e8fce",
+    ".artifacts/ui05-process-recovery.log": "f2bbdc9f91eb707ea24eb46d93a6ac8c6794d0b383882d738602122b55f24a5e"
+  }
+}

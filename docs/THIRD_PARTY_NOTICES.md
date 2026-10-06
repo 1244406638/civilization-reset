@@ -86,3 +86,6 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 
 
 2026-10-06 UI05 HTTP恢复测试仅使用Python标准库和既有本地服务，无第三方依赖/素材变化。
+
+
+2026-10-06 强杀恢复测试仅新增Python标准库multiprocessing测试驱动，无第三方依赖变化。
