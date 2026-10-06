@@ -1,0 +1,24 @@
+{
+  "baseline": "b8a61fb0eb3b3b7e9d4e1dd8a0af3e3c4b0c1a8a",
+  "input": "查看UI02缺项并补全整个板块，依现有需求实现",
+  "result": "2026-10-06 UI02客户端开发板块：补登录等待/分阶段提示/旋转指示与后台入口锁，成功500ms展示后以原代次再次校验并只跳转一次；本地网络/超时/失效/未知失败映射受控弹窗，取消返回、受限/不支持提供帮助；409清旧测试同意，协议加载/失败可关闭、重试，配置错误不永久停留加载。focus与pause联合判断避免提前恢复。保留正式协议不可用保护，不新增正式接口。新增十状态独立预览，数据明确测试、不联网；修复忙碌按钮淡化、旋转指示压字、小屏提示对比度、失败弹窗尺寸、短正文多余滚动条及重试白字。复用既有返回/重试素材。LoginModuleChecks.Run十状态×三尺寸、原四阅读态×四尺寸及生命周期回归通过，退出0；覆盖等待阻断、返回/取消/帮助、阅读位置/版本、暂停与失焦交错、重试对比度。AI查看十态桌面/小屏总览及最终竖屏失败图。500ms真实HTTP成功导航、HTTP409/断包/超时、微信SDK与真机未执行；未部署或平台构建。人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/LoginPage.cs": "b43d46106228c12bf665c2903942ca6da115ca2c4f6aa75b6d8e69b418303e88",
+    "client/Assets/Game/UI/LoginPage.Layout.cs": "a46f0defba3aed48ae0f14262eeb135da643779c5afcb1bdb7aa4a97898a34e4",
+    "client/Assets/Game/UI/LocalApiTest.cs": "29c3188bd0b3f242aa3b1c16718db572a7bc50e655b1919e60e4f7961eed239c",
+    "client/Assets/Game/UI/PolicyReader.cs": "d0ae0e251cb39334770789bb4730257cfb7e303f2ee0d1f205c525cc3f29b6ad",
+    "client/Assets/Game/Editor/LoginViewPreview.cs": "9624e854a7ef0ceebc5aea90958ef2d3a7e5cc6085d578b5f0d80ad09e03e54b",
+    "client/Assets/Game/Editor/LoginViewPreview.cs.meta": "74676a2582a3d7dcb3d0d386018d2273607ef1800cb0b33532d0b48c45f12310",
+    "tools/LoginLifecycleChecks.cs": "04f9830e638b595802913b1afe69e52a493a6b56d3a66433cbd54a361c504106",
+    "tools/LoginModuleChecks.cs": "dba715c2be8353637bbd5d5b2df8411278adbdb57ba692ff2bc355d1127457ea",
+    "docs/tasks/UI02-module.md": "f00a0f6cf4bf38e8ccebdfe11dc26a3e72bc9b1e64f74a527eedd5b13e7d0579",
+    "docs/tasks/UI02-lifecycle.md": "0e0b44f474bda5649aebc7aa4b4f1aaf0bec93e11155aa8de9250f6fd50f09a6",
+    "docs/AI_USAGE.md": "1ed1b0b6ae804f7eb01b05812e256f223360da330d5888ac4026365621bda05d",
+    "docs/releases/BuildManifest.md": "cb3dc47d020ec08abc5f579c9a363cb0606f120646a034c3b40c7385608b3c41",
+    "docs\\tasks\\acceptance-status.md": "ffd442a1d9c8b5bb77c413863a937f26a0217bb2f8dd639a0a6527a339ce92c9",
+    "docs\\THIRD_PARTY_NOTICES.md": "9bd60e5f86aa8823cd5c1dd903a67d67c56afd740be2917e103ef15480d7da71",
+    "tools\\README.md": "ab35e547a6fe316f4e66f684526fbb1656509a54d9e45cf816f4f41c07fada9a",
+    ".artifacts/ui02-module-acceptance.log": "1f2f1f909c7ed464f7448f801d8387d449882736a296c27f946a4e1543a972c9"
+  }
+}

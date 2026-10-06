@@ -6,6 +6,14 @@ namespace CivilizationReset
     public sealed partial class LoginPage : MonoBehaviour
     {
         private bool prepared, policyOpen;
+        private bool errorOpen,waiting;private string errorCode;
+        public bool IsWaiting=>waiting;
+        public bool PolicyVisible=>policyOpen;
+        public System.Action<string> PreviewAction;
+        private Sprite consentVisual,loginDisabled;
+        public void SetConsentDisplay(bool value){var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>(true);if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}var t=Resources.Load<Texture2D>("UI02/checkbox_"+(value?"checked":"unchecked"));consentVisual=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);image.sprite=consentVisual;previewConsent=value;}
+        private bool previewConsent;
+        private void OnDestroy(){if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}}
         private string kind="用户协议";
         private void Start(){Prepare();
 #if UNITY_EDITOR
@@ -21,14 +29,32 @@ namespace CivilizationReset
                 if(child.name=="ModalScrim"||child.name.StartsWith("Policy")&&child.name!="PolicyConjunction")child.gameObject.SetActive(false);
                 else foreach(var button in child.GetComponentsInChildren<Button>(true))button.interactable=!visible;
             }
-            if(!visible)reader.Close();RefreshLayout();
+            if(!visible)reader.Close();SyncInput();RefreshLayout();
         }
         public void TestPolicy(string title,string body,string version=""){
             Prepare();kind=title;SetPolicy(true);reader.Open(title,body,version,true);RefreshLayout();
         }
-        public void TestHint(string value){SetText("StatusHint",value);}
+        public void TestHint(string value){SetText("StatusHint",value);var hint=transform.Find("StatusHint").GetComponentInChildren<Text>();hint.color=new Color(.34f,.46f,.56f);}
+        public void RequireConsent(){TestHint("请先勾选下方协议");transform.Find("StatusHint").GetComponentInChildren<Text>().color=new Color(.65f,.27f,.18f);}
+        public void SetWaiting(bool value,string phase="verifying",bool success=false){
+            Prepare();waiting=value;var loginButton=transform.Find("LoginButton").GetComponentInChildren<Button>();var sprites=loginButton.spriteState;if(!loginDisabled)loginDisabled=sprites.disabledSprite;sprites.disabledSprite=value?((Image)loginButton.targetGraphic).sprite:loginDisabled;loginButton.spriteState=sprites;SetText("LoginLabel",success?"登录成功":value?"正在登录":"测试登录");
+            if(value)TestHint(success?"登录成功，正在进入服务器选择…":phase=="awaiting_platform"?"请完成平台授权…":phase=="restoring"?"正在恢复登录，请稍候…":"正在验证账号，请稍候…");
+            SyncInput();
+        }
+        private void SyncInput(){foreach(Transform child in transform){if(child==reader.Root||child==compactRoot)continue;foreach(var button in child.GetComponentsInChildren<Button>(true))button.interactable=!waiting&&!policyOpen;}}
+        public void ShowPolicyStatus(string title,bool loading){Prepare();kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus("仅本地测试 · 非正式协议",!loading);RefreshLayout();}
+        public void ShowFailure(string code){
+            Prepare();SetWaiting(false);errorCode=code;
+            if(code=="CANCELLED"){TestHint("已取消登录，可重新尝试。");return;}
+            if(code=="LEGAL_VERSION_CHANGED"){TestHint("协议已有更新，请重新加载并勾选。");return;}
+            string message=code=="NETWORK"?"网络连接中断，请稍后重试。":code=="TIMEOUT"?"连接超时，请稍后重试。":code=="AUTH_EXPIRED"?"登录状态已失效，请重新登录。":code=="ACCOUNT_RESTRICTED"?"当前账号暂时无法登录。":code=="UNSUPPORTED_PLATFORM"?"当前环境暂不支持此登录方式。":"暂时无法登录，请稍后重试。";
+            SetPolicy(true);errorOpen=true;reader.Open("登录暂时未成功",message,"",false);reader.ConfigureStatus("你的角色资料不会因此丢失。",true,"返回登录",code=="ACCOUNT_RESTRICTED"||code=="UNSUPPORTED_PLATFORM"?"查看帮助":"重新登录",true);RefreshLayout();
+        }
         public bool Handle(string id){
             Prepare();
+            if(errorOpen){if(id=="PolicyBack"||id=="PolicyClose"){errorOpen=false;SetPolicy(false);}else if(id=="PolicyRetry"){errorOpen=false;SetPolicy(false);if(errorCode=="ACCOUNT_RESTRICTED"||errorCode=="UNSUPPORTED_PLATFORM"){TestPolicy("登录帮助","请检查当前平台是否支持登录。账号问题请通过项目官方支持渠道处理。","help");}else Handle("LoginButton");}return true;}
+            if(waiting&&id!="PolicyBack"&&id!="PolicyClose")return true;
+            if(PreviewAction!=null&&!policyOpen){PreviewAction(id);return true;}
             if(policyOpen && id!="PolicyClose" && id!="PolicyBack" && id!="PolicyRetry")return true;
 #if UNITY_EDITOR
             var test=GetComponent<LocalApiTest>();

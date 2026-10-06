@@ -29,6 +29,7 @@ public static class LoginLifecycleChecks
         page.TestPolicy("测试协议","QA only");Call(api,"OnApplicationPause",true);
         Check(!(bool)Get(api,"foreground")&&!(bool)Get(api,"consent")&&Get(api,"policy")==null&&!(bool)Get(page,"policyOpen"),"Background retained consent/document");
         Check(!(bool)Call(api,"IsCurrent",10)&&!((IEnumerator)Call(api,"Login")).MoveNext()&&!((IEnumerator)Call(api,"LoadPolicy")).MoveNext(),"Background sent or consumed request");
+        Call(api,"OnApplicationFocus",false);Call(api,"OnApplicationPause",false);Check(!(bool)Get(api,"foreground"),"Pause resume ignored lost focus");
         Set(api,"foreground",true);Set(api,"policy",policy);Set(api,"consent",true);int before=(int)Get(api,"generation");Call(api,"OnDisable");Check((int)Get(api,"generation")==before+1&&Get(api,"policy")==null&&!(bool)Get(api,"consent"),"Disable failed to invalidate");
         var sessionType=typeof(LocalApiTest).GetNestedType("Session",BindingFlags.NonPublic);var valid=typeof(LocalApiTest).GetMethod("ValidSession",BindingFlags.NonPublic|BindingFlags.Static);
         foreach(var json in new[]{"{}","{\"mode\":\"local-test\",\"token\":\"qa\"}","{\"mode\":\"other\",\"token\":\"qa\",\"account_id\":\"qa\"}","{\"mode\":\"local-test\",\"token\":\" \",\"account_id\":\"qa\"}"})Check(!(bool)valid.Invoke(null,new[]{JsonUtility.FromJson(json,sessionType)}),"Invalid session accepted");
