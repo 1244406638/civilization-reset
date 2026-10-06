@@ -36,14 +36,14 @@ namespace CivilizationReset
                 if(r.result==UnityWebRequest.Result.Success){
                     try{policy=JsonUtility.FromJson<Policy>(r.downloadHandler.text);}catch{policy=null;}
                 }else policy=null;
-                if(policy==null||policy.is_production_document||policy.allow_publish||string.IsNullOrEmpty(policy.version)||string.IsNullOrEmpty(policy.terms)||string.IsNullOrEmpty(policy.privacy))policy=null;
+                if(policy==null||policy.is_production_document||policy.allow_publish||string.IsNullOrWhiteSpace(policy.version)||string.IsNullOrWhiteSpace(policy.terms)||string.IsNullOrWhiteSpace(policy.privacy))policy=null;
             }
             active=null;busy=false;if(pendingPolicy!=null&&page.PolicyVisible){if(policy==null)page.ShowPolicyStatus(pendingPolicy,false);else page.TestPolicy(pendingPolicy,pendingPolicy=="测试隐私说明"?policy.privacy:policy.terms,policy.version);}page.TestHint(policy==null?"本地协议加载失败，点击勾选框重试":"本地测试：请阅读并勾选测试协议");
         }
         public bool Handle(string id){
             if(id!="ConsentCheckbox"&&id!="TermsLink"&&id!="PrivacyLink"&&id!="LoginButton"&&id!="PolicyRetry")return false;
             if(busy||!foreground||routeIssued)return true;
-            if(policy==null||id=="PolicyRetry"){pendingPolicy=id=="PrivacyLink"?"测试隐私说明":pendingPolicy??"测试用户协议";page.ShowPolicyStatus(pendingPolicy,true);StartCoroutine(LoadPolicy());return true;}
+            if(policy==null||id=="PolicyRetry"){pendingPolicy=ResolvePolicyTitle(id,pendingPolicy);page.ShowPolicyStatus(pendingPolicy,true);StartCoroutine(LoadPolicy());return true;}
             if(id=="TermsLink"||id=="PrivacyLink"){
                 pendingPolicy=id=="TermsLink"?"测试用户协议":"测试隐私说明";page.TestPolicy(id=="TermsLink"?"测试用户协议":"测试隐私说明",id=="TermsLink"?policy.terms:policy.privacy,policy.version);return true;
             }
@@ -53,6 +53,7 @@ namespace CivilizationReset
             }
             return true;
         }
+        private static string ResolvePolicyTitle(string id,string previous)=>id=="PrivacyLink"?"测试隐私说明":id=="TermsLink"?"测试用户协议":previous??"测试用户协议";
         private void UpdateCheck(){
             page.ClearConsentAttention();
             var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>();

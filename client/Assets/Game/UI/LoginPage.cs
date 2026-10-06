@@ -33,7 +33,7 @@ namespace CivilizationReset
             if(!visible)reader.Close();SyncInput();RefreshLayout();
         }
         public void TestPolicy(string title,string body,string version=""){
-            Prepare();kind=title;SetPolicy(true);reader.Open(title,body,version,true);RefreshLayout();
+            Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,body,version,true);RefreshLayout();
         }
         public void TestHint(string value){SetText("StatusHint",value);var hint=transform.Find("StatusHint").GetComponentInChildren<Text>();hint.color=new Color(.34f,.46f,.56f);}
         public void RequireConsent(){consentAttention=true;if(!attention){var t=Resources.Load<Texture2D>("UI02/checkbox_attention");attention=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite=attention;TestHint("请先勾选下方协议");transform.Find("StatusHint").GetComponentInChildren<Text>().color=new Color(.65f,.27f,.18f);}
@@ -43,9 +43,9 @@ namespace CivilizationReset
             SyncInput();
         }
         private void SyncInput(){foreach(Transform child in transform){if(child==reader.Root||child==compactRoot)continue;foreach(var button in child.GetComponentsInChildren<Button>(true))button.interactable=!waiting&&!policyOpen;}}
-        public void ShowPolicyStatus(string title,bool loading){Prepare();kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus("仅本地测试 · 非正式协议",!loading);RefreshLayout();}
+        public void ShowPolicyStatus(string title,bool loading){Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus("仅本地测试 · 非正式协议",!loading);RefreshLayout();}
         public void ShowFailure(string code){
-            Prepare();SetWaiting(false);errorCode=code;
+            Prepare();errorOpen=false;SetPolicy(false);SetWaiting(false);errorCode=code;
             if(code=="CANCELLED"){TestHint("已取消登录，可重新尝试。");return;}
             if(code=="LEGAL_VERSION_CHANGED"){TestHint("协议已有更新，请重新加载并勾选。");return;}
             string message=code=="NETWORK"?"网络连接中断，请稍后重试。":code=="TIMEOUT"?"连接超时，请稍后重试。":code=="AUTH_EXPIRED"?"登录状态已失效，请重新登录。":code=="ACCOUNT_RESTRICTED"?"当前账号暂时无法登录。":code=="UNSUPPORTED_PLATFORM"?"当前环境暂不支持此登录方式。":"暂时无法登录，请稍后重试。";
@@ -55,7 +55,7 @@ namespace CivilizationReset
             Prepare();
             if(errorOpen){if(id=="PolicyBack"||id=="PolicyClose"){errorOpen=false;SetPolicy(false);}else if(id=="PolicyRetry"){errorOpen=false;SetPolicy(false);if(errorCode=="ACCOUNT_RESTRICTED"||errorCode=="UNSUPPORTED_PLATFORM"){TestPolicy("登录帮助","请检查当前平台是否支持登录。账号问题请通过项目官方支持渠道处理。","help");}else Handle("LoginButton");}return true;}
             if(waiting&&id!="PolicyBack"&&id!="PolicyClose")return true;
-            if(PreviewAction!=null&&!policyOpen){PreviewAction(id);return true;}
+            if(PreviewAction!=null&&(!policyOpen||id=="PolicyRetry")&&id!="PolicyBack"&&id!="PolicyClose"){PreviewAction(id);return true;}
             if(policyOpen && id!="PolicyClose" && id!="PolicyBack" && id!="PolicyRetry")return true;
 #if UNITY_EDITOR
             var test=GetComponent<LocalApiTest>();

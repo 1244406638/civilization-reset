@@ -44,7 +44,7 @@ namespace CivilizationReset
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void Open(string title,string body,string version,bool development)
         {
-            Save();isDialog=false;Reading reading;if(!positions.TryGetValue(title,out reading)||reading.Body!=body||reading.Version!=version){reading=new Reading{Body=body,Version=version};positions[title]=reading;}
+            Save();isDialog=false;back.GetComponentInChildren<Text>().text="返回登录";retry.GetComponentInChildren<Text>().text="重试";Reading reading;if(!positions.TryGetValue(title,out reading)||reading.Body!=body||reading.Version!=version){reading=new Reading{Body=body,Version=version};positions[title]=reading;}
             failed=!development;retry.gameObject.SetActive(failed);document=title;heading.text=title;subtitle.text=development?"仅本地测试 · 非正式协议":"正式协议尚未配置";Body.text=body??"";
             Root.gameObject.SetActive(true);Root.SetAsLastSibling();Reflow();Scroll.StopMovement();Scroll.verticalNormalizedPosition=reading.Position;SyncBar();
         }

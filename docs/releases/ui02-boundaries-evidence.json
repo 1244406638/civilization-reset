@@ -1,0 +1,20 @@
+{
+  "baseline": "7fdc03a22bf67af2b05327989552681ab4776c21",
+  "input": "继续UI02收尾",
+  "result": "2026-10-06 UI02边界修复：阅读窗每次打开恢复返回/重试标签，切换协议清旧错误路由；取消关闭旧错误弹窗。缺失协议时显式用户协议链接覆盖先前隐私选择，重试保留原种类；空白正文/版本判为无效。独立预览增加返回与重试意图控件。新增错误→正文标签、取消清模态、协议类型选择断言；十态三尺寸和阅读器/生命周期回归通过，日志ui02-boundaries.log退出0。未进行HTTP、平台或真机测试；之前HTTP故障注入命令自动审批拒绝仍未解决，不能将组件检查当真实网络验收。无新增第三方素材、协议或部署。人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/Editor/LoginViewPreview.cs": "b6cd94dd0b41f8c744e7a0c2d313329f2f8bac8beaff74a5f661f49ca70560a6",
+    "client/Assets/Game/UI/LoginPage.cs": "f475f6670e09b7702008217d6414730a5e98b49d384e89f1c991b1d3e39f454e",
+    "client/Assets/Game/UI/LocalApiTest.cs": "288aee051db9b26a518dc37d321fe9a991021e2be1ba92cd6d2a046ef31fd88a",
+    "client/Assets/Game/UI/PolicyReader.cs": "c0ab259e5e4a20261b14950475e5b3f7c645a866bc61b7287fc7ea5579cb4b9d",
+    "tools/LoginLifecycleChecks.cs": "0c63edf862087bc6f625b5833af083b2c9a5c61e3da47e5e46b605b7a37ffa41",
+    "tools/LoginModuleChecks.cs": "0cf884a8fa1c2f52ee256f8054e6c5b3c1a39c922ce09f03af86ee6ba386d929",
+    "docs/tasks/UI02-module.md": "16edbe2696fb6bf7d4c0936519ee0382e3544711f38515302341de27dbcae610",
+    "docs/tasks/acceptance-status.md": "339bd874c53679b99e89f1da4e6cebf62b6a0290d185f1f86bae9ef74cfab05d",
+    "docs/AI_USAGE.md": "8a354210c06593b88636e1922206eed98c88a1a3717675265c798a542a56b7c0",
+    "docs/releases/BuildManifest.md": "639a16b25e611b9fde505004322493bf406ac6be84c154f8ec9a7d08944f830f",
+    "docs/THIRD_PARTY_NOTICES.md": "5f701a507f04f2ebfd6018198c8a1b1e4f46194b9195a84e022504dac003da54",
+    ".artifacts/ui02-boundaries.log": "fc37ef637b4cfc2987f58e9300f1d5bb38df8adf20dc8812065b7fb36fc3e201"
+  }
+}

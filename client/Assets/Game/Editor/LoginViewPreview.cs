@@ -52,7 +52,8 @@ namespace CivilizationReset.Editor
             EditorGUI.BeginChangeCheck();stage=EditorGUILayout.Popup("状态",stage,new[]{"未勾选","已勾选（测试）","需要同意","登录中","登录失败","用户协议","隐私说明","成功（测试）","协议加载","协议失败"});if(EditorGUI.EndChangeCheck())Apply();
             int next=EditorGUILayout.Popup("尺寸",size,new[]{"1920×1080","640×360","390×844"});if(next!=size){size=next;Resize();}
 
-            GUILayout.BeginHorizontal();if(GUILayout.Button("主操作"))view.Handle("LoginButton");if(GUILayout.Button("帮助"))view.Handle("TermsLink");if(GUILayout.Button("重置状态")){view.Handle("PolicyBack");Apply();}GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();if(GUILayout.Button("主操作"))view.Handle("LoginButton");if(GUILayout.Button("协议意图"))view.Handle("TermsLink");if(GUILayout.Button("重置状态")){view.Handle("PolicyBack");Apply();}GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();if(GUILayout.Button("返回登录"))view.Handle("PolicyBack");if(GUILayout.Button("重试意图"))view.Handle("PolicyRetry");GUILayout.EndHorizontal();
             GUILayout.Label(intent);Canvas.ForceUpdateCanvases();view.GetComponent<BootPage>().RefreshLayout();view.LayoutForSize(size!=0,texture.width,texture.height,Vector2.zero,1);view.TickActivity((float)EditorApplication.timeSinceStartup);camera.Render();
             GUI.DrawTexture(GUILayoutUtility.GetRect(position.width,Mathf.Max(100,position.height-210)),texture,ScaleMode.ScaleToFit);
         }
