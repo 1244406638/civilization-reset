@@ -1,0 +1,20 @@
+{
+  "baseline": "fd6bb54eeba32b91f3aada74aa41d461021e122e",
+  "input": "UI03还有需要补齐的都补齐",
+  "result": "2026-10-06 UI03收尾：按ui03_bindings加入有效开发列表接收后单调30秒上限，过期进入被拦截并要求显式刷新（不虚构服务端expires_at）；超时单独文案。卡片80ms按下、100ms选中视觉、ReduceMotion即时、停用和身份复用清旧反馈。ServerListChecks八态四尺寸/千项输入回归退出0；ServerHttpChecks十二例包含断连/8秒超时后重试、过期拦截与刷新、已有生命周期路由，以及PlayMode卡片图像/勾号时间断言全部通过，退出0。日志ui03-closeout.log和ui03-closeout-http-final.log。过期测试注入本地接收时间，不声称等待真实30秒；HTTP使用本机故障服务。无正式协议或云端部署变更，无平台构建/硬件输入真机验收。无新增第三方资源，AI自检完成，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerCardButton.cs": "43d343c8d3e2d3277adad807c71fafe894dfe005b1cdea0d306038109ebc6a31",
+    "client/Assets/Game/UI/ServerListView.cs": "6e5354dd54423385cf516d362e635fa6d90f758848383965cbdd67572fcf737c",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "51157e2c23ec7a6ecfe99ad4c9b1b099ae2812608e6127e9a1fe44d9b9e7171b",
+    "tools/ServerListChecks.cs": "5b16f0aa3f9874a6267e5e69daa0c6077a0cef0bf29074a5d4fbe7c9e7d8e8f5",
+    "tools/ServerHttpChecks.cs": "11a7d7a336142c96df8e0d20d52e2a976ccb89d6f6ccaff6814e94e2a5656785",
+    "docs/tasks/UI03-module.md": "2fb6c2c22b469e66f30643d0fbbb8e16416642ff200cabc072f91ec2ec086725",
+    "docs/tasks/acceptance-status.md": "a0c9eec2609437d08da162697619a97e91461c5de9b6870eb93a2938a8666089",
+    "docs/AI_USAGE.md": "70763ebe94a5751ff6d7c1051809bde00fc829756ebdb5e4577449e7e54c009e",
+    "docs/releases/BuildManifest.md": "c3989f11c186395a61d6fbe35e33008dd76a48a90f47a01b55c007467c198b85",
+    "docs/THIRD_PARTY_NOTICES.md": "a8956fd58adec5dcdf32d20376497d81bd2546d577715ae6cb5187cff1a21968",
+    ".artifacts/ui03-closeout.log": "7c59c330979df37c19b5c30cd7fbb473e65222f1e872a6d3a0c3558ab06163a8",
+    ".artifacts/ui03-closeout-http-final.log": "d418ee883cfbb039b9297ee885a9895b9f067151871374ea2ba4d9782c2398b6"
+  }
+}

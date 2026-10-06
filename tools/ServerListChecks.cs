@@ -39,7 +39,7 @@ public static class ServerListChecks
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;Canvas.ForceUpdateCanvases();
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();
-            DevelopmentIdentity.AccountId="qa-server-account";Set(page,"account","qa-server-account");Set(page,"token","qa-not-a-token");Set(page,"listReady",true);Set(page,"message","");
+            DevelopmentIdentity.AccountId="qa-server-account";Set(page,"account","qa-server-account");Set(page,"token","qa-not-a-token");Set(page,"listReady",true);Set(page,"listLoadedAt",Time.realtimeSinceStartup);Set(page,"message","");
             var catalog=(ServerListCatalog)Get(page,"catalog");var data=new ServerSelectPage.Entry[1000];for(int i=0;i<data.Length;i++)data[i]=Entry(i==0?"local-1":"fixture-"+i,i%3==0?"maintenance":"unknown");data[0].status="api-only";data[1].name="长名称测试不应覆盖状态或无限缩小文字";catalog.Apply(data);
             if(state==1){catalog.Select("fixture-3");Set(page,"message",catalog.Notice);}
             if(state==2){Set(page,"tab","recent");catalog.ChangeTab("recent");}

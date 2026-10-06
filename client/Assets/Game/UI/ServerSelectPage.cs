@@ -22,6 +22,9 @@ namespace CivilizationReset
         private float modalAge,spinnerAngle;
         public bool ReduceMotion {get;set;}
         private int generation;
+        private float listLoadedAt=float.NegativeInfinity;
+        private bool ListFresh=>Time.realtimeSinceStartup-listLoadedAt<30;
+        private void ExpireList(float now){if(!listReady||now-listLoadedAt<30)return;listReady=false;retry=true;message="服务器列表已过期，请刷新后再进入。";Render();}
         private UnityWebRequest active;
         private readonly Dictionary<string,Sprite> art=new Dictionary<string,Sprite>();
         public static void Open(BootPage previous,string session){
@@ -51,6 +54,7 @@ namespace CivilizationReset
         }
         public void TickMotion(float delta){
             if(!prepared||!isActiveAndEnabled||!foreground)return;
+            if(!modalOpen)list.TickVisual(delta,ReduceMotion);
             if(modalOpen){modalAge+=Mathf.Max(0,delta);informationFade.alpha=ReduceMotion?1:Mathf.Clamp01(modalAge/.12f);}
             if(busy&&!modalOpen){spinnerAngle=ReduceMotion?0:Mathf.Repeat(spinnerAngle+Mathf.Max(0,delta)*360,360);var spinner=Node("ListSpinner");if(spinner&&spinner.gameObject.activeInHierarchy)spinner.localRotation=Quaternion.Euler(0,0,-spinnerAngle);}
         }
@@ -71,12 +75,12 @@ namespace CivilizationReset
                 if(requestGeneration!=generation||!foreground||!isActiveAndEnabled||account!=requestAccount||DevelopmentIdentity.AccountId!=requestAccount)yield break;
                 if(r.result!=UnityWebRequest.Result.Success){
                     busy=false;
-                    if(r.responseCode==401){token=null;message="登录已过期，请返回登录";retry=false;}else{message="列表加载失败，请重试";retry=true;}Render();
+                    if(r.responseCode==401){token=null;message="登录已过期，请返回登录";retry=false;}else{message=r.error!=null&&(r.error.IndexOf("timeout",StringComparison.OrdinalIgnoreCase)>=0||r.error.IndexOf("timed out",StringComparison.OrdinalIgnoreCase)>=0)?"列表加载超时，请重试":"列表加载失败，请重试";retry=true;}Render();
                     active=null;yield break;
                 }
                 Reply data=null;try{data=JsonUtility.FromJson<Reply>(r.downloadHandler.text);}catch{}
                 if(data==null||!catalog.Apply(data.servers)){busy=false;message="列表数据无效，请重试";retry=true;Render();active=null;yield break;}
-                listReady=true;message=catalog.Notice;retry=false;
+                listLoadedAt=Time.realtimeSinceStartup;listReady=true;message=catalog.Notice;retry=false;
             }
             active=null;busy=false;Render();
         }
@@ -96,9 +100,10 @@ namespace CivilizationReset
             foreach(var id in new[]{"BackToLogin","Settings","Notice","Help","ListRetry"}){var node=Node(id);if(node)foreach(var button in node.GetComponentsInChildren<Button>(true))button.interactable=foreground&&!modalOpen&&!routeIssued&&(id!="ListRetry"||!busy&&!string.IsNullOrEmpty(token));}
             Show("ListSpinner",busy&&!modalOpen);if(modalOpen)information.Root.SetAsLastSibling();
         }
-        private bool CanEnter(){return isActiveAndEnabled&&!routeIssued&&!modalOpen&&foreground&&listReady&&!busy&&tab=="all"&&!string.IsNullOrEmpty(token)&&account==DevelopmentIdentity.AccountId&&ServerListCatalog.CanEnter(catalog.Current);}
+        private bool CanEnter(){return isActiveAndEnabled&&!routeIssued&&!modalOpen&&foreground&&listReady&&ListFresh&&!busy&&tab=="all"&&!string.IsNullOrEmpty(token)&&account==DevelopmentIdentity.AccountId&&ServerListCatalog.CanEnter(catalog.Current);}
         private void Select(string id){if(!isActiveAndEnabled||routeIssued||modalOpen||busy||!foreground||!listReady||tab!="all")return;if(catalog.Select(id)){message=catalog.Notice;if(!ServerListCatalog.CanEnter(catalog.Current))OpenInformation(ServerListCatalog.StatusLabel(catalog.Current.status),catalog.Current.id+" "+catalog.Current.name+"\n"+catalog.Notice);else Render();}}
         public bool Handle(string id){
+            if(prepared)ExpireList(Time.realtimeSinceStartup);
             if(id=="SystemBack"&&isActiveAndEnabled&&foreground&&!routeIssued){if(modalOpen)CloseInformation();else Handle("BackToLogin");return true;}
             if(!isActiveAndEnabled||!foreground||routeIssued||modalOpen||string.IsNullOrEmpty(id))return true;
             if(id=="BackToLogin"){Invalidate();token=null;GetComponent<BootPage>().ShowLogin();return true;}
@@ -117,7 +122,7 @@ namespace CivilizationReset
         private void ForegroundChanged(){bool next=focused&&!paused;if(next==foreground)return;foreground=next;Invalidate();if(!prepared||routeIssued)return;modalOpen=false;information.Close();if(!foreground){message="返回前台后将重新读取服务器列表。";Render();}else if(isActiveAndEnabled&&!string.IsNullOrEmpty(token))StartCoroutine(Fetch());else Render();}
         private void OnDisable(){Invalidate();token=null;}
         private void Update(){if(prepared&&Input.GetKeyDown(KeyCode.Escape))Handle("SystemBack");}
-        private void LateUpdate(){if(!prepared)return;if(token!=null&&account!=DevelopmentIdentity.AccountId){Invalidate();token=null;modalOpen=false;information.Close();message="账号已变化，请返回登录。";Render();}else RefreshLayout();TickMotion(Time.unscaledDeltaTime);}
+        private void LateUpdate(){if(!prepared)return;ExpireList(Time.realtimeSinceStartup);if(token!=null&&account!=DevelopmentIdentity.AccountId){Invalidate();token=null;modalOpen=false;information.Close();message="账号已变化，请返回登录。";Render();}else RefreshLayout();TickMotion(Time.unscaledDeltaTime);}
         private void OnDestroy(){list?.Dispose();foreach(var sprite in art.Values)if(sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}}
     }
 }

@@ -36,6 +36,8 @@ public sealed class ServerHttpRunner:MonoBehaviour
     void Reply(HttpListenerContext c,string mode){try{
         string body="{}";if(c.Request.Url.AbsolutePath=="/servers"){
             Interlocked.Increment(ref requests);if(mode=="pause"||mode=="back")Thread.Sleep(1000);
+            if(mode=="timeout")Thread.Sleep(10000);
+            if(mode=="disconnect"){c.Response.ContentLength64=1000;c.Response.OutputStream.WriteByte(123);c.Response.Abort();return;}
             if(mode=="unauthorized")c.Response.StatusCode=401;
             else if(mode=="failure")c.Response.StatusCode=503;
             else if(mode=="invalid")body="{\"servers\":[{\"id\":\"duplicate\",\"name\":\"QA\"},{\"id\":\"duplicate\",\"name\":\"QA\"}]}";
@@ -49,7 +51,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
         Check(Application.persistentDataPath.Replace('\\','/').EndsWith("/CivilizationResetQA/UI03HttpChecks"),"Identity isolation failed");
         listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18790/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18790");
-        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","maintenance","removed","pause","back","route"}){
+        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","disconnect","timeout","stale","maintenance","removed","pause","back","route"}){
             scenario=mode=="maintenance"||mode=="removed"?"valid":mode;requests=0;DevelopmentIdentity.AccountId="qa-ui03";
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
             var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
@@ -68,16 +70,32 @@ public sealed class ServerHttpRunner:MonoBehaviour
             }
             while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
             Check(!(bool)Get(page,"busy"),"List remained busy");Check(requests==(mode=="pause"?2:1),"Duplicate/missing list requests");
+            if(mode=="stale"){
+                Set(page,"listLoadedAt",Time.realtimeSinceStartup-31);page.Handle("EnterServer");Check(!(bool)Get(page,"listReady")&&!(bool)Call(page,"CanEnter")&&root.GetComponentsInChildren<CharacterPage>(true).Length==0,"Stale list allowed entry");
+                scenario="valid";page.Handle("ListRetry");deadline=Time.realtimeSinceStartup+12;while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check((bool)Call(page,"CanEnter")&&requests==2,"Explicit refresh did not restore freshness");Debug.Log("UI03 HTTP case PASS: stale");Destroy(root);yield return null;continue;
+            }
             if(mode=="maintenance"||mode=="removed"){
                 Check((bool)Call(page,"CanEnter"),"Initial server not selectable");scenario=mode;page.Handle("ListRetry");deadline=Time.realtimeSinceStartup+12;while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
                 Check(!(bool)Get(page,"busy")&&!(bool)Call(page,"CanEnter")&&!string.IsNullOrEmpty((string)Get(page,"message")),"Refresh failed to invalidate selection");
                 var catalog=(ServerListCatalog)Get(page,"catalog");Check(mode=="removed"?catalog.Selected==null:catalog.Selected=="local-1","Refresh silently changed server");
             }else if(mode=="route"){
+                var card=go.GetComponentInChildren<ServerCardButton>();var badge=card.transform.Find("Selected marker").gameObject;
+                var normal=(UnityEngine.Sprite)Call(page,"Art","server_card_normal");var selected=(UnityEngine.Sprite)Call(page,"Art","server_card_selected");
+                card.BindVisual(normal,selected,badge,false);card.TickVisual(.05f);Check(badge.activeSelf,"Selection changed before 100ms");card.TickVisual(.05f);Check(!badge.activeSelf&&card.image.sprite==normal,"Selection did not change at 100ms");
+                card.ReduceMotion=true;card.BindVisual(normal,selected,badge,true);Check(badge.activeSelf&&card.image.sprite==selected,"Reduced motion selection not immediate");card.ReduceMotion=false;
+                var pointer=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};card.OnPointerEnter(pointer);card.OnPointerDown(pointer);card.TickVisual(.04f);Check(card.image.overrideSprite!=card.spriteState.pressedSprite,"Pressed sprite changed before 80ms");card.TickVisual(.04f);Check(card.image.overrideSprite==card.spriteState.pressedSprite,"Pressed sprite missing at 80ms");card.OnPointerUp(pointer);card.OnPointerExit(pointer);
+                card.OnPointerDown(pointer);card.enabled=false;card.TickVisual(.2f);Check(card.image.overrideSprite!=card.spriteState.pressedSprite,"Disabled card retained pressed state");card.enabled=true;string oldId=card.BoundId;card.OnPointerDown(pointer);card.BoundId="qa-recycled";card.BindVisual(normal,selected,badge,false);card.TickVisual(.2f);Check(!badge.activeSelf&&card.image.overrideSprite!=card.spriteState.pressedSprite,"Recycled card inherited old feedback");card.BoundId=oldId;card.BindVisual(normal,selected,badge,true);
                 Check((bool)Call(page,"CanEnter"),"Valid server blocked");page.Handle("EnterServer");page.Handle("EnterServer");Check(root.GetComponentsInChildren<CharacterPage>(true).Length==1,"Duplicate/missing UI04 route");
             }else if(mode=="pause")Check((bool)Call(page,"CanEnter"),"Resume did not reload valid list");
             else{
                 Check(!(bool)Call(page,"CanEnter"),"Failure/empty list permits entry");if(mode=="unauthorized")Check(Get(page,"token")==null,"401 kept credential");
                 string before=(string)Get(page,"message");page.Handle("Tab_recent");if(mode!="empty")Check((string)Get(page,"message")==before&&!string.IsNullOrEmpty(before),"Tab erased error");
+                if(mode=="timeout")Check(before.Contains("超时"),"Timeout did not use timeout message");
+                if(mode=="failure"||mode=="timeout"||mode=="disconnect"){
+                    page.Handle("Tab_all");scenario="valid";page.Handle("ListRetry");deadline=Time.realtimeSinceStartup+12;while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
+                    Check((bool)Call(page,"CanEnter")&&requests==2,"Failure retry did not recover");
+                }
             }
             Debug.Log("UI03 HTTP case PASS: "+mode);Destroy(root);yield return null;
         }

@@ -22,6 +22,7 @@ namespace CivilizationReset
         private bool compact,enabled=true;private int columns=2;
         private sealed class Cell {public RectTransform Rect;public ServerCardButton Button;public Image Image,Marker;public Text Title,Status,Latency;}
         public int PoolSize=>cells.Count;
+        public void TickVisual(float delta,bool reduceMotion){foreach(var cell in cells){cell.Button.ReduceMotion=reduceMotion;cell.Button.TickVisual(delta);}}
         public ServerListView(Transform parent,Func<string,Sprite> art,Action<string> select)
         {
             this.art=art;this.select=select;regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
@@ -79,8 +80,7 @@ namespace CivilizationReset
                 var cell=cells[i];int index=first+i;cell.Rect.gameObject.SetActive(index<entries.Length);if(index>=entries.Length)continue;
                 var entry=entries[index];if(cell.Button.BoundId!=entry.id&&EventSystem.current&&EventSystem.current.currentSelectedGameObject==cell.Rect.gameObject)EventSystem.current.SetSelectedGameObject(null);
                 cell.Button.BoundId=entry.id;cell.Button.interactable=enabled;cell.Rect.anchoredPosition=new Vector2((index%columns)*(cardWidth+18),-(index/columns)*(cardHeight+gap));cell.Rect.sizeDelta=new Vector2(cardWidth,cardHeight);
-                cell.Image.sprite=art(entry.id==selected?"server_card_selected":"server_card_normal");
-                cell.Marker.gameObject.SetActive(entry.id==selected);cell.Marker.rectTransform.anchoredPosition=new Vector2(cardWidth-38,compact?-12:-18);
+                cell.Button.BindVisual(art("server_card_normal"),art("server_card_selected"),cell.Marker.gameObject,entry.id==selected);cell.Marker.rectTransform.anchoredPosition=new Vector2(cardWidth-38,compact?-12:-18);
                 float inset=compact?28:41,titleWidth=cardWidth-inset-36,baseline=compact?cardHeight-(columns==1?25:17):73;
                 Position(cell.Title,inset,compact?(columns==1?36:27):40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.id+" "+entry.name;
                 string title=cell.Title.text;while(cell.Title.preferredWidth>titleWidth&&title.Length>1){title=title.Substring(0,title.Length-1);cell.Title.text=title+"…";}
