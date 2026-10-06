@@ -1,0 +1,18 @@
+{
+  "baseline": "d9d284a450457492ecbf7fa72e05759313a14310",
+  "tests_passed": 24,
+  "six_step_http_flow": "passed",
+  "clock": "accelerated server test clock",
+  "unity_interactive": "not tested",
+  "human_review": "pending",
+  "sha256": {
+    "server/local/test_api.py": "f71c224b20c6b1fbb61f575306ce0df3092c0bb92961338585c1a91bd7bed834",
+    "docs/tasks/UI05-runtime.md": "0820415ff73e4e7165416f9698b6dea0c03a3720cb95a924002b02b1616e288d",
+    "docs/AI_USAGE.md": "c0b09dda2e8ae10b094c3341ccc8ad5b367b87ff08290981e609233b264f7f8e",
+    "docs/releases/BuildManifest.md": "64a5d46ae89df72fd4a46e576187d47ff9c85005cfefbedfe3612bef242023d9",
+    "docs/THIRD_PARTY_NOTICES.md": "d9b77c1c138fa617505df1eb5f775b0710cc6e0726c24eb1925ba48c43704410",
+    "docs/tasks/remaining-work.md": "17842aef2a5dd7cba19bcfca909fe1e9af3b1c18649f1e549dd1bd2d5ee30c5d",
+    ".artifacts/ui05-full-flow.log": "07aa10261db9f57ad1323bb46aabd9b0d68a0b0ab986c4625c2cad2446fdbec0",
+    ".artifacts/ui05-full-flow-final.log": "fdba620fc2867cb85891d8b8eba042cb3c3dd169e9cb67945fbc17d1f72038f0"
+  }
+}

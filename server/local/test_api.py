@@ -362,6 +362,71 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertTrue(restored['paused']);self.assertFalse(restored['complete'])
         self.assertEqual(self.request('/lobby/open',scope,token)[0],409)
 
+    def test_training_six_steps_http_to_lobby(self):
+        now=[100.0]
+        self.server.clock=lambda:now[0]
+        token=self.login()
+        created=self.request('/characters',self.create_payload(token),token)[1]
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0'}
+        state=self.request('/training/open',{**scope,'open_id':'full-flow'},token)[1]
+        visited={state['step']}
+
+        def action(command='move', x=0, y=0):
+            nonlocal state
+            now[0]+=.25
+            frames=[{'seq':state['input_ack']+i+1,'x':x,'y':y} for i in range(15)]
+            payload={**scope,'runtime_id':state['runtime_id'],'seq':state['seq']+1,
+                     'motion_version':2,'inputs':frames,'command':command}
+            code,state=self.request('/training/action',payload,token)
+            self.assertEqual(code,200);self.assertTrue(state['alive'],str(state))
+            visited.add(state['step'])
+
+        def move_to(x,y,step):
+            for _ in range(120):
+                if state['step']!=step or state['complete']:return
+                dx=x-state['x'];dy=y-state['y']
+                distance=(dx*dx+dy*dy)**.5
+                if distance<2:return
+                action(x=dx/max(65,distance),y=dy/max(65,distance))
+            self.fail('Waypoint did not converge')
+
+        action('resume')
+        move_to(750,700,1);self.assertEqual(state['step'],2)
+        move_to(1250,700,2);action('interact');self.assertEqual(state['step'],3)
+        for _ in range(62):
+            if state['step']!=3:break
+            action()
+        self.assertEqual(state['step'],4)
+        move_to(930,800,4);action('attack')
+        self.assertEqual(state['phase'],'reverse_warning')
+        for _ in range(80):
+            if state['step']!=4:break
+            action()
+        self.assertEqual(state['step'],5)
+        for point in [(400,1250),(1800,1250),(1750,700)]:move_to(*point,5)
+        self.assertEqual(state['step'],6)
+        # Follow an obstacle-free circuit faster than the authoritative pursuer.
+        for _ in range(8):
+            for point in [(400,1300),(2100,1300),(2100,700),(400,700)]:
+                if state['complete']:break
+                move_to(*point,6)
+            if state['complete']:break
+        self.assertTrue(state['complete']);self.assertEqual(visited,set(range(1,7)))
+        self.assertEqual(state['learned_steps'],list(range(1,7)))
+        save={**scope,'runtime_id':state['runtime_id'],'mutation_id':'full-finish',
+              'expected_revision':state['progress_revision'],'kind':'finished'}
+        code,receipt=self.request('/training/save',save,token)
+        self.assertEqual(code,200);self.assertEqual(receipt['completion_kind'],'finished')
+        self.stop_server();self.start_server();token=self.login()
+        self.assertEqual(self.request('/training/status',save,token)[1]['result'],receipt)
+        self.assertEqual(self.request('/training/save',save,token)[1],receipt)
+        self.assertEqual(self.request('/lobby/open',scope,token)[1]['role']['onboarding_completion_kind'],'finished')
+        replay=self.request('/training/open',{**scope,'open_id':'replay-completed','replay':True},token)[1]
+        self.assertEqual(replay['step'],1)
+        checkpoint={**scope,'runtime_id':replay['runtime_id'],'mutation_id':'keep-finished',
+                    'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
+        self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'finished')
+
     def test_atomic_name_uniqueness(self):
         from concurrent.futures import ThreadPoolExecutor
         tokens=[self.login('ab'),self.login('cd')]
