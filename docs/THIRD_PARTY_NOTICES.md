@@ -117,3 +117,5 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 UI01动效使用既有Unity UI，无新增第三方素材/依赖。
 
 UI02十态补齐复用已纳入项目的UI02按钮/面板/字体，指示器使用原生UI几何，无新增第三方来源或依赖升级。
+
+UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三方来源。

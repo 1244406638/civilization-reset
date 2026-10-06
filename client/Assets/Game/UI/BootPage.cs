@@ -63,6 +63,7 @@ namespace CivilizationReset
                 });
                 var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
             }
+            if(ResourceFolder=="UI02"){foreach(var control in GetComponentsInChildren<Button>(true)){if(!control.GetComponent<BootPressFeedback>())control.gameObject.AddComponent<BootPressFeedback>().Bind(control.transform.parent.GetComponentsInChildren<Text>(true));}var hit=transform.Find("LoginButton").GetComponentInChildren<Button>(true);var feedback=hit.GetComponent<BootPressFeedback>();if(!feedback)feedback=hit.gameObject.AddComponent<BootPressFeedback>();feedback.Bind(transform.Find("LoginLabel").GetComponentsInChildren<Text>(true));}
             if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();}
         }
         public void ShowLogin()
@@ -146,7 +147,7 @@ namespace CivilizationReset
             var b=area.gameObject.AddComponent<Button>();
             if(visual){b.targetGraphic=visual;b.transition=Selectable.Transition.SpriteSwap;var state=new SpriteState();state.pressedSprite=Load(n.pressed_asset);state.disabledSprite=Load(n.disabled_asset);b.spriteState=state;}
             else b.transition=Selectable.Transition.None;
-            if(ResourceFolder=="UI01")b.gameObject.AddComponent<BootPressFeedback>().Bind(group.GetComponentsInChildren<Text>());
+            if(ResourceFolder=="UI01"||ResourceFolder=="UI02")b.gameObject.AddComponent<BootPressFeedback>().Bind(group.GetComponentsInChildren<Text>());
             b.onClick.AddListener(()=>Open(n.id));
         }
         public void RefreshLayout(){foreach(var action in resize)action();}

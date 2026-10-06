@@ -22,7 +22,7 @@ namespace CivilizationReset
             LayoutForSize(25*scale/density<14,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);
         }
         private static Text CompactText(Transform parent,string value,float x,float y,float w,float h,int size){var t=ServerListView.Rect("Label",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.text=value;t.supportRichText=false;t.raycastTarget=false;t.color=Color.white;t.alignment=TextAnchor.MiddleCenter;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
-        private Text CompactButton(string id,string title,float x,float y,float w,float h){var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);rect.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);var b=rect.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle(id));compactButtons[id]=b;return CompactText(rect,title,4,0,w-8,h,18);}
+        private Text CompactButton(string id,string title,float x,float y,float w,float h){var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);rect.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);var b=rect.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle(id));compactButtons[id]=b;var text=CompactText(rect,title,4,0,w-8,h,18);rect.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});return text;}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
             if(reader==null)return;
             if(!small){foreach(var pair in originalScales)if(pair.Key)pair.Key.localScale=pair.Value;originalScales.Clear();if(compactRoot){compactRoot.gameObject.SetActive(false);Remove(compactRoot.gameObject);compactRoot=null;compactButtons.Clear();}}
@@ -45,6 +45,7 @@ namespace CivilizationReset
 #if UNITY_EDITOR
                 var test=GetComponent<LocalApiTest>();if(test){consent=test.HasConsent;busy=waiting||test.IsBusy;login="测试登录";}
 #endif
+                compactConsent.color=consentAttention?new Color(1,.65f,.35f):Color.white;
                 compactConsent.text=consent?"已勾选：我已阅读并同意":"未勾选：我已阅读并同意";var label=transform.Find("LoginLabel");compactLogin.text=label?label.GetComponentInChildren<Text>(true).text:(busy?"请稍候…":login);
                 foreach(var button in compactButtons.Values)button.interactable=!policyOpen&&!busy;
             }

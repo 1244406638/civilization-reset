@@ -1,0 +1,20 @@
+{
+  "baseline": "7ecea5e3ef1fe29ea30831a1318939a2e163492b",
+  "input": "继续UI02尚可完成的反馈、HTTP与竖屏验收",
+  "result": "2026-10-06 UI02反馈收尾：未勾选登录应用既有checkbox_attention及小屏橙色提示，重新勾选/重载清提醒；UI02动态/预制体按钮与阅读器返回/重试、紧凑按钮增加2px文字按下/释放反馈，登录独立LoginLabel显式绑定。LoginModuleChecks新增attention素材与真实登录标签按下/恢复断言，十态三尺寸及原阅读器/生命周期回归退出0。AI逐项查看十态390竖屏及单独协议失败图，无主要按钮/正文遮挡。实际HTTP故障注入脚本创建并启动命令被自动审批拒绝，原因仅blocked by policy，脚本未创建、HTTP成功/409/断连/超时测试未运行；没有绕过拒绝。实际预览鼠标仍未验收。无协议/服务部署/平台构建变更。人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/BootPage.cs": "07951d4e7713d4420fd833428060f90fa63cfe031cde7c1b0264cb955a475e7f",
+    "client/Assets/Game/UI/LoginPage.cs": "a3fc219d3d5ad8e8012709692045f346ff9b4667c5159c15a522016530cab966",
+    "client/Assets/Game/UI/LoginPage.Layout.cs": "5b32ab096fea73d439ddcba45fb62389964b7a10cab0167178550997260b09e3",
+    "client/Assets/Game/UI/LocalApiTest.cs": "eb7e9c264e25cfa503ec1171b923c90b2bf5500e27e3664d29f97df4d87d975c",
+    "client/Assets/Game/UI/PolicyReader.cs": "a76973b54a6d41c9fe32ed30aae5b28820337bbd88dcc5ac5206725ac2af0378",
+    "tools/LoginModuleChecks.cs": "033ddbda67fef8208c7d3a2a2fea32324d6e3d34068b77dac4460c146ab2bcfd",
+    "docs/tasks/UI02-module.md": "d1d5c61d142bd003de9d1aebaaabb4ba8db4b666985964ee01fbd22617060ed1",
+    "docs/tasks/acceptance-status.md": "adcdbe666c95d4c5eecfc33095a713264b5086fd30274a61b735f8d31be963d9",
+    "docs/AI_USAGE.md": "552ae832ecffad0a8baf1db7b261639e71516f235404dcc132b05a607917d66a",
+    "docs/releases/BuildManifest.md": "3263f066cee2c77acb79d212abbd980fce47c3dde81c2fcf9caef6a1df038b24",
+    "docs\\THIRD_PARTY_NOTICES.md": "359affc758579483d13d00ae7fbe7045b05b98991cd8d636e6dbd447619d0738",
+    ".artifacts/ui02-feedback-final.log": "3e7956392c63a6763f64a405d3aab67e840843b8e25151239c50e650102c5896"
+  }
+}
