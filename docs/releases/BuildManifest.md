@@ -114,3 +114,7 @@ Git 基线 `a67aa9d2a9a781fe00db4550197d127c8f43ad7c`，工作区有未提交修
 
 
 2026-10-06 网络诊断：服务器公网与同机临时SSH转发HTTPS各200，Windows/OpenSSL公网直连失败；未执行引擎、平台构建或业务回归（本批仅诊断/文档）。不计公网/微信验收通过。
+
+
+2026-10-06 资源下载复核：用户提供浏览器health.txt成功截图并要求继续。读取现有game.js引用的两份br资源，服务器通过公网HTTPS完整下载并计算SHA256，与本地导出逐项一致：数据包75484298字节，SHA256 a42f5552d22afba5c7ef7b3efbbc389fcf218078b61952c1ac78fd040b906eca；代码包5204662字节，SHA256 388970268c9257d7cb0d3ec142e204178586b288731aa45145703207313a4e5c。数据包HEAD 200、长度匹配、CORS *。未重新上传或修改生成导出包。此为服务器侧HTTPS完整下载与本地文件对照，不是微信客户端加载或手机验收。
+当前源码wechat_preflight实际执行：AppID/SDK/boot_scene ready，device_endpoint/player_login blocked；未执行新构建。旧导出包含UnityPlugin 1.2.91配置，既往customVersion异常尚无新的开发者工具日志可验证，不推断已解决，不升级SDK。下一步需开发者工具加载现有包观察资源与插件错误；正式手机业务链路另需认证契约和业务HTTPS接通。人工审核待完成。

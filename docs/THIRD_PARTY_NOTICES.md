@@ -74,3 +74,6 @@ UI03补充Noto Sans SC的700与900静态字重子集，分别为PrototypeChinese
 
 
 2026-10-06 TLS诊断复用系统curl、SSH、tcpdump及已有Python ssl；未安装依赖或引入第三方代码/素材。
+
+
+2026-10-06 下载复核仅使用已有curl/SSH/Python工具和既有导出文件；未新增依赖、素材或第三方代码。

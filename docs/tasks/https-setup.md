@@ -94,4 +94,3 @@ sudo systemctl status caddy --no-pager
 - WinHTTP无代理，curl均--noproxy；服务器原127.0.0.1:8787/health返回local-test/protocol0。
 
 结论：DNS、证书和Caddy可用；故障集中于本机到服务器公网443直连路径或安全策略。尚不能区分本机网络防护、运营商/中间设备及云端域名接入策略，不能据RST断言由哪一方注入。服务器访问自身公网成功不等于其他公网网络成功。下一项需不同出口（例如手机关闭Wi-Fi）访问https://res.likebing.asia/health.txt，对比是否显示civilization-reset resource endpoint ready；失败时核对云域名接入/备案及安全拦截记录。未修改远端配置；未完成微信真机验收，未接通业务HTTPS。人工审核待完成。
-

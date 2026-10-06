@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-06",
+  "baseline": "45261b70e4fd1bd4fab3662d4c957339373be4d4",
+  "human_review": "pending",
+  "download_origin": "server public HTTPS, certificate validation enabled",
+  "resources": [
+    {
+      "name": "34de3efe5d9ea922.webgl.data.unityweb.bin.br",
+      "bytes": 75484298,
+      "sha256": "a42f5552d22afba5c7ef7b3efbbc389fcf218078b61952c1ac78fd040b906eca",
+      "remote_download_sha256_match": true
+    },
+    {
+      "name": "5efd66ba7a99e33f.webgl.wasm.code.unityweb.wasm.br",
+      "bytes": 5204662,
+      "sha256": "388970268c9257d7cb0d3ec142e204178586b288731aa45145703207313a4e5c",
+      "remote_download_sha256_match": true
+    }
+  ],
+  "preflight": {
+    "created_utc": "2026-10-06T06:08:47.636340+00:00",
+    "status": "blocked",
+    "build_executed": false,
+    "device_test_executed": false,
+    "checks": [
+      {
+        "check": "wechat_appid",
+        "status": "ready",
+        "reason": "A real WeChat game AppID is required; its value is not included in this report."
+      },
+      {
+        "check": "sdk_dependency",
+        "status": "ready",
+        "reason": "Check the installed, locked SDK; no dependency changes are performed."
+      },
+      {
+        "check": "device_endpoint",
+        "status": "blocked",
+        "reason": "Requires a non-loopback HTTPS player origin and no hardcoded loopback bypass; reachability, ownership and WeChat allowlist require separate verification."
+      },
+      {
+        "check": "player_login",
+        "status": "blocked",
+        "reason": "Current player login is a placeholder; editor-only development login does not validate WeChat authentication."
+      },
+      {
+        "check": "boot_scene",
+        "status": "ready",
+        "reason": "Review the boot-to-login scene route before validating UI05 on a phone."
+      }
+    ],
+    "loopback_source_files": [],
+    "configured_scenes": [
+      "Assets/Scenes/UI01_Boot.scene"
+    ]
+  },
+  "new_build": false,
+  "wechat_runtime_verified": false
+}
