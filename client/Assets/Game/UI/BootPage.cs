@@ -148,7 +148,8 @@ namespace CivilizationReset
             else b.transition=Selectable.Transition.None;
             b.onClick.AddListener(()=>Open(n.id));
         }
-        private void LateUpdate(){foreach(var action in resize)action();}
+        public void RefreshLayout(){foreach(var action in resize)action();}
+        private void LateUpdate(){RefreshLayout();}
         private void Open(string id)
         {
             if(ResourceFolder=="UI01"&&GetComponent<BootStatusPage>()&&GetComponent<BootStatusPage>().Handle(id))return;

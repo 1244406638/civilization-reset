@@ -1,0 +1,22 @@
+{
+  "baseline": "1ecc638e8c5dfcfc3f7f85785cb50162e579a16d",
+  "input": "先完成能独立完成的UI01内容，后续由用户补条件",
+  "result": "2026-10-06 UI01收尾：版本快照显示、B/KB/MB资源大小、桌面710×205更新区域、减少动态开关与1.2秒往返光段已补齐。修复独立预览未执行BootPage布局导致超宽背景黑边；预览/测试现在复用运行布局刷新。BootStateChecks八状态×五尺寸（含2340/2400超宽与48边距）通过，新增版本/单位/减少动态/安全范围/长文滚动保持检查，退出0；AI复看超宽校验图，黑边已消除。BootEntryChecks在隔离引擎播放模式调用真实按钮绑定，维护阻断、ready转UI02、连点仅一个登录页通过，退出0。未运行服务请求或平台构建。Windows computer-use窗口恢复失败（failed to activate captured window），真实编辑器鼠标点击未验收；真机/性能/压缩与人工视觉审核仍待完成。现有素材/客户端逻辑可独立完成的本轮项已落地；正式版本/下载/校验/缓存/平台服务及真实超时重试待契约。装饰淡入/弹窗缩放/进度缓动为参考建议，本轮未增加，保留直接状态切换；不宣称逐像素复刻。人工审核：待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/BootPage.cs": "93bd3838c60fd9dc7af9f7e5ab6b5f3f7715e520241cd890a12f1873fbf39112",
+    "client/Assets/Game/UI/BootStatusPage.cs": "79350f923cbe5b714c96479ff3e3d59e6a63c7a04b47fa26091b1f2cbcf20a20",
+    "client/Assets/Game/Editor/BootViewPreview.cs": "c66810aab66d6bf9a90a0d5bdc633dbdb20d4b1da0db3ffb408f5abde1b4275b",
+    "tools/BootStateChecks.cs": "e1fff05104079c337c30ddb02e3a760d8667f9f3b0d647f8a63543bc3a78c8e1",
+    "tools/BootEntryChecks.cs": "eb9521d5d229e4857144f9fc9a9012200a51c59edc38771dd3b50250113b3759",
+    "docs/tasks/UI01-module.md": "266258200633a206e39161ee8780cab9ffffed112dac83346aa10bd0dac5c440",
+    "docs/tasks/UI01-state-layout.md": "53c0f6f73ccdf9852f8574f12d6daf11bf0e08840077f114d565e1295212ba8e",
+    "docs/tasks/acceptance-status.md": "868c505fcbacc3aecb50d496748f25c3d15abb0b033f05ab3f4af863448b08fb",
+    "docs/AI_USAGE.md": "ddc58f751e5e54550e1919022569876d74008e7ebcd7bc39149c11f7c0a53ee0",
+    "docs/releases/BuildManifest.md": "ae6cdfcc0d2e9e6492f712fdc95125c07d57520ea2198e2e38ff7c969811bbd2",
+    "docs/THIRD_PARTY_NOTICES.md": "8e65ff52eddae70a9108195c2872cd3f8d2fd91fe8e1d87e2cb936aad0aa6266",
+    "tools/README.md": "0cb3cd07cbdb1b5a9b5153ee2b333e3ce5713f9bc2f16ef7b4e0732ac3489987",
+    ".artifacts/ui01-closeout-final.log": "a51976b9cfaeaf3ad28e10b28ff8c69ff00d148f918ae12c685df696f5d01222",
+    ".artifacts/ui01-entry.log": "289ae6d5691cd3046972c92792faa6fb5428c7f639643fadf28532ccd79ac083"
+  }
+}

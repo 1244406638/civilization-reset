@@ -87,3 +87,6 @@ AI 开发遵循 AGENTS.md，提交前人工维护需求状态、AI_USAGE、THIRD
 
 ### UI01客户端视图验收
 团结菜单 `Civilization Reset → UI01 开发预览` 使用独立预览场景，可切换八状态、三尺寸、未知下载总量与请求等待；操作只记录意图、不联网。`BootStateChecks.Run` 需在隔离工程同时放入客户端UI源码、BootViewPreview编辑器脚本及Resources素材；检查八状态×三尺寸、帮助/请求锁和进度裁切并导出截图。不是平台构建或真实更新服务测试。
+
+
+UI01收尾检查：BootStateChecks.Run覆盖八状态×五尺寸、安全范围、版本、资源大小和减少动态；BootEntryChecks.Run在隔离工程播放模式验证真实按钮到UI02的单次跳转，命令须使用-batchmode且不加-quit（测试自行Exit）。独立预览提供减少动态开关，测试数据不连接服务。

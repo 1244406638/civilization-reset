@@ -15,7 +15,7 @@ namespace CivilizationReset.Editor
         private RectTransform content;
         private BootStatusPage.Stage stage;
         private int size;
-        private bool unknown,pending;
+        private bool unknown,pending,reduceMotion;
         private string intent="未发送网络请求";
         [MenuItem("Civilization Reset/UI01 开发预览")]
         public static void Open(){GetWindow<BootViewPreview>("UI01 开发预览").Show();}
@@ -36,14 +36,15 @@ namespace CivilizationReset.Editor
             camera.targetTexture=null;if(texture){texture.Release();DestroyImmediate(texture);}
             texture=new RenderTexture(w[size],h[size],24);camera.targetTexture=texture;camera.orthographicSize=h[size]/2f;
         }
-        private void Apply(){view.Apply(new BootStatusPage.Snapshot{State=stage,CanEnter=true,RequestPending=pending,Downloaded=73,Total=unknown?(ulong?)null:100,MaintenanceMessage="开发预览：维护说明测试，不代表真实维护。"});}
+        private void Apply(){view.Apply(new BootStatusPage.Snapshot{State=stage,CanEnter=true,RequestPending=pending,Version="开发预览",Downloaded=61236838,Total=unknown?(ulong?)null:83886080,MaintenanceMessage="开发预览：维护说明测试，不代表真实维护。"});}
         private void OnGUI(){
             if(!view)return;
             EditorGUILayout.HelpBox("UI01 八状态预览 · 测试进度 · 不连接更新服务",MessageType.Info);
             EditorGUI.BeginChangeCheck();stage=(BootStatusPage.Stage)EditorGUILayout.EnumPopup("状态",stage);unknown=EditorGUILayout.Toggle("下载总量未知",unknown);pending=EditorGUILayout.Toggle("请求等待中",pending);if(EditorGUI.EndChangeCheck())Apply();
             int next=EditorGUILayout.Popup("尺寸",size,new[]{"1920×1080","640×360","390×844"});if(next!=size){size=next;Resize();}
+            reduceMotion=EditorGUILayout.Toggle("减少动态",reduceMotion);view.ReduceMotion=reduceMotion;
             GUILayout.BeginHorizontal();if(GUILayout.Button("主操作"))view.Handle("Primary");if(GUILayout.Button("帮助"))view.Handle("Help");if(GUILayout.Button("重置状态")){view.transform.Find("Boot state view/Panel/Close help").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();Apply();}GUILayout.EndHorizontal();
-            GUILayout.Label(intent);Canvas.ForceUpdateCanvases();view.LayoutForSize(size!=0,texture.width,texture.height,Vector2.zero,1);view.TickPreview((float)EditorApplication.timeSinceStartup);camera.Render();
+            GUILayout.Label(intent);Canvas.ForceUpdateCanvases();view.GetComponent<BootPage>().RefreshLayout();view.LayoutForSize(size!=0,texture.width,texture.height,Vector2.zero,1);view.TickPreview((float)EditorApplication.timeSinceStartup);camera.Render();
             GUI.DrawTexture(GUILayoutUtility.GetRect(position.width,Mathf.Max(100,position.height-210)),texture,ScaleMode.ScaleToFit);
         }
         private void Update(){Repaint();}

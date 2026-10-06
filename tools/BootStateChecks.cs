@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public static class BootStateChecks
 {
     static void Check(bool v,string m){if(!v)throw new Exception(m);}
-    public static void Run(){var preview=ScriptableObject.CreateInstance<CivilizationReset.Editor.BootViewPreview>();UnityEngine.Object.DestroyImmediate(preview);Render(1920,1080,0);Render(640,360,0);Render(390,844,12);Debug.Log("UI01 PASS: 8 states x 3 sizes, unknown/clamped progress, copy isolation, entry/action locks, retry delay, modal help and compact targets");}
+    public static void Run(){Check(BootStatusPage.FormatBytes(1048576)=="1.0 MB","Byte format");var preview=ScriptableObject.CreateInstance<CivilizationReset.Editor.BootViewPreview>();UnityEngine.Object.DestroyImmediate(preview);Render(1920,1080,0);Render(640,360,0);Render(390,844,12);Render(2340,1080,48);Render(2400,1080,48);Debug.Log("UI01 PASS: 8 states x 5 sizes, unknown/clamped progress, copy isolation, entry/action locks, retry delay, modal help and compact targets");}
     static void Render(int w,int h,int inset){
         var folder=Path.GetFullPath("../ui01-states");Directory.CreateDirectory(folder);var co=new GameObject("Camera",typeof(Camera));var camera=co.GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=h/2f;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.02f,.08f,.15f);var target=new RenderTexture(w,h,24);camera.targetTexture=target;
         for(int stage=0;stage<8;stage++){
@@ -24,8 +24,10 @@ public static class BootStateChecks
             page.Apply(new BootStatusPage.Snapshot{State=preservedStage,CanEnter=true,RequestPending=true});page.Handle("Primary");Check(calls==pendingBefore,"Pending request allowed duplicate action");
             page.Apply(new BootStatusPage.Snapshot{State=preservedStage,CanEnter=true,Downloaded=73,Total=100,MaintenanceMessage="服务器正在维护。\n"+new string('测',2000)});
             var fillImage=go.transform.Find("Boot state view/Panel/Progress track/Progress fill").GetComponent<Image>();Check(fillImage.sprite&&fillImage.type==Image.Type.Filled,"Progress art is not clipped Filled");
+            page.Apply(new BootStatusPage.Snapshot{State=preservedStage,CanEnter=true,Version="dev-test",Downloaded=73,Total=100,MaintenanceMessage="维护说明"+new string('测',2000)});Check(go.transform.Find("Boot state view/Client version").GetComponent<Text>().text=="版本 dev-test","Version not bound");
             int before=calls;page.Handle("Help");page.Handle("Primary");Check(calls==before,"Help allowed background action");go.transform.Find("Boot state view/Panel/Close help").GetComponent<Button>().onClick.Invoke();
             page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);Canvas.ForceUpdateCanvases();
+            var panel=go.transform.Find("Boot state view/Panel").GetComponent<RectTransform>();Check(panel.anchoredPosition.x>=inset&&panel.anchoredPosition.x+panel.rect.width<=w-inset&&-panel.anchoredPosition.y>=0&&-panel.anchoredPosition.y+panel.rect.height<=h,"Panel outside safe bounds");
             if(w<1000){foreach(var b in go.transform.Find("Boot state view").GetComponentsInChildren<Button>()){var bounds=b.GetComponent<RectTransform>().rect;Check(bounds.width>=44&&bounds.height>=44,"Compact touch too small");}foreach(var t in go.transform.Find("Boot state view").GetComponentsInChildren<Text>())Check(t.fontSize>=16&&!t.supportRichText,"Unsafe/small text");}
             if(stage==1||stage==2){
                 page.Apply(new BootStatusPage.Snapshot{State=(BootStatusPage.Stage)stage,Downloaded=15});
@@ -34,13 +36,14 @@ public static class BootStateChecks
                 var band=go.transform.Find("Boot state view/Panel/Progress track/Indeterminate light").GetComponent<RectTransform>();
                 animate.Invoke(page,new object[]{.2f});var first=band.anchoredPosition;animate.Invoke(page,new object[]{.8f});
                 Check(band.gameObject.activeSelf&&band.anchoredPosition!=first&&!page.Progress.HasValue,"indeterminate motion invented progress or did not move");
+                page.ReduceMotion=true;animate.Invoke(page,new object[]{.2f});first=band.anchoredPosition;animate.Invoke(page,new object[]{.8f});Check(first==band.anchoredPosition,"Reduced motion still animates");page.ReduceMotion=false;
                 page.Handle("EnterButton");Check(calls==before,"indeterminate enabled entry");
                 page.Handle("Help");animate.Invoke(page,new object[]{1f});Check(!band.gameObject.activeSelf,"help leaked animated progress");
                 go.transform.Find("Boot state view/Panel/Close help").GetComponent<Button>().onClick.Invoke();
                 page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);animate.Invoke(page,new object[]{.8f});Canvas.ForceUpdateCanvases();
             }
-            if(stage==6){var scroll=go.transform.Find("Boot state view/Panel/Viewport").GetComponent<ScrollRect>();Check(scroll.content.rect.height>scroll.viewport.rect.height,"Long maintenance cannot scroll");}
-            camera.Render();var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,stage+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);UnityEngine.Object.DestroyImmediate(root);
+            if(stage==6){var scroll=go.transform.Find("Boot state view/Panel/Viewport").GetComponent<ScrollRect>();Check(scroll.content.rect.height>scroll.viewport.rect.height,"Long maintenance cannot scroll");scroll.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();var pos=scroll.content.anchoredPosition;page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1);Check(scroll.content.anchoredPosition==pos,"Layout resets user scroll");scroll.verticalNormalizedPosition=1;}
+            go.GetComponent<BootPage>().RefreshLayout();camera.Render();var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,stage+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);UnityEngine.Object.DestroyImmediate(root);
         }
         camera.targetTexture=null;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(co);
     }
