@@ -116,3 +116,6 @@ UI02验收：`Civilization Reset → UI02 开发预览`提供十状态和三尺�
 ## FD04选服验证
 
 隔离团结工程同步UI源码及`ServerHttpChecks.cs`/`ServerListChecks.cs`：前者`-batchmode -executeMethod ServerHttpChecks.Run`覆盖13种真实回环HTTP场景并自行退出；后者`-batchmode -quit -executeMethod ServerListChecks.Run`验证推荐/最近规则及8态×4尺寸，截图`.artifacts/ui03-list`。FD03的`AuthHttpChecks.Run`已扩展到20项真实API断言（18793独立内存服务），增加从推荐页准入到UI04及最近记录校验。Python回归现33项。均不等同正式服/微信构建。
+
+
+FD05昵称验证：python -B -m unittest discover -s server/local -p "test*.py"（34项）；隔离团结工程同步CharacterPage.cs、CharacterPage.Compact.cs及Assets/Editor/CharacterRecoveryChecks.cs，以-batchmode -quit -executeMethod CharacterRecoveryChecks.Run执行，覆盖Unicode/NFKC/长度/计数和既有角色恢复。原始日志、4状态图片保留.artifacts，非客户端构建。

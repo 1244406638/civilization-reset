@@ -29,7 +29,24 @@ namespace CivilizationReset
         private readonly System.Collections.Generic.Dictionary<string,Sprite> sprites=new System.Collections.Generic.Dictionary<string,Sprite>();
         private Sprite Art(string key){Sprite s;if(sprites.TryGetValue(key,out s))return s;var t=Resources.Load<Texture2D>("UI04/"+key);if(!t)return null;s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=s;return s;}
         private static int Count(string s){int n=0;for(int i=0;i<s.Length;i++,n++)if(char.IsHighSurrogate(s[i])&&i+1<s.Length&&char.IsLowSurrogate(s[i+1]))i++;return n;}
-        private void InputChanged(){message="";Text("NameHint","允许 2—12 个汉字、字母或数字");Text("NameCount",Count(input.text)+" / 12");SaveDraft();}
+        private static int NicknameCount(string value)
+        {
+            try{return Count((value??"").Normalize(NormalizationForm.FormKC).Trim());}
+            catch(ArgumentException){return Count(value??"");}
+        }
+        private static bool TryNickname(string value,out string name,out string error)
+        {
+            name="";error="昵称仅允许汉字、字母或数字。";
+            try{name=(value??"").Normalize(NormalizationForm.FormKC).Trim();}catch(ArgumentException){return false;}
+            if(Count(name)<2||Count(name)>10){error="昵称需为2—10个字。";return false;}
+            for(int i=0;i<name.Length;i++){
+                var category=System.Globalization.CharUnicodeInfo.GetUnicodeCategory(name,i);
+                if(category!=System.Globalization.UnicodeCategory.UppercaseLetter&&category!=System.Globalization.UnicodeCategory.LowercaseLetter&&category!=System.Globalization.UnicodeCategory.TitlecaseLetter&&category!=System.Globalization.UnicodeCategory.ModifierLetter&&category!=System.Globalization.UnicodeCategory.OtherLetter&&category!=System.Globalization.UnicodeCategory.DecimalDigitNumber)return false;
+                if(char.IsHighSurrogate(name[i]))i++;
+            }
+            error="";return true;
+        }
+        private void InputChanged(){message="";Text("NameHint","允许 2—10 个汉字、字母或数字");Text("NameCount",NicknameCount(input.text)+" / 10");SaveDraft();}
         private void SaveDraft(){if(selected==null&&input&&!string.IsNullOrEmpty(account))CharacterRecovery.SaveDraft(account,serverId,input.text,appearance);}
         public static void Open(BootPage previous,string session,string server)
         {
@@ -100,7 +117,7 @@ namespace CivilizationReset
             foreach(var id in new[]{"RoleCard","RoleThumb","RoleName","RoleLevel","RoleOutfit","RoleSelectedMarker","OutfitRow","OnboardingRow","SelectHint"})Show(id,!create);
             Show("Portrait_female",appearance=="appearance_female_01");Show("Portrait_male",appearance!="appearance_female_01");
             Text("ServerLabel","当前服务器："+serverId);Text("Title",create?"创建角色":"选择角色");Text("Subtitle",create?"选择外观并填写昵称":"选择角色，进入属于你的世界。");
-            Text("NameHint",string.IsNullOrEmpty(message)?"允许 2—12 个汉字、字母或数字":message);Text("NameCount",create?(input==null?"0 / 12":Count(input.text)+" / 12"):"");
+            Text("NameHint",string.IsNullOrEmpty(message)?"允许 2—10 个汉字、字母或数字":message);Text("NameCount",create?(input==null?"0 / 10":NicknameCount(input.text)+" / 10"):"");
             foreach(var button in GetComponentsInChildren<Button>(true))button.interactable=!busy;
             bool recoverable=context!=null&&context.recovery_version==1&&!recoveryBlocked&&!authExpired;
             if(input)input.interactable=!busy&&!leaveConfirm&&pending==null&&recoverable&&context.can_create;
@@ -115,7 +132,7 @@ namespace CivilizationReset
         {
             if(context==null||context.recovery_version!=1||busy||pending!=null||recoveryBlocked||authExpired)yield break;
             if(!string.IsNullOrEmpty(Input.compositionString)){Message("请先完成昵称输入。");yield break;}
-            var name=(input?input.text:"").Normalize(NormalizationForm.FormKC).Trim();if(Count(name)<2||Count(name)>12){Message("昵称需为2—12个字。");yield break;}
+            string name,error;if(!TryNickname(input?input.text:"",out name,out error)){Message(error);yield break;}
             if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="create",id=Guid.NewGuid().ToString("N"),contextVersion=context.context_version,appearance=appearance,name=name,started=DateTime.UtcNow.Ticks}))yield break;
             yield return SubmitOperation();
         }

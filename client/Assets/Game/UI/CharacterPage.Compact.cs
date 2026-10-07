@@ -48,8 +48,8 @@ namespace CivilizationReset
             foreach(Transform child in transform){if(child==compactRoot)continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
             compactRoot.anchoredPosition=origin;compactRoot.localScale=Vector3.one*unit;
             bool create=selected==null;foreach(var id in new[]{"Appearance","Name","Count"})compactTexts[id].gameObject.SetActive(create);foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName","FinishInput"})compactButtons[id].gameObject.SetActive(create);input.gameObject.SetActive(create);compactTexts["Role"].gameObject.SetActive(!create);
-            compactTexts["Title"].text=create?"创建角色":"选择角色";compactTexts["Count"].text=Count(input.text)+" / 12";
-            compactTexts["Message"].text=string.IsNullOrEmpty(message)?(create?"允许2—12个汉字、字母或数字":"角色资料以服务器返回为准。"):message;
+            compactTexts["Title"].text=create?"创建角色":"选择角色";compactTexts["Count"].text=NicknameCount(input.text)+" / 10";
+            compactTexts["Message"].text=string.IsNullOrEmpty(message)?(create?"允许2—10个汉字、字母或数字":"角色资料以服务器返回为准。"):message;
             if(!create)compactTexts["Role"].text=selected.display_name+"\nLv. "+selected.level+" · 初始装扮\n新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成");
             foreach(var pair in compactButtons){var source=Node(pair.Key);pair.Value.interactable=!leaveConfirm&&!busy&&source&&source.GetComponentInChildren<Button>(true).interactable;}
             compactButtons["FinishInput"].interactable=input.interactable&&!leaveConfirm&&!busy;

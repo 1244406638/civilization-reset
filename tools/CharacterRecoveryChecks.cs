@@ -16,6 +16,17 @@ public static class CharacterRecoveryChecks
     private static CharacterRecovery.Operation Operation()=>new CharacterRecovery.Operation{account="qa-account",server="local-1",kind="create",id="qa-operation",name="恢复测试",appearance="appearance_female_01",contextVersion="local-context-0",started=DateTime.UtcNow.Ticks};
     public static void Run()
     {
+        var count=typeof(CharacterPage).GetMethod("NicknameCount",BindingFlags.NonPublic|BindingFlags.Static);
+        Require((int)count.Invoke(null,new object[]{"  ＡＢ  "})==2,"Displayed normalized count mismatch");
+        Require((int)count.Invoke(null,new object[]{"𠀀文"})==2,"Displayed scalar count mismatch");
+        var validate=typeof(CharacterPage).GetMethod("TryNickname",BindingFlags.NonPublic|BindingFlags.Static);
+        foreach(var raw in new[]{"  ＡＢ  ","中文","é文","𠀀文",new string('文',10),"١文"}){
+            object[] args={raw,null,null};Require((bool)validate.Invoke(null,args),"Valid FD05 nickname rejected");
+            if(raw=="  ＡＢ  ")Require((string)args[1]=="AB","NFKC/trim mismatch");
+        }
+        foreach(var raw in new[]{"","文",new string('文',11),"文 名","文😀","文_名","文\ud800"}){
+            object[] args={raw,null,null};Require(!(bool)validate.Invoke(null,args),"Invalid FD05 nickname accepted");
+        }
         string folder=Path.GetFullPath("../ui04-recovery");Directory.CreateDirectory(folder);
         string journal=CharacterRecovery.PathFor(folder,"qa-account","local-1");if(File.Exists(journal))File.Delete(journal);
         Require(journal!=CharacterRecovery.PathFor(folder,"other","local-1")&&journal!=CharacterRecovery.PathFor(folder,"qa-account","other"),"Journal scope collision");
@@ -53,6 +64,6 @@ public static class CharacterRecoveryChecks
             UnityEngine.Object.DestroyImmediate(canvasObject);if(File.Exists(journal))File.Delete(journal);
         }
         camera.targetTexture=null;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(cameraObject);
-        Debug.Log("UI04 recovery checks PASS: journal integrity/scope, drafts, duplicate submission/navigation, lifecycle, result validation, 4 renders");
+        Debug.Log("UI04 recovery checks PASS: FD05 nickname boundaries/Unicode/normalization, journal integrity/scope, drafts, duplicate submission/navigation, lifecycle, result validation, 4 renders");
     }
 }

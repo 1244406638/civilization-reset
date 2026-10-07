@@ -1,5 +1,11 @@
 # 本地联调协议 v0（临时开发接口）
 
+## FD05 昵称覆盖规则（2026-10-07）
+
+本节覆盖下文旧 2–12 字及同服重名限制。新创建 normalized_name 必须为字符串，NFKC 后 trim，长度为 2–10 个 Unicode 码点；仅允许 Unicode General_Category=L* 或 Nd。不同账号可同名，按 role_id 区分；不以昵称充当身份。context.defaults.max_name_length=10。NAME_EMPTY/NAME_LENGTH/NAME_CHARACTERS 为确定拒绝；不再新产生 NAME_TAKEN。审核服务尚未接入，此接口只用于开发。
+
+已存在角色不重校验改名；历史 mutation_id 仍优先返回已持久化结果（包括旧 NAME_TAKEN），不得更改历史幂等结果。未提交旧草稿执行新规则。角色容量、所有权、事务和恢复协议不变；不新增正式 profile/世界/比赛能力。
+
 ## UI04 开发恢复扩展 recovery_version=1（2026-09-28）
 
 本节覆盖旧角色接口“仅内存/没有恢复”的限制，仍为开发接口。`/character/context`新增`recovery_version=1`、`account_scope`；角色与结果在配置的SQLite中持久保存，会话句柄仍仅内存、有效600秒，重新读取context可取得新句柄。

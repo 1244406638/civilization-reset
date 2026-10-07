@@ -585,16 +585,34 @@ class CharacterRecoveryTests(unittest.TestCase):
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'finished')
 
-    def test_atomic_name_uniqueness(self):
+    def test_duplicate_names_have_distinct_roles(self):
         from concurrent.futures import ThreadPoolExecutor
         tokens=[self.login('ab'),self.login('cd')]
-        payloads=[self.create_payload(tokens[0],'ＲＡＣＥ'),self.create_payload(tokens[1],'race')]
+        payloads=[self.create_payload(tokens[0],'ＲＡＣＥ'),self.create_payload(tokens[1],'RACE')]
         with ThreadPoolExecutor(max_workers=2) as pool:
             results=list(pool.map(lambda pair:self.request('/characters',pair[1],pair[0]),zip(tokens,payloads)))
-        self.assertEqual(sorted(r[1]['kind'] for r in results),['created','rejected'])
-        rejected=next(r[1] for r in results if r[1]['kind']=='rejected')
-        self.assertEqual(rejected['error']['code'],'NAME_TAKEN')
+        self.assertEqual([r[1]['kind'] for r in results],['created','created'])
+        self.assertEqual([r[1]['role']['display_name'] for r in results],['RACE','RACE'])
+        self.assertNotEqual(results[0][1]['role']['role_id'],results[1][1]['role']['role_id'])
         for token,(_,result) in zip(tokens,results):self.assertEqual(self.status(token)[1]['result'],result)
+
+    def test_nickname_boundaries_and_legacy_role(self):
+        from app import Handler
+        for raw,expected in [('  ＡＢ  ','AB'),('中文','中文'),('é文','é文'),('𠀀文','𠀀文'),('文'*10,'文'*10),('١文','١文')]:
+            self.assertEqual(Handler.nickname(raw),(expected,None))
+        for raw in ['', '文','文'*11,'文 名','文😀','文_名','文\ud800',[],123]:
+            self.assertIsNotNone(Handler.nickname(raw)[1])
+        token=self.login();payload=self.create_payload(token,'文'*11)
+        self.assertEqual(self.request('/characters',payload,token)[1]['error']['code'],'NAME_LENGTH')
+        self.assertEqual(self.request('/character/context',{'server_id':'local-1'},token)[1]['defaults']['max_name_length'],10)
+        payload=self.create_payload(token,'旧角色','legacy-role')
+        result=self.request('/characters',payload,token)[1]
+        account=self.server.accounts[token]
+        self.server.roles[(account,'local-1')][0]['display_name']='旧'*12
+        self.server.persist()
+        context=self.request('/character/context',{'server_id':'local-1'},token)[1]
+        self.assertEqual(context['roles'][0]['display_name'],'旧'*12)
+        self.assertEqual(self.request('/characters',payload,token)[1],result)
 
     def test_storage_failure_rolls_back_and_same_id_recovers(self):
         from unittest.mock import patch

@@ -36,3 +36,6 @@
 
 
 2026-10-07 FD04：部署前备份/var/lib/civilization-reset-test/state.sqlite3；运行ddac12dbd7f5413fba9a5a7db91622f8部署成功，本地/远端31项API测试及health通过。未设置CR_SERVER_CONFIG时沿用单一开发服默认开放目录；匹配仍未开放。新增server_selections为成长快照可选字段，无DDL；旧版本再次保存时会省略该最近记录字段。
+
+
+2026-10-07 FD05昵称：SQLite backup完成后，tools/deploy.ps1 deploy -PushLogs运行9a4a0e3ba6dd4ec191ce7402dabf72a0成功，本地/远端32项API回归和health通过；无表结构变化。不迁移已有长昵称，不开放匹配。

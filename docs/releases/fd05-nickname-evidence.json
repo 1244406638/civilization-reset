@@ -1,0 +1,67 @@
+{
+  "baseline": "2da0ee28d05beab3161cbb12874dab43f5b07019",
+  "input": "用户要求继续按照已有两份文档开发，暂不以微信真机为阻塞",
+  "result": "2026-10-07 FD05昵称规则：按用户两份文档继续开发，新建昵称NFKC/trim后2–10个Unicode码点，允许字母/十进制数字（含汉字），拒绝空白/标点/表情/孤立代理项；不同账号可同名、角色ID不同。桌面与紧凑视图显示规范化后的计数；已有11–12字角色与历史操作结果保留。34项Python回归通过；隔离团结CharacterRecoveryChecks.Run退出0，覆盖两端边界样例、Unicode补充平面、规范化、角色日志/重复提交/导航/生命周期及4个状态渲染；AI查看渲染计数4/10及提示可读。部署前SQLite backup完成，部署9a4a0e3ba6dd4ec191ce7402dabf72a0本地/远端32项API测试、health、摘要上传成功，无数据库迁移。仅开发服务部署，未执行客户端构建或微信真机。FD05世界档案/正式profile接口/原子权益及FD06统一恢复仍未完成，文本审核配置待提供；Unicode分类使用各运行库，未穷举全部Unicode版本字符。AI实现并自检，人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "server/local/app.py": "cc2b56788cc128acac81ef29c6ddb19741c76710991ba4acdf050ca70692d782",
+    "server/local/test_api.py": "f3315786d89e870456ba52461b307af0f2ad7a29e4189f19bb18096b8458980d",
+    "client/Assets/Game/UI/CharacterPage.cs": "797328bf9b92cc2c28844a508b9f02e2a45145b0c8aad5f89943a12ede240b3a",
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "71ed6328339a22ce210136ab41a64527c9f97ec0d96f2dda319233a4d9ecf04c",
+    "tools/CharacterRecoveryChecks.cs": "04e2f68ad1b255af27538301013450f8f7142dbe062dab6f2e8e751a3066b594",
+    "tools/protocols/local-test-v0.md": "585900d674252a23541ac6e7075ee7a1641565124114f39ad065c06d6dedc3bb",
+    "docs/tasks/FD05-nickname.md": "fb3cb5dc4bc258fcc71c31849a8c5718b0d44e6ccf07da658326795a312ea796"
+  },
+  "logs_sha256": {
+    "fd05-nickname-engine-final.log": "a55685725924babec5dfc681d1c6815fbd8884af0df695f31d81de0d886599af",
+    "ui04-recovery/0.png": "b27a65406590d4cf22eee4b2664a0be517e62b57a999339c2bcc578e4b82b4ec"
+  },
+  "deployment": {
+    "run_id": "9a4a0e3ba6dd4ec191ce7402dabf72a0",
+    "status": "passed",
+    "git_commit": "2da0ee28d05beab3161cbb12874dab43f5b07019",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:20.495895+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:20.530606+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:30.951998+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:31.412213+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:32.078712+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:41.422063+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:03:42.026030+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "cc2b56788cc128acac81ef29c6ddb19741c76710991ba4acdf050ca70692d782",
+      "test_api.py": "f3315786d89e870456ba52461b307af0f2ad7a29e4189f19bb18096b8458980d"
+    },
+    "archive_sha256": "bc4de313ca3987c071bc900a7b5b98f44b37d94f0d3b2bf47bd5bbca44e0f1e9"
+  }
+}

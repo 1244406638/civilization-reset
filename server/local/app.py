@@ -335,15 +335,16 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def nickname(value):
-        name=unicodedata.normalize('NFKC',str(value)).strip()
-        if not 2<=len(name)<=12:return None,'NAME_LENGTH' if name else 'NAME_EMPTY'
-        if not all(('A'<=c<='Z') or ('a'<=c<='z') or ('0'<=c<='9') or '\u4e00'<=c<='\u9fff' for c in name):return None,'NAME_CHARACTERS'
+        if not isinstance(value,str):return None,'NAME_CHARACTERS'
+        name=unicodedata.normalize('NFKC',value).strip()
+        if not 2<=len(name)<=10:return None,'NAME_LENGTH' if name else 'NAME_EMPTY'
+        if not all(unicodedata.category(c).startswith('L') or unicodedata.category(c)=='Nd' for c in name):return None,'NAME_CHARACTERS'
         return name,None
 
     def context(self,token,server_id):
         roles=self.server.roles.get((token,server_id),[])
         return {'context_version':'local-context-'+str(len(roles)),'role_capacity':1,'can_create':len(roles)<1,'roles':roles,
-          'allowed_appearances':['appearance_female_01','appearance_male_01'],'defaults':{'appearance_id':'appearance_female_01','min_name_length':2,'max_name_length':12}}
+          'allowed_appearances':['appearance_female_01','appearance_male_01'],'defaults':{'appearance_id':'appearance_female_01','min_name_length':2,'max_name_length':10}}
 
     def do_POST(self):
         data=self.body()
@@ -543,7 +544,6 @@ class Handler(BaseHTTPRequestHandler):
                     elif data.get('appearance_id') not in ('appearance_female_01','appearance_male_01'):result={'kind':'rejected','error':{'code':'APPEARANCE_UNAVAILABLE','retryable':False,'outcome_unknown':False}}
                     elif roles:result={'kind':'rejected','error':{'code':'ROLE_LIMIT','retryable':False,'outcome_unknown':False}}
                     elif version==1 and data['context_version']!=self.context(token,server_id)['context_version']:result={'kind':'rejected','error':{'code':'CONTEXT_CHANGED','retryable':True,'outcome_unknown':False}}
-                    elif any(unicodedata.normalize('NFKC',r['display_name']).strip().lower()==name.lower() for (_,sid),saved_roles in self.server.roles.items() if sid==server_id for r in saved_roles):result={'kind':'rejected','error':{'code':'NAME_TAKEN','retryable':False,'outcome_unknown':False}}
                     else:
                         role={'role_id':'local-role-'+secrets.token_hex(6),'server_id':server_id,'display_name':name,'level':1,'appearance_id':data['appearance_id'],'outfit_id':'local-initial','onboarding_state':'not_started','onboarding_checkpoint':'tutorial_intro'}
                         roles.append(role);result={'kind':'created','role':role,'context_version':'local-context-1'}

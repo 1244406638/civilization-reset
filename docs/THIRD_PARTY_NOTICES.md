@@ -161,3 +161,6 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 
 
 2026-10-07 FD04：依据用户FD1.0与流程v1.1编写，复用既有UI03资源/UnityWebRequest/Python标准库与SQLite，无新第三方依赖、素材或引擎升级。人工审核待审核。
+
+
+2026-10-07 FD05昵称：依据用户FD1.0和流程v1.1，使用既有Python unicodedata与.NET CharUnicodeInfo/NormalizationForm，无新依赖、素材或引擎升级。人工审核待审核。
