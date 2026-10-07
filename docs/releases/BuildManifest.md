@@ -184,3 +184,6 @@ Git 基线 `a67aa9d2a9a781fe00db4550197d127c8f43ad7c`，工作区有未提交修
 2026-10-06 UI03普通按钮动效完成：新增ServerActionButton，对UI03运行实例的普通Button保留事件/导航/样式后升级，紧凑按钮直接创建专用类型；80ms按压、快按释放不残留、ReduceMotion即时、后台/停用取消。界面八态四尺寸及全按钮类型覆盖退出0（ui03-actions-final.log）；HTTP十二例及既有UI03预制体实例的按压时序/键盘Submit事件保留/单次UI04路由退出0（ui03-actions-prefab.log）。首次新脚本导入有临时CS错误，最终重跑无CS错误。未修改UI01/UI02实现，未新增第三方来源或依赖。AI自检完成，人工审核待审核；未平台构建/部署/硬件真机验收。前述普通按钮80ms欠项已关闭；正式推荐历史/准入排队、全局设置公告内容、正式列表版本有效期与真机仍待补。
 
 2026-10-07 修复用户截图UI02 Login activity激活/停用期间调整层级错误：LoginPage的RefreshLayout及LayoutForSize对停用组件立即返回，保留请求清理及状态复位。LoginHttpChecks改用实际登录预制体并捕获while activating or deactivating引擎日志作为失败；七项HTTP路径含成功切页/成功期间停用均PASS，ui02-disable-hierarchy.log退出0无对应错误。LoginModuleChecks生命周期/阅读器/十态三尺寸回归PASS，ui02-disable-regression.log退出0。历史ui02-http及interruption日志确有同错，原测试仅业务断言未捕获，纠正此前无运行错误的推断。未进行用户当前编辑器实机操作、微信构建或部署；人工审核待审核。无新增第三方来源。
+
+
+2026-10-07 文档交付：Demo最小比赛临时规则草案待用户确认。仅文档检查，不涉及可执行变更；未运行程序测试、引擎构建或部署，不标记比赛闭环验收通过。内容哈希见demo-minimum-rules-draft-evidence.json。人工审核待审核。

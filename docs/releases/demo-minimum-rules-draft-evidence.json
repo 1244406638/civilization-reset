@@ -1,0 +1,14 @@
+{
+  "baseline": "f8decb2b45e759ead645a4fa028454fb73016e17",
+  "input": "用户5.1验收条件；先整理临时规则供确认",
+  "human_review": "待审核",
+  "rules_approval": "待用户确认",
+  "validation": "文档自检；不涉及代码，未运行程序测试、构建或部署",
+  "sha256": {
+    "docs\\tasks\\demo-minimum-rules-draft.md": "0387abf767ddcc1e3089c169c3e4913f9f458efc2473c172bc4f079a4c88aad5",
+    "docs/AI_USAGE.md": "62553e9925c579142aefe09759f24aa4444218b85c7f0dbc68e23807095d1396",
+    "docs/releases/BuildManifest.md": "2dd36e6fe4bfa73d6dbd57c8cae4c601abba8650e8f7d36ff809fbd3457b5d16",
+    "docs/THIRD_PARTY_NOTICES.md": "162e5d1091fd3538a618379651723a594364894dfae30365fdc5245a1a4234c1",
+    "docs/tasks/acceptance-status.md": "bf93593a7fe3428841aec5b5670970bcf7c4f0b9e555a4bca7e26b757081f64e"
+  }
+}
