@@ -1,0 +1,11 @@
+# FD03 开发会话扩展
+
+唯一接口源；沿用/dev/login明确开发身份和local-test-v0旧字段token/mode/account_id，新增session_id/access_token/refresh_token/expires_in=900/refresh_expires_in=604800。同resume_key映射同账号，新登录撤销该账号之前的访问及刷新权限。无resume_key的旧测试调用仍是独立临时账号。访问令牌和刷新令牌均随机opaque值；服务端刷新索引仅存SHA-256摘要，开发服务内存保存，重启失效。
+
+POST /v1/auth/refresh {refresh_token:string}，FD00成功信封request_id/server_time/data，data为上述会话字段。刷新原子轮换刷新令牌，重放/过期返回401 SESSION_EXPIRED；账号已建立其他会话返回401 SESSION_REPLACED。刷新不延长会话的7天绝对上限。已签发访问令牌在同会话内可用至原900秒期限，避免正在处理的请求因正常刷新瞬时失效；换账号会话/退出立即全部撤销。客户端只使用新访问令牌。
+
+DELETE /v1/auth/session，Bearer当前访问令牌，撤销所属会话，返回data:{logged_out:true}；同会话重复退出幂等。替换后的旧会话不能注销新会话。未知凭证401 SESSION_EXPIRED。POST /v1/account/agreements，Bearer及{agreement_versions:{terms:"local-test-v1",privacy:"local-test-v1"}}，仅保存当前明确测试文本版本的确认，不保存客户端额外载荷；缺失或其他版本409 AGREEMENT_REQUIRED。同版本可重复保存。测试协议不作为正式法律文件。
+
+POST /v1/auth/mini-session 当前返回503 PLATFORM_AUTH_UNAVAILABLE，不能用任意code生成真实身份。登录/刷新受bootstrap维护阻断。新接口错误统一request_id/code/message_key/retry_after_ms；旧业务接口保留error字段并在会话被替换时返回SESSION_REPLACED。所有认证相关请求禁止记录令牌、平台凭据或完整协议载荷。
+
+客户端访问凭证在运行期共享，刷新最早在剩余60秒发起；失败保留明确失效状态并回登录，不自动创建新身份或重复提交业务意图。凭证不写PlayerPrefs/资源文件。跨播放/程序重启安全存储与正式平台适配另行接入。开发服务协议记录随现有SQLite状态持久化；session数据不入成长快照。

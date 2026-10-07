@@ -66,7 +66,7 @@ namespace CivilizationReset
         {
             string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}
             int expected=generation;
-            using(var r=new UnityWebRequest(url,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=8;yield return r.SendWebRequest();if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
+            using(var r=new UnityWebRequest(url,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);r.timeout=8;yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
         }
         private IEnumerator FetchContext()
         {

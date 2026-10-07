@@ -106,3 +106,8 @@ UI02验收：`Civilization Reset → UI02 开发预览`提供十状态和三尺�
 ## FD02资源验证
 
 `tools/ContentChecks.cs`复制到隔离工程Assets/Editor，`client/Assets/Game/Content`复制到Assets/Game/Content，用既有团结版本执行`-batchmode -executeMethod ContentChecks.Run`（不加-quit，PlayMode测试结束自行退出）。日志指定`.artifacts/fd02-verified.log`，缓存QA目录位于`.artifacts/fd02-cache-*`。测试只连127.0.0.1:18792，临时RSA私钥不落盘；真实资源发布另行配置，不能拿QA字节当游戏包。Python回归：`python -B -m unittest discover -s server/local -p "test*.py"`。协议见`protocols/content-manifest-v1.md`。
+
+
+## FD03会话验证
+
+`python -B -m unittest discover -s server/local -p "test*.py"`验证服务端。隔离团结工程复制当前UI源码与`LoginHttpChecks.cs`/`AuthHttpChecks.cs`到Assets/Editor：原登录回归执行`LoginHttpChecks.Run`；真实服务联调先以`LocalServer(("127.0.0.1",18793))`启动独立内存服务，再执行`AuthHttpChecks.Run`。两者使用-batchmode，不加-quit，测试自行退出。Auth创建唯一QA身份/角色，只连18793；服务不得使用用户数据库。自动续期截止时间由测试反射注入，HTTP及UI路由真实运行，非真机后台验证。

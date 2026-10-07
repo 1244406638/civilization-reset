@@ -10,7 +10,6 @@ namespace CivilizationReset
     public sealed class LocalApiTest : MonoBehaviour
     {
         [Serializable] private class Policy { public bool is_production_document,allow_publish; public string version,terms,privacy; }
-        [Serializable] private class Session { public string token,mode,account_id; }
         [Serializable] private class LoginRequest { public bool acknowledge_test_mode=true;public string policy_version,resume_key; }
         private Policy policy;
         private bool consent,busy,foreground=true,routeIssued;
@@ -26,12 +25,13 @@ namespace CivilizationReset
             transform.Find("LoginLabel").GetComponentInChildren<Text>().text="测试登录";
             uncheckedSprite=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite;
             StartCoroutine(LoadPolicy());
+            if(!string.IsNullOrEmpty(DevelopmentSession.LastError))page.ShowFailure(DevelopmentSession.LastError);
         }
         private IEnumerator LoadPolicy(){
             if(!isActiveAndEnabled||busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
             string url;if(!ServiceEndpoint.TryUrl("/policies",out url)){busy=false;if(pendingPolicy!=null&&page.PolicyVisible)page.ShowPolicyStatus(pendingPolicy,false);page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
             using(var r=UnityWebRequest.Get(url)){
-                active=r;r.timeout=8;yield return r.SendWebRequest();
+                active=r;r.timeout=8;r.redirectLimit=0;yield return r.SendWebRequest();
                 if(!IsCurrent(request))yield break;
                 if(r.result==UnityWebRequest.Result.Success){
                     try{policy=JsonUtility.FromJson<Policy>(r.downloadHandler.text);}catch{policy=null;}
@@ -67,14 +67,14 @@ namespace CivilizationReset
             string url;if(!ServiceEndpoint.TryUrl("/dev/login",out url)){busy=false;page.SetWaiting(false);page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
             using(var r=new UnityWebRequest(url,"POST")){
                 string key;try{key=DevelopmentIdentity.ResumeKey();}catch{busy=false;page.SetWaiting(false);page.TestHint("无法读取开发身份，请检查本机存储。");yield break;}
-                active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LoginRequest{policy_version=acceptedVersion,resume_key=key})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;
+                active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LoginRequest{policy_version=acceptedVersion,resume_key=key})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;r.redirectLimit=0;
                 yield return r.SendWebRequest();
                 if(!IsCurrent(request))yield break;
                 if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();active=null;busy=false;page.SetWaiting(false);page.ShowFailure("LEGAL_VERSION_CHANGED");}else Fail(ClassifyNetworkFailure(r.responseCode,r.error));yield break;}
-                Session session=null;try{session=JsonUtility.FromJson<Session>(r.downloadHandler.text);}catch{}
-                if(!ValidSession(session)){Fail();yield break;}
+                DevelopmentSession.Data session=null;try{session=JsonUtility.FromJson<DevelopmentSession.Data>(r.downloadHandler.text);}catch{}
+                if(!DevelopmentSession.Valid(session)){Fail();yield break;}
                 active=null;page.SetWaiting(true,success:true);yield return new WaitForSecondsRealtime(.5f);if(!IsCurrent(request))yield break;busy=false;routeIssued=true;
-                DevelopmentIdentity.AccountId=session.account_id;
+                DevelopmentSession.Accept(session);
                 ServerSelectPage.Open(GetComponent<BootPage>(),session.token);
                 yield break;
             }
@@ -85,7 +85,6 @@ namespace CivilizationReset
             if(error!=null&&(error.IndexOf("timeout",StringComparison.OrdinalIgnoreCase)>=0||error.IndexOf("timed out",StringComparison.OrdinalIgnoreCase)>=0))return "TIMEOUT";
             return "NETWORK";
         }
-        private static bool ValidSession(Session session)=>session!=null&&session.mode=="local-test"&&!string.IsNullOrWhiteSpace(session.token)&&!string.IsNullOrWhiteSpace(session.account_id);
         private bool IsCurrent(int request)=>request==generation&&foreground&&isActiveAndEnabled&&!routeIssued;
         private void Suspend(){generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;consent=false;policy=null;if(page){page.SetWaiting(false);UpdateCheck();page.Handle("PolicyClose");}}
         private void OnApplicationPause(bool value){paused=value;ForegroundChanged();}

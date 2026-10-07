@@ -72,7 +72,7 @@ namespace CivilizationReset
             busy=true;listReady=false;message="正在获取服务器列表…";retry=false;Render();int requestGeneration=++generation;string requestAccount=account;
             string url;if(!ServiceEndpoint.TryUrl("/servers",out url)){busy=false;message=ServiceEndpoint.ConfigurationError;retry=false;Render();yield break;}
             using(var r=UnityWebRequest.Get(url)){
-                active=r;r.timeout=8;r.SetRequestHeader("Authorization","Bearer "+token);yield return r.SendWebRequest();
+                active=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
                 if(requestGeneration!=generation||!foreground||!isActiveAndEnabled||account!=requestAccount||DevelopmentIdentity.AccountId!=requestAccount)yield break;
                 if(r.result!=UnityWebRequest.Result.Success){
                     busy=false;
@@ -107,7 +107,7 @@ namespace CivilizationReset
             if(prepared)ExpireList(Time.realtimeSinceStartup);
             if(id=="SystemBack"&&isActiveAndEnabled&&foreground&&!routeIssued){if(modalOpen)CloseInformation();else Handle("BackToLogin");return true;}
             if(!isActiveAndEnabled||!foreground||routeIssued||modalOpen||string.IsNullOrEmpty(id))return true;
-            if(id=="BackToLogin"){Invalidate();token=null;GetComponent<BootPage>().ShowLogin();return true;}
+            if(id=="BackToLogin"){if(busy)return true;Invalidate();busy=true;message="正在退出登录…";Render();StartCoroutine(DevelopmentSession.Logout(token,ok=>{if(!this||!isActiveAndEnabled)return;busy=false;if(ok){token=null;GetComponent<BootPage>().ShowLogin();}else{message="退出请求失败，请检查网络后重试。";Render();}}));return true;}
             if(id=="Settings"||id=="Notice"||id=="Help"){OpenInformation(id=="Help"?"选服帮助":id=="Notice"?"公告":"设置",id=="Help"?"选择服务器后查看角色，选服不会加入对局。\n列表失败时请刷新；登录过期时请返回登录。\n推荐、历史和正式准入服务尚未接入。":"此功能尚未开放。");return true;}
             if(busy)return true;
             if(id.StartsWith("Tab_")){string next=id.Substring(4);if(next!="all"&&next!="recent"&&next!="recommended")return true;if(tab!=next){tab=next;catalog.ChangeTab(tab);if(list!=null)list.Scroll.verticalNormalizedPosition=1;}if(listReady)message=catalog.Notice;Render();return true;}

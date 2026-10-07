@@ -1,0 +1,86 @@
+{
+  "baseline": "0dcbc711d719f2333f4bb382bf4587d751e7cad6",
+  "input": "用户同意先不管微信真机，继续编辑器可用链路，按文档FD03顺序实现",
+  "result": "2026-10-07 FD03编辑器会话：开发登录保持稳定账号，访问令牌900秒、刷新7天绝对期限/每次轮换，同账号主动登录替换旧会话；服务端退出与协议版本确认，角色/训练业务与会话替换串行保护。UI02采纳新会话，UI03/04/05/06请求共享最新令牌，临近过期或恢复时先刷新，刷新失败/替换后回登录，选服返回登录实际请求退出，失败不伪称撤销。凭证只保留运行期内存；正式平台换码返回明确不可用，未把测试身份当微信登录。31项Python回归、原UI02七种HTTP场景及真实Python开发API+团结17项断言通过，覆盖自动续期/过期前置等待/页面路由/角色保留/退出失败；有效期用测试时钟推进或客户端截止时间注入，未真实等待7天。首次真实API重复运行遇固定测试昵称冲突，改唯一QA昵称并断言created；首次远端部署测试因剩余秒数604799断言失败而在安装前停止，修正测试时间容差后通过。最终部署55b78c1780784ae9bf603895abec54d9，本地/远端29项API测试、health和摘要上传通过，隧道无效刷新只读检查401 SESSION_EXPIRED。数据库在成功部署前完成SQLite备份；初次备份路径假设不匹配，按实际/var/lib路径核对后成功。未改数据库表结构，旧快照兼容读取，新增agreements字段。停止/重新播放后需重新测试登录。未做客户端构建、微信真机/正式认证、跨启动安全令牌恢复或完整300秒联网对局；人工修改未发生、人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "README.md": "4734775539a22669a82cfbbcd087044fddcb3d0b6304cd8925e9683902be6b30",
+    "server/local/app.py": "7c9dd3fdb88b0149e03d91166be91a94b74a587686e8031c28b2096d461ee823",
+    "server/local/test_api.py": "18d58c7bdd2e45b59af4309e2084fe03364f7103bd27a06b4524e666264fb8d9",
+    "tools/LoginHttpChecks.cs": "8bc7a1f7d861e43678beb06ae85ceb467af687208c71141ecef64d8328de8391",
+    "tools/AuthHttpChecks.cs": "8fa779f5d0fb020f6cfaee1c814352bc11754ee6dcfc631ff20d093b479ef77a",
+    "tools/protocols/auth-session-v1.md": "c3450ebba667e351c5ac91e83371b7c174e0063259b0a561c972b1953444e488",
+    "docs/tasks/FD03-auth.md": "10140ceedc887c4763800d58d70ce88331fba8867ea04fa56709da644769afed",
+    "client/Assets/Game/UI/DevelopmentSession.cs": "fc01fae1c0ee220178fc85b1e24d90f4292bc813a7cc1d828c5f75c553c62790",
+    "client/Assets/Game/UI/DevelopmentSession.cs.meta": "fcf1f8b3b042a81c66cc62488adff13f1379f8721ee60f57aac508895fee8ba1",
+    "client/Assets/Game/UI/LocalApiTest.cs": "71b11ec0b61839fba35577aa28956e34d75d4076ef85e695f70a3fc5fe43ca01",
+    "client/Assets/Game/UI/LoginPage.cs": "cddfdf8c0c89476bd1f84670bc5fd51a5d09d648719d78266312cfebb82be409",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "90e69dc4bf85f8860a420c3d6c8d209e1244f72444994922fd89562d00251fe1",
+    "client/Assets/Game/UI/CharacterPage.cs": "2375d15c8d29523438cec4b1ee4ba2bfcadb24dff486f55d4b709515541192bc",
+    "client/Assets/Game/UI/TrainingPage.cs": "cef78b6d951bc27d88aa0580a23106efdbd5b0cf4f2a23a005960ab796e22aad",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "bc971c27571fddab883b8a23a1b6e2816202eb66dce1bc4d8d64a0be71aff415"
+  },
+  "tests": {
+    "python": 31,
+    "login_http_scenarios": 7,
+    "auth_http_assertions": 17
+  },
+  "logs_sha256": {
+    "fd03-server-verified.log": "b3b05e431d1fbe53aceadfc14e1167b45b34b528d4929f4ede5a10226c70f407",
+    "fd03-login.log": "1a90ca4cd4312661e2ae7fc40f1a211799cdd274f79b4fff1e8fc8b76ba2160b",
+    "fd03-final.log": "4f74746a09e6026356b51a3af43c33833f4b2d88fa6eb8fee522595190455c45"
+  },
+  "deployment": {
+    "run_id": "55b78c1780784ae9bf603895abec54d9",
+    "status": "passed",
+    "git_commit": "0dcbc711d719f2333f4bb382bf4587d751e7cad6",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:34:52.920680+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:34:52.954394+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:35:01.737745+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:35:02.390841+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:35:03.008336+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:35:10.273763+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:35:10.940715+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "7c9dd3fdb88b0149e03d91166be91a94b74a587686e8031c28b2096d461ee823",
+      "test_api.py": "18d58c7bdd2e45b59af4309e2084fe03364f7103bd27a06b4524e666264fb8d9"
+    },
+    "archive_sha256": "4e88a9d0d1d8c4163b7d49baee1bd49f17b9c3ddbdb19edc84d13bf1b46e1f25"
+  },
+  "cloud_probe": {
+    "status": 401,
+    "code": "SESSION_EXPIRED",
+    "has_request_id": true
+  }
+}

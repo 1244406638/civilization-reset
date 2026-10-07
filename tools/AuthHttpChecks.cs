@@ -1,0 +1,55 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using System.Text;
+using CivilizationReset;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Networking;
+
+[InitializeOnLoad] public static class AuthHttpChecks
+{
+    static AuthHttpChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("AuthHttpChecks",false)){SessionState.SetBool("AuthHttpChecks",false);new GameObject("Auth QA").AddComponent<AuthHttpRunner>();}};}
+    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="AuthHttpChecks";SessionState.SetBool("AuthHttpChecks",true);EditorApplication.isPlaying=true;}
+}
+public sealed class AuthHttpRunner:MonoBehaviour
+{
+    const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Instance;
+    long status;string body;int checks;string engineError;
+    [Serializable] sealed class Context {public string session_handle;public Role[] roles;}
+    [Serializable] sealed class Role {public string role_id;}
+    [Serializable] sealed class Created {public string kind;public Role role;}
+    void Check(bool value,string label){if(!value)throw new Exception(label);checks++;}
+    IEnumerator Call(string path,string json=null,string token=null,bool resolve=false){using(var r=new UnityWebRequest("http://127.0.0.1:18793"+path,json==null?"GET":"POST")){r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;if(json!=null){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));r.SetRequestHeader("Content-Type","application/json");}if(token!=null){if(resolve)DevelopmentSession.Authorize(r,token);else r.SetRequestHeader("Authorization","Bearer "+token);}yield return r.SendWebRequest();status=r.responseCode;body=r.downloadHandler.text;}}
+    IEnumerator Start(){Application.logMessageReceived+=Capture;var suite=Suite();while(true){bool next;try{next=suite.MoveNext();}catch(Exception e){Debug.LogError("FD03 AUTH FAIL "+e);EditorApplication.Exit(1);yield break;}if(!next)break;yield return suite.Current;}Check(engineError==null,"Unexpected runtime exception");Debug.Log("FD03 AUTH HTTP PASS assertions="+checks);EditorApplication.Exit(0);}
+    void Capture(string message,string stack,LogType type){if(type==LogType.Exception||message.Contains("while activating or deactivating"))engineError=message;}
+    GameObject OpenServer(string token){var root=new GameObject("Auth QA canvas",typeof(RectTransform),typeof(Canvas));var previous=new GameObject("Previous",typeof(RectTransform),typeof(BootPage));previous.transform.SetParent(root.transform,false);previous.GetComponent<BootPage>().ResourceFolder="UI02";ServerSelectPage.Open(previous.GetComponent<BootPage>(),token);return root;}
+    IEnumerator Suite(){
+        typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18793");
+        string key=Guid.NewGuid().ToString("N")+Guid.NewGuid().ToString("N");string login="{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\",\"resume_key\":\""+key+"\"}";
+        yield return Call("/dev/login",login);Check(status==200,"real API login");var first=JsonUtility.FromJson<DevelopmentSession.Data>(body);Check(DevelopmentSession.Valid(first),"session contract");DevelopmentSession.Accept(first);
+        yield return Call("/character/context","{\"server_id\":\"local-1\"}",first.token);Check(status==200,"role context");var context=JsonUtility.FromJson<Context>(body);
+        yield return Call("/characters","{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\"auth-qa\",\"appearance_id\":\"appearance_female_01\",\"normalized_name\":\"测"+key.Substring(0,8)+"\"}",first.token);Check(status==200&&JsonUtility.FromJson<Created>(body).kind=="created","create QA role");string role=JsonUtility.FromJson<Created>(body).role.role_id;
+        var root=OpenServer(first.token);yield return new WaitForSecondsRealtime(.5f);var select=root.GetComponentInChildren<ServerSelectPage>();Check(select&&(bool)typeof(ServerSelectPage).GetField("listReady",F).GetValue(select),"actual server page ready");
+        var host=FindObjectOfType<DevelopmentSession>();typeof(DevelopmentSession).GetField("expires",F).SetValue(host,Time.realtimeSinceStartup+30);
+        float deadline=Time.realtimeSinceStartup+10;DevelopmentSession.Data renewed=first;
+        while(Time.realtimeSinceStartup<deadline){yield return null;renewed=(DevelopmentSession.Data)typeof(DevelopmentSession).GetField("session",F).GetValue(host);if(renewed!=null&&renewed.token!=first.token)break;}
+        Check(renewed!=null&&renewed.token!=first.token&&renewed.account_id==first.account_id,"automatic renewal preserves identity");
+        using(var probe=UnityWebRequest.Get("http://127.0.0.1:18793/servers")){DevelopmentSession.Authorize(probe,first.token);Check(probe.GetRequestHeader("Authorization")=="Bearer "+renewed.token,"existing page resolves renewed token");}
+        yield return Call("/character/context","{\"server_id\":\"local-1\"}",first.token,true);Check(status==200&&JsonUtility.FromJson<Context>(body).roles[0].role_id==role,"role after renewal");
+        typeof(DevelopmentSession).GetField("expires",F).SetValue(host,Time.realtimeSinceStartup-1);select.Handle("ListRetry");deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&(bool)typeof(ServerSelectPage).GetField("busy",F).GetValue(select))yield return null;
+        Check((bool)typeof(ServerSelectPage).GetField("listReady",F).GetValue(select)&&DevelopmentSession.LastError==null,"expired local clock waits for refresh before page request");
+        yield return Call("/dev/login",login);var second=JsonUtility.FromJson<DevelopmentSession.Data>(body);Check(status==200&&second.account_id==first.account_id,"second device same account");
+        select.Handle("ListRetry");deadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<LoginPage>()==null)yield return null;
+        Check(root.GetComponentInChildren<LoginPage>()!=null&&DevelopmentSession.LastError=="SESSION_REPLACED"&&DevelopmentIdentity.AccountId==null,"replaced page routes to login");Destroy(root);yield return null;
+        DevelopmentSession.Accept(second);root=OpenServer(second.token);yield return new WaitForSecondsRealtime(.5f);select=root.GetComponentInChildren<ServerSelectPage>();select.Handle("BackToLogin");
+        deadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<LoginPage>()==null)yield return null;
+        Check(root.GetComponentInChildren<LoginPage>()!=null,"logout route");yield return Call("/servers",null,second.token);Check(status==401,"server revoked logout");
+        yield return Call("/dev/login",login);var third=JsonUtility.FromJson<DevelopmentSession.Data>(body);yield return Call("/character/context","{\"server_id\":\"local-1\"}",third.token);Check(status==200&&JsonUtility.FromJson<Context>(body).roles[0].role_id==role,"logout preserves role");Destroy(root);
+        DevelopmentSession.Accept(third);yield return null;typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");
+        bool logoutSucceeded=true;yield return DevelopmentSession.Logout(third.token,ok=>logoutSucceeded=ok);Check(!logoutSucceeded&&DevelopmentIdentity.AccountId==third.account_id,"logout network failure does not claim server revocation");
+        host=FindObjectOfType<DevelopmentSession>();typeof(DevelopmentSession).GetField("expires",F).SetValue(host,Time.realtimeSinceStartup+30);
+        deadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<deadline&&DevelopmentSession.LastError==null)yield return null;Check(DevelopmentSession.LastError=="AUTH_EXPIRED"&&DevelopmentIdentity.AccountId==null,"refresh transport failure stops identity");
+    }
+}

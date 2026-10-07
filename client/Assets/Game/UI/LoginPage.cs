@@ -48,7 +48,7 @@ namespace CivilizationReset
             Prepare();errorOpen=false;SetPolicy(false);SetWaiting(false);errorCode=code;
             if(code=="CANCELLED"){TestHint("已取消登录，可重新尝试。");return;}
             if(code=="LEGAL_VERSION_CHANGED"){TestHint("协议已有更新，请重新加载并勾选。");return;}
-            string message=code=="NETWORK"?"网络连接中断，请稍后重试。":code=="TIMEOUT"?"连接超时，请稍后重试。":code=="AUTH_EXPIRED"?"登录状态已失效，请重新登录。":code=="ACCOUNT_RESTRICTED"?"当前账号暂时无法登录。":code=="UNSUPPORTED_PLATFORM"?"当前环境暂不支持此登录方式。":"暂时无法登录，请稍后重试。";
+            string message=code=="SESSION_REPLACED"?"账号已在其他设备登录，请重新登录。":code=="NETWORK"?"网络连接中断，请稍后重试。":code=="TIMEOUT"?"连接超时，请稍后重试。":code=="AUTH_EXPIRED"?"登录状态已失效，请重新登录。":code=="ACCOUNT_RESTRICTED"?"当前账号暂时无法登录。":code=="UNSUPPORTED_PLATFORM"?"当前环境暂不支持此登录方式。":"暂时无法登录，请稍后重试。";
             SetPolicy(true);errorOpen=true;reader.Open("登录暂时未成功",message,"",false);reader.ConfigureStatus("你的角色资料不会因此丢失。",true,"返回登录",code=="ACCOUNT_RESTRICTED"||code=="UNSUPPORTED_PLATFORM"?"查看帮助":"重新登录",true);RefreshLayout();
         }
         public bool Handle(string id){

@@ -11,7 +11,7 @@ import copy
 import re
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Lock
+from threading import RLock
 from urllib.parse import urlsplit, parse_qs
 from datetime import datetime, timezone
 
@@ -191,6 +191,12 @@ class LocalServer(ThreadingHTTPServer):
         self.leases = {}
         self.mutations = {}
         self.accounts={}
+        self.auth_sessions={}
+        self.access_sessions={}
+        self.refresh_sessions={}
+        self.current_sessions={}
+        self.agreements={}
+        self.auth_clock=time.time
         self.runtimes={}
         self.clock=time.monotonic
         self.db=sqlite3.connect(state_path or ':memory:',check_same_thread=False)
@@ -198,10 +204,26 @@ class LocalServer(ThreadingHTTPServer):
         row=self.db.execute('SELECT body FROM state WHERE id=1').fetchone()
         if row:
             saved=json.loads(row[0]);self.roles={tuple(k):v for k,v in saved['roles']};self.mutations={tuple(k):v for k,v in saved['mutations']}
-        self.lock = Lock()
+            self.agreements=saved.get('agreements',{})
+        self.lock = RLock()
+
+    def auth_error(self,token):
+        sid=self.access_sessions.get(token)
+        if sid:
+            record=self.auth_sessions.get(sid)
+            if not record or record['revoked']:return 'SESSION_EXPIRED'
+            if self.current_sessions.get(record['account'])!=sid:return 'SESSION_REPLACED'
+        return None if self.sessions.get(token,0)>self.auth_clock() else 'SESSION_EXPIRED'
+
+    def issue_access(self,sid):
+        record=self.auth_sessions[sid];now=self.auth_clock()
+        access=secrets.token_urlsafe(32);refresh=secrets.token_urlsafe(48)
+        self.sessions[access]=min(now+900,record['expires']);self.accounts[access]=record['account'];self.access_sessions[access]=sid
+        self.refresh_sessions[hashlib.sha256(refresh.encode()).hexdigest()]=sid
+        return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':'local-test'}
 
     def persist(self):
-        body=json.dumps({'roles':list(self.roles.items()),'mutations':list(self.mutations.items())},ensure_ascii=False)
+        body=json.dumps({'roles':list(self.roles.items()),'mutations':list(self.mutations.items()),'agreements':self.agreements},ensure_ascii=False)
         with self.db:self.db.execute('INSERT OR REPLACE INTO state VALUES (1,?)',(body,))
 
     def server_close(self):
@@ -269,16 +291,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/servers':
             token = self.headers.get('Authorization', '').removeprefix('Bearer ')
             with self.server.lock:
-                expires = self.server.sessions.get(token, 0)
-            if expires <= time.time():
-                return self.reply(401, {'error': 'session_expired'})
+                error=self.server.auth_error(token)
+            if error:
+                return self.reply(401, {'error': 'SESSION_REPLACED' if error=='SESSION_REPLACED' else 'session_expired'})
             return self.reply(200, {'servers': [{'id': 'local-1', 'name': '本地联调服', 'status': 'api-only'}]})
         self.reply(404, {'error': 'not_found'})
 
     def session_token(self):
         token=self.headers.get('Authorization', '').removeprefix('Bearer ')
         with self.server.lock:
-            if self.server.sessions.get(token,0)<=time.time(): return None
+            if self.server.auth_error(token): return None
         return self.server.accounts.get(token,token)
 
     def body(self):
@@ -305,10 +327,53 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         data=self.body()
         if data is None:return self.reply(400,{'error':'invalid_body'})
-        if self.path in ('/dev/login','/characters','/character/enter','/lobby/prepare'):
+        # Session replacement and a business mutation must not interleave.
+        with self.server.lock:return self.dispatch_post(data)
+
+    def auth_reply(self,status,data=None,code=None):
+        value={'request_id':'auth-'+secrets.token_hex(8)}
+        if code:value.update(code=code,message_key='error.'+code.lower(),retry_after_ms=0)
+        else:value.update(server_time=datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),data=data)
+        return self.reply(status,value)
+
+    def do_DELETE(self):
+        if self.path!='/v1/auth/session':return self.reply(404,{'error':'not_found'})
+        token=self.headers.get('Authorization','').removeprefix('Bearer ')
+        with self.server.lock:
+            sid=self.server.access_sessions.get(token)
+            record=self.server.auth_sessions.get(sid)
+            if not record:return self.auth_reply(401,code='SESSION_EXPIRED')
+            record['revoked']=True
+            return self.auth_reply(200,{'logged_out':True})
+
+    def dispatch_post(self,data):
+        if self.path in ('/dev/login','/v1/auth/refresh','/v1/auth/mini-session','/characters','/character/enter','/lobby/prepare'):
             try:maintenance=bootstrap_config()['maintenance']['enabled']
-            except (OSError,ValueError,TypeError):return self.reply(503,{'error':'BOOTSTRAP_UNAVAILABLE'})
-            if maintenance:return self.reply(503,{'error':'SERVER_MAINTENANCE'})
+            except (OSError,ValueError,TypeError):return self.auth_reply(503,code='BOOTSTRAP_UNAVAILABLE') if self.path.startswith('/v1/auth/') else self.reply(503,{'error':'BOOTSTRAP_UNAVAILABLE'})
+            if maintenance:return self.auth_reply(503,code='SERVER_MAINTENANCE') if self.path.startswith('/v1/auth/') else self.reply(503,{'error':'SERVER_MAINTENANCE'})
+        if self.path=='/v1/auth/mini-session':return self.auth_reply(503,code='PLATFORM_AUTH_UNAVAILABLE')
+        if self.path=='/v1/auth/refresh':
+            token=data.get('refresh_token')
+            if not isinstance(token,str) or not 1<=len(token)<=256:return self.auth_reply(401,code='SESSION_EXPIRED')
+            digest=hashlib.sha256(token.encode()).hexdigest();sid=self.server.refresh_sessions.get(digest);record=self.server.auth_sessions.get(sid)
+            if not record or record['revoked'] or record['expires']<=self.server.auth_clock():return self.auth_reply(401,code='SESSION_EXPIRED')
+            if self.server.current_sessions.get(record['account'])!=sid:return self.auth_reply(401,code='SESSION_REPLACED')
+            del self.server.refresh_sessions[digest]
+            return self.auth_reply(200,self.server.issue_access(sid))
+        if self.path=='/v1/account/agreements':
+            account=self.session_token()
+            if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+            accepted={'terms':'local-test-v1','privacy':'local-test-v1'}
+            if data.get('agreement_versions')!=accepted:return self.auth_reply(409,code='AGREEMENT_REQUIRED')
+            old=self.server.agreements.get(account);self.server.agreements[account]=accepted
+            try:self.server.persist()
+            except (sqlite3.Error,OSError):
+                if old is None:self.server.agreements.pop(account,None)
+                else:self.server.agreements[account]=old
+                return self.auth_reply(503,code='SAVE_FAILED')
+            return self.auth_reply(200,{'agreement_versions':accepted})
+        bearer=self.headers.get('Authorization','').removeprefix('Bearer ')
+        if bearer and self.server.auth_error(bearer)=='SESSION_REPLACED':return self.reply(401,{'error':'SESSION_REPLACED'})
         if self.path.startswith('/training/'):
             account=self.session_token()
             if account is None:return self.reply(401,{'error':'AUTH_EXPIRED'})
@@ -458,13 +523,29 @@ class Handler(BaseHTTPRequestHandler):
         if resume is not None and (not isinstance(resume,str) or len(resume)!=64 or any(c not in '0123456789abcdef' for c in resume)):return self.reply(400,{'error':'invalid_resume_key'})
         account=hashlib.sha256(resume.encode()).hexdigest() if resume else token
         with self.server.lock:
-            now = time.time()
-            self.server.sessions = {k: v for k, v in self.server.sessions.items() if v > now}
-            if len(self.server.sessions) >= 1000:
+            now = self.server.auth_clock()
+            # Keep expired access metadata for logout/replacement until its session expires.
+            expired={sid for sid,r in self.server.auth_sessions.items() if r['expires']<=now}
+            for sid in expired:self.server.auth_sessions.pop(sid,None)
+            self.server.current_sessions={k:v for k,v in self.server.current_sessions.items() if v not in expired}
+            self.server.refresh_sessions={k:v for k,v in self.server.refresh_sessions.items() if v not in expired}
+            for access,sid in list(self.server.access_sessions.items()):
+                if sid in expired:
+                    self.server.access_sessions.pop(access,None);self.server.sessions.pop(access,None);self.server.accounts.pop(access,None)
+            if len(self.server.auth_sessions) >= 1000:
                 return self.reply(429, {'error': 'session_limit'})
-            self.server.sessions[token] = now + 3600
-            self.server.accounts[token]=account
-        self.reply(200, {'token': token, 'expires_in': 3600, 'mode': 'local-test','account_id':account})
+            old_agreements=self.server.agreements.get(account)
+            self.server.agreements[account]={'terms':'local-test-v1','privacy':'local-test-v1'}
+            try:self.server.persist()
+            except (sqlite3.Error,OSError):
+                if old_agreements is None:self.server.agreements.pop(account,None)
+                else:self.server.agreements[account]=old_agreements
+                return self.reply(503,{'error':'SAVE_FAILED'})
+            sid=secrets.token_urlsafe(24)
+            self.server.auth_sessions[sid]={'account':account,'expires':now+604800,'revoked':False}
+            self.server.current_sessions[account]=sid
+            result=self.server.issue_access(sid)
+        self.reply(200,result)
 
     def training(self,data,account,server_id,role):
         scope=(account,server_id,role['role_id']);current=self.server.runtimes.get(scope)

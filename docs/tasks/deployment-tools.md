@@ -30,3 +30,6 @@
 
 
 2026-10-07 FD02：既有deploy.ps1部署运行e9f00b3ca1a74b0fbcde60450dd0b509，25项打包API测试本地/远端通过，health和摘要上传通过；未配置CR_CONTENT_MANIFEST_DIR，云端清单明确503，开发bootstrap保持原随包版本。没有上传QA密钥/资源，不等同热更新发布或微信构建。
+
+
+2026-10-07 FD03：首次8e045c1cc8b5479a9e99119f67a9231b被远端测试秒数断言阻断，未安装；修正测试后55b78c1780784ae9bf603895abec54d9成功，本地/远端29项API测试及health通过，摘要上传成功。实际数据库/var/lib/civilization-reset-test/state.sqlite3已先用SQLite backup留存；初次以home路径做约束未通过，核对实际路径后备份成功。没有DDL，成长快照增加可选agreements字段；旧代码能读但再次保存会省略协议记录。开发会话内存保存，重启需重新登录。

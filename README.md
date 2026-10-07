@@ -4,7 +4,7 @@
 
 2026-09-28：新增 UI07 匹配视图基础，可从团结编辑器菜单 `Civilization Reset > UI07 开发预览` 查看。该入口使用明确标注的测试数据；大厅正式匹配仍未开放。范围与验证见 docs/tasks/UI07-view-foundation.md。
 
-历史欠项汇总与当前状态见 `docs/tasks/remaining-work.md`。已补UI04开发操作恢复/会话草稿和UI06紧凑大厅；恢复版服务尚未部署云端，新客户端需要同步更新开发服务。AppID已配置，HTTPS地址、正式登录和微信验收仍待完成。
+历史欠项汇总与当前状态见 `docs/tasks/remaining-work.md`。已补UI04开发操作恢复/会话草稿和UI06紧凑大厅；当前开发服务已同步部署角色恢复、bootstrap和FD03会话扩展。AppID已配置，HTTPS地址、正式登录和微信验收仍待完成。
 
 GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 
@@ -18,7 +18,7 @@ GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 
 ## 当前待确定
 
-2026-10-07：用户要求从头按《开发流程v1.1》与FD1.0逐模块开发，见[执行清单](docs/tasks/fd1-development-plan.md)。FD00新增共同规则生成和服务器时间轴，尚未接入实际房间；FD01开发启动接口与UI01真实检查已接通并部署测试服务，见[FD01记录](docs/tasks/FD01-bootstrap.md)；FD02签名清单/下载/缓存基础已完成组件验证与开发接口部署，见[FD02记录](docs/tasks/FD02-content.md)，正式资源消费及微信适配待完成。旧训练和本地原型不等同正式比赛规则。
+2026-10-07：用户要求从头按《开发流程v1.1》与FD1.0逐模块开发，见[执行清单](docs/tasks/fd1-development-plan.md)。FD00新增共同规则生成和服务器时间轴，尚未接入实际房间；FD01开发启动接口与UI01真实检查已接通并部署测试服务，见[FD01记录](docs/tasks/FD01-bootstrap.md)；FD02签名清单/下载/缓存基础已完成组件验证与开发接口部署，见[FD02记录](docs/tasks/FD02-content.md)，正式资源消费及微信适配待完成。FD03编辑器会话刷新/替换/退出已接入并部署，见[FD03记录](docs/tasks/FD03-auth.md)。旧训练和本地原型不等同正式比赛规则。
 
 1. 引擎已选团结 1.10.4，首发微信小游戏；平台 SDK 配置与构建验证待完成。
 2. FD1.0功能规格已于2026-10-07收到并归档，见[接收与差异复核](docs/tasks/fd1-intake-audit.md)。独立架构接口数据规范v4.2尚未收到；FD26已提供架构和通信基线，后续落实到tools/protocols。

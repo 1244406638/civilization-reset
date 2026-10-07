@@ -8,6 +8,59 @@ import tempfile
 import os
 
 class ApiTests(unittest.TestCase):
+    def auth_login(self,key):
+        status,value=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':key*64})
+        self.assertEqual(status,200)
+        return value
+
+    def test_auth_rotation_and_replay(self):
+        first=self.auth_login('3')
+        self.assertEqual(first['expires_in'],900);self.assertAlmostEqual(first['refresh_expires_in'],604800,delta=2)
+        self.assertLessEqual(first['refresh_expires_in'],604800)
+        status,reply=self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']})
+        self.assertEqual(status,200);second=reply['data']
+        self.assertEqual(second['session_id'],first['session_id']);self.assertEqual(second['account_id'],first['account_id'])
+        self.assertNotEqual(second['access_token'],first['access_token']);self.assertNotEqual(second['refresh_token'],first['refresh_token'])
+        self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']})[0],401)
+        self.assertEqual(self.request('/servers',token=first['token'])[0],200)
+        self.assertEqual(self.request('/servers',token=second['token'])[0],200)
+
+    def test_auth_replacement_and_logout_preserve_growth(self):
+        first=self.auth_login('4');account=first['account_id']
+        before=dict(self.server.roles)
+        second=self.auth_login('4');self.assertEqual(second['account_id'],account)
+        self.assertEqual(self.request('/servers',token=first['token'])[1]['error'],'SESSION_REPLACED')
+        self.assertEqual(self.request('/character/context',{'server_id':'local-1'},first['token'])[0],401)
+        self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']})[1]['code'],'SESSION_REPLACED')
+        # Logging out the superseded device must not revoke the current device.
+        self.assertEqual(self.request('/v1/auth/session',token=first['token'],method='DELETE')[0],200)
+        self.assertEqual(self.request('/servers',token=second['token'])[0],200)
+        for _ in range(2):self.assertTrue(self.request('/v1/auth/session',token=second['token'],method='DELETE')[1]['data']['logged_out'])
+        self.assertEqual(self.request('/servers',token=second['token'])[0],401)
+        self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':second['refresh_token']})[0],401)
+        self.assertEqual(before,self.server.roles)
+
+    def test_auth_expiry_and_protocol(self):
+        first=self.auth_login('5');clock=self.server.auth_clock;start=clock()
+        try:
+            self.server.auth_clock=lambda:start+901
+            self.assertEqual(self.request('/servers',token=first['token'])[0],401)
+            second=self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']})[1]['data']
+            self.assertLess(second['refresh_expires_in'],604800)
+            self.server.auth_clock=lambda:start+604801
+            self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':second['refresh_token']})[0],401)
+        finally:self.server.auth_clock=clock
+        self.assertEqual(self.request('/v1/auth/mini-session',{'platform_code':'not-a-real-platform-credential'})[0],503)
+        self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':{}})[0],401)
+
+    def test_auth_agreements(self):
+        first=self.auth_login('6');token=first['token']
+        self.assertEqual(self.request('/v1/account/agreements',{},token)[1]['code'],'AGREEMENT_REQUIRED')
+        accepted={'terms':'local-test-v1','privacy':'local-test-v1'}
+        for _ in range(2):self.assertEqual(self.request('/v1/account/agreements',{'agreement_versions':accepted},token)[1]['data']['agreement_versions'],accepted)
+        self.assertEqual(self.server.agreements[first['account_id']],accepted)
+        self.assertEqual(self.request('/v1/account/agreements',{'agreement_versions':accepted},'unknown')[0],401)
+
     def test_content_manifest_distribution(self):
         from unittest.mock import patch
         path='/v1/content/manifest?version=qa-v1'
@@ -127,8 +180,8 @@ class ApiTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown();cls.server.server_close();cls.thread.join()
-    def request(self,path,data=None,token=None):
-        request=Request(self.base+path,data=json.dumps(data).encode() if data is not None else None)
+    def request(self,path,data=None,token=None,method=None):
+        request=Request(self.base+path,data=json.dumps(data).encode() if data is not None else None,method=method)
         if token:request.add_header('Authorization','Bearer '+token)
         try:
             with urlopen(request,timeout=2) as response:return response.status,json.load(response)
@@ -201,7 +254,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request('/lobby/open',{**scope,'features':[{'module':'inventory','enabled':True}]},token)[1]['features'],lobby['features'])
         _,entry=self.request('/character/enter',{**scope,'session_handle':context['session_handle'],'mutation_id':'after-skip'},token)
         self.assertEqual(entry['entry']['destination'],'lobby')
-        with self.server.lock:self.server.roles[(token,'local-1')][0]['onboarding_completion_kind']='finished'
+        with self.server.lock:self.server.roles[(login['account_id'],'local-1')][0]['onboarding_completion_kind']='finished'
         self.assertEqual(self.request('/tutorial/skip',{**scope,'mutation_id':'later','expected_revision':1},token)[1]['completion_kind'],'finished')
     def test_training_authority_idempotency_and_checkpoint(self):
         _,login=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':'a'*64});token=login['token']
@@ -229,6 +282,8 @@ class ApiTests(unittest.TestCase):
         _,again=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':'a'*64})
         self.assertNotEqual(token,again['token']);self.assertEqual(login['account_id'],again['account_id'])
         self.assertEqual(self.request('/training/status',save,again['token'])[1]['kind'],'committed')
+        self.assertEqual(self.request('/training/status',save,token)[0],401)
+        token=again['token']
         self.assertEqual(self.request('/training/status',{**save,'role_id':'wrong'},token)[0],404)
         # Replay completion upgrades skipped; later skip cannot downgrade finished.
         _,practice=self.request('/training/open',{**scope,'open_id':'replay','replay':True},token)

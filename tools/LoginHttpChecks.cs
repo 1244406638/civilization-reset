@@ -52,7 +52,7 @@ public sealed class LoginHttpRunner:MonoBehaviour
             if(mode=="timeout")Thread.Sleep(10000);
             if(mode=="pause")Thread.Sleep(1000);
             if(mode=="disconnect"){context.Response.ContentLength64=1000;context.Response.OutputStream.WriteByte(123);context.Response.Abort();return;}
-            if(mode=="conflict"){context.Response.StatusCode=409;body="{}";}else body="{\"mode\":\"local-test\",\"token\":\"qa-only\",\"account_id\":\"qa-http\"}";
+            if(mode=="conflict"){context.Response.StatusCode=409;body="{}";}else body="{\"mode\":\"local-test\",\"token\":\"qa-only\",\"access_token\":\"qa-only\",\"refresh_token\":\"qa-refresh\",\"session_id\":\"qa-session\",\"expires_in\":900,\"refresh_expires_in\":604800,\"account_id\":\"qa-http\"}";
         }else{context.Response.StatusCode=404;body="{}";}
         var bytes=Encoding.UTF8.GetBytes(body);context.Response.ContentType="application/json";context.Response.ContentLength64=bytes.Length;context.Response.OutputStream.Write(bytes,0,bytes.Length);context.Response.Close();
     }catch{/* Expected when the timed-out client closes its connection. */}}
