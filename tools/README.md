@@ -125,3 +125,6 @@ FD05世界档案：test_api.py最终37项覆盖新REST、并发新旧创建、�
 
 
 FD06：服务端unittest discover共41项，打包test_api.py共39项。AuthHttpChecks.Run在独立18793 Python服务验证28项（含故障18794端点、FD06训练/大厅恢复）；CharacterRecoveryChecks.Run增加统一恢复作用域和路由校验。测试使用隔离团结工程，不是客户端构建或微信验收。
+
+
+FD07进度：Python unittest discover共44项，打包test_api.py共42项；AuthHttpChecks.Run扩展到35项真实API断言（独立18793服务和隔离团结工程），需同步TutorialProgressClient.cs与.meta。进度适配层尚未挂入旧训练流程；测试通过不表示三组交互或构建验收完成。

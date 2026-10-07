@@ -586,6 +586,62 @@ class CharacterRecoveryTests(unittest.TestCase):
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'finished')
 
+    def test_fd07_sequence_restart_and_no_rewards(self):
+        import copy
+        token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token)
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0];before=copy.deepcopy(role);profiles=copy.deepcopy(self.server.profiles)
+        version={'tutorial_version':'fd07-v1'}
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['status'],'not_started');self.assertNotIn('fd07_tutorial',role)
+        started=self.request('/v1/tutorial/start',version,token)[1]['data'];self.assertEqual(started['revision'],1)
+        self.assertEqual(self.request('/v1/tutorial/start',version,token)[1]['data'],started)
+        def complete(stage,revision):return self.request('/v1/tutorial/progress',{**version,'stage_id':stage,'status':'completed','expected_revision':revision},token)
+        self.assertEqual(complete('G03',1)[1]['code'],'STAGE_ORDER_INVALID')
+        self.assertEqual(complete('G01',1)[1]['data']['stage_id'],'G02')
+        self.assertEqual(complete('G01',1)[1]['code'],'REVISION_CONFLICT')
+        self.stop_server();self.start_server();token=self.login()
+        restored=self.request('/v1/tutorial/start',version,token)[1]['data'];self.assertEqual(restored['stage_id'],'G02');self.assertEqual(restored['revision'],2)
+        self.assertEqual(complete('G02',2)[1]['data']['stage_id'],'G03')
+        done=complete('G03',3)[1]['data'];self.assertEqual(done['status'],'completed');self.assertEqual(done['revision'],4)
+        self.assertEqual(self.request('/v1/tutorial/skip',version,token)[1]['data'],done)
+        self.assertEqual(self.request('/v1/tutorial/start',version,token)[1]['data'],done)
+        after=copy.deepcopy(self.server.roles[(self.server.accounts[token],'local-1')][0]);after.pop('fd07_tutorial')
+        self.assertEqual(after,before);self.assertEqual(self.server.profiles,profiles)
+
+    def test_fd07_skip_errors_and_failed_save(self):
+        from unittest.mock import patch
+        token=self.login();other=self.login('cd');version={'tutorial_version':'fd07-v1'}
+        self.assertEqual(self.request('/v1/tutorial')[0],401)
+        self.assertEqual(self.request('/v1/tutorial',token=other)[0],404)
+        self.request('/v1/profile/roles',self.profile_payload(),token)
+        self.assertEqual(self.request('/v1/tutorial/start',{**version,'player_id':'other'},token)[0],400)
+        self.assertEqual(self.request('/v1/tutorial/start',{'tutorial_version':'1.0'},token)[0],409)
+        self.assertEqual(self.request('/v1/tutorial?player_id=other',token=token)[0],400)
+        progress={**version,'stage_id':'G01','status':'completed','expected_revision':0}
+        self.assertEqual(self.request('/v1/tutorial/progress',progress,token)[0],409)
+        self.assertEqual(self.request('/v1/tutorial/progress',{**progress,'expected_revision':True},token)[0],400)
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0]
+        with patch.object(self.server,'persist',side_effect=OSError('test failure')):
+            self.assertEqual(self.request('/v1/tutorial/start',version,token)[0],503)
+        self.assertNotIn('fd07_tutorial',role)
+        role['can_skip']=False;self.assertEqual(self.request('/v1/tutorial/skip',version,token)[0],409);role['can_skip']=True
+        skipped=self.request('/v1/tutorial/skip',version,token)[1]['data'];self.assertEqual(skipped['status'],'skipped')
+        self.assertEqual(self.request('/v1/tutorial/skip',version,token)[1]['data'],skipped)
+        self.assertEqual(self.request('/v1/tutorial/start',version,token)[1]['data'],skipped)
+        self.assertEqual(self.request('/v1/tutorial',token=other)[0],404)
+        role['fd07_tutorial']['stage_id']='bad'
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['code'],'TUTORIAL_STATE_UNAVAILABLE')
+        self.assertEqual(role['fd07_tutorial']['stage_id'],'bad')
+
+    def test_fd07_concurrent_progress_only_advances_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+        token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token)
+        version={'tutorial_version':'fd07-v1'};self.request('/v1/tutorial/start',version,token)
+        data={**version,'stage_id':'G01','status':'completed','expected_revision':1}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda _:self.request('/v1/tutorial/progress',data,token),range(2)))
+        self.assertEqual(sorted(r[0] for r in results),[200,409])
+        value=self.request('/v1/tutorial',token=token)[1]['data'];self.assertEqual(value['stage_id'],'G02');self.assertEqual(value['revision'],2)
+
     def test_session_entry_current_state_and_no_side_effects(self):
         import copy
         token=self.login();created=self.request('/v1/profile/roles',self.profile_payload(),token)[1]['data'];role=created['role']

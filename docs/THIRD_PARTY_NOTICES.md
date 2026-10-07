@@ -170,3 +170,6 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 
 
 2026-10-07 FD06：依据用户流程v1.1/FD1.0实现，复用Python标准库、UnityWebRequest和既有角色/教学页面，无新第三方素材、依赖或引擎升级。人工审核待审核。
+
+
+2026-10-07 FD07进度基础：依据用户流程v1.1和FD1.0，复用Python/SQLite、UnityWebRequest、现有会话，无新增依赖、素材或引擎升级。人工审核待审核。

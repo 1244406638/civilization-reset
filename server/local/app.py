@@ -304,6 +304,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/tutorial':
+            with self.server.lock:
+                if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                return self.tutorial_progress(None)
         path=urlsplit(self.path).path
         if path=='/v1/profile/roles' or path.startswith('/v1/profile/roles/'):
             with self.server.lock:
@@ -443,7 +447,48 @@ class Handler(BaseHTTPRequestHandler):
         self.server.roles.setdefault((account,'local-1'),[]).append(role)
         return {'kind':'created','role':role,'context_version':'local-context-1'}
 
+    def tutorial_progress(self,data):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        roles=self.server.world_roles(account,'development-main')
+        if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+        if len(roles)!=1:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+        role=roles[0];profile=self.server.profiles.get((account,'development-main'))
+        if not profile or profile.get('role_id')!=role['role_id'] or profile.get('player_id')!=role.get('player_id'):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+        value=copy.deepcopy(role.get('fd07_tutorial',{'player_id':role['player_id'],'tutorial_version':'fd07-v1','stage_id':'G01','status':'not_started','revision':0,'updated_at':None}))
+        if not isinstance(value,dict) or value.get('player_id')!=role['player_id'] or value.get('tutorial_version')!='fd07-v1' or value.get('stage_id') not in ('G01','G02','G03') or value.get('status') not in ('not_started','in_progress','completed','skipped') or type(value.get('revision')) is not int or value['revision']<0 or value['status']=='completed' and value['stage_id']!='G03':return self.auth_reply(503,code='TUTORIAL_STATE_UNAVAILABLE')
+        if value['status']=='not_started':
+            if value['stage_id']!='G01' or value['revision']!=0 or value.get('updated_at') is not None:return self.auth_reply(503,code='TUTORIAL_STATE_UNAVAILABLE')
+        elif value['revision']<1 or not isinstance(value.get('updated_at'),str) or not value['updated_at']:return self.auth_reply(503,code='TUTORIAL_STATE_UNAVAILABLE')
+        if data is None:return self.auth_reply(200,value)
+        fields={'tutorial_version','stage_id','status','expected_revision'} if self.path=='/v1/tutorial/progress' else {'tutorial_version'}
+        if set(data)!=fields:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        if data['tutorial_version']!='fd07-v1':return self.auth_reply(409,code='TUTORIAL_VERSION_UNSUPPORTED')
+        if self.path=='/v1/tutorial/progress':
+            if data['status']!='completed' or data['stage_id'] not in ('G01','G02','G03') or type(data['expected_revision']) is not int or data['expected_revision']<0:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            if data['expected_revision']!=value['revision']:return self.auth_reply(409,code='REVISION_CONFLICT')
+            if value['status']!='in_progress' or data['stage_id']!=value['stage_id']:return self.auth_reply(409,code='STAGE_ORDER_INVALID')
+            if value['stage_id']=='G03':value['status']='completed'
+            else:value['stage_id']='G02' if value['stage_id']=='G01' else 'G03'
+        elif self.path=='/v1/tutorial/start':
+            if value['status']!='not_started':return self.auth_reply(200,value)
+            value['status']='in_progress'
+        else:
+            if value['status'] in ('completed','skipped'):return self.auth_reply(200,value)
+            if not role.get('can_skip',True):return self.auth_reply(409,code='SKIP_NOT_ALLOWED')
+            value['status']='skipped'
+        value['revision']+=1;value['updated_at']=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
+        old=copy.deepcopy(role.get('fd07_tutorial'));had='fd07_tutorial' in role;role['fd07_tutorial']=value
+        try:self.server.persist()
+        except (sqlite3.Error,OSError):
+            if had:role['fd07_tutorial']=old
+            else:role.pop('fd07_tutorial',None)
+            return self.auth_reply(503,code='SAVE_FAILED')
+        return self.auth_reply(200,value)
+
     def dispatch_post(self,data):
+        if self.path in ('/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip'):return self.tutorial_progress(data)
+
         if self.path=='/v1/sessions/enter':
             account=self.session_token()
             if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
