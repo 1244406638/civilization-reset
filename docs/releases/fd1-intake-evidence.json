@@ -1,0 +1,24 @@
+{
+  "baseline": "17d570bcb40bdfcccd947e7edf0db2f0f4fe93ea",
+  "input": "核对用户提供的FD1.0正式规格并补齐需求缺口记录",
+  "human_review": "待审核",
+  "source_date": "2026-09-15",
+  "received_date": "2026-10-07",
+  "validation": [
+    "原件复制字节一致",
+    "DOCX ZIP完整性通过",
+    "00—26模块文本全部读取",
+    "本轮无代码改动，未运行程序测试/构建/部署/版式验收"
+  ],
+  "sha256": {
+    "README.md": "2c0db54974ca034b2f269750ca1862b85a83f637996b990c4ad028d2ac4bc4f1",
+    "docs/requirements/文明重置_逆转玩家_00-26功能开发规格_FD1.0_正式版.docx": "2b64d9aee18971ee162b27e15164c19104c191d62cc533924c1885884d97d01b",
+    "docs/tasks/fd1-intake-audit.md": "34ec4fac3bd1799cdb51a730fe292ffe9380617881de8300a43b9569df2fc30d",
+    "docs/tasks/demo-minimum-rules-draft.md": "3aff4354ee9e25653213447450f787f18c21cca8f99d7c94496670ca43a2ab7d",
+    "docs/tasks/acceptance-status.md": "7830ead5809ce64ccccc8740da7eb0e50d29e30b028197e7c9ac6eb849d20deb",
+    "docs/tasks/remaining-work.md": "bb0c781057d3120b8f5ba79b752adaf1b7152f19a9890181cbb52cf6bdcd2df7",
+    "docs/AI_USAGE.md": "a9cb967ae9d7b36bde396f765688a70e4036100000b335d9ed252cb01da0b7e8",
+    "docs/releases/BuildManifest.md": "d78c61c279b3169ebbc315bcac752caeda0959e4a067f9a6c39a4ac288691a3b",
+    "docs/THIRD_PARTY_NOTICES.md": "ee87b382947f4b1dd464fc886412ae1bb2a354a6ee7918057d9819460c483d6f"
+  }
+}

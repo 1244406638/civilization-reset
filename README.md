@@ -19,7 +19,7 @@ GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 ## 当前待确定
 
 1. 引擎已选团结 1.10.4，首发微信小游戏；平台 SDK 配置与构建验证待完成。
-2. 补充 FD1.0 功能规格与架构接口数据规范 v4.2。
+2. FD1.0功能规格已于2026-10-07收到并归档，见[接收与差异复核](docs/tasks/fd1-intake-audit.md)。独立架构接口数据规范v4.2尚未收到；FD26已提供架构和通信基线，后续落实到tools/protocols。
 
 GitHub 私有仓库已完成首次推送，远程 main 与本地提交已核对一致。
 
