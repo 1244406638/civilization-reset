@@ -122,3 +122,6 @@ FD05昵称验证：python -B -m unittest discover -s server/local -p "test*.py"�
 
 
 FD05世界档案：test_api.py最终37项覆盖新REST、并发新旧创建、事务中途失败、旧存档迁移/冲突、陈旧写者保护；另test_training_process.py 2项。CharacterRecoveryChecks新增世界档案校验与UID渲染；AuthHttpChecks实际开发API验证为23项断言。deploy.ps1增加停服后备份previous-state.sqlite3（0600），候选服务先迁移真实库；迁移/健康失败恢复备份。固定数据库/var/lib/civilization-reset-test/state.sqlite3，不适用于其他部署布局。不得把备份或原始日志提交Git。
+
+
+FD06：服务端unittest discover共41项，打包test_api.py共39项。AuthHttpChecks.Run在独立18793 Python服务验证28项（含故障18794端点、FD06训练/大厅恢复）；CharacterRecoveryChecks.Run增加统一恢复作用域和路由校验。测试使用隔离团结工程，不是客户端构建或微信验收。

@@ -146,9 +146,34 @@ namespace CivilizationReset
             if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="create",id=Guid.NewGuid().ToString("N"),contextVersion=context.context_version,appearance=appearance,name=name,started=DateTime.UtcNow.Ticks}))yield break;
             yield return SubmitOperation();
         }
+        [Serializable] private sealed class RestoreRequest {public string server_id,role_id,manifest_version,protocol_version;public int client_build;}
+        [Serializable] private sealed class RestoreServer {public string server_id,world_id;}
+        [Serializable] private sealed class RestoreTutorial {public string state,checkpoint_id;public int revision;}
+        [Serializable] private sealed class RestoreData {public string entry_state;public Role player_snapshot;public RestoreServer selected_server;public RestoreTutorial tutorial_state;public int profile_revision;public bool matching_available,match_status_available;}
+        [Serializable] private sealed class RestoreReply {public RestoreData data;public string code;}
+        private bool ValidRestore(RestoreData value)
+        {
+            if(value==null||selected==null||context==null||value.profile_revision<1||value.player_snapshot==null||value.selected_server==null||value.tutorial_state==null||value.matching_available||value.match_status_available)return false;
+            var player=value.player_snapshot;var target=value.selected_server;var tutorial=value.tutorial_state;
+            return player.role_id==selected.role_id&&player.player_id==selected.player_id&&player.world_id==context.world_id&&target.server_id==serverId&&target.world_id==context.world_id&&!string.IsNullOrEmpty(player.display_name)&&!string.IsNullOrEmpty(tutorial.checkpoint_id)&&tutorial.revision>=0&&((value.entry_state=="lobby"&&tutorial.state=="completed")||(value.entry_state=="tutorial"&&(tutorial.state=="not_started"||tutorial.state=="in_progress")));
+        }
+        private IEnumerator RestoreEntry()
+        {
+            if(busy||selected==null||context==null||authExpired||!foreground)yield break;
+            BootstrapClient.Config config=null;try{var asset=Resources.Load<TextAsset>("BootstrapConfig");if(asset)config=JsonUtility.FromJson<BootstrapClient.Config>(asset.text);}catch{}
+            if(config==null||config.client_build<1||string.IsNullOrEmpty(config.bundled_manifest)||string.IsNullOrEmpty(config.protocol_version)){Message("进入配置缺失，请更新客户端。");Render();yield break;}
+            busy=true;Message("正在恢复角色档案…");Render();RestoreReply reply=null;long status=0;
+            yield return Request("/v1/sessions/enter",JsonUtility.ToJson(new RestoreRequest{server_id=serverId,role_id=selected.role_id,client_build=config.client_build,manifest_version=config.bundled_manifest,protocol_version=config.protocol_version}),(code,body)=>{status=code;try{if(body!=null)reply=JsonUtility.FromJson<RestoreReply>(body);}catch{}});
+            busy=false;
+            if(status==200&&reply!=null&&reply.data!=null&&reply.data.entry_state=="update_required"){Message("客户端或资源版本已更新，请返回启动页更新后再进入。");Render();yield break;}
+            if(status!=200||reply==null||!ValidRestore(reply.data)){Message(authExpired?"登录已失效，请重新登录。":"档案恢复失败，原角色已保留，请重试。");Render();yield break;}
+            selected.display_name=reply.data.player_snapshot.display_name;
+            TutorialEntryPage.Open(this,token,serverId,selected.role_id,reply.data.entry_state);
+        }
         private IEnumerator EnterRole()
         {
             if(context==null||context.recovery_version!=1||selected==null||busy||pending!=null||recoveryBlocked||authExpired)yield break;
+            if(context.profile_version==1){yield return RestoreEntry();yield break;}
             if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="enter",id=Guid.NewGuid().ToString("N"),role=selected.role_id,started=DateTime.UtcNow.Ticks}))yield break;
             yield return SubmitOperation();
         }
@@ -171,7 +196,7 @@ namespace CivilizationReset
             if(created){selected=result.role;if(context!=null)context.roles=new[]{selected};CharacterRecovery.ClearDraft(account,serverId);Message("角色已创建，请进入游戏。");}
             if(rejected){Message(result.error.code=="NAME_TAKEN"?"昵称已被使用，请换一个。":result.error.code=="CONTEXT_CHANGED"?"角色资料已变化，请重新进入角色页。":"操作未完成："+result.error.code);if(result.error.code=="CONTEXT_CHANGED")context=null;}
             Render();
-            if(entered&&CharacterRecovery.ConsumeNavigation(account,serverId,result.entry.navigation_id))TutorialEntryPage.Open(this,token,serverId,role,result.entry.destination);
+            if(entered&&CharacterRecovery.ConsumeNavigation(account,serverId,result.entry.navigation_id)){if(context!=null&&context.profile_version==1)StartCoroutine(RestoreEntry());else TutorialEntryPage.Open(this,token,serverId,role,result.entry.destination);}
             return true;
         }
         private IEnumerator SubmitOperation()

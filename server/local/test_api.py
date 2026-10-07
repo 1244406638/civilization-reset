@@ -586,6 +586,49 @@ class CharacterRecoveryTests(unittest.TestCase):
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'finished')
 
+    def test_session_entry_current_state_and_no_side_effects(self):
+        import copy
+        token=self.login();created=self.request('/v1/profile/roles',self.profile_payload(),token)[1]['data'];role=created['role']
+        data={'server_id':'local-1','role_id':role['role_id'],'client_build':1,'manifest_version':'local-bundled-v1','protocol_version':'local-test-v0'}
+        before=copy.deepcopy((self.server.roles,self.server.profiles,self.server.mutations,self.server.server_selections))
+        for _ in range(2):
+            code,reply=self.request('/v1/sessions/enter',data,token);self.assertEqual(code,200);value=reply['data']
+            self.assertEqual(value['entry_state'],'tutorial');self.assertEqual(value['player_snapshot']['player_id'],role['player_id'])
+            self.assertIsNone(value['player_snapshot']['coins']);self.assertFalse(value['player_snapshot']['wallet_available'])
+            self.assertFalse(value['matching_available']);self.assertFalse(value['match_status_available']);self.assertFalse(value['results_available'])
+        self.assertEqual(before,(self.server.roles,self.server.profiles,self.server.mutations,self.server.server_selections))
+        scope={'server_id':'local-1','role_id':role['role_id'],'mutation_id':'skip-for-entry','expected_revision':0}
+        self.assertEqual(self.request('/tutorial/skip',scope,token)[0],200)
+        value=self.request('/v1/sessions/enter',data,token)[1]['data'];self.assertEqual(value['entry_state'],'lobby');self.assertEqual(value['tutorial_state']['revision'],1)
+        self.stop_server();self.start_server();token=self.login()
+        self.assertEqual(self.request('/v1/sessions/enter',data,token)[1]['data']['entry_state'],'lobby')
+        self.assertEqual(self.request('/v1/profile/roles?world_id=development-main',token=token)[1]['data']['profile']['default_entitlements'],['local-initial'])
+
+    def test_session_entry_rejects_invalid_scope_versions_and_profiles(self):
+        import copy
+        from unittest.mock import patch
+        from app import bootstrap_config,server_catalog
+        token=self.login();other=self.login('cd');role=self.request('/v1/profile/roles',self.profile_payload(),token)[1]['data']['role']
+        data={'server_id':'local-1','role_id':role['role_id'],'client_build':1,'manifest_version':'local-bundled-v1','protocol_version':'local-test-v0'};path='/v1/sessions/enter'
+        self.assertEqual(self.request(path,data)[0],401);self.assertEqual(self.request(path,data,other)[0],404)
+        for change in ({'role_id':'other'},{'server_id':'other'}):self.assertEqual(self.request(path,{**data,**change},token)[0],404)
+        for change in ({'client_build':True},{'client_build':0},{'manifest_version':''},{'role_id':[]},{'world_id':'forged'}):self.assertEqual(self.request(path,{**data,**change},token)[0],400)
+        for change in ({'manifest_version':'old'},{'protocol_version':'wrong'}):
+            result=self.request(path,{**data,**change},token)[1]['data'];self.assertEqual(result['entry_state'],'update_required');self.assertNotIn('player_snapshot',result)
+        config=bootstrap_config();config['min_client_build']=2
+        with patch('app.bootstrap_config',return_value=config):self.assertEqual(self.request(path,data,token)[1]['data']['entry_state'],'update_required')
+        catalog=server_catalog();catalog['status']='maintenance'
+        with patch('app.server_catalog',return_value=catalog):self.assertEqual(self.request(path,data,token)[0],409)
+        with patch('app.bootstrap_config',side_effect=OSError('offline')):self.assertEqual(self.request(path,data,token)[0],503)
+        account=self.server.accounts[token];key=(account,'development-main');profile=self.server.profiles.pop(key)
+        before=copy.deepcopy(self.server.roles)
+        self.assertEqual(self.request(path,data,token)[1]['code'],'PROFILE_UNAVAILABLE');self.assertEqual(self.server.roles,before);self.assertNotIn(key,self.server.profiles)
+        self.server.profiles[key]=profile;stored=self.server.roles[(account,'local-1')][0]
+        for field,value in [('world_id','foreign'),('player_id','foreign'),('onboarding_state','unknown')]:
+            old=stored[field];stored[field]=value
+            self.assertEqual(self.request(path,data,token)[1]['code'],'PROFILE_UNAVAILABLE');stored[field]=old
+        self.assertEqual(self.request(path,data,token)[1]['data']['entry_state'],'tutorial')
+
     def profile_payload(self,mid='profile-create'):
         return {'world_id':'development-main','display_name':'世界旅者','base_avatar_id':'appearance_female_01','mutation_id':mid}
 

@@ -61,6 +61,14 @@ public static class CharacterRecoveryChecks
                 var result=parse.Invoke(null,new object[]{"{\"kind\":\"created\",\"role\":{\"role_id\":\"qa-role\",\"player_id\":\"player-0123456789abcdef01234567\",\"world_id\":\"development-main\",\"display_name\":\"恢复测试\",\"appearance_id\":\"appearance_female_01\",\"level\":1}}"});
                 Require((bool)Call(page,"ApplyResult",result)&&!File.Exists(journal)&&Get(page,"pending")==null,"Committed role not applied");Require(CharacterRecovery.GetDraft("qa-account","local-1")==null,"Successful create retained draft");
             }
+            if(i==2){
+                context.GetType().GetField("world_id").SetValue(context,"development-main");
+                var restoreType=typeof(CharacterPage).GetNestedType("RestoreData",BindingFlags.NonPublic);
+                string restored="{\"entry_state\":\"tutorial\",\"profile_revision\":1,\"player_snapshot\":{\"role_id\":\"qa-role\",\"player_id\":\"player-0123456789abcdef01234567\",\"world_id\":\"development-main\",\"display_name\":\"恢复测试\"},\"selected_server\":{\"server_id\":\"local-1\",\"world_id\":\"development-main\"},\"tutorial_state\":{\"state\":\"not_started\",\"checkpoint_id\":\"tutorial_intro\",\"revision\":0}}";
+                Require((bool)Call(page,"ValidRestore",JsonUtility.FromJson(restored,restoreType)),"Valid FD06 restore rejected");
+                foreach(var invalid in new[]{restored.Replace("local-1","foreign"),restored.Replace("development-main","foreign"),restored.Replace("qa-role","foreign"),restored.Replace("\"entry_state\":\"tutorial\"","\"entry_state\":\"lobby\""),restored.Replace("\"profile_revision\":1","\"profile_revision\":0")})
+                    Require(!(bool)Call(page,"ValidRestore",JsonUtility.FromJson(invalid,restoreType)),"Invalid FD06 scope or route accepted");
+            }
             if(i==3){Set(page,"recoveryBlocked",true);Call(page,"Message","操作日志无法读取，已停止提交，请保留日志以便恢复。");}
             Call(page,"Render");
             if(i==0){page.Handle("BackToServers");Require(!input.interactable&&go.transform.Find("ModalScrim").GetComponentInChildren<Image>(true).raycastTarget,"Leave confirmation leaks input");page.Handle("leave_confirm_right");Require(input.interactable&&CharacterRecovery.GetDraft("qa-account","local-1").Name=="恢复测试","Closing leave modal lost draft/input");}

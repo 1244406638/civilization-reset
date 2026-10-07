@@ -444,6 +444,30 @@ class Handler(BaseHTTPRequestHandler):
         return {'kind':'created','role':role,'context_version':'local-context-1'}
 
     def dispatch_post(self,data):
+        if self.path=='/v1/sessions/enter':
+            account=self.session_token()
+            if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+            fields={'server_id','role_id','client_build','manifest_version','protocol_version'}
+            if set(data)!=fields or type(data.get('client_build')) is not int or not 1<=data['client_build']<=2147483647 or any(not isinstance(data[k],str) or not 1<=len(data[k])<=128 for k in fields-{'client_build'}):return self.auth_reply(400,code='INVALID_ARGUMENT')
+            try:config=bootstrap_config();entry=server_catalog()
+            except (OSError,ValueError,TypeError):return self.auth_reply(503,code='BOOTSTRAP_UNAVAILABLE')
+            if data['server_id']!=entry['server_id']:return self.auth_reply(404,code='SERVER_NOT_FOUND')
+            if entry['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
+            role=next((r for r in self.server.roles.get((account,data['server_id']),[]) if r['role_id']==data['role_id']),None)
+            if not role:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+            profile=self.server.profiles.get((account,entry['world_id']))
+            if not profile or profile.get('role_id')!=role['role_id'] or profile.get('player_id')!=role.get('player_id') or role.get('world_id')!=entry['world_id'] or profile.get('world_id')!=entry['world_id'] or type(profile.get('revision')) is not int or profile['revision']<1:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+            minimum=max(entry['min_client_build'],config['min_client_build'])
+            if data['client_build']<minimum or data['manifest_version']!=config['manifest_version'] or data['protocol_version']!='local-test-v0':
+                return self.auth_reply(200,{'entry_state':'update_required','required_client_build':minimum,'manifest_version':config['manifest_version'],'protocol_version':'local-test-v0'})
+            state=role.get('onboarding_state');checkpoint=role.get('onboarding_checkpoint')
+            if state not in ('not_started','in_progress','completed') or not isinstance(checkpoint,str) or not checkpoint:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+            return self.auth_reply(200,{'entry_state':'lobby' if state=='completed' else 'tutorial','profile_revision':profile['revision'],
+                'player_snapshot':{'role_id':role['role_id'],'player_id':role['player_id'],'world_id':role['world_id'],'display_name':role['display_name'],'appearance':role['appearance'],
+                                   'coins':None,'wallet_available':False,'codex_summary':None,'codex_available':False},
+                'tutorial_state':{'state':state,'checkpoint_id':checkpoint,'revision':role.get('progress_revision',0)},
+                'selected_server':{k:entry[k] for k in ('server_id','world_id')},'active_match':None,'pending_results':[],
+                'match_status_available':False,'results_available':False,'matching_available':False})
         if self.path=='/v1/profile/roles':
             account=self.session_token()
             if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))

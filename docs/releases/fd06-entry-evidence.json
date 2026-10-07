@@ -1,0 +1,69 @@
+{
+  "baseline": "3b0607a20967c78225f3329c1ee05cc33d3bed61",
+  "input": "用户继续下一步；按两份文档推进FD06开发统一进入，不以微信真机为当前阻塞",
+  "result": "2026-10-07 FD06开发统一进入：新增POST /v1/sessions/enter，以会话、角色归属、世界档案、服务器准入及构建/协议/清单校验后恢复当前教学状态，返回tutorial或lobby；不匹配版本返回update_required。此读取无权益、席位、角色或幂等结果写入，重试查询最新状态。钱包/图鉴/比赛/结算未接入，显式不可用，coins=null，matching_available=false，不能解释为确认无比赛。客户端profile_version=1进入改走统一接口，验证角色/player/世界/服务器/教学路由，失败保留角色，重复点击单次导航；旧enter日志确认后刷新当前路由，旧服务保留兼容路径。41项Python回归通过；真实Python API+团结28项断言通过，包括连接失败保留角色无新日志、重复点击、首次训练及跳过后重新进入大厅；CharacterRecoveryChecks通过档案/恢复/昵称回归和FD06错误角色/世界/服务器/路由/版本号拒绝并渲染4态。部署d4c7cf7c7b9446f3ba95a6385fbf5457本地/远端39项API回归、health、日志摘要上传通过；沿用停服备份与FD05表校验，无新增DDL。隧道无认证进入探针返回401 SESSION_EXPIRED/request_id，未创建云端测试角色。一次合并编辑/启动命令被自动审批拦截且未执行，改用文件补丁和独立验证命令后完成。未执行客户端构建或微信真机；正式reconnect/result、actor恢复和席位冲突检查依赖FD09以后，未标完成。AI实现自检；人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "server/local/app.py": "1101bc99f0530ade3c192e89571baa8bf34fe89d9ebdb30e1791272450be5167",
+    "server/local/test_api.py": "d5afe0feaaa2e5da73d290cc25d74c5c31c83b46ce94e0893bfde573abcdafbb",
+    "client/Assets/Game/UI/CharacterPage.cs": "81d129e6682ec853250b76c30a5c296615dce3636fa2cd71d9d92022d528c10e",
+    "tools/CharacterRecoveryChecks.cs": "c294b80b1a2d0cda34c818928101c6468ded05250a85be9a0e6c8fd792e27895",
+    "tools/AuthHttpChecks.cs": "34dbd1b71293340f9b09f0a05a782a43a44eeabade6001835bf7be9efcf2ef7f",
+    "tools/protocols/session-entry-v1.md": "80848e0465ac1fb24546faf05336b48b1cf92d3a11e58b82b9526ab423794530",
+    "docs/tasks/FD06-entry.md": "764a3fe69e0a790e25ba5d59f260679e68bf0bdc9e9824959187b799c32fd3bb"
+  },
+  "logs_sha256": {
+    "fd06-entry-http-final.log": "b42fef5ad863bfcc117e139fd0c6ac759a4c329595efbe7c5b84f47722bd277c",
+    "fd06-entry-recovery.log": "08f37799e8021ceb88f6f1f1573c1172a81977174dd00b11690f9c96b2c0be20"
+  },
+  "deployment": {
+    "run_id": "d4c7cf7c7b9446f3ba95a6385fbf5457",
+    "status": "passed",
+    "git_commit": "3b0607a20967c78225f3329c1ee05cc33d3bed61",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:23.418085+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:23.513101+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:39.747019+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:40.394900+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:41.026324+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:55.145779+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:26:55.777669+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "1101bc99f0530ade3c192e89571baa8bf34fe89d9ebdb30e1791272450be5167",
+      "test_api.py": "d5afe0feaaa2e5da73d290cc25d74c5c31c83b46ce94e0893bfde573abcdafbb"
+    },
+    "archive_sha256": "d1b5c22cbdce9681da042ba76be9cec537a5611e750578e0e4c6a465e69f3a1a",
+    "database_migration": "fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes"
+  },
+  "cloud_probe": "401 SESSION_EXPIRED with request_id; no user data or writes"
+}

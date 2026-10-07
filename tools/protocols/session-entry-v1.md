@@ -1,0 +1,11 @@
+# FD06 开发统一进入
+
+POST /v1/sessions/enter，Bearer 会话；JSON仅包含 server_id、role_id、client_build（正整数）、manifest_version、protocol_version（非空字符串）。使用FD00 data/error信封；只读恢复，无奖励、席位或默认权益写入，重试重新查询当前状态，不回放过时路由。
+
+认证后校验目录准入、本人角色、角色世界/档案关联、最低构建（bootstrap与目录取较高）、协议local-test-v0及当前manifest。版本不兼容返回200 data.entry_state=update_required，附required_client_build/manifest_version/protocol_version，不返回玩家快照。其他错误：401会话失效/被替换，404 SERVER_NOT_FOUND/ROLE_NOT_FOUND，409 SERVER_UNAVAILABLE，503 PROFILE_UNAVAILABLE/BOOTSTRAP_UNAVAILABLE。
+
+成功data：entry_state=tutorial|lobby、profile_revision、player_snapshot={role_id,player_id,world_id,display_name,appearance,coins:null,wallet_available:false,codex_summary:null,codex_available:false}、tutorial_state={state,checkpoint_id,revision}、selected_server={server_id,world_id}、active_match:null、pending_results:[]、match_status_available:false、results_available:false、matching_available:false。未知比赛/结算服务以显式可用性标记表达，null/[]不表示已确认无比赛/无结算。不得据此开放匹配。
+
+当前只接开发教学/大厅；引导state=not_started|in_progress进入tutorial，completed进入lobby。未知状态或档案关联异常返回503，不创建空档案或清理旧角色。钱包未接入，不能展示0余额。正式reconnect/result/席位冲突检测尚待比赛服务，不能假造actor_id或宣称正式对局恢复已完成。
+
+客户端从随包BootstrapConfig提交真实构建/协议/清单值；只接收当前请求且角色、player、世界、服务器一致、profile_revision>0、路由与教学状态一致的恢复结果。失败/更新要求保留角色与页面，允许重试或返回。已有旧enter操作日志仍先确认提交终态，再调用新接口刷新路由；新开发进入不创建旧enter日志。profile_version=0旧服务仅保留既有兼容路径，不表示FD06支持。

@@ -63,6 +63,28 @@ public sealed class AuthHttpRunner:MonoBehaviour
         while(Time.realtimeSinceStartup<deadline&&typeof(CharacterPage).GetField("context",F).GetValue(character)==null)yield return null;
         var profileContext=typeof(CharacterPage).GetField("context",F).GetValue(character);
         Check(profileContext!=null&&(bool)typeof(CharacterPage).GetMethod("ValidWorldProfile",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new[]{profileContext}),"actual page accepts restored world profile");
+        var selectedBefore=typeof(CharacterPage).GetField("selected",F).GetValue(character);
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");
+        character.Handle("PrimaryAction");yield return null;deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&(bool)typeof(CharacterPage).GetField("busy",F).GetValue(character))yield return null;
+        Check(root.GetComponentInChildren<TutorialEntryPage>()==null&&object.ReferenceEquals(selectedBefore,typeof(CharacterPage).GetField("selected",F).GetValue(character))&&typeof(CharacterPage).GetField("pending",F).GetValue(character)==null,"FD06 failed read preserves role without creating mutation journal");
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18793");
+        character.Handle("PrimaryAction");character.Handle("PrimaryAction");deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<TutorialEntryPage>()==null)yield return null;
+        var restoredEntry=root.GetComponentInChildren<TutorialEntryPage>();
+        Check(restoredEntry!=null&&root.GetComponentsInChildren<TutorialEntryPage>().Length==1,"FD06 repeated click opens only one restored page");
+        Check((string)typeof(TutorialEntryPage).GetField("destination",F).GetValue(restoredEntry)=="tutorial","FD06 first role restores tutorial");
+        yield return Call("/tutorial/skip","{\"server_id\":\"local-1\",\"role_id\":\""+role+"\",\"mutation_id\":\"entry-qa-skip\",\"expected_revision\":0}",third.token);
+        Check(status==200,"server acknowledges tutorial skip");deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&(bool)typeof(TutorialEntryPage).GetField("busy",F).GetValue(restoredEntry))yield return null;
+        typeof(TutorialEntryPage).GetMethod("Back",F).Invoke(restoredEntry,null);yield return null;
+        deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&(bool)typeof(CharacterPage).GetField("busy",F).GetValue(character))yield return null;
+        character.Handle("PrimaryAction");deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<TutorialEntryPage>()==null)yield return null;
+        restoredEntry=root.GetComponentInChildren<TutorialEntryPage>();
+        Check(restoredEntry!=null&&(string)typeof(TutorialEntryPage).GetField("destination",F).GetValue(restoredEntry)=="lobby","FD06 reentry uses current server progress and restores lobby");
+
         yield return Call("/v1/servers",null,third.token);var directory=JsonUtility.FromJson<Servers>(body).data;Check(status==200&&directory.last_server_id=="local-1"&&directory.last_world_id=="development-main","real admission persists recent server");Destroy(root);yield return null;
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");
         bool logoutSucceeded=true;yield return DevelopmentSession.Logout(third.token,ok=>logoutSucceeded=ok);Check(!logoutSucceeded&&DevelopmentIdentity.AccountId==third.account_id,"logout network failure does not claim server revocation");
