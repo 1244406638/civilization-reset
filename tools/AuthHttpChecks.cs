@@ -19,6 +19,9 @@ public sealed class AuthHttpRunner:MonoBehaviour
     [Serializable] sealed class Context {public string session_handle;public Role[] roles;}
     [Serializable] sealed class Role {public string role_id;}
     [Serializable] sealed class Created {public string kind;public Role role;}
+    [Serializable] sealed class WorldProfile {public string player_id,world_id,role_id;}
+    [Serializable] sealed class ProfileData {public WorldProfile profile; public Role[] roles;}
+    [Serializable] sealed class ProfileReply {public ProfileData data;}
     [Serializable] sealed class Servers {public ServerSelectPage.Reply data;}
     void Check(bool value,string label){if(!value)throw new Exception(label);checks++;}
     IEnumerator Call(string path,string json=null,string token=null,bool resolve=false){using(var r=new UnityWebRequest("http://127.0.0.1:18793"+path,json==null?"GET":"POST")){r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;if(json!=null){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));r.SetRequestHeader("Content-Type","application/json");}if(token!=null){if(resolve)DevelopmentSession.Authorize(r,token);else r.SetRequestHeader("Authorization","Bearer "+token);}yield return r.SendWebRequest();status=r.responseCode;body=r.downloadHandler.text;}}
@@ -31,6 +34,9 @@ public sealed class AuthHttpRunner:MonoBehaviour
         yield return Call("/dev/login",login);Check(status==200,"real API login");var first=JsonUtility.FromJson<DevelopmentSession.Data>(body);Check(DevelopmentSession.Valid(first),"session contract");DevelopmentSession.Accept(first);
         yield return Call("/character/context","{\"server_id\":\"local-1\"}",first.token);Check(status==200,"role context");var context=JsonUtility.FromJson<Context>(body);
         yield return Call("/characters","{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\"auth-qa\",\"appearance_id\":\"appearance_female_01\",\"normalized_name\":\"测"+key.Substring(0,8)+"\"}",first.token);Check(status==200&&JsonUtility.FromJson<Created>(body).kind=="created","create QA role");string role=JsonUtility.FromJson<Created>(body).role.role_id;
+        yield return Call("/v1/profile/roles?world_id=development-main",null,first.token);var world=JsonUtility.FromJson<ProfileReply>(body).data;
+        Check(status==200&&world.profile!=null&&world.profile.role_id==role&&world.profile.world_id=="development-main"&&world.roles.Length==1,"legacy create produces one world profile");
+        yield return Call("/v1/profile/roles/"+role,null,first.token);Check(status==200&&body.Contains(world.profile.player_id),"owned role detail available");
         var root=OpenServer(first.token);yield return new WaitForSecondsRealtime(.5f);var select=root.GetComponentInChildren<ServerSelectPage>();Check(select&&(bool)typeof(ServerSelectPage).GetField("listReady",F).GetValue(select),"actual server page ready");
         var host=FindObjectOfType<DevelopmentSession>();typeof(DevelopmentSession).GetField("expires",F).SetValue(host,Time.realtimeSinceStartup+30);
         float deadline=Time.realtimeSinceStartup+10;DevelopmentSession.Data renewed=first;
@@ -53,6 +59,10 @@ public sealed class AuthHttpRunner:MonoBehaviour
         Check((bool)typeof(ServerSelectPage).GetMethod("CanEnter",F).Invoke(select,null),"recommended tab permits eligible entry");select.Handle("EnterServer");select.Handle("EnterServer");deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<CharacterPage>()==null)yield return null;
         Check(root.GetComponentsInChildren<CharacterPage>().Length==1,"real admission routes once to character");
+        var character=root.GetComponentInChildren<CharacterPage>();deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&typeof(CharacterPage).GetField("context",F).GetValue(character)==null)yield return null;
+        var profileContext=typeof(CharacterPage).GetField("context",F).GetValue(character);
+        Check(profileContext!=null&&(bool)typeof(CharacterPage).GetMethod("ValidWorldProfile",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new[]{profileContext}),"actual page accepts restored world profile");
         yield return Call("/v1/servers",null,third.token);var directory=JsonUtility.FromJson<Servers>(body).data;Check(status==200&&directory.last_server_id=="local-1"&&directory.last_world_id=="development-main","real admission persists recent server");Destroy(root);yield return null;
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");
         bool logoutSucceeded=true;yield return DevelopmentSession.Logout(third.token,ok=>logoutSucceeded=ok);Check(!logoutSucceeded&&DevelopmentIdentity.AccountId==third.account_id,"logout network failure does not claim server revocation");

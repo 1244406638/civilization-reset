@@ -50,7 +50,7 @@ namespace CivilizationReset
             bool create=selected==null;foreach(var id in new[]{"Appearance","Name","Count"})compactTexts[id].gameObject.SetActive(create);foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName","FinishInput"})compactButtons[id].gameObject.SetActive(create);input.gameObject.SetActive(create);compactTexts["Role"].gameObject.SetActive(!create);
             compactTexts["Title"].text=create?"创建角色":"选择角色";compactTexts["Count"].text=NicknameCount(input.text)+" / 10";
             compactTexts["Message"].text=string.IsNullOrEmpty(message)?(create?"允许2—10个汉字、字母或数字":"角色资料以服务器返回为准。"):message;
-            if(!create)compactTexts["Role"].text=selected.display_name+"\nLv. "+selected.level+" · 初始装扮\n新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成");
+            if(!create)compactTexts["Role"].text=selected.display_name+(string.IsNullOrEmpty(selected.player_id)?"":"\nUID："+selected.player_id)+"\nLv. "+selected.level+" · 初始装扮\n新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成");
             foreach(var pair in compactButtons){var source=Node(pair.Key);pair.Value.interactable=!leaveConfirm&&!busy&&source&&source.GetComponentInChildren<Button>(true).interactable;}
             compactButtons["FinishInput"].interactable=input.interactable&&!leaveConfirm&&!busy;
             compactTexts["PrimaryAction label"].text=Node("PrimaryLabel").GetComponentInChildren<Text>(true).text;

@@ -1,0 +1,72 @@
+{
+  "baseline": "8bd5a8be68bc2e69b5f8c540dfc1184d35205551",
+  "input": "用户继续按两份文档开发；推进FD05世界档案与角色原子创建，保留现有用户角色",
+  "result": "2026-10-07 FD05世界角色档案：新增/v1/profile/roles列表/创建及本人详情接口；当前仅development-main开发世界。新旧创建接口共用创建器；角色、player_id、初始local-initial权益、旧教学初始状态和幂等结果同一SQLite事务提交，world_profiles主键(account_id,world_id)，role_id/player_id唯一；冲突写者不能覆盖已建档案。旧角色ID、长昵称、进度和历史结果保留，未知旧创建时间为null，冲突迁移停止启动而非清空。客户端识别profile_version=1并校验角色/世界/档案关联，显示UID，保留旧操作日志提交及恢复接口；新REST创建已做真实HTTP测试，主客户端仍走兼容创建路径。38项Python整套回归通过后，新增陈旧写者冲突测试单项通过；部署最终37项API回归本地/远端通过，另2项进程训练回归在此前整套中通过。团结CharacterRecoveryChecks.Run退出0，覆盖档案异常与既有恢复/昵称校验并渲染4态，AI检查UID可读；真实Python API+团结AuthHttpChecks 23项断言通过，含世界档案列表/详情和角色页恢复。5项部署工具测试通过；新增停服SQLite备份/候选迁移检查，迁移失败恢复数据库并启动旧服务，health失败回退数据库与代码；Bash语法与内嵌Python编译通过，首次语法探针因Windows文本换行失败，改与部署一致的UTF-8字节输入后通过。部署03ceea20fd66436bb3429c16aa97e7f5成功，health和摘要上传通过；云端只读逐字段对比备份确认原角色字段/历史操作保留且档案数一致，不输出账号数据。未注入远端回退故障；未执行客户端构建或微信真机。正式文本审核、正式外观目录、真正多服共享数据库及FD06正式对局恢复未完成，开发六步教学不等同FD07。人工修改未发生，AI实现自检，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "server/local/app.py": "83ff458be040ca6ee078218b702b395d3b8e358089589deabd17ce7da4bfe02a",
+    "server/local/test_api.py": "858505cc30b5e6b0f70b95fec53c384cbd149197635de261658c15d290a21af4",
+    "client/Assets/Game/UI/CharacterPage.cs": "aa2306a7297562bf07af3b5dd7e44a32e6e4484435288187efe0d3fa442c44d1",
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "27a3f78d00cf5fb01cef2ca7238df26145cf431abb3ac6986c4f280953113148",
+    "tools/CharacterRecoveryChecks.cs": "4da5f844ee78a45faa0a495c6240417d8e4ef09c31f92fa7bc8aa49eec9a80dd",
+    "tools/AuthHttpChecks.cs": "123660cb8204abbf5afd57b32de18ec443a723759eff7044f43d6f2f65e84c56",
+    "tools/deploy.py": "db6e6c295a179d27cf44de5cb56f5a3ef093920c806f8f268b73110def10d3c1",
+    "tools/protocols/profile-v1.md": "5f44fb366bad2eb3156e657512cee9545c9553fd15f3d8db0fd1a470ff65ffce",
+    "docs/tasks/FD05-profiles.md": "050ab4f43d94a908ee2cdb035a55d98f0fa88f3b58afddca1332617f344ea906"
+  },
+  "logs_sha256": {
+    "fd05-profile-engine-final.log": "e94edf5b8e15ca7969572d80a41a77dbc461388baa8bf2f9a5ef42d2059fee96",
+    "fd05-profile-http.log": "4c6d77fd608841f538d2173e94833d163ab81335c6740a39f25086c7dc402b4c",
+    "ui04-recovery/2.png": "0384344281acd36aa1883443f81f93666949c8df966204b6edc7643cc304d483"
+  },
+  "deployment": {
+    "run_id": "03ceea20fd66436bb3429c16aa97e7f5",
+    "status": "passed",
+    "git_commit": "8bd5a8be68bc2e69b5f8c540dfc1184d35205551",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:15:57.093443+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:15:57.126444+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:16:10.462748+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:16:11.136887+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:16:11.738976+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:16:24.294956+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-07T12:16:24.923712+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "83ff458be040ca6ee078218b702b395d3b8e358089589deabd17ce7da4bfe02a",
+      "test_api.py": "858505cc30b5e6b0f70b95fec53c384cbd149197635de261658c15d290a21af4"
+    },
+    "archive_sha256": "f1bf2ebd8f1ced5678d04ce1882f6e611f9f50fe1cd964ea9bd0fba1a016435a",
+    "database_migration": "fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes"
+  },
+  "cloud_migration_probe": "PASS: original role fields and mutations equal backup; profile count equals role count; no user identifiers logged"
+}

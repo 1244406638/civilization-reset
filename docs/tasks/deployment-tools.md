@@ -39,3 +39,6 @@
 
 
 2026-10-07 FD05昵称：SQLite backup完成后，tools/deploy.ps1 deploy -PushLogs运行9a4a0e3ba6dd4ec191ce7402dabf72a0成功，本地/远端32项API回归和health通过；无表结构变化。不迁移已有长昵称，不开放匹配。
+
+
+2026-10-07 FD05世界档案迁移：部署03ceea20fd66436bb3429c16aa97e7f5通过，本地/远端37项API回归、health、摘要上传成功。部署脚本停服后生成私有previous-state.sqlite3，候选LocalServer在停服库执行事务迁移，随后切换代码启动；失败恢复数据库和旧服务。新world_profiles保存世界唯一约束与开发默认权益；旧state保留角色/教学及幂等结果。只读与备份逐字段复核原角色/历史操作未变，未新增云端QA角色。脚本语法/5项工具测试通过，远端失败回退未故障注入验证；如意外SSH中断须核查服务和备份，不能假设已回退。

@@ -11,8 +11,9 @@ namespace CivilizationReset
     // UI04 development adapter. The server decides capacity, ownership and entry destination.
     public sealed partial class CharacterPage : MonoBehaviour
     {
-        [Serializable] private sealed class Role { public string role_id,display_name,appearance_id,onboarding_state,onboarding_checkpoint,onboarding_completion_kind; public int level; }
-        [Serializable] private sealed class Context { public string context_version,session_handle,account_scope; public int recovery_version; public bool can_create; public Role[] roles; }
+        [Serializable] private sealed class Role { public string role_id,player_id,world_id,display_name,appearance_id,onboarding_state,onboarding_checkpoint,onboarding_completion_kind; public int level; }
+        [Serializable] private sealed class Profile { public string player_id,world_id,role_id; public int revision; }
+        [Serializable] private sealed class Context { public string context_version,session_handle,account_scope,world_id; public Profile profile; public int recovery_version,profile_version; public bool can_create; public Role[] roles; }
         [Serializable] private sealed class Entry { public string destination,checkpoint_id,navigation_id,server_id,role_id; }
         [Serializable] private sealed class Result {public string kind;public Role role;public Entry entry;public Error error;}
         [Serializable] private sealed class OperationStatus {public string kind,server_id,operation,mutation_id;public Result result;}
@@ -85,12 +86,21 @@ namespace CivilizationReset
             int expected=generation;
             using(var r=new UnityWebRequest(url,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);r.timeout=8;yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
         }
+        private static bool ValidWorldProfile(Context value)
+        {
+            if(value.profile_version==0)return true; // Older fixtures/servers keep the existing recovery path.
+            if(value.profile_version!=1||string.IsNullOrEmpty(value.world_id)||value.roles==null||value.roles.Length>1)return false;
+            if(value.roles.Length==0)return value.profile==null;
+            var p=value.profile;var r=value.roles[0];
+            return p!=null&&r!=null&&!string.IsNullOrEmpty(p.player_id)&&p.revision>0&&p.world_id==value.world_id&&r.world_id==value.world_id&&r.player_id==p.player_id&&r.role_id==p.role_id;
+        }
         private IEnumerator FetchContext()
         {
             context=null;
             yield return Request("/character/context",JsonUtility.ToJson(new ContextRequest{server_id=serverId}),(code,body)=>{
                 try{if(body!=null)context=JsonUtility.FromJson<Context>(body);}catch{context=null;}
                 if(context!=null&&(string.IsNullOrEmpty(account)||context.account_scope!=account||string.IsNullOrEmpty(context.session_handle))){context=null;Message("角色服务缺少账号恢复信息，请更新开发服务。");}
+                else if(context!=null&&!ValidWorldProfile(context)){context=null;Message("世界角色档案不一致，已停止创建，请重试或联系开发者。");}
                 else if(context==null)Message(code==401?"登录已失效，请返回选服重新登录。":"角色服务暂不可用，请重试。");
                 else if(context.recovery_version!=1)Message("开发服务需更新，当前不能创建或进入角色。");
             });
@@ -123,7 +133,7 @@ namespace CivilizationReset
             if(input)input.interactable=!busy&&!leaveConfirm&&pending==null&&recoverable&&context.can_create;
             foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName"}){var item=Node(id);if(item)item.GetComponentInChildren<Button>(true).interactable=!busy&&pending==null&&recoverable;}
             Text("PrimaryLabel",busy?"处理中…":pending!=null?"查询原操作":context==null?"重试加载":create?"创建角色":"进入游戏");var primary=Node("PrimaryAction");if(primary)primary.GetComponentInChildren<Button>().interactable=!busy&&!recoveryBlocked&&!authExpired&&(pending!=null||context==null||recoverable&&(!create||context.can_create));
-            if(!string.IsNullOrEmpty(message))Text("SelectHint",message);
+            Text("SelectHint",!string.IsNullOrEmpty(message)?message:selected!=null&&!string.IsNullOrEmpty(selected.player_id)?"UID："+selected.player_id:"");
             if(selected!=null){Text("RoleName",selected.display_name);Text("RoleLevel","Lv. "+selected.level);Text("RoleOutfit","初始装扮");Text("OnboardingRow","新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
             RefreshCompact();
         }

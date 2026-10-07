@@ -5,6 +5,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from app import LocalServer, TutorialSimulation
 import tempfile
+from contextlib import closing
 import os
 
 class ApiTests(unittest.TestCase):
@@ -420,7 +421,7 @@ class SimulationTests(unittest.TestCase):
     def test_persistence_and_unknown_checkpoint(self):
         with tempfile.TemporaryDirectory() as folder:
             path=os.path.join(folder,'state.sqlite3');s=LocalServer(('127.0.0.1',0),path)
-            s.roles[('account','local-1')]=[{'training_step':4,'learned_steps':[1,2,3],'onboarding_completion_kind':'finished'}]
+            s.roles[('account','local-1')]=[{'role_id':'fixture-role','appearance_id':'appearance_female_01','training_step':4,'learned_steps':[1,2,3],'onboarding_completion_kind':'finished'}]
             s.mutations[('account','local-1','role','training-save','id')]=('payload',{'kind':'committed'})
             s.persist();s.server_close();s=LocalServer(('127.0.0.1',0),path)
             role=s.roles[('account','local-1')][0];self.assertEqual(TutorialSimulation(role,0).step,4)
@@ -584,6 +585,100 @@ class CharacterRecoveryTests(unittest.TestCase):
         checkpoint={**scope,'runtime_id':replay['runtime_id'],'mutation_id':'keep-finished',
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'finished')
+
+    def profile_payload(self,mid='profile-create'):
+        return {'world_id':'development-main','display_name':'世界旅者','base_avatar_id':'appearance_female_01','mutation_id':mid}
+
+    def test_profile_authority_idempotency_and_restart(self):
+        token=self.login();other=self.login('cd');path='/v1/profile/roles';query=path+'?world_id=development-main';data=self.profile_payload()
+        self.assertEqual(self.request(query)[0],401)
+        empty=self.request(query,token=token)[1]['data'];self.assertIsNone(empty['profile']);self.assertEqual(empty['roles'],[])
+        for raw in (query+'&world_id=development-main',path+'?x=y'):self.assertEqual(self.request(raw,token=token)[0],400)
+        self.assertEqual(self.request(path+'?world_id=forged',token=token)[0],404)
+        self.assertEqual(self.request(path,{**data,'world_id':'forged'},token)[0],404)
+        self.assertEqual(self.request(path,{**data,'player_id':'forged'},token)[0],400)
+        bad=self.request(path,{**data,'mutation_id':'bad-avatar','base_avatar_id':'unowned'},token)[1]['data']
+        self.assertEqual(bad['error']['code'],'APPEARANCE_UNAVAILABLE');self.assertIsNone(self.request(query,token=token)[1]['data']['profile'])
+        created=self.request(path,data,token)[1]['data'];role=created['role'];profile=created['profile']
+        self.assertEqual(created['kind'],'created');self.assertEqual(profile['default_entitlements'],['local-initial'])
+        self.assertEqual(role['player_id'],profile['player_id']);self.assertIsNotNone(role['created_at'])
+        self.assertEqual(role['onboarding_state'],'not_started')
+        self.assertEqual(self.request(path,data,token)[1]['data'],created)
+        self.assertEqual(self.request(path,{**data,'display_name':'另一个人'},token)[0],409)
+        self.assertEqual(self.request(path+'/'+role['role_id'],token=other)[0],404)
+        self.assertEqual(self.request(path+'/'+role['role_id'],token=token)[1]['data']['profile'],profile)
+        self.stop_server();self.start_server();token=self.login()
+        restored=self.request(query,token=token)[1]['data']
+        self.assertEqual(restored['profile'],profile);self.assertEqual(restored['roles'],[role])
+        self.assertEqual(self.request(path,data,token)[1]['data'],created)
+        self.assertEqual(self.server.db.execute('SELECT count(*) FROM world_profiles').fetchone()[0],1)
+
+    def test_profile_concurrent_legacy_and_v1_create(self):
+        from concurrent.futures import ThreadPoolExecutor
+        token=self.login();legacy=self.create_payload(token);v1=self.profile_payload()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            old=pool.submit(self.request,'/characters',legacy,token)
+            new=pool.submit(self.request,'/v1/profile/roles',v1,token)
+            results=[old.result()[1],new.result()[1]['data']]
+        self.assertEqual(sorted(r['kind'] for r in results),['created','rejected'])
+        self.assertEqual(next(r for r in results if r['kind']=='rejected')['error']['code'],'ROLE_LIMIT')
+        snapshot=self.request('/v1/profile/roles?world_id=development-main',token=token)[1]['data']
+        self.assertEqual(len(snapshot['roles']),1);self.assertEqual(snapshot['profile']['default_entitlements'],['local-initial'])
+        import sqlite3
+        with self.assertRaises(sqlite3.IntegrityError):
+            with self.server.db:self.server.db.execute('INSERT INTO world_profiles SELECT * FROM world_profiles')
+
+    def test_stale_writer_cannot_replace_world_role(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as folder:
+            path=os.path.join(folder,'writers.sqlite3')
+            first=LocalServer(('127.0.0.1',0),path);second=LocalServer(('127.0.0.1',0),path)
+            try:
+                for server in (first,second):server.roles[('account','local-1')]=[server.role_record('account','同名旅者','appearance_male_01')]
+                first.persist();role=first.roles[('account','local-1')][0]
+                with self.assertRaises(sqlite3.IntegrityError):second.persist()
+                self.assertEqual(second.profiles,{})
+                with closing(sqlite3.connect(path)) as db:
+                    self.assertEqual(db.execute('SELECT role_id FROM world_profiles').fetchone()[0],role['role_id'])
+                    self.assertEqual(json.loads(db.execute('SELECT body FROM state').fetchone()[0])['roles'][0][1][0]['role_id'],role['role_id'])
+            finally:first.server_close();second.server_close()
+
+    def test_profile_transaction_failure_rolls_back_sql_and_memory(self):
+        token=self.login();data=self.profile_payload()
+        # Fail after the profile INSERT but before the legacy state snapshot commit.
+        self.server.db.execute("CREATE TRIGGER fail_snapshot BEFORE INSERT ON state BEGIN SELECT RAISE(ABORT,'test failure'); END")
+        self.assertEqual(self.request('/v1/profile/roles',data,token)[0],503)
+        self.assertEqual(self.server.profiles,{})
+        self.assertEqual(self.server.db.execute('SELECT count(*) FROM world_profiles').fetchone()[0],0)
+        self.assertEqual(sum(map(len,self.server.roles.values())),0)
+        self.assertFalse(any(key[2]=='/v1/profile/roles' for key in self.server.mutations))
+        self.server.db.execute('DROP TRIGGER fail_snapshot')
+        self.assertEqual(self.request('/v1/profile/roles',data,token)[1]['data']['kind'],'created')
+
+    def test_legacy_profile_migration_and_conflict_fail_closed(self):
+        import sqlite3,copy
+        with tempfile.TemporaryDirectory() as directory:
+            path=os.path.join(directory,'legacy.sqlite3')
+            old={'role_id':'legacy-id','display_name':'旧'*12,'appearance_id':'appearance_male_01','onboarding_state':'completed','onboarding_checkpoint':'tutorial_end','progress_revision':7}
+            state={'roles':[[['account','local-1'],[old]]],'mutations':[]}
+            def write(value):
+                with closing(sqlite3.connect(path)) as db:
+                    db.execute('CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY,body TEXT NOT NULL)')
+                    db.execute('INSERT OR REPLACE INTO state VALUES(1,?)',(json.dumps(value),));db.commit()
+            write(state)
+            server=LocalServer(('127.0.0.1',0),path)
+            try:
+                role=server.roles[('account','local-1')][0]
+                for key,value in old.items():self.assertEqual(role[key],value)
+                self.assertIsNone(role['created_at']);player=role['player_id']
+                self.assertEqual(server.profiles[('account','development-main')]['default_entitlements'],['local-initial'])
+            finally:server.server_close()
+            server=LocalServer(('127.0.0.1',0),path)
+            self.assertEqual(server.roles[('account','local-1')][0]['player_id'],player);server.server_close()
+            conflict=copy.deepcopy(state);conflict['roles'][0][1].append({**old,'role_id':'second-id'})
+            write(conflict)
+            with self.assertRaises(sqlite3.IntegrityError):LocalServer(('127.0.0.1',0),path)
+            with closing(sqlite3.connect(path)) as db:self.assertEqual(json.loads(db.execute('SELECT body FROM state').fetchone()[0]),conflict)
 
     def test_duplicate_names_have_distinct_roles(self):
         from concurrent.futures import ThreadPoolExecutor

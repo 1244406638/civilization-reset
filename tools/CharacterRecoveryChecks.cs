@@ -16,6 +16,12 @@ public static class CharacterRecoveryChecks
     private static CharacterRecovery.Operation Operation()=>new CharacterRecovery.Operation{account="qa-account",server="local-1",kind="create",id="qa-operation",name="恢复测试",appearance="appearance_female_01",contextVersion="local-context-0",started=DateTime.UtcNow.Ticks};
     public static void Run()
     {
+        var contextType=typeof(CharacterPage).GetField("context",Flags).FieldType;
+        var profileCheck=typeof(CharacterPage).GetMethod("ValidWorldProfile",BindingFlags.NonPublic|BindingFlags.Static);
+        string profileJson="{\"profile_version\":1,\"world_id\":\"development-main\",\"profile\":{\"player_id\":\"p1\",\"world_id\":\"development-main\",\"role_id\":\"r1\",\"revision\":1},\"roles\":[{\"role_id\":\"r1\",\"world_id\":\"development-main\",\"player_id\":\"p1\"}]}";
+        Require((bool)profileCheck.Invoke(null,new[]{JsonUtility.FromJson(profileJson,contextType)}),"Valid world profile rejected");
+        Require(!(bool)profileCheck.Invoke(null,new[]{JsonUtility.FromJson(profileJson.Replace("\"player_id\":\"p1\"}","\"player_id\":\"other\"}"),contextType)}),"Foreign profile accepted");
+        Require(!(bool)profileCheck.Invoke(null,new[]{JsonUtility.FromJson("{\"profile_version\":1,\"world_id\":\"development-main\",\"roles\":[{\"role_id\":\"r1\"}]}",contextType)}),"Missing profile accepted as new role");
         var count=typeof(CharacterPage).GetMethod("NicknameCount",BindingFlags.NonPublic|BindingFlags.Static);
         Require((int)count.Invoke(null,new object[]{"  ＡＢ  "})==2,"Displayed normalized count mismatch");
         Require((int)count.Invoke(null,new object[]{"𠀀文"})==2,"Displayed scalar count mismatch");
@@ -52,7 +58,7 @@ public static class CharacterRecoveryChecks
             if(i==2){
                 var parse=typeof(CharacterPage).GetMethod("ParseResult",BindingFlags.NonPublic|BindingFlags.Static);
                 var invalid=parse.Invoke(null,new object[]{"{\"kind\":\"created\"}"});Require(!(bool)Call(page,"ApplyResult",invalid)&&File.Exists(journal),"Invalid result cleared pending journal");
-                var result=parse.Invoke(null,new object[]{"{\"kind\":\"created\",\"role\":{\"role_id\":\"qa-role\",\"display_name\":\"恢复测试\",\"appearance_id\":\"appearance_female_01\",\"level\":1}}"});
+                var result=parse.Invoke(null,new object[]{"{\"kind\":\"created\",\"role\":{\"role_id\":\"qa-role\",\"player_id\":\"player-0123456789abcdef01234567\",\"world_id\":\"development-main\",\"display_name\":\"恢复测试\",\"appearance_id\":\"appearance_female_01\",\"level\":1}}"});
                 Require((bool)Call(page,"ApplyResult",result)&&!File.Exists(journal)&&Get(page,"pending")==null,"Committed role not applied");Require(CharacterRecovery.GetDraft("qa-account","local-1")==null,"Successful create retained draft");
             }
             if(i==3){Set(page,"recoveryBlocked",true);Call(page,"Message","操作日志无法读取，已停止提交，请保留日志以便恢复。");}

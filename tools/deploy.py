@@ -49,6 +49,34 @@ test ! -L "$base/app.py"
 sudo -n systemctl is-active --quiet civilization-reset-test
 cp "$base/app.py" "$run/previous-app.py"
 cp app.py "$base/app.py.next"
+sudo -n systemctl stop civilization-reset-test
+if ! python3 - "$run" <<'PY'
+import sqlite3, sys
+from pathlib import Path
+from contextlib import closing
+from app import LocalServer
+state=Path('/var/lib/civilization-reset-test/state.sqlite3')
+backup=Path(sys.argv[1])/'previous-state.sqlite3'
+backup_complete=False
+try:
+    if not state.is_file() or state.is_symlink():raise RuntimeError('Expected state database missing')
+    backup.touch(mode=0o600,exist_ok=False)
+    with closing(sqlite3.connect(state.as_uri()+'?mode=ro',uri=True)) as source, closing(sqlite3.connect(backup)) as destination:
+        source.backup(destination)
+    backup_complete=True
+    # Candidate migration is tested against the stopped service database.
+    candidate=LocalServer(('127.0.0.1',0),str(state));candidate.server_close()
+except Exception:
+    if backup_complete:
+        with closing(sqlite3.connect(backup)) as source, closing(sqlite3.connect(state)) as destination:
+            source.backup(destination)
+    raise
+PY
+then
+    sudo -n systemctl start civilization-reset-test
+    echo 'Migration failed; previous database restored' >&2
+    exit 1
+fi
 mv "$base/app.py.next" "$base/app.py"
 if sudo -n systemctl restart civilization-reset-test && python3 - <<'PY'
 import json, time, urllib.request
@@ -67,6 +95,15 @@ PY
 then
     echo 'Deployment health passed'
 else
+    sudo -n systemctl stop civilization-reset-test
+    python3 - "$run" <<'PY'
+import sqlite3,sys
+from contextlib import closing
+from pathlib import Path
+backup=Path(sys.argv[1])/'previous-state.sqlite3'
+with closing(sqlite3.connect(backup.as_uri()+'?mode=ro',uri=True)) as source, closing(sqlite3.connect('/var/lib/civilization-reset-test/state.sqlite3')) as destination:
+    source.backup(destination)
+PY
     cp "$run/previous-app.py" "$base/app.py.next"
     mv "$base/app.py.next" "$base/app.py"
     sudo -n systemctl restart civilization-reset-test
@@ -85,7 +122,7 @@ class Pipeline:
                        'started_utc': datetime.now(timezone.utc).isoformat(),
                        'status': 'running', 'steps': [], 'protocol': 'local-test-v0',
                        'client_build': 'not-run', 'human_review': 'pending',
-                       'rules_version': 'not-applicable', 'database_migration': 'none'}
+                       'rules_version': 'not-applicable', 'database_migration': 'fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes'}
         self.save()
 
     def save(self):

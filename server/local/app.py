@@ -199,6 +199,7 @@ class LocalServer(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.sessions = {}
         self.roles = {}
+        self.profiles = {}
         self.leases = {}
         self.mutations = {}
         self.accounts={}
@@ -219,6 +220,12 @@ class LocalServer(ThreadingHTTPServer):
             self.agreements=saved.get('agreements',{})
             self.server_selections=saved.get('server_selections',{})
         self.lock = RLock()
+        try:
+            self.profiles={(account,world):json.loads(body) for account,world,body in self.db.execute('SELECT account_id,world_id,body FROM world_profiles')} if self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='world_profiles'").fetchone() else {}
+            self.persist()
+        except Exception:
+            self.db.close();super().server_close();raise
+
 
     def auth_error(self,token):
         sid=self.access_sessions.get(token)
@@ -235,9 +242,50 @@ class LocalServer(ThreadingHTTPServer):
         self.refresh_sessions[hashlib.sha256(refresh.encode()).hexdigest()]=sid
         return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':'local-test'}
 
+    @staticmethod
+    def role_record(account,name,avatar):
+        world='development-main'
+        player='player-'+hashlib.sha256((account+'|'+world).encode()).hexdigest()[:24]
+        return {'role_id':'local-role-'+secrets.token_hex(12),'server_id':'local-1','world_id':world,'player_id':player,
+                'display_name':name,'level':1,'appearance_id':avatar,'base_avatar_id':avatar,'outfit_id':'local-initial',
+                'appearance':{'outfit_id':'local-initial'},'revision':1,'created_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),
+                'onboarding_state':'not_started','onboarding_checkpoint':'tutorial_intro'}
+
+    def world_roles(self,account,world):
+        return [r for (owner,_),roles in self.roles.items() if owner==account for r in roles if r.get('world_id')==world]
+
     def persist(self):
+        # Keep the legacy snapshot and the world uniqueness index in one transaction.
+        profiles=copy.deepcopy(self.profiles);seen=set()
+        for (account,server),roles in self.roles.items():
+            if server!='local-1':raise sqlite3.IntegrityError('Unknown legacy world mapping')
+            for role in roles:
+                if not isinstance(role.get('role_id'),str) or not role['role_id'] or role.get('appearance_id') not in ('appearance_female_01','appearance_male_01'):
+                    raise sqlite3.IntegrityError('Invalid stored role')
+                world='development-main';key=(account,world)
+                if key in seen:raise sqlite3.IntegrityError('Multiple roles in one world')
+                seen.add(key)
+                role.setdefault('world_id',world)
+                role.setdefault('player_id','player-'+hashlib.sha256((account+'|'+world).encode()).hexdigest()[:24])
+                role.setdefault('base_avatar_id',role['appearance_id']);role.setdefault('appearance',{'outfit_id':role.get('outfit_id','local-initial')})
+                role.setdefault('revision',1);role.setdefault('created_at',None)
+                if role['world_id']!=world:raise sqlite3.IntegrityError('Stored world conflict')
+                if key not in profiles:
+                    profiles[key]={'player_id':role['player_id'],'world_id':world,'role_id':role['role_id'],'revision':1,
+                                   'created_at':role['created_at'],'default_entitlements':['local-initial']}
+                profile=profiles[key]
+                if profile['role_id']!=role['role_id'] or profile['player_id']!=role['player_id']:raise sqlite3.IntegrityError('Stored profile conflict')
+        if set(profiles)!=seen:raise sqlite3.IntegrityError('Missing role for existing profile')
         body=json.dumps({'roles':list(self.roles.items()),'mutations':list(self.mutations.items()),'agreements':self.agreements,'server_selections':self.server_selections},ensure_ascii=False)
-        with self.db:self.db.execute('INSERT OR REPLACE INTO state VALUES (1,?)',(body,))
+        with self.db:
+            self.db.execute('BEGIN')
+            self.db.execute('CREATE TABLE IF NOT EXISTS world_profiles (account_id TEXT NOT NULL, world_id TEXT NOT NULL, role_id TEXT NOT NULL UNIQUE, player_id TEXT NOT NULL UNIQUE, body TEXT NOT NULL, PRIMARY KEY(account_id,world_id))')
+            for (account,world),profile in profiles.items():
+                saved=self.db.execute('INSERT INTO world_profiles VALUES(?,?,?,?,?) ON CONFLICT(account_id,world_id) DO UPDATE SET body=excluded.body WHERE world_profiles.role_id=excluded.role_id AND world_profiles.player_id=excluded.player_id',
+                                      (account,world,profile['role_id'],profile['player_id'],json.dumps(profile,ensure_ascii=False)))
+                if saved.rowcount!=1:raise sqlite3.IntegrityError('Concurrent world profile conflict')
+            self.db.execute('INSERT OR REPLACE INTO state VALUES (1,?)',(body,))
+        self.profiles=profiles
 
     def server_close(self):
         super().server_close();self.db.close()
@@ -256,6 +304,23 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        path=urlsplit(self.path).path
+        if path=='/v1/profile/roles' or path.startswith('/v1/profile/roles/'):
+            with self.server.lock:
+                account=self.session_token()
+                if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+                if path=='/v1/profile/roles':
+                    try:
+                        query=parse_qs(urlsplit(self.path).query,keep_blank_values=True,max_num_fields=1)
+                        if set(query)!={'world_id'} or len(query['world_id'])!=1:raise ValueError()
+                    except ValueError:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                    world=query['world_id'][0]
+                    if world!='development-main':return self.auth_reply(404,code='WORLD_NOT_FOUND')
+                    return self.auth_reply(200,{'world_id':world,'profile':self.server.profiles.get((account,world)), 'roles':self.server.world_roles(account,world)})
+                if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                role=next((r for r in self.server.world_roles(account,'development-main') if r['role_id']==path.removeprefix('/v1/profile/roles/')),None)
+                if not role:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+                return self.auth_reply(200,{'world_id':role['world_id'],'profile':self.server.profiles[(account,role['world_id'])],'role':role})
         if self.path=='/v1/servers':
             with self.server.lock:
                 account=self.session_token()
@@ -343,7 +408,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def context(self,token,server_id):
         roles=self.server.roles.get((token,server_id),[])
-        return {'context_version':'local-context-'+str(len(roles)),'role_capacity':1,'can_create':len(roles)<1,'roles':roles,
+        return {'world_id':'development-main','profile_version':1,'profile':self.server.profiles.get((token,'development-main')),'context_version':'local-context-'+str(len(roles)),'role_capacity':1,'can_create':len(roles)<1,'roles':roles,
           'allowed_appearances':['appearance_female_01','appearance_male_01'],'defaults':{'appearance_id':'appearance_female_01','min_name_length':2,'max_name_length':10}}
 
     def do_POST(self):
@@ -368,7 +433,41 @@ class Handler(BaseHTTPRequestHandler):
             record['revoked']=True
             return self.auth_reply(200,{'logged_out':True})
 
+    def create_role(self,account,name_value,avatar,context_version=None):
+        name,error=self.nickname(name_value)
+        if not error and avatar not in ('appearance_female_01','appearance_male_01'):error='APPEARANCE_UNAVAILABLE'
+        if not error and (self.server.roles.get((account,'local-1')) or (account,'development-main') in self.server.profiles):error='ROLE_LIMIT'
+        if not error and context_version is not None and context_version!=self.context(account,'local-1')['context_version']:error='CONTEXT_CHANGED'
+        if error:return {'kind':'rejected','error':{'code':error,'retryable':error=='CONTEXT_CHANGED','outcome_unknown':False}}
+        role=self.server.role_record(account,name,avatar)
+        self.server.roles.setdefault((account,'local-1'),[]).append(role)
+        return {'kind':'created','role':role,'context_version':'local-context-1'}
+
     def dispatch_post(self,data):
+        if self.path=='/v1/profile/roles':
+            account=self.session_token()
+            if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+            if set(data)!={'world_id','display_name','base_avatar_id','mutation_id'} or any(not isinstance(v,str) for v in data.values()) or not 1<=len(data['mutation_id'])<=64:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            if data['world_id']!='development-main':return self.auth_reply(404,code='WORLD_NOT_FOUND')
+            try:entry=server_catalog()
+            except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
+            if entry['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
+            key=(account,data['world_id'],self.path,data['mutation_id']);payload=json.dumps(data,sort_keys=True,ensure_ascii=False)
+            prior=self.server.mutations.get(key)
+            if prior:
+                if prior[0]!=payload:return self.auth_reply(409,code='MUTATION_PAYLOAD_MISMATCH')
+                return self.auth_reply(200,prior[1])
+            before_roles=copy.deepcopy(self.server.roles);before_mutations=copy.deepcopy(self.server.mutations)
+            result=self.create_role(account,data['display_name'],data['base_avatar_id'])
+            if result['kind']=='created':
+                role=result['role'];result['profile']={'player_id':role['player_id'],'world_id':role['world_id'],'role_id':role['role_id'],'revision':1,'created_at':role['created_at'],'default_entitlements':['local-initial']}
+            self.server.mutations[key]=(payload,copy.deepcopy(result))
+            try:self.server.persist()
+            except (sqlite3.Error,OSError):
+                self.server.roles=before_roles;self.server.mutations=before_mutations
+                return self.auth_reply(503,code='SAVE_FAILED')
+            return self.auth_reply(200,result)
+
         if self.path=='/v1/servers/enter':
             account=self.session_token()
             if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')) or 'SESSION_EXPIRED')
@@ -539,14 +638,7 @@ class Handler(BaseHTTPRequestHandler):
                 before_roles=copy.deepcopy(self.server.roles);before_mutations=copy.deepcopy(self.server.mutations)
                 roles=self.server.roles.setdefault((token,server_id),[])
                 if self.path=='/characters':
-                    name,error=self.nickname(data.get('normalized_name',''))
-                    if error:result={'kind':'rejected','error':{'code':error,'retryable':False,'outcome_unknown':False}}
-                    elif data.get('appearance_id') not in ('appearance_female_01','appearance_male_01'):result={'kind':'rejected','error':{'code':'APPEARANCE_UNAVAILABLE','retryable':False,'outcome_unknown':False}}
-                    elif roles:result={'kind':'rejected','error':{'code':'ROLE_LIMIT','retryable':False,'outcome_unknown':False}}
-                    elif version==1 and data['context_version']!=self.context(token,server_id)['context_version']:result={'kind':'rejected','error':{'code':'CONTEXT_CHANGED','retryable':True,'outcome_unknown':False}}
-                    else:
-                        role={'role_id':'local-role-'+secrets.token_hex(6),'server_id':server_id,'display_name':name,'level':1,'appearance_id':data['appearance_id'],'outfit_id':'local-initial','onboarding_state':'not_started','onboarding_checkpoint':'tutorial_intro'}
-                        roles.append(role);result={'kind':'created','role':role,'context_version':'local-context-1'}
+                    result=self.create_role(token,data.get('normalized_name',''),data.get('appearance_id'),data['context_version'] if version==1 else None)
                 else:
                     role=next((r for r in roles if r['role_id']==data.get('role_id')),None)
                     result={'kind':'entered','entry':{'server_id':server_id,'role_id':role['role_id'],'destination':'tutorial' if role['onboarding_state']!='completed' else 'lobby','checkpoint_id':role['onboarding_checkpoint'],'navigation_id':'local-nav-'+secrets.token_hex(5)}} if role else {'kind':'rejected','error':{'code':'ROLE_NOT_FOUND','retryable':False,'outcome_unknown':False}}

@@ -119,3 +119,6 @@ UI02验收：`Civilization Reset → UI02 开发预览`提供十状态和三尺�
 
 
 FD05昵称验证：python -B -m unittest discover -s server/local -p "test*.py"（34项）；隔离团结工程同步CharacterPage.cs、CharacterPage.Compact.cs及Assets/Editor/CharacterRecoveryChecks.cs，以-batchmode -quit -executeMethod CharacterRecoveryChecks.Run执行，覆盖Unicode/NFKC/长度/计数和既有角色恢复。原始日志、4状态图片保留.artifacts，非客户端构建。
+
+
+FD05世界档案：test_api.py最终37项覆盖新REST、并发新旧创建、事务中途失败、旧存档迁移/冲突、陈旧写者保护；另test_training_process.py 2项。CharacterRecoveryChecks新增世界档案校验与UID渲染；AuthHttpChecks实际开发API验证为23项断言。deploy.ps1增加停服后备份previous-state.sqlite3（0600），候选服务先迁移真实库；迁移/健康失败恢复备份。固定数据库/var/lib/civilization-reset-test/state.sqlite3，不适用于其他部署布局。不得把备份或原始日志提交Git。
