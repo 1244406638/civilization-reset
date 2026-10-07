@@ -1,0 +1,32 @@
+{
+  "baseline": "8bdd7760b2984bd24d8bb94686fddf8300c15c85",
+  "input": "按已有两份文档，从头开始逐模块开发，不急",
+  "result": "2026-10-07 按用户“从头开始，不急”调整为FD00起逐模块。新增fd1-development-plan、唯一规则JSON及C#/TypeScript生成器、服务器内部RoundTimeline；不沿用临时草案数值，不开放真实匹配。7项Node时间轴测试、3项Python生成/非法配置检查通过，生成器check通过；隔离原版团结RulesBaselineChecks.Run退出0，日志fd00-engine.log含PASS且无CS错误。测试用注入时钟，不等同真实300秒对局。未执行客户端构建、网络联调、部署或真机；完整房间及FD00跨世界档案/唯一席位尚未完成。AI实现自检，人工修改未发生、人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "README.md": "1a93aac7ad777f13f8897d97175c5b1ef4c1cf8073f24db332cf4974639c0833",
+    "server/README.md": "ee70fb35986f7ae1754c8665832e0b03b2ea33e42181d94407e14adb7f41689e",
+    "tools/README.md": "943eafd0ebc2e0c93e4938aaecb264ece3367380b64ca03a22aaa6ed351d71de",
+    "docs/tasks/fd1-development-plan.md": "6e954e05a40f37317d2a4ee539e51a0695861debb7ba39c28080f7f92da3dd87",
+    "docs/tasks/acceptance-status.md": "dd207cd51ff74502ac99b4dfce3d49b836fb49fed027f96f34902b0a73d2a7bb",
+    "docs/AI_USAGE.md": "c8b4aa36423ab190696b52a89f28ea627c4e73b79b02193a2a51a4015d908d7a",
+    "docs/releases/BuildManifest.md": "51c6f7997875dca98fa144f852baa7c398749ab85d2edba3a672ad6589c75bb2",
+    "docs/THIRD_PARTY_NOTICES.md": "361b2479f7428a7bd7202d4dc17a108aca1815230621db7038688cd900bddb8b",
+    "tools/protocols/fd1-rules-v1.json": "4d6c188be32e5af3b1c521e555151c5af01d07ba902bbbd8f2c385ba5ce8c5f6",
+    "tools/protocols/fd1-rules-v1.md": "4ffc08bc734b7aa2e1bbdf704bb3ff72eb657a756f5c964054fb0245bd6c732e",
+    "tools/codegen/generate_rules.py": "2c2f296377a2d7ab7067f934174bc4967ff231415888603804f27908df328a92",
+    "tools/tests/test_rules_codegen.py": "3f6c1f6b02c897134e0f8b17f92a6735a12b89d7b9b4ec93591a81a7e9a09214",
+    "tools/RulesBaselineChecks.cs": "c14fc75b831a383eb20f649c9ce4d2abdbedd388fb6f3615978b27b0d8406f47",
+    "server/room/round-timeline.ts": "4b6698dc4da688b0c0d8361a470c96dbf47d26aeb09480eb7afb3c4db67e791e",
+    "server/shared/rules-generated.ts": "e21ec5791795c2e25fad2bf38fe64b1dfe9b7fc595afdda8c5a41020e09ca529",
+    "server/tests/round-timeline.test.ts": "2c1b20342c34007078750eef711a9b6c87789c22c9f6bd0e588206b3a9b2b282",
+    "client/Assets/Game/Network.meta": "0dce5111b41cfe74824db9402662366aa6ad76b8fedef91ef66cea7994a4b73c",
+    "client/Assets/Game/Network/RulesGenerated.cs": "f8ecefd6849033a861f7abcfb5d7e4958140afadf682eff1f5828e536b4e7586",
+    "client/Assets/Game/Network/RulesGenerated.cs.meta": "5453c99504216a0444f445bb5bda49a3ed677e32d66fcbc0d6a6e6f3f65c5802",
+    ".artifacts/fd00-codegen.log": "fbf955bf76f0ea574dca90aea0b50df41bb3c191e6e1fd9595994650d63e302e",
+    ".artifacts/fd00-timeline.log": "f426e4b8ab4177765d673e2ee7f63b738063a02e495bd777c556b4ad564901cd",
+    ".artifacts/fd00-engine.log": "95d05c544c2c1603358e4eb736fcc0bafaecb61d4ea881bcb727deb7bfb61125",
+    "docs/requirements/文明重置_开发流程_v1.1.docx": "07ecb5fe74dbab2d1cde744c0f2e116340d1d8a538c74f89e5a303a21a8f4f9a",
+    "docs/requirements/文明重置_逆转玩家_00-26功能开发规格_FD1.0_正式版.docx": "2b64d9aee18971ee162b27e15164c19104c191d62cc533924c1885884d97d01b"
+  }
+}

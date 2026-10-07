@@ -10,3 +10,5 @@
 暂未安装依赖或实现服务；具体框架、版本、命令待技术基线确认。
 
 已增加local/临时本机HTTP联调桩（Python标准库），使用说明见docs/tasks/local-server.md。正式权威房间与数据库仍未实现。
+
+2026-10-07：新增room/round-timeline.ts服务器内部单调时间轴及shared/rules-generated.ts共同规则，依据FD00/26；尚未接入实体模拟、HTTP/WSS或持久化。使用本机已提供的Node 24.19.0运行`node --test server/tests/round-timeline.test.ts`（仓库根目录）。无需npm依赖；这是本机TS执行测试，不是生产Node基线冻结或正式房间部署。完整房间仍待开发。

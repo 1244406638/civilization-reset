@@ -18,6 +18,8 @@ GitHub 私有仓库：https://github.com/1244406638/civilization-reset
 
 ## 当前待确定
 
+2026-10-07：用户要求从头按《开发流程v1.1》与FD1.0逐模块开发，见[执行清单](docs/tasks/fd1-development-plan.md)。FD00新增共同规则生成和服务器时间轴，尚未接入实际房间；后续从FD01启动继续。旧训练和本地原型不等同正式比赛规则。
+
 1. 引擎已选团结 1.10.4，首发微信小游戏；平台 SDK 配置与构建验证待完成。
 2. FD1.0功能规格已于2026-10-07收到并归档，见[接收与差异复核](docs/tasks/fd1-intake-audit.md)。独立架构接口数据规范v4.2尚未收到；FD26已提供架构和通信基线，后续落实到tools/protocols。
 

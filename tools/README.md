@@ -8,6 +8,10 @@
 
 上述规划目录部分仍为占位；现已提供以下工具。
 
+## FD00规则生成与验证
+
+`python -B tools/codegen/generate_rules.py`从`tools/protocols/fd1-rules-v1.json`生成C#/TypeScript共同定义；`--check`只检查，不写文件。生成文件不可手改。`python -B tools/tests/test_rules_codegen.py`验证生成一致性及非法配置；`node --test server/tests/round-timeline.test.ts`使用已提供Node 24运行服务器时间轴测试，不安装或升级依赖。隔离团结工程复制生成C#到Assets/Game/Network及`tools/RulesBaselineChecks.cs`到Assets/Editor，执行`RulesBaselineChecks.Run`。仅内部规则/编译验证，不代替客户端构建或联机验收。
+
 ## UI07 视图资源与验证
 
 历史欠项回归入口：服务端在 `server/local` 运行 `python -B -m unittest -v test_api`；`tools/CharacterRecoveryChecks.cs`、`tools/LobbyCompactChecks.cs`与既有LobbyRenderChecks/MatchRenderChecks放入隔离工程Assets/Editor，同步当前客户端源码/资源后执行 `PreviousStepsChecks.Run`。可单独执行 `CharacterRecoveryChecks.Run` 或 `LobbyCompactChecks.Run`。这些检查使用fixture与隔离文件，不连接云端；UI04检查输出 `ui04-recovery`，小屏输出 `ui06-compact`。不要在用户正在使用的主工程中运行批量测试。
