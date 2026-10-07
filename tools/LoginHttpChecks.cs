@@ -46,7 +46,7 @@ public sealed class LoginHttpRunner:MonoBehaviour
             if(mode=="policy-close")Thread.Sleep(750);
             body="{\"is_production_document\":false,\"allow_publish\":false,\"version\":\"local-test-v1\",\"terms\":\"QA terms\",\"privacy\":\"QA privacy\"}";
         }
-        else if(path=="/servers")body="{\"servers\":[]}";
+        else if(path=="/v1/servers")body="{\"data\":{\"servers\":[],\"last_server_id\":\"\",\"last_world_id\":\"\"}}";
         else if(path=="/dev/login"){
             Interlocked.Increment(ref requests);
             if(mode=="timeout")Thread.Sleep(10000);

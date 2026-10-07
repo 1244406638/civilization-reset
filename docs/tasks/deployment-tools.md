@@ -33,3 +33,6 @@
 
 
 2026-10-07 FD03：首次8e045c1cc8b5479a9e99119f67a9231b被远端测试秒数断言阻断，未安装；修正测试后55b78c1780784ae9bf603895abec54d9成功，本地/远端29项API测试及health通过，摘要上传成功。实际数据库/var/lib/civilization-reset-test/state.sqlite3已先用SQLite backup留存；初次以home路径做约束未通过，核对实际路径后备份成功。没有DDL，成长快照增加可选agreements字段；旧代码能读但再次保存会省略协议记录。开发会话内存保存，重启需重新登录。
+
+
+2026-10-07 FD04：部署前备份/var/lib/civilization-reset-test/state.sqlite3；运行ddac12dbd7f5413fba9a5a7db91622f8部署成功，本地/远端31项API测试及health通过。未设置CR_SERVER_CONFIG时沿用单一开发服默认开放目录；匹配仍未开放。新增server_selections为成长快照可选字段，无DDL；旧版本再次保存时会省略该最近记录字段。

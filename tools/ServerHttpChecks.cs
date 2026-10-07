@@ -34,16 +34,21 @@ public sealed class ServerHttpRunner:MonoBehaviour
     void OnDestroy(){Stop();}
     void Serve(){while(listener!=null){HttpListenerContext c;try{c=listener.GetContext();}catch{return;}var mode=scenario;ThreadPool.QueueUserWorkItem(_=>Reply(c,mode));}}
     void Reply(HttpListenerContext c,string mode){try{
-        string body="{}";if(c.Request.Url.AbsolutePath=="/servers"){
+        string body="{}";if(c.Request.Url.AbsolutePath=="/v1/servers"){
             Interlocked.Increment(ref requests);if(mode=="pause"||mode=="back")Thread.Sleep(1000);
             if(mode=="timeout")Thread.Sleep(10000);
             if(mode=="disconnect"){c.Response.ContentLength64=1000;c.Response.OutputStream.WriteByte(123);c.Response.Abort();return;}
             if(mode=="unauthorized")c.Response.StatusCode=401;
             else if(mode=="failure")c.Response.StatusCode=503;
-            else if(mode=="invalid")body="{\"servers\":[{\"id\":\"duplicate\",\"name\":\"QA\"},{\"id\":\"duplicate\",\"name\":\"QA\"}]}";
+            else if(mode=="invalid")body="{\"servers\":[{\"server_id\":\"duplicate\",\"name\":\"QA\"},{\"server_id\":\"duplicate\",\"name\":\"QA\"}]}";
             else if(mode=="empty"||mode=="removed")body="{\"servers\":[]}";
-            else body="{\"servers\":[{\"id\":\"local-1\",\"name\":\"QA server\",\"status\":\""+(mode=="maintenance"?"maintenance":"api-only")+"\"}]}";
-        }else c.Response.StatusCode=503; // UI04 owns context failures; no invented role contract.
+            else body="{\"servers\":[{\"server_id\":\"local-1\",\"name\":\"QA server\",\"world_id\":\"development-main\",\"recommended\":true,\"min_client_build\":1,\"status\":\""+(mode=="maintenance"?"maintenance":"normal")+"\"}]}";
+        body="{\"data\":"+body+"}";
+        }else if(c.Request.Url.AbsolutePath=="/v1/servers/enter"){
+            if(mode=="admission-denied"){scenario="maintenance";c.Response.StatusCode=409;body="{\"code\":\"SERVER_UNAVAILABLE\"}";}
+            else body="{\"data\":{\"server_id\":\"local-1\",\"world_id\":\"development-main\"}}";
+        }else if(c.Request.Url.AbsolutePath=="/v1/auth/session")body="{\"data\":{\"logged_out\":true}}";
+        else c.Response.StatusCode=503; // UI04 owns context failures; no invented role contract.
         var bytes=Encoding.UTF8.GetBytes(body);c.Response.ContentLength64=bytes.Length;c.Response.ContentType="application/json";c.Response.OutputStream.Write(bytes,0,bytes.Length);c.Response.Close();
     }catch{/* Client cancellation is intentional. */}}
     IEnumerator Suite(){
@@ -51,7 +56,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
         Check(Application.persistentDataPath.Replace('\\','/').EndsWith("/CivilizationResetQA/UI03HttpChecks"),"Identity isolation failed");
         listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18790/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18790");
-        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","disconnect","timeout","stale","maintenance","removed","pause","back","route"}){
+        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","disconnect","timeout","stale","maintenance","removed","pause","back","admission-denied","route"}){
             scenario=mode=="maintenance"||mode=="removed"?"valid":mode;requests=0;DevelopmentIdentity.AccountId="qa-ui03";
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
             var go=mode=="route"?Instantiate(Resources.Load<GameObject>("UI03/ServerSelectPage")):new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
@@ -60,7 +65,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
             if(mode=="back"){
                 while(requests==0&&Time.realtimeSinceStartup<deadline)yield return null;Check(requests==1,"Back case request missing");
                 page.Handle("Help");Check(EventSystem.current.currentSelectedGameObject==go.transform.Find("Policy reader/Panel/Return").gameObject,"PlayMode modal focus missing");page.Handle("SystemBack");Check(!(bool)Get(page,"modalOpen"),"PlayMode system back failed to close modal");page.Handle("SystemBack");page.Handle("SystemBack");
-                Check(root.GetComponentsInChildren<LoginPage>(true).Length==1,"System back duplicated login");yield return new WaitForSecondsRealtime(1.25f);
+                while(Time.realtimeSinceStartup<deadline&&root.GetComponentsInChildren<LoginPage>(true).Length==0)yield return null;Check(root.GetComponentsInChildren<LoginPage>(true).Length==1,"System back duplicated login");yield return new WaitForSecondsRealtime(1.25f);
                 Check(root.GetComponentsInChildren<ServerSelectPage>(true).Length==0&&root.GetComponentsInChildren<CharacterPage>(true).Length==0,"Late response recreated server/character page");
                 Debug.Log("UI03 HTTP case PASS: back");Destroy(root);yield return null;continue;
             }
@@ -79,6 +84,10 @@ public sealed class ServerHttpRunner:MonoBehaviour
                 Check((bool)Call(page,"CanEnter"),"Initial server not selectable");scenario=mode;page.Handle("ListRetry");deadline=Time.realtimeSinceStartup+12;while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
                 Check(!(bool)Get(page,"busy")&&!(bool)Call(page,"CanEnter")&&!string.IsNullOrEmpty((string)Get(page,"message")),"Refresh failed to invalidate selection");
                 var catalog=(ServerListCatalog)Get(page,"catalog");Check(mode=="removed"?catalog.Selected==null:catalog.Selected=="local-1","Refresh silently changed server");
+            }else if(mode=="admission-denied"){
+                page.Handle("EnterServer");page.Handle("EnterServer");deadline=Time.realtimeSinceStartup+12;
+                while((bool)Get(page,"busy")&&Time.realtimeSinceStartup<deadline)yield return null;
+                Check(root.GetComponentsInChildren<CharacterPage>(true).Length==0&&!(bool)Call(page,"CanEnter")&&requests==2,"Stale admission did not refuse and refresh");
             }else if(mode=="route"){
                 var action=go.transform.Find("Help").GetComponentInChildren<ServerActionButton>();Check(action!=null,"Prefab/dynamic button migration missing");
                 var actionPointer=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};var actionImage=(UnityEngine.UI.Image)action.targetGraphic;
@@ -92,7 +101,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
                 card.ReduceMotion=true;card.BindVisual(normal,selected,badge,true);Check(badge.activeSelf&&card.image.sprite==selected,"Reduced motion selection not immediate");card.ReduceMotion=false;
                 var pointer=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};card.OnPointerEnter(pointer);card.OnPointerDown(pointer);card.TickVisual(.04f);Check(card.image.overrideSprite!=card.spriteState.pressedSprite,"Pressed sprite changed before 80ms");card.TickVisual(.04f);Check(card.image.overrideSprite==card.spriteState.pressedSprite,"Pressed sprite missing at 80ms");card.OnPointerUp(pointer);card.OnPointerExit(pointer);
                 card.OnPointerDown(pointer);card.enabled=false;card.TickVisual(.2f);Check(card.image.overrideSprite!=card.spriteState.pressedSprite,"Disabled card retained pressed state");card.enabled=true;string oldId=card.BoundId;card.OnPointerDown(pointer);card.BoundId="qa-recycled";card.BindVisual(normal,selected,badge,false);card.TickVisual(.2f);Check(!badge.activeSelf&&card.image.overrideSprite!=card.spriteState.pressedSprite,"Recycled card inherited old feedback");card.BoundId=oldId;card.BindVisual(normal,selected,badge,true);
-                Check((bool)Call(page,"CanEnter"),"Valid server blocked");page.Handle("EnterServer");page.Handle("EnterServer");Check(root.GetComponentsInChildren<CharacterPage>(true).Length==1,"Duplicate/missing UI04 route");
+                Check((bool)Call(page,"CanEnter"),"Valid server blocked");page.Handle("EnterServer");page.Handle("EnterServer");deadline=Time.realtimeSinceStartup+12;while(Time.realtimeSinceStartup<deadline&&root.GetComponentsInChildren<CharacterPage>(true).Length==0)yield return null;Check(root.GetComponentsInChildren<CharacterPage>(true).Length==1,"Duplicate/missing UI04 route");
             }else if(mode=="pause")Check((bool)Call(page,"CanEnter"),"Resume did not reload valid list");
             else{
                 Check(!(bool)Call(page,"CanEnter"),"Failure/empty list permits entry");if(mode=="unauthorized")Check(Get(page,"token")==null,"401 kept credential");

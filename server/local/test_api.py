@@ -8,6 +8,54 @@ import tempfile
 import os
 
 class ApiTests(unittest.TestCase):
+    def test_server_selection_survives_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state=os.path.join(directory,'state.sqlite3')
+            for cycle in range(2):
+                server=LocalServer(('127.0.0.1',0),state);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+                def call(path,data=None,token=None):
+                    request=Request('http://127.0.0.1:'+str(server.server_port)+path,data=json.dumps(data).encode() if data is not None else None)
+                    if token:request.add_header('Authorization','Bearer '+token)
+                    with urlopen(request,timeout=2) as response:return json.load(response)
+                try:
+                    login=call('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':'8'*64})
+                    if cycle==0:
+                        call('/v1/servers/enter',{'server_id':'local-1','client_build':1},login['token'])
+                    else:
+                        data=call('/v1/servers',token=login['token'])['data']
+                        self.assertEqual(data['last_server_id'],'local-1');self.assertEqual(data['last_world_id'],'development-main')
+                finally:server.shutdown();server.server_close();thread.join()
+
+    def test_server_admission_and_fresh_status(self):
+        from unittest.mock import patch
+        login=self.auth_login('7');token=login['token']
+        self.assertEqual(self.request('/v1/servers')[0],401)
+        data=self.request('/v1/servers',token=token)[1]['data']
+        self.assertEqual(data['servers'][0]['world_id'],'development-main')
+        request={'server_id':'local-1','client_build':1}
+        self.assertEqual(self.request('/v1/servers/enter',{**request,'world_id':'forged'},token)[0],400)
+        self.assertEqual(self.request('/v1/servers/enter',{**request,'server_id':'hidden'},token)[0],404)
+        with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ,{'CR_SERVER_CONFIG':os.path.join(directory,'catalog.json')}):
+            config=os.environ['CR_SERVER_CONFIG']
+            self.assertEqual(self.request('/v1/servers',token=token)[0],503)
+            for state in ('normal','busy','full','maintenance','coming_soon'):
+                with open(config,'w') as f:json.dump({'status':state},f)
+                reply=self.request('/v1/servers/enter',request,token)
+                self.assertEqual(reply[0],200 if state in ('normal','busy') else 409)
+                if state not in ('normal','busy'):
+                    for route in ('/character/context','/characters','/character/enter'):self.assertEqual(self.request(route,{'server_id':'local-1'},token)[0],409)
+            with open(config,'w') as f:json.dump({'min_client_build':2},f)
+            self.assertEqual(self.request('/v1/servers/enter',request,token)[1]['code'],'CLIENT_UPGRADE_REQUIRED')
+            for invalid in ({'status':'unknown'},{'min_client_build':True},{'world_id':'hidden'}):
+                with open(config,'w') as f:json.dump(invalid,f)
+                self.assertEqual(self.request('/v1/servers',token=token)[0],503)
+        last=self.request('/v1/servers',token=token)[1]['data']
+        self.assertEqual(last['last_server_id'],'local-1');self.assertEqual(last['last_world_id'],'development-main')
+        before=dict(self.server.server_selections)
+        with patch.object(self.server,'persist',side_effect=OSError('test failure')):
+            self.assertEqual(self.request('/v1/servers/enter',request,token)[1]['code'],'SAVE_FAILED')
+        self.assertEqual(before,self.server.server_selections)
+
     def auth_login(self,key):
         status,value=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':key*64})
         self.assertEqual(status,200)

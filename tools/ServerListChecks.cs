@@ -16,7 +16,7 @@ public static class ServerListChecks
     private static ServerSelectPage.Entry Entry(string id,string status="api-only")=>new ServerSelectPage.Entry{id=id,name="测试服务器",status=status};
     public static void Run()
     {
-        CheckSelection();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);Render(390,844,0);
+        CheckSelection();CheckFd04();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);Render(390,844,0);
         Debug.Log("UI03 list checks PASS: catalog, virtual scroll, modal/help, error retention, lifecycle, 8 states x 4 sizes");
     }
     private static void CheckSelection()
@@ -28,7 +28,15 @@ public static class ServerListChecks
         model.Apply(new[]{Entry("local-1"),Entry("other")});Require(model.Selected==null,"Refresh auto-switched server");
         model.ChangeTab("all");Require(model.Selected=="local-1","Tab fallback missing");Require(!model.Select("absent"),"Nonexistent selection accepted");
         model.ChangeTab("recent");Require(model.Selected==null,"Unavailable recent history retained selection");
-        foreach(var status in new[]{"open","busy","maintenance","not_open","queue",null,"future"})Require(!ServerListCatalog.CanEnter(Entry("local-1",status)),"Status granted unimplemented admission");
+        foreach(var status in new[]{"open","full","coming_soon","maintenance","not_open","queue",null,"future"})Require(!ServerListCatalog.CanEnter(Entry("local-1",status)),"Status granted unimplemented admission");
+    }
+    private static void CheckFd04(){
+        var model=new ServerListCatalog();var recent=Entry("recent","busy");recent.recent=true;recent.world_id="world";var recommended=Entry("recommended","normal");recommended.recommended=true;recommended.world_id="world";
+        Require(model.Apply(new[]{recommended,recent})&&model.Selected=="recent","Recent priority missing");
+        model.ChangeTab("recommended");Require(model.Selected=="recommended"&&model.Visible("recommended").Length==1,"Recommended filtering missing");
+        model.ChangeTab("recent");Require(model.Selected=="recent"&&model.Visible("recent").Length==1,"Recent filtering missing");
+        recent.compatible=false;Require(!ServerListCatalog.CanEnter(recent),"Old build entered");
+        model=new ServerListCatalog();Require(model.Apply(new[]{recent,recommended})&&model.Selected=="recommended","Unavailable recent didn't choose recommendation");
     }
     private static void Render(int width,int height,int inset)
     {
@@ -41,6 +49,7 @@ public static class ServerListChecks
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();
             DevelopmentIdentity.AccountId="qa-server-account";Set(page,"account","qa-server-account");Set(page,"token","qa-not-a-token");Set(page,"listReady",true);Set(page,"listLoadedAt",Time.realtimeSinceStartup);Set(page,"message","");
             var catalog=(ServerListCatalog)Get(page,"catalog");var data=new ServerSelectPage.Entry[1000];for(int i=0;i<data.Length;i++)data[i]=Entry(i==0?"local-1":"fixture-"+i,i%3==0?"maintenance":"unknown");data[0].status="api-only";data[1].name="长名称测试不应覆盖状态或无限缩小文字";catalog.Apply(data);
+            if(state==0){data[0].world_id="development-main";data[0].recommended=true;data[0].recent=true;data[0].status="normal";catalog.Apply(data);}
             if(state==1){catalog.Select("fixture-3");Set(page,"message",catalog.Notice);}
             if(state==2){Set(page,"tab","recent");catalog.ChangeTab("recent");}
             if(state==3){Set(page,"listReady",false);Set(page,"retry",true);Set(page,"message","列表加载失败，请重试");}

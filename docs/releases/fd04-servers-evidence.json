@@ -1,0 +1,80 @@
+{
+  "baseline": "989d5fd9bf02ee437b8d440ad7ce386e1092d992",
+  "input": "用户继续；按文档顺序推进FD04，先保障编辑器可用，不以微信真机为本轮阻塞",
+  "result": "2026-10-07 FD04开发选服：新增/v1/servers目录与/v1/servers/enter准入，显示世界/推荐/最近及normal、busy、full、maintenance、coming_soon；只有开放且构建兼容可进入。推荐/最近实际筛选、优先最近可用服，未知服/客户端world_id不受信任。进入前服务器重读状态与最低版本，拒绝后刷新，成功才保存最近服并路由UI04；角色入口再次检查状态，退出请求去重且停用复位。SQLite可选server_selections保存账号最近世界/服/时间，保留原local-1角色数据，不增加匹配队列。33项Python回归通过（含服务重启恢复最近记录、配置损坏、保存失败回滚），13种引擎HTTP场景通过（含列表可用但准入维护拒绝），真实Python API与页面20项断言通过（含推荐准入/单次路由/最近记录及FD03会话回归），8态×4尺寸检查通过，AI查看640小屏当前开发服世界/状态/荐近标识可读。部署ddac12dbd7f5413fba9a5a7db91622f8，本地/远端31项API测试、health及摘要上传通过；部署前SQLite backup完成，未改表结构。未登录隧道目录请求返回401 SESSION_EXPIRED及request_id，未创建云端QA角色。未执行客户端构建或微信真机；多服同世界成长、实际active_match重连与完整300秒联网对局仍待FD05/06/09以后接通。AI实现与自检；人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "README.md": "81eeea82f8c8957d82c575c3fa75f9539b6a9a85dcb9471a54b2773aa434e9d7",
+    "server/local/app.py": "8948e340a8365c19427a3fc7acf54779f77df3b4f50ed0831d0e4a53a4895780",
+    "server/local/test_api.py": "b8ba590de11d720b25abf0278d758e956ff00808b4912931161af2c310fb576c",
+    "tools/AuthHttpChecks.cs": "0a6e5857d5abea2fef7f8ee7d22e0658f47efb825f4053e2136a74e1431b473b",
+    "tools/LoginHttpChecks.cs": "b3d3b927bed1419e3fbf6ae31d0de24dc55f48e86de99687dac46c0ad1a91e97",
+    "tools/ServerHttpChecks.cs": "8d5d3b9f6d71956541ae445a6aabc3628ac7ce0b8bcd04348b349e375e953ecb",
+    "tools/ServerListChecks.cs": "7f844b0a815fa45e251aaee2ac7fb6eec8d2532b85e9cdf3a76a379f6e64265b",
+    "tools/protocols/servers-v1.md": "5c7e95b0da16a20302b522c904b5c9ac0a0503e161abf62e4fc6185bcbf6b34f",
+    "docs/tasks/FD04-servers.md": "804eb4fe2920d6192ec5892be111ab1a8ba4a8fa10ab69ecca82d752fc3bc897",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "3e4154741a1ea62789525be43b5e93ca3f7fa48916bec51f3c3b947b8798b16c",
+    "client/Assets/Game/UI/ServerListCatalog.cs": "46611e605c5f1f2c15afba93be3a31d2a86c7658fa891d3683154f4ff7b2f02a",
+    "client/Assets/Game/UI/ServerListView.cs": "08a1e8a8722406669bbe0c9bffda613f604bbbe56fd8de19d4ecf15d7b11399e"
+  },
+  "logs_sha256": {
+    "fd04-server-final.log": "b91ef766a548c4f1dae318bab25375ebebff5917b8c0718a4e2e731dd0a36eb3",
+    "fd04-http-final.log": "5891c331f94516c201dfd31d898fc0d4474c2069847ff45573f4eab91f890559",
+    "fd04-real-api.log": "5bd1cfb1a4ef06d9fe682c0252a906472c7de7b1dca5c710386fbde0486425c0",
+    "fd04-layout-final.log": "46b4befcb8f7aa2183035239840ff8fe6c7b42bec3f8b16942bec1afb2aadfa2",
+    "ui03-list/0-640.png": "05a2dff77df6cac49e12355ed4adbcfbd2ec3eb58e2f45e078038dbe99221d37"
+  },
+  "deployment": {
+    "run_id": "ddac12dbd7f5413fba9a5a7db91622f8",
+    "status": "passed",
+    "git_commit": "989d5fd9bf02ee437b8d440ad7ce386e1092d992",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:02.392858+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:02.424697+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:12.121486+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:12.576705+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:13.270106+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:22.080676+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-07T11:50:22.662189+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "8948e340a8365c19427a3fc7acf54779f77df3b4f50ed0831d0e4a53a4895780",
+      "test_api.py": "b8ba590de11d720b25abf0278d758e956ff00808b4912931161af2c310fb576c"
+    },
+    "archive_sha256": "9acc9f0e0b31a3286b48dc07b52b7bedde90bfb76dd5a9610d5f45a4a4ab0483"
+  },
+  "cloud_probe": {
+    "code": "SESSION_EXPIRED",
+    "status": 401,
+    "has_request_id": true
+  }
+}

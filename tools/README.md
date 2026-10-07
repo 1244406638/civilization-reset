@@ -111,3 +111,8 @@ UI02验收：`Civilization Reset → UI02 开发预览`提供十状态和三尺�
 ## FD03会话验证
 
 `python -B -m unittest discover -s server/local -p "test*.py"`验证服务端。隔离团结工程复制当前UI源码与`LoginHttpChecks.cs`/`AuthHttpChecks.cs`到Assets/Editor：原登录回归执行`LoginHttpChecks.Run`；真实服务联调先以`LocalServer(("127.0.0.1",18793))`启动独立内存服务，再执行`AuthHttpChecks.Run`。两者使用-batchmode，不加-quit，测试自行退出。Auth创建唯一QA身份/角色，只连18793；服务不得使用用户数据库。自动续期截止时间由测试反射注入，HTTP及UI路由真实运行，非真机后台验证。
+
+
+## FD04选服验证
+
+隔离团结工程同步UI源码及`ServerHttpChecks.cs`/`ServerListChecks.cs`：前者`-batchmode -executeMethod ServerHttpChecks.Run`覆盖13种真实回环HTTP场景并自行退出；后者`-batchmode -quit -executeMethod ServerListChecks.Run`验证推荐/最近规则及8态×4尺寸，截图`.artifacts/ui03-list`。FD03的`AuthHttpChecks.Run`已扩展到20项真实API断言（18793独立内存服务），增加从推荐页准入到UI04及最近记录校验。Python回归现33项。均不等同正式服/微信构建。

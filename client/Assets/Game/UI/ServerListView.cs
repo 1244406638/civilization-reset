@@ -82,10 +82,10 @@ namespace CivilizationReset
                 cell.Button.BoundId=entry.id;cell.Button.interactable=enabled;cell.Rect.anchoredPosition=new Vector2((index%columns)*(cardWidth+18),-(index/columns)*(cardHeight+gap));cell.Rect.sizeDelta=new Vector2(cardWidth,cardHeight);
                 cell.Button.BindVisual(art("server_card_normal"),art("server_card_selected"),cell.Marker.gameObject,entry.id==selected);cell.Marker.rectTransform.anchoredPosition=new Vector2(cardWidth-38,compact?-12:-18);
                 float inset=compact?28:41,titleWidth=cardWidth-inset-36,baseline=compact?cardHeight-(columns==1?25:17):73;
-                Position(cell.Title,inset,compact?(columns==1?36:27):40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.id+" "+entry.name;
+                Position(cell.Title,inset,compact?(columns==1?36:27):40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.name+(entry.recommended?" [荐]":"")+(entry.recent?" [近]":"");
                 string title=cell.Title.text;while(cell.Title.preferredWidth>titleWidth&&title.Length>1){title=title.Substring(0,title.Length-1);cell.Title.text=title+"…";}
-                Position(cell.Status,inset,baseline,cardWidth-inset-116,100);cell.Status.fontSize=compact?13:18;cell.Status.text=ServerListCatalog.StatusLabel(entry.status);
-                string status=cell.Status.text;while(cell.Status.preferredWidth>cardWidth-inset-116&&status.Length>1){status=status.Substring(0,status.Length-1);cell.Status.text=status+"…";}
+                Position(cell.Status,inset,baseline,cardWidth-inset-44,100);cell.Status.fontSize=compact?13:18;cell.Status.text=(entry.world_id=="development-main"?"开发世界":entry.world_id)+" · "+(entry.compatible?ServerListCatalog.StatusLabel(entry.status):"需更新");
+                string status=cell.Status.text;while(cell.Status.preferredWidth>cardWidth-inset-44&&status.Length>1){status=status.Substring(0,status.Length-1);cell.Status.text=status+"…";}
                 Position(cell.Latency,cardWidth-108,baseline,72,100);cell.Latency.fontSize=compact?13:18;cell.Latency.alignment=TextAnchor.UpperRight;cell.Latency.text=ServerListCatalog.CanEnter(entry)?"延迟 —":"查看说明";
             }
         }

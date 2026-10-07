@@ -19,6 +19,7 @@ public sealed class AuthHttpRunner:MonoBehaviour
     [Serializable] sealed class Context {public string session_handle;public Role[] roles;}
     [Serializable] sealed class Role {public string role_id;}
     [Serializable] sealed class Created {public string kind;public Role role;}
+    [Serializable] sealed class Servers {public ServerSelectPage.Reply data;}
     void Check(bool value,string label){if(!value)throw new Exception(label);checks++;}
     IEnumerator Call(string path,string json=null,string token=null,bool resolve=false){using(var r=new UnityWebRequest("http://127.0.0.1:18793"+path,json==null?"GET":"POST")){r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;if(json!=null){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));r.SetRequestHeader("Content-Type","application/json");}if(token!=null){if(resolve)DevelopmentSession.Authorize(r,token);else r.SetRequestHeader("Authorization","Bearer "+token);}yield return r.SendWebRequest();status=r.responseCode;body=r.downloadHandler.text;}}
     IEnumerator Start(){Application.logMessageReceived+=Capture;var suite=Suite();while(true){bool next;try{next=suite.MoveNext();}catch(Exception e){Debug.LogError("FD03 AUTH FAIL "+e);EditorApplication.Exit(1);yield break;}if(!next)break;yield return suite.Current;}Check(engineError==null,"Unexpected runtime exception");Debug.Log("FD03 AUTH HTTP PASS assertions="+checks);EditorApplication.Exit(0);}
@@ -47,7 +48,13 @@ public sealed class AuthHttpRunner:MonoBehaviour
         deadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<LoginPage>()==null)yield return null;
         Check(root.GetComponentInChildren<LoginPage>()!=null,"logout route");yield return Call("/servers",null,second.token);Check(status==401,"server revoked logout");
         yield return Call("/dev/login",login);var third=JsonUtility.FromJson<DevelopmentSession.Data>(body);yield return Call("/character/context","{\"server_id\":\"local-1\"}",third.token);Check(status==200&&JsonUtility.FromJson<Context>(body).roles[0].role_id==role,"logout preserves role");Destroy(root);
-        DevelopmentSession.Accept(third);yield return null;typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");
+        DevelopmentSession.Accept(third);yield return null;
+        root=OpenServer(third.token);yield return new WaitForSecondsRealtime(.5f);select=root.GetComponentInChildren<ServerSelectPage>();select.Handle("Tab_recommended");
+        Check((bool)typeof(ServerSelectPage).GetMethod("CanEnter",F).Invoke(select,null),"recommended tab permits eligible entry");select.Handle("EnterServer");select.Handle("EnterServer");deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<CharacterPage>()==null)yield return null;
+        Check(root.GetComponentsInChildren<CharacterPage>().Length==1,"real admission routes once to character");
+        yield return Call("/v1/servers",null,third.token);var directory=JsonUtility.FromJson<Servers>(body).data;Check(status==200&&directory.last_server_id=="local-1"&&directory.last_world_id=="development-main","real admission persists recent server");Destroy(root);yield return null;
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");
         bool logoutSucceeded=true;yield return DevelopmentSession.Logout(third.token,ok=>logoutSucceeded=ok);Check(!logoutSucceeded&&DevelopmentIdentity.AccountId==third.account_id,"logout network failure does not claim server revocation");
         host=FindObjectOfType<DevelopmentSession>();typeof(DevelopmentSession).GetField("expires",F).SetValue(host,Time.realtimeSinceStartup+30);
         deadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<deadline&&DevelopmentSession.LastError==null)yield return null;Check(DevelopmentSession.LastError=="AUTH_EXPIRED"&&DevelopmentIdentity.AccountId==null,"refresh transport failure stops identity");

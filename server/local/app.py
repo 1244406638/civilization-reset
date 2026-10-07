@@ -15,6 +15,17 @@ from threading import RLock
 from urllib.parse import urlsplit, parse_qs
 from datetime import datetime, timezone
 
+def server_catalog():
+    value={'status':'normal','min_client_build':1,'recommended':True}
+    path=os.environ.get('CR_SERVER_CONFIG')
+    if path:
+        with open(path,encoding='utf-8') as f:custom=json.load(f)
+        if not isinstance(custom,dict) or set(custom)-set(value):raise ValueError('Invalid catalog')
+        value.update(custom)
+    if value['status'] not in ('normal','busy','full','maintenance','coming_soon') or type(value['min_client_build']) is not int or not 1<=value['min_client_build']<=2147483647 or type(value['recommended']) is not bool:raise ValueError('Invalid catalog')
+    if bootstrap_config()['maintenance']['enabled']:value['status']='maintenance'
+    return {**value,'server_id':'local-1','world_id':'development-main','name':'开发联调服','region':'development'}
+
 def bootstrap_config():
     """Read public development configuration; malformed config fails closed."""
     value={'maintenance':{'enabled':False,'message':'','estimated_end_at':''},
@@ -196,6 +207,7 @@ class LocalServer(ThreadingHTTPServer):
         self.refresh_sessions={}
         self.current_sessions={}
         self.agreements={}
+        self.server_selections={}
         self.auth_clock=time.time
         self.runtimes={}
         self.clock=time.monotonic
@@ -205,6 +217,7 @@ class LocalServer(ThreadingHTTPServer):
         if row:
             saved=json.loads(row[0]);self.roles={tuple(k):v for k,v in saved['roles']};self.mutations={tuple(k):v for k,v in saved['mutations']}
             self.agreements=saved.get('agreements',{})
+            self.server_selections=saved.get('server_selections',{})
         self.lock = RLock()
 
     def auth_error(self,token):
@@ -223,7 +236,7 @@ class LocalServer(ThreadingHTTPServer):
         return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':'local-test'}
 
     def persist(self):
-        body=json.dumps({'roles':list(self.roles.items()),'mutations':list(self.mutations.items()),'agreements':self.agreements},ensure_ascii=False)
+        body=json.dumps({'roles':list(self.roles.items()),'mutations':list(self.mutations.items()),'agreements':self.agreements,'server_selections':self.server_selections},ensure_ascii=False)
         with self.db:self.db.execute('INSERT OR REPLACE INTO state VALUES (1,?)',(body,))
 
     def server_close(self):
@@ -243,6 +256,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path=='/v1/servers':
+            with self.server.lock:
+                account=self.session_token()
+                if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')) or 'SESSION_EXPIRED')
+                try:entry=server_catalog()
+                except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
+                last=self.server.server_selections.get(account,{})
+                return self.auth_reply(200,{'servers':[entry],'last_server_id':last.get('last_server_id',''),'last_world_id':last.get('last_world_id','')})
         if urlsplit(self.path).path == '/v1/content/manifest':
             request_id='content-'+secrets.token_hex(8)
             def error(status,code):return self.reply(status,{'request_id':request_id,'code':code,'message_key':'error.'+code.lower(),'retry_after_ms':0})
@@ -347,10 +368,31 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_reply(200,{'logged_out':True})
 
     def dispatch_post(self,data):
+        if self.path=='/v1/servers/enter':
+            account=self.session_token()
+            if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')) or 'SESSION_EXPIRED')
+            if set(data)!={'server_id','client_build'} or type(data.get('client_build')) is not int or not 1<=data['client_build']<=2147483647:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            try:entry=server_catalog()
+            except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
+            if data['server_id']!=entry['server_id']:return self.auth_reply(404,code='SERVER_NOT_FOUND')
+            if entry['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
+            if data['client_build']<entry['min_client_build']:return self.auth_reply(409,code='CLIENT_UPGRADE_REQUIRED')
+            old=self.server.server_selections.get(account)
+            self.server.server_selections[account]={'last_server_id':entry['server_id'],'last_world_id':entry['world_id'],'updated_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z')}
+            try:self.server.persist()
+            except (sqlite3.Error,OSError):
+                if old is None:self.server.server_selections.pop(account,None)
+                else:self.server.server_selections[account]=old
+                return self.auth_reply(503,code='SAVE_FAILED')
+            return self.auth_reply(200,{k:entry[k] for k in ('server_id','world_id')})
         if self.path in ('/dev/login','/v1/auth/refresh','/v1/auth/mini-session','/characters','/character/enter','/lobby/prepare'):
             try:maintenance=bootstrap_config()['maintenance']['enabled']
             except (OSError,ValueError,TypeError):return self.auth_reply(503,code='BOOTSTRAP_UNAVAILABLE') if self.path.startswith('/v1/auth/') else self.reply(503,{'error':'BOOTSTRAP_UNAVAILABLE'})
             if maintenance:return self.auth_reply(503,code='SERVER_MAINTENANCE') if self.path.startswith('/v1/auth/') else self.reply(503,{'error':'SERVER_MAINTENANCE'})
+        if self.path in ('/character/context','/characters','/character/enter'):
+            try:entry=server_catalog()
+            except (OSError,ValueError,TypeError):return self.reply(503,{'error':'SERVER_CATALOG_UNAVAILABLE'})
+            if entry['status'] not in ('normal','busy'):return self.reply(409,{'error':'SERVER_UNAVAILABLE'})
         if self.path=='/v1/auth/mini-session':return self.auth_reply(503,code='PLATFORM_AUTH_UNAVAILABLE')
         if self.path=='/v1/auth/refresh':
             token=data.get('refresh_token')
