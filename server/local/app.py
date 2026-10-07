@@ -8,6 +8,8 @@ import math
 import hashlib
 import sqlite3
 import copy
+import re
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 from urllib.parse import urlsplit, parse_qs
@@ -219,6 +221,30 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if urlsplit(self.path).path == '/v1/content/manifest':
+            request_id='content-'+secrets.token_hex(8)
+            def error(status,code):return self.reply(status,{'request_id':request_id,'code':code,'message_key':'error.'+code.lower(),'retry_after_ms':0})
+            try:
+                query=parse_qs(urlsplit(self.path).query,keep_blank_values=True,max_num_fields=1)
+                version=query['version'][0]
+                if set(query)!={'version'} or len(query['version'])!=1 or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',version) or version in ('.','..'):raise ValueError()
+            except (ValueError,KeyError,IndexError):return error(400,'INVALID_ARGUMENT')
+            directory=os.environ.get('CR_CONTENT_MANIFEST_DIR')
+            if not directory:return error(503,'CONTENT_NOT_READY')
+            try:
+                root=Path(directory).resolve(strict=True)
+                file=root/(version+'.json')
+                if file.is_symlink():raise ValueError()
+                if not file.exists():return error(404,'CONTENT_NOT_FOUND')
+                if file.resolve().parent!=root:raise ValueError()
+                with file.open('rb') as stream:raw=stream.read(4*1024*1024+1)
+                if len(raw)>4*1024*1024:raise ValueError()
+                data=json.loads(raw)
+                if not isinstance(data,dict) or data.get('manifest_version')!=version or not isinstance(data.get('resources'),list) or not isinstance(data.get('signature'),dict):raise ValueError()
+                signature=data['signature']
+                if signature.get('algorithm')!='RSA-SHA256-PKCS1' or not isinstance(signature.get('value'),str) or not signature['value'] or not isinstance(signature.get('key_id'),str):raise ValueError()
+            except (OSError,ValueError,TypeError):return error(503,'CONTENT_MANIFEST_INVALID')
+            return self.reply(200,{'request_id':request_id,'server_time':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),'data':data})
         if urlsplit(self.path).path == '/v1/bootstrap':
             request_id='boot-'+secrets.token_hex(8)
             def error(status,code):return self.reply(status,{'request_id':request_id,'code':code,'message_key':'error.'+code.lower(),'retry_after_ms':0})

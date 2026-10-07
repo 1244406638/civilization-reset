@@ -101,3 +101,8 @@ UI02验收：`Civilization Reset → UI02 开发预览`提供十状态和三尺�
 
 ## FD01启动HTTP检查
 隔离工程同步客户端UI源码、Resources/BootstrapConfig.json与UI01/UI02资源，复制tools/BootstrapHttpChecks.cs到Assets/Editor，以不带-quit的批处理执行BootstrapHttpChecks.Run。测试自建127.0.0.1:18791故障服务，15项用例结束自行退出；不在用户主工程运行。BootStateChecks.Run现覆盖10态×5尺寸；BootEntryChecks的状态路由部分是脱离网络控制器的视图夹具，真实启动由BootstrapHttpChecks覆盖。服务端新增测试随test_api.py打包部署。
+
+
+## FD02资源验证
+
+`tools/ContentChecks.cs`复制到隔离工程Assets/Editor，`client/Assets/Game/Content`复制到Assets/Game/Content，用既有团结版本执行`-batchmode -executeMethod ContentChecks.Run`（不加-quit，PlayMode测试结束自行退出）。日志指定`.artifacts/fd02-verified.log`，缓存QA目录位于`.artifacts/fd02-cache-*`。测试只连127.0.0.1:18792，临时RSA私钥不落盘；真实资源发布另行配置，不能拿QA字节当游戏包。Python回归：`python -B -m unittest discover -s server/local -p "test*.py"`。协议见`protocols/content-manifest-v1.md`。

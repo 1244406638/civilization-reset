@@ -27,3 +27,6 @@
 
 
 2026-10-07 FD01：通过tools/deploy.ps1 -Action deploy -ServerHost 193.112.177.60 -PushLogs更新既有开发服务，运行59d6f6b233aa476a8dc8c0457b82cdf3；24项打包API测试、远端同套测试、health及摘要上传通过，无数据库迁移。新增bootstrap经现有隧道只读复验200。保留previous-app.py回退文件；本轮未注入远端回退故障。无需更改公网监听或资源域名，不表示微信构建/真实匹配完成。
+
+
+2026-10-07 FD02：既有deploy.ps1部署运行e9f00b3ca1a74b0fbcde60450dd0b509，25项打包API测试本地/远端通过，health和摘要上传通过；未配置CR_CONTENT_MANIFEST_DIR，云端清单明确503，开发bootstrap保持原随包版本。没有上传QA密钥/资源，不等同热更新发布或微信构建。

@@ -8,6 +8,25 @@ import tempfile
 import os
 
 class ApiTests(unittest.TestCase):
+    def test_content_manifest_distribution(self):
+        from unittest.mock import patch
+        path='/v1/content/manifest?version=qa-v1'
+        with patch.dict(os.environ,{'CR_CONTENT_MANIFEST_DIR':''}):
+            self.assertEqual(self.request(path)[1]['code'],'CONTENT_NOT_READY')
+        for invalid in ('', '?version=..','?version=../../secret','?version=x&version=y','?version=x&extra=y'):
+            self.assertEqual(self.request('/v1/content/manifest'+invalid)[0],400)
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ,{'CR_CONTENT_MANIFEST_DIR':directory}):
+            self.assertEqual(self.request(path)[0],404)
+            file=os.path.join(directory,'qa-v1.json')
+            # Distribution fixture is not a trusted or deployable signed release.
+            data={'manifest_version':'qa-v1','signature':{'algorithm':'RSA-SHA256-PKCS1','key_id':'qa','value':'untrusted-fixture'},'resources':[]}
+            with open(file,'w') as f:json.dump(data,f)
+            status,reply=self.request(path)
+            self.assertEqual(status,200);self.assertEqual(reply['data'],data);self.assertTrue(reply['server_time']);self.assertTrue(reply['request_id'])
+            for invalid in ('{broken',json.dumps({**data,'manifest_version':'different'}),json.dumps({**data,'signature':{}}),' '* (4*1024*1024+1)):
+                with open(file,'w') as f:f.write(invalid)
+                self.assertEqual(self.request(path)[1]['code'],'CONTENT_MANIFEST_INVALID')
+
     def test_bootstrap_contract(self):
         path='/v1/bootstrap?platform=tuanjie-editor&channel=development&client_build=1&protocol_version=local-test-v0&locale=zh-CN'
         status,result=self.request(path)
