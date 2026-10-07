@@ -15,7 +15,7 @@ namespace CivilizationReset
         public void TickActivity(float time){if(spinner)spinner.localRotation=Quaternion.Euler(0,0,-time*360);}
         private void LateUpdate(){if(prepared){RefreshLayout();TickActivity(Time.unscaledTime);}}
         private void RefreshLayout(){
-            if(reader==null)return;var parent=(RectTransform)transform;var safe=Screen.safeArea;
+            if(reader==null||!isActiveAndEnabled)return;var parent=(RectTransform)transform;var safe=Screen.safeArea;
             float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;
             float scale=Mathf.Min(Screen.width/Mathf.Max(1,parent.rect.width),Screen.height/Mathf.Max(1,parent.rect.height));
             float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;
@@ -24,7 +24,7 @@ namespace CivilizationReset
         private static Text CompactText(Transform parent,string value,float x,float y,float w,float h,int size){var t=ServerListView.Rect("Label",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.text=value;t.supportRichText=false;t.raycastTarget=false;t.color=Color.white;t.alignment=TextAnchor.MiddleCenter;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
         private Text CompactButton(string id,string title,float x,float y,float w,float h){var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);rect.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);var b=rect.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle(id));compactButtons[id]=b;var text=CompactText(rect,title,4,0,w-8,h,18);rect.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});return text;}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
-            if(reader==null)return;
+            if(reader==null||!isActiveAndEnabled)return;
             if(!small){foreach(var pair in originalScales)if(pair.Key)pair.Key.localScale=pair.Value;originalScales.Clear();if(compactRoot){compactRoot.gameObject.SetActive(false);Remove(compactRoot.gameObject);compactRoot=null;compactButtons.Clear();}}
             else {
                 if(!compactRoot||compactSize!=new Vector2(w,h)){

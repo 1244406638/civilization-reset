@@ -28,3 +28,7 @@ HTTP验收条件：隔离工程使用独立QA持久化目录，回环地址故�
 中断验收先记：依据UI02说明第5/6节及local-test-v0，延迟登录响应期间模拟pause并恢复，必须重读协议且保持未勾选；成功500ms提示期间停用页面不得改账号/路由；协议重读期间关闭弹窗，响应到达不得重开或自动同意。使用真实回环HTTP，生命周期通知由测试注入，不作为真机系统切后台验收。
 
 2026-10-06 UI02中断HTTP验收：扩展LoginHttpChecks为七例，新增延迟登录期间pause/resume（清锁与同意、旧响应不改账号/不路由、恢复重读不自动登录）、成功500ms期间停用（不改账号/不路由）、协议重读期间关闭（响应仅缓存、不重开/不同意）。连同409/断连/8秒超时/成功路由全部PASS，团结隔离PlayMode退出0，日志.artifacts/ui02-http-interruption.log。真实回环HTTP，系统生命周期通知由测试注入，不等同手机切后台或平台授权验收。本轮无需运行时代码修改；正式协议、认证接口、微信真机仍待补，未部署/平台构建。AI自检完成，人工审核待审核；无新增第三方来源。
+
+2026-10-07 修复验收先记：用户截图Cannot change the sibling position of GameObject Login activity while activating or deactivating parent LoginPage(Clone)。依据UI02生命周期规则，退出页面清理不再触发隐藏页面布局/层级修改；PlayMode使用实际登录预制体覆盖成功切页与停用中断，捕获此类引擎错误必须判失败，不能仅检查业务断言。
+
+2026-10-07 修复用户截图UI02 Login activity激活/停用期间调整层级错误：LoginPage的RefreshLayout及LayoutForSize对停用组件立即返回，保留请求清理及状态复位。LoginHttpChecks改用实际登录预制体并捕获while activating or deactivating引擎日志作为失败；七项HTTP路径含成功切页/成功期间停用均PASS，ui02-disable-hierarchy.log退出0无对应错误。LoginModuleChecks生命周期/阅读器/十态三尺寸回归PASS，ui02-disable-regression.log退出0。历史ui02-http及interruption日志确有同错，原测试仅业务断言未捕获，纠正此前无运行错误的推断。未进行用户当前编辑器实机操作、微信构建或部署；人工审核待审核。无新增第三方来源。

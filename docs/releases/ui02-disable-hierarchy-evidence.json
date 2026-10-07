@@ -1,0 +1,17 @@
+{
+  "baseline": "8b6247133afcf56e2a3a3933093b4184eec2449b",
+  "input": "修复截图登录页停用层级报错",
+  "result": "2026-10-07 修复用户截图UI02 Login activity激活/停用期间调整层级错误：LoginPage的RefreshLayout及LayoutForSize对停用组件立即返回，保留请求清理及状态复位。LoginHttpChecks改用实际登录预制体并捕获while activating or deactivating引擎日志作为失败；七项HTTP路径含成功切页/成功期间停用均PASS，ui02-disable-hierarchy.log退出0无对应错误。LoginModuleChecks生命周期/阅读器/十态三尺寸回归PASS，ui02-disable-regression.log退出0。历史ui02-http及interruption日志确有同错，原测试仅业务断言未捕获，纠正此前无运行错误的推断。未进行用户当前编辑器实机操作、微信构建或部署；人工审核待审核。无新增第三方来源。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/LoginPage.Layout.cs": "cb1266e8e927e631c4fecce6881824b04622e6abc82d42b2859f498c36aee9cc",
+    "tools/LoginHttpChecks.cs": "308307f5e87fdbeede235aaedd9cddba7626de4c44e90737417aebf7957f070e",
+    "docs/tasks/UI02-module.md": "228e3fdbcb38a8fed8577de35542fb977c2bdf184f0332aa199a1ad9d549a63b",
+    "docs/tasks/acceptance-status.md": "2f6953a6daf3870f8490483255ff04dea9df638687d74cc51f7e3280caba4e29",
+    "docs/AI_USAGE.md": "148a256a62540809ce32ba3176846554e67f149fd797828c1221d5ae1ac4bd61",
+    "docs/releases/BuildManifest.md": "c7b2ecdb03e2b4aacffad74880fe9c2d352e365f4cfb7942f19205359fe414f4",
+    "docs/THIRD_PARTY_NOTICES.md": "fb56afeed67cb6a4ba8cea5e10b1f17b20f334a36c3578f5ebd74a9c310de7af",
+    ".artifacts/ui02-disable-hierarchy.log": "64b347ff10831a1a33ef2390afb59ab1e8ec77c9351b3d1faa283be8d094ff60",
+    ".artifacts/ui02-disable-regression.log": "5fe8f4c987faf421fb6b200f7159ca83776279d6064ce0a3b0d83649c8dfdb00"
+  }
+}

@@ -27,12 +27,14 @@ public static class LoginHttpChecks
 public sealed class LoginHttpRunner:MonoBehaviour
 {
     HttpListener listener;volatile string scenario;int requests;
+    string hierarchyError;
     const BindingFlags Fields=BindingFlags.NonPublic|BindingFlags.Instance;
     static void Check(bool value,string message){if(!value)throw new Exception(message);}
-    void Start(){StartCoroutine(Guard(Suite()));}
-    IEnumerator Guard(IEnumerator suite){while(true){object next;try{if(!suite.MoveNext())break;next=suite.Current;}catch(Exception e){Debug.LogException(e);StopServer();EditorApplication.Exit(1);yield break;}yield return next;}StopServer();Debug.Log("UI02 HTTP PASS: failures, success, pause/resume, success interruption, closed policy response");EditorApplication.Exit(0);}
+    void Start(){Application.logMessageReceived+=CaptureError;StartCoroutine(Guard(Suite()));}
+    void CaptureError(string message,string trace,LogType type){if(message.Contains("while activating or deactivating"))hierarchyError=message;}
+    IEnumerator Guard(IEnumerator suite){while(true){object next;try{Check(hierarchyError==null,"Hierarchy error: "+hierarchyError);if(!suite.MoveNext())break;next=suite.Current;}catch(Exception e){Debug.LogException(e);StopServer();EditorApplication.Exit(1);yield break;}yield return next;}StopServer();Debug.Log("UI02 HTTP PASS: failures, success, pause/resume, success interruption, closed policy response; no activation hierarchy errors");EditorApplication.Exit(0);}
     void StopServer(){if(listener!=null){listener.Close();listener=null;}}
-    void OnDestroy(){StopServer();}
+    void OnDestroy(){Application.logMessageReceived-=CaptureError;StopServer();}
     void Serve(){
         while(listener!=null){HttpListenerContext context;try{context=listener.GetContext();}catch{return;}
             var mode=scenario;ThreadPool.QueueUserWorkItem(_=>Reply(context,mode));
@@ -62,7 +64,7 @@ public sealed class LoginHttpRunner:MonoBehaviour
         foreach(var mode in new[]{"conflict","disconnect","timeout","pause","success-interrupt","policy-close","success"}){
             scenario=mode;requests=0;
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
-            var go=new GameObject("Login",typeof(RectTransform),typeof(BootPage),typeof(LoginPage));go.transform.SetParent(root.transform,false);
+            var go=Instantiate(Resources.Load<GameObject>("UI02/LoginPage"));go.transform.SetParent(root.transform,false);
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI02";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
             var page=go.GetComponent<LoginPage>();page.Prepare();yield return null;yield return null;
             var api=go.GetComponent<LocalApiTest>();float deadline=Time.realtimeSinceStartup+12;
