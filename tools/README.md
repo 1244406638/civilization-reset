@@ -97,3 +97,7 @@ UI01收尾检查：BootStateChecks.Run覆盖八状态×五尺寸、安全范围�
 
 
 UI02验收：`Civilization Reset → UI02 开发预览`提供十状态和三尺寸，不连接认证服务、不保存同意记录。隔离团结工程执行`LoginModuleChecks.Run`，需客户端UI源码、Resources及LoginReaderChecks/LoginLifecycleChecks；导出ui02-module十态三尺寸并回归阅读器和生命周期。真实SDK/HTTP网络时序验收仍单独记录。
+
+
+## FD01启动HTTP检查
+隔离工程同步客户端UI源码、Resources/BootstrapConfig.json与UI01/UI02资源，复制tools/BootstrapHttpChecks.cs到Assets/Editor，以不带-quit的批处理执行BootstrapHttpChecks.Run。测试自建127.0.0.1:18791故障服务，15项用例结束自行退出；不在用户主工程运行。BootStateChecks.Run现覆盖10态×5尺寸；BootEntryChecks的状态路由部分是脱离网络控制器的视图夹具，真实启动由BootstrapHttpChecks覆盖。服务端新增测试随test_api.py打包部署。

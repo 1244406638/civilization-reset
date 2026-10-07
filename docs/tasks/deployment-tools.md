@@ -24,3 +24,6 @@
 
 
 2026-10-06 UI05扩展状态渲染及角色服务部署：新增五类状态×桌面/640小屏共10张真实运行渲染；AI查看小屏发现恢复按钮低对比及busy仍显示旧查询提示，改深色按钮文字、busy不覆盖过期notice，重跑引擎退出0，原回归通过，复看恢复失败截图可读。随后用户报告角色入口缺恢复信息，确认本机8787为SSH隧道、云端旧app缺恢复扩展。先SQLite backup保留原库，再tools/deploy.ps1 deploy -PushLogs，运行e8c2878bba7f4b699eb9c5a7319cd84a本地/远端22项测试及health通过；同一隧道新临时开发会话验证recovery_version=1/account_scope存在，不输出凭证或创建用户角色。首次备份命令引号失败未执行，stdin修正后备份成功。用户需重启播放重新登录；人工游戏入口复验仍待用户反馈。无微信构建，人工代码审核待完成。
+
+
+2026-10-07 FD01：通过tools/deploy.ps1 -Action deploy -ServerHost 193.112.177.60 -PushLogs更新既有开发服务，运行59d6f6b233aa476a8dc8c0457b82cdf3；24项打包API测试、远端同套测试、health及摘要上传通过，无数据库迁移。新增bootstrap经现有隧道只读复验200。保留previous-app.py回退文件；本轮未注入远端回退故障。无需更改公网监听或资源域名，不表示微信构建/真实匹配完成。

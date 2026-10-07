@@ -8,6 +8,42 @@ import tempfile
 import os
 
 class ApiTests(unittest.TestCase):
+    def test_bootstrap_contract(self):
+        path='/v1/bootstrap?platform=tuanjie-editor&channel=development&client_build=1&protocol_version=local-test-v0&locale=zh-CN'
+        status,result=self.request(path)
+        self.assertEqual(status,200)
+        self.assertEqual(result['server_time'],result['data']['server_time'])
+        self.assertTrue(result['request_id'])
+        data=result['data']
+        self.assertFalse(data['maintenance']['enabled'])
+        self.assertTrue(data['feature_flags']['supported_environment'])
+        self.assertFalse(data['feature_flags']['matching_available'])
+        self.assertEqual(data['manifest_version'],'local-bundled-v1')
+        self.assertEqual(len(data['required_agreements']),2)
+        for change in ('client_build=0','client_build=-1','client_build=1.0','client_build=2147483648'):
+            self.assertEqual(self.request(path.replace('client_build=1',change))[0],400)
+        for invalid in ('/v1/bootstrap',path+'&client_build=2',path+'&other=x',path.replace('locale=zh-CN','locale=')):
+            self.assertEqual(self.request(invalid)[1]['code'],'INVALID_ARGUMENT')
+        self.assertFalse(self.request(path.replace('local-test-v0','unknown'))[1]['data']['feature_flags']['supported_environment'])
+
+    def test_bootstrap_configuration_and_maintenance_enforcement(self):
+        from unittest.mock import patch
+        path='/v1/bootstrap?platform=tuanjie-editor&channel=development&client_build=1&protocol_version=local-test-v0&locale=zh-CN'
+        with tempfile.TemporaryDirectory() as directory:
+            config=os.path.join(directory,'bootstrap.json')
+            with patch.dict(os.environ,{'CR_BOOTSTRAP_CONFIG':config}):
+                self.assertEqual(self.request(path)[1]['code'],'BOOTSTRAP_UNAVAILABLE')
+                with open(config,'w',encoding='utf-8') as f:json.dump({'maintenance':{'enabled':True,'message':'测试维护','estimated_end_at':''},'min_client_build':2,'recommended_client_build':3},f)
+                data=self.request(path)[1]['data'];self.assertTrue(data['maintenance']['enabled']);self.assertEqual(data['min_client_build'],2)
+                for route in ('/dev/login','/characters','/character/enter','/lobby/prepare'):
+                    self.assertEqual(self.request(route,{})[1]['error'],'SERVER_MAINTENANCE')
+                for bad in ({'min_client_build':True},{'min_client_build':2},{'maintenance':{}},{'bundled_resources_allowed':'yes'},{'unknown':True}):
+                    with open(config,'w') as f:json.dump(bad,f)
+                    self.assertEqual(self.request(path)[0],503)
+                    self.assertEqual(self.request('/dev/login',{})[1]['error'],'BOOTSTRAP_UNAVAILABLE')
+                with open(config,'w') as f:f.write('{broken')
+                self.assertEqual(self.request(path)[0],503)
+
     def test_lobby_services(self):
         from unittest.mock import patch
         from app import valid_campaign

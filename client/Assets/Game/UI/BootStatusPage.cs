@@ -6,9 +6,9 @@ namespace CivilizationReset
 {
     public sealed class BootStatusPage : MonoBehaviour
     {
-        public enum Stage {Ready,Checking,Downloading,Verifying,Activating,Offline,Maintenance,UpgradeRequired}
+        public enum Stage {Ready,Checking,Downloading,Verifying,Activating,Offline,Maintenance,UpgradeRequired,Unsupported,ContentRequired}
         public sealed class Snapshot {
-            public Stage State;public ulong Downloaded;public ulong? Total;public bool CanEnter,RequestPending;public string Version,MaintenanceMessage;public uint RetryAfterMs;
+            public Stage State;public ulong Downloaded;public ulong? Total;public bool CanEnter,RequestPending;public string Version,MaintenanceMessage,Message;public uint RetryAfterMs;
         }
         // A view contract, not a production network protocol. The updater owns all state transitions.
         public Action<string> Requested;
@@ -51,7 +51,7 @@ namespace CivilizationReset
         public void Apply(Snapshot value){
             if(value==null||!Enum.IsDefined(typeof(Stage),value.State))throw new ArgumentException("Invalid boot snapshot");
             var oldStage=state.State;
-            state=new Snapshot{State=value.State,Downloaded=value.Downloaded,Total=value.Total,CanEnter=value.CanEnter,RequestPending=value.RequestPending,Version=value.Version,MaintenanceMessage=value.MaintenanceMessage,RetryAfterMs=value.RetryAfterMs};
+            state=new Snapshot{State=value.State,Downloaded=value.Downloaded,Total=value.Total,CanEnter=value.CanEnter,RequestPending=value.RequestPending,Version=value.Version,MaintenanceMessage=value.MaintenanceMessage,Message=value.Message,RetryAfterMs=value.RetryAfterMs};
             float next=Progress??0;if(oldStage!=state.State||next<shownProgress)shownProgress=next;fromProgress=shownProgress;targetProgress=next;progressAge=0;
             issued=false;retryAt=Time.realtimeSinceStartup+state.RetryAfterMs/1000f;hint="";Prepare();Render();
         }
@@ -62,15 +62,17 @@ namespace CivilizationReset
             if(main){if(id=="EnterButton"&&state.State!=Stage.Ready||!Enabled())return true;string action=state.State==Stage.Ready?"EnterRequested":state.State==Stage.Offline?"RetryRequested":state.State==Stage.Maintenance?"AnnouncementsRequested":"PlatformUpdateRequested";
                 if(Requested!=null){issued=true;Render();Requested(action);}else if(action=="EnterRequested"){issued=true;GetComponent<BootPage>().ShowLogin();}else{hint="此操作尚未接入对应服务，请联系开发者。";Render();}return true;}
             if(id=="Help"||id=="Toolbar_help"||id=="Footer_help"){helpOpen=true;Render();return true;}
+            if(id=="Footer_agreement"||id=="Footer_privacy")return false;
             if(state.State!=Stage.Ready)return true;return false;
         }
         private void Render(){
             if(!prepared)return;
             version.text=string.IsNullOrWhiteSpace(state.Version)?"":"版本 "+state.Version;
-            string[] names={"资源准备就绪","正在检查资源版本","正在下载更新资源","正在校验资源","正在准备游戏","连接暂时中断","服务器维护中","发现必要更新"};
+            string[] names={"资源准备就绪","正在检查资源版本","正在下载更新资源","正在校验资源","正在准备游戏","连接暂时中断","服务器维护中","发现必要更新","当前环境不支持","资源或协议需要更新"};
             title.text=helpOpen?"启动帮助":names[(int)state.State];var p=Progress;progress.text=p.HasValue?Mathf.FloorToInt(p.Value*100)+"%":"—";
-            if(helpOpen)detail.text="检查网络连接后重试。维护时请查看公告，必要更新需要平台更新服务。当前开发工程尚未接入正式更新服务。";
+            if(helpOpen)detail.text="检查网络连接后重试。维护时请查看公告，必要更新需要平台更新服务。若检查持续失败，请确认网络和服务状态。";
             else if(hint!="")detail.text=hint;
+            else if(!string.IsNullOrWhiteSpace(state.Message))detail.text=state.Message;
             else switch(state.State){
                 case Stage.Ready:detail.text="资源已就绪，进入后完成登录。";break;
                 case Stage.Checking:detail.text="正在连接更新服务，请稍候。";break;
@@ -79,10 +81,12 @@ namespace CivilizationReset
                 case Stage.Activating:detail.text="资源校验完成，正在准备游戏。100%表示下载进度。";break;
                 case Stage.Offline:detail.text="请检查网络连接后重试。重试不会主动清除已下载资源。";break;
                 case Stage.Maintenance:detail.text=string.IsNullOrWhiteSpace(state.MaintenanceMessage)?"当前服务器正在维护，请稍后再来。":state.MaintenanceMessage;break;
+                case Stage.Unsupported:detail.text="当前平台、渠道或协议版本暂不受支持。";break;
+                case Stage.ContentRequired:detail.text="资源或协议版本需要更新，请更新游戏后重新打开。";break;
                 default:detail.text="请更新小游戏后继续进入。";break;
             }
             content.anchoredPosition=Vector2.zero;viewport.GetComponent<ScrollRect>().StopMovement();
-            buttonLabel.text=state.State==Stage.Ready?"点击进入":state.State==Stage.Offline?"重新连接":state.State==Stage.Maintenance?"查看公告":state.State==Stage.UpgradeRequired?"立即更新":"请稍候";helpLabel.text="查看帮助";
+            buttonLabel.text=state.State==Stage.Ready?"点击进入":state.State==Stage.Offline?"重新连接":state.State==Stage.Maintenance?"重新检查":state.State==Stage.UpgradeRequired?"立即更新":state.State==Stage.Unsupported||state.State==Stage.ContentRequired?"暂不可进入":"请稍候";helpLabel.text="查看帮助";
             primary.gameObject.SetActive(!helpOpen);help.gameObject.SetActive(!helpOpen);closeHelp.gameObject.SetActive(helpOpen);primary.interactable=Enabled();
             bool showProgress=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);track.gameObject.SetActive(showProgress);progress.gameObject.SetActive(showProgress);fill.gameObject.SetActive(p.HasValue);RefreshLayout();
         }
@@ -108,10 +112,10 @@ namespace CivilizationReset
         private void RefreshLayout(){var parent=(RectTransform)transform;var safe=Screen.safeArea;float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;float scale=Mathf.Min(Screen.width/Mathf.Max(1,parent.rect.width),Screen.height/Mathf.Max(1,parent.rect.height));float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;LayoutForSize(24*scale/density<16,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);}
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
-            if(!prepared)return;bool visible=small||state.State!=Stage.Ready||helpOpen||!string.IsNullOrWhiteSpace(state.Version);root.gameObject.SetActive(visible);
+            if(!prepared||!isActiveAndEnabled)return;bool visible=small||state.State!=Stage.Ready||helpOpen||!string.IsNullOrWhiteSpace(state.Version);root.gameObject.SetActive(visible);
             bool showPanel=small||state.State!=Stage.Ready||helpOpen;if(showPanel&&!modalVisible)modalAge=0;modalVisible=showPanel;layoutUnit=unit;panel.gameObject.SetActive(showPanel);root.GetComponent<Image>().color=new Color(0,.025f,.065f,showPanel?.38f:0);root.GetComponent<Image>().raycastTarget=showPanel;
-            foreach(Transform child in transform){if(child==root||child.name=="Background"||child.name=="BrandLogo"||child.name=="FooterShade")continue;if(showPanel){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!showPanel)scales.Clear();
-            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();float pw=small?w-16:Mathf.Min(810,w-32),ph=small?h-48:Mathf.Min(420,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(small?8:(h-ph)/2)*unit,pw,ph);
+            foreach(Transform child in transform){if(child==root||child.name=="Background"||child.name=="BrandLogo"||child.name=="FooterShade"||child.name=="Modal")continue;if(showPanel){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!showPanel)scales.Clear();
+            root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();var policyModal=transform.Find("Modal");if(policyModal&&policyModal.gameObject.activeInHierarchy)policyModal.SetAsLastSibling();float pw=small?w-16:Mathf.Min(810,w-32),ph=small?h-48:Mathf.Min(420,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(small?8:(h-ph)/2)*unit,pw,ph);
             primary.gameObject.SetActive(!helpOpen);
             bool updating=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);
             panel.GetComponent<Image>().sprite=updating?updateArt:dialogArt;

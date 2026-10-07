@@ -10,6 +10,32 @@ import sqlite3
 import copy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
+from urllib.parse import urlsplit, parse_qs
+from datetime import datetime, timezone
+
+def bootstrap_config():
+    """Read public development configuration; malformed config fails closed."""
+    value={'maintenance':{'enabled':False,'message':'','estimated_end_at':''},
+           'min_client_build':1,'recommended_client_build':1,
+           'manifest_version':'local-bundled-v1','bundled_resources_allowed':True}
+    path=os.environ.get('CR_BOOTSTRAP_CONFIG')
+    if path:
+        with open(path,encoding='utf-8') as source:
+            raw=source.read(16385)
+        if len(raw)>16384:raise ValueError('Bootstrap config too large')
+        custom=json.loads(raw)
+        if not isinstance(custom,dict) or set(custom)-set(value):raise ValueError('Invalid bootstrap config')
+        value.update(custom)
+    maintenance=value['maintenance']
+    if not isinstance(maintenance,dict) or set(maintenance)!={'enabled','message','estimated_end_at'}:raise ValueError('Invalid maintenance')
+    if type(maintenance['enabled']) is not bool or any(not isinstance(maintenance[k],str) or len(maintenance[k])>1024 for k in ('message','estimated_end_at')):raise ValueError('Invalid maintenance values')
+    if maintenance['estimated_end_at']:
+        stamp=datetime.fromisoformat(maintenance['estimated_end_at'].replace('Z','+00:00'))
+        if stamp.utcoffset()!=timezone.utc.utcoffset(stamp):raise ValueError('UTC required')
+    if any(type(value[k]) is not int or not 1<=value[k]<=2147483647 for k in ('min_client_build','recommended_client_build')):raise ValueError('Invalid build')
+    if value['recommended_client_build']<value['min_client_build']:raise ValueError('Invalid recommended build')
+    if not isinstance(value['manifest_version'],str) or not 1<=len(value['manifest_version'])<=128 or type(value['bundled_resources_allowed']) is not bool:raise ValueError('Invalid manifest')
+    return value
 
 def ranking_preview(value,role_id):
     if not isinstance(value,dict) or value.get('scope')!='global':return None
@@ -193,6 +219,23 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if urlsplit(self.path).path == '/v1/bootstrap':
+            request_id='boot-'+secrets.token_hex(8)
+            def error(status,code):return self.reply(status,{'request_id':request_id,'code':code,'message_key':'error.'+code.lower(),'retry_after_ms':0})
+            try:
+                query=parse_qs(urlsplit(self.path).query,keep_blank_values=True,max_num_fields=5)
+                keys={'platform','channel','client_build','protocol_version','locale'}
+                if set(query)!=keys or any(len(v)!=1 or not 1<=len(v[0])<=128 for v in query.values()):raise ValueError()
+                args={k:v[0] for k,v in query.items()}
+                if not args['client_build'].isascii() or not args['client_build'].isdigit() or not 1<=int(args['client_build'])<=2147483647:raise ValueError()
+            except ValueError:return error(400,'INVALID_ARGUMENT')
+            try:config=bootstrap_config()
+            except (OSError,ValueError,TypeError):return error(503,'BOOTSTRAP_UNAVAILABLE')
+            supported=args['platform'] in ('tuanjie-editor','tuanjie-player') and args['channel']=='development' and args['protocol_version']=='local-test-v0' and args['locale']=='zh-CN'
+            now=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
+            data={k:config[k] for k in ('maintenance','min_client_build','recommended_client_build','manifest_version')}
+            data.update(feature_flags={'supported_environment':supported,'development_environment':True,'bundled_resources_allowed':config['bundled_resources_allowed'],'matching_available':False},required_agreements=[{'id':'terms','version':'local-test-v1'},{'id':'privacy','version':'local-test-v1'}],server_time=now)
+            return self.reply(200,{'request_id':request_id,'server_time':now,'data':data})
         if self.path == '/health':
             return self.reply(200, {'mode': 'local-test', 'protocol': 0})
         if self.path == '/policies':
@@ -236,6 +279,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         data=self.body()
         if data is None:return self.reply(400,{'error':'invalid_body'})
+        if self.path in ('/dev/login','/characters','/character/enter','/lobby/prepare'):
+            try:maintenance=bootstrap_config()['maintenance']['enabled']
+            except (OSError,ValueError,TypeError):return self.reply(503,{'error':'BOOTSTRAP_UNAVAILABLE'})
+            if maintenance:return self.reply(503,{'error':'SERVER_MAINTENANCE'})
         if self.path.startswith('/training/'):
             account=self.session_token()
             if account is None:return self.reply(401,{'error':'AUTH_EXPIRED'})

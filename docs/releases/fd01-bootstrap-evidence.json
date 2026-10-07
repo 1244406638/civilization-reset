@@ -1,0 +1,90 @@
+{
+  "baseline": "435ac8b7b1b2ffa681f92245b32bcc5152410233",
+  "input": "从头按两份文档开发；开始FD01启动检查",
+  "result": "2026-10-07 FD01启动检查接入：新增/v1/bootstrap及受校验的开发配置；UI01使用真实UnityWebRequest，8秒超时、1/3秒最多两次自动重试、手动恢复，维护/旧构建/不支持环境/资源或协议不匹配阻断。仅明确开发环境与已知打包资源匹配才进入现有测试登录；正式资源下载、平台更新、认证恢复及跨页面后台恢复仍待FD02/03/06/17。暂停/失焦/停用取消并隔离迟到响应，ShowLogin防绕过/重复，协议弹窗保持最上层和非零缩放。26项Python回归、15项真实回环HTTP引擎用例、10态×5尺寸检查、入口回归均通过，最终引擎退出0无CS或层级错误；HTTP超时等待真实8秒，生命周期为测试注入，不代表手机后台。AI查看新增状态小屏图，无主要文字/按钮遮挡；人工审核待审核。通过既有部署入口更新云端开发服务，运行59d6f6b233aa476a8dc8c0457b82cdf3，本地/远端24项打包API测试及health通过，摘要上传成功；现有隧道GET bootstrap返回200/本地资源版本/匹配false。未做平台构建、正式发布或真机验收；旧测试会话因服务重启需重新登录。",
+  "human_review": "待审核",
+  "deployment": {
+    "run_id": "59d6f6b233aa476a8dc8c0457b82cdf3",
+    "status": "passed",
+    "git_commit": "435ac8b7b1b2ffa681f92245b32bcc5152410233",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:21.095729+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:21.131372+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:29.895018+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:30.551894+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:31.171256+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:38.878961+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-07T10:43:39.505978+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "0183a1c8182a45efeabb18241463d803765f34301a7c59567b2d62a5b68063d2",
+      "test_api.py": "cb8f3a0c37445799cefc74bc667dfbeb94a7fef0a0c4df69e8da5e60dd81ba14"
+    },
+    "archive_sha256": "1ef1e380313c739eea8ddd230f2844c756ac770c39eeaf8e9f37e72455f80664",
+    "database_migration": "none"
+  },
+  "cloud_probe": {
+    "status": 200,
+    "manifest_version": "local-bundled-v1",
+    "minimum_build": 1,
+    "supported": true,
+    "matching_available": false
+  },
+  "sha256": {
+    "README.md": "ed23975167c493dfd914999b8801578646d7abf4194b836c815167b9cae573a9",
+    "client/Assets/Game/UI/BootPage.cs": "d51ba3cd3429c8d459ab85d8bc5875d67edd4ca148595a0bf6a85916ff35226a",
+    "client/Assets/Game/UI/BootStatusPage.cs": "5f3b1e50b576124090a5e03c88d5989a5cbbc29f62e50a4e96f6d0cf0b97730f",
+    "client/Assets/Game/UI/BootstrapClient.cs": "c78a34ad7a40eb0b719bba5b84457904350874c3d715459f52c4a25b40b32aed",
+    "client/Assets/Game/UI/BootstrapClient.cs.meta": "5ead885ff51546cec22e25b789bebf2d2ac67f7114cb3ccd026f4459e0780309",
+    "client/Assets/Resources/BootstrapConfig.json": "af6eee49d77412e0277b350888c619cc80797cd199e76aab4f999dd1bbd2f04e",
+    "client/Assets/Resources/BootstrapConfig.json.meta": "cf37f3f87842e30261efbc9687eea91cc937e5c8e9c9c93113e46d366223ec5f",
+    "server/local/app.py": "0183a1c8182a45efeabb18241463d803765f34301a7c59567b2d62a5b68063d2",
+    "server/local/test_api.py": "cb8f3a0c37445799cefc74bc667dfbeb94a7fef0a0c4df69e8da5e60dd81ba14",
+    "tools/BootstrapHttpChecks.cs": "9507164e2525ba9717c08294df547f709fd0f1e38e191ae65426ab8a43b15bcd",
+    "tools/BootEntryChecks.cs": "55138be10ca9e176a7e699c6d51a21ace9913b6888127f30961099d3cfcce31b",
+    "tools/BootStateChecks.cs": "8ae40b52a9e9048723d5ad38a44aada1a0516b51d44537a5ef272e60b38d1f9e",
+    "tools/protocols/bootstrap-v1.md": "2affcc54b8278a5b481af2dc4d289bbeb476e4b7ed54fa6de034b53826afd40e",
+    "tools/README.md": "7c71992b99d010a49eeb8fcfbb74aac09ef3b5dc4a927ceba35ad8ab9fc69f5c",
+    "docs/tasks/FD01-bootstrap.md": "b5c264028cea1ff74796c3baa208d0b56615af1cf8cbc743c7da0475362d1a87",
+    "docs/tasks/fd1-development-plan.md": "f36d10aaae7a617964cb760ab92f27ddce4436109da6754902cee14df294dd8c",
+    "docs/tasks/acceptance-status.md": "6eaa9d36a8b02cf738ae3ab0313ffa780d1b0e475354dc4591f187b2d82cd61f",
+    "docs/tasks/deployment-tools.md": "9ef8470b8a77d6ce0bf5a2aad5cec3fbfe569f1a09fb9aa89f2dc268513040ba",
+    "docs/AI_USAGE.md": "f6148cdfacc7404c725d228eef0e45fb842e08a9b52980a08d2e2f2a9501acc6",
+    "docs/releases/BuildManifest.md": "af229199a557c120e81f3a5d92fab1b5124569c90449cdc0558ca32a916ad969",
+    "docs/THIRD_PARTY_NOTICES.md": "9702aa3a5a5f24d01ca7286c0fc4fbbd0c7c45a9fb4e038f3500d28ece4d98ce",
+    ".artifacts/fd01-server.log": "88ecb9d85c6308f01c076f02ead324b619f802ecffafaa0c1b925c4f0180b7c6",
+    ".artifacts/fd01-http-final.log": "a1cf26b9c0548c03496802276dce5a8af27c63cfddd2c635e2d7d88da2a646bc",
+    ".artifacts/fd01-modal-final.log": "995a509ce157cb146b9cc167a1a96b2e180fb05f1dbf818fc6e61184c2d384ca",
+    ".artifacts/fd01-entry.log": "bb4e14b45c6ebc74aff5ed685ddc6f3a707acf4da44143d0332d9186e08bf1c8",
+    ".artifacts/ui01-states/8-390.png": "1b40021f7dabb5b0f6460a2d7ab93b5f266b0b7dd6c0c21d7bedc577f0f17a24",
+    ".artifacts/ui01-states/9-640.png": "76d98c6ebf68c0afb5abfe94ff104badbb282a30b718bb05d6515f431f72fb09"
+  }
+}

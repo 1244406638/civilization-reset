@@ -12,7 +12,11 @@ public static class BootEntryChecks
         var root=new GameObject("Entry test",typeof(RectTransform),typeof(Canvas));
         var go=new GameObject("Boot",typeof(RectTransform),typeof(BootPage));go.transform.SetParent(root.transform,false);
         go.GetComponent<BootPage>().Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
-        var page=go.GetComponent<BootStatusPage>();page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Maintenance});
+        var page=go.GetComponent<BootStatusPage>();
+        go.GetComponent<BootPage>().ShowLogin();
+        if(root.GetComponentsInChildren<LoginPage>(true).Length!=0)throw new Exception("Bootstrap bypassed");
+        UnityEngine.Object.DestroyImmediate(go.GetComponent<BootstrapClient>());page.Requested=null; // View-only fixture; real startup is covered by BootstrapHttpChecks.
+        page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Maintenance});
         var enter=go.transform.Find("EnterButton").GetComponentInChildren<Button>();enter.onClick.Invoke();
         if(root.GetComponentsInChildren<LoginPage>(true).Length!=0)throw new Exception("Blocked state entered login");
         page.Apply(new BootStatusPage.Snapshot{State=BootStatusPage.Stage.Ready,CanEnter=true});enter.onClick.Invoke();enter.onClick.Invoke();

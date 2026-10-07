@@ -1,0 +1,13 @@
+# FD01 bootstrap 开发接入 v1
+
+来源FD00/01/26。GET /v1/bootstrap，无认证；请求query为platform/channel/client_build/protocol_version/locale，均必填且不重复，不接受其他字段。当前开发支持platform=tuanjie-editor|tuanjie-player、channel=development、protocol_version=local-test-v0、locale=zh-CN；构建号为1..2147483647。unsupported作为成功响应feature_flags.supported_environment=false，由客户端阻断。
+
+200结构：request_id:string、server_time:UTC ISO、data:{maintenance:{enabled:bool,message:string,estimated_end_at:string},min_client_build:int,recommended_client_build:int,manifest_version:string,feature_flags:{supported_environment:bool,development_environment:bool,bundled_resources_allowed:bool,matching_available:bool},required_agreements:[{id:string,version:string}],server_time:string}。
+
+无预计恢复时间用空串，不编造时间。manifest_version默认local-bundled-v1，只表示现有打包开发资源，不是签名资源清单。required_agreements为现有测试协议local-test-v1，不伪装正式协议。matching_available始终false。客户端只在显式development_environment及bundled_resources_allowed、已知manifest同时成立时允许已有开发登录。
+
+错误结构：request_id/code/message_key/retry_after_ms。400 INVALID_ARGUMENT，503 BOOTSTRAP_UNAVAILABLE（配置缺失/损坏），503 SERVER_MAINTENANCE（旧开发变更入口受维护阻断）。配置文件通过CR_BOOTSTRAP_CONFIG指定，仅读取maintenance/min_client_build/recommended_client_build/manifest_version/bundled_resources_allowed；配置失败不静默回退为开放。未设路径使用安全开发默认值。此路径不含秘密。
+
+客户端8秒超时、失败后1/3秒重试；仅连接故障/408/429/5xx重试，redirect不跟随、未知/畸形响应拒绝进入。重试总共3次，无自动无限循环。时间显示使用服务端时间但本轮不改变系统时钟或竞技时钟。
+
+兼容：新增/v1/bootstrap，不改旧API响应。新客户端遇旧服务404明确要求同步服务，不离线默认ready；旧客户端仍可用旧开发API但受维护统一阻断。正式最低构建号在bootstrap判定，旧开发认证接口没有构建字段，不宣称已具备正式防旧版绕过能力；正式准入随FD03/06实现。

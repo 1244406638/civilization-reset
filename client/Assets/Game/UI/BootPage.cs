@@ -19,7 +19,7 @@ namespace CivilizationReset
             public bool preserve_aspect;
         }
         public string ResourceFolder="UI01";
-        private bool initialized;
+        private bool initialized,loginIssued;
         private Font font;
         private void Awake()
         {
@@ -64,10 +64,13 @@ namespace CivilizationReset
                 var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
             }
             if(ResourceFolder=="UI02"){foreach(var control in GetComponentsInChildren<Button>(true)){if(!control.GetComponent<BootPressFeedback>())control.gameObject.AddComponent<BootPressFeedback>().Bind(control.transform.parent.GetComponentsInChildren<Text>(true));}var hit=transform.Find("LoginButton").GetComponentInChildren<Button>(true);var feedback=hit.GetComponent<BootPressFeedback>();if(!feedback)feedback=hit.gameObject.AddComponent<BootPressFeedback>();feedback.Bind(transform.Find("LoginLabel").GetComponentsInChildren<Text>(true));}
-            if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();}
+            if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();var bootstrap=GetComponent<BootstrapClient>();if(!bootstrap)bootstrap=gameObject.AddComponent<BootstrapClient>();bootstrap.Initialize();}
         }
         public void ShowLogin()
         {
+            var bootstrap=GetComponent<BootstrapClient>();
+            if(loginIssued||!isActiveAndEnabled||(bootstrap&&!bootstrap.EntryAuthorized))return;
+            loginIssued=true;
             var prefab=Resources.Load<GameObject>("UI02/LoginPage");
             GameObject next;
             if(prefab)next=Instantiate(prefab,transform.parent,false);
