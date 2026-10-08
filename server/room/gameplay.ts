@@ -7,7 +7,7 @@ import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd17-connection-development-1';
+export const GameplayVersion='fd17-spectating-development-1';
 export interface HeldItem {id:string;kind:'relic'|'box'|'story';variant?:string;}
 export interface Inventory {memory:number;items:HeldItem[];}
 type Drop=GroundItem;
@@ -30,6 +30,7 @@ export class Gameplay {
     private actors=new Map<string,Actor>();
     private disconnected=new Map<string,number>();
     private eliminated=new Map<string,string>();
+    private watching=new Map<string,string>();
     private patrols:Patrols;
     private supply:RoundItems;
     private objectives:Objectives;
@@ -267,6 +268,25 @@ export class Gameplay {
         this.refreshObjectives(now);
         this.footprints=this.footprints.filter(p=>p.expires>now);
         for(const [id,item] of this.drops)if(item.expires<=now){this.drops.delete(id);this.instances.get(id)!.state='expired';}
+    }
+    private watchable(id:string){const a=this.actors.get(id);return !!a&&a.health>0&&!a.hide&&!a.hidden&&!this.disconnected.has(id);}
+    spectate(id:string,message:any):string {
+        if(!exact(message,['type','target_actor_id'])||message.type!=='spectate'||typeof message.target_actor_id!=='string'||message.target_actor_id.length>128)return 'INVALID_SPECTATE';
+        if(!this.actors.has(id)||this.isAlive(id)||this.frozen||this.disconnected.has(id))return 'SPECTATE_NOT_ALLOWED';
+        if(message.target_actor_id&&!this.watchable(message.target_actor_id))return 'TARGET_UNAVAILABLE';
+        if(message.target_actor_id)this.watching.set(id,message.target_actor_id);else this.watching.delete(id);return 'OK';
+    }
+    spectatorView(id:string){
+        if(!this.actors.has(id)||this.isAlive(id))return null;
+        const candidates=[...this.actors.keys()].filter(other=>this.watchable(other)).sort(compare).map(actor_id=>({actor_id,is_bot:!!this.identities[actor_id]?.isBot}));
+        let target=this.watching.get(id)??'';if(!this.watchable(target)){this.watching.delete(id);target='';}
+        if(!target)return {candidates,target_actor_id:'',motion:null,world:null};
+        const {motion,gameplay:g}=this.view(target),a=this.actors.get(target)!;
+        const point=(p:{actor_id:string;x:number;y:number})=>({actor_id:p.actor_id,x:p.x,y:p.y});
+        return {candidates,target_actor_id:target,motion:{self:point(motion.self),visible:motion.visible.map(point)},world:{
+            target:{actor_id:target,health:a.health,alive:true,stone:a.stone>this.now,pending_attack:!!a.attack},
+            visible:g.visible,items:g.items,nodes:g.nodes.map(({reserved,...node})=>node),npcs:g.npcs,
+            submit_points:g.submit_points,public_progress:g.public_progress,rule_id:g.rule_id,closed_hides:g.closed_hides,frozen:g.frozen}};
     }
     view(id:string){
         const a=this.actors.get(id);if(!a)throw Error('ACTOR_NOT_FOUND');const now=this.now;

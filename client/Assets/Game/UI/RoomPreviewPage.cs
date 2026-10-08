@@ -21,7 +21,7 @@ namespace CivilizationReset
         [Serializable] private sealed class Seat {public string actorId;public bool isBot;}
         [Serializable] private sealed class Room {public string id,status;public Seat[] seats;}
         [Serializable] private sealed class Timeline {public float remaining_ms;public string phase;}
-        [Serializable] private sealed class Snapshot {public string type,map_version,gameplay_version,self_id;public RoomGameplay.State gameplay;public Room room;public Timeline timeline;public RoomMapView.Motion motion;}
+        [Serializable] private sealed class Snapshot {public string type,map_version,gameplay_version,self_id;public RoomGameplay.State gameplay;public RoomGameplay.Spectator spectator;public Room room;public Timeline timeline;public RoomMapView.Motion motion;}
         private TutorialEntryPage owner;private string token,message="正在查询匹配…";private Ticket ticket;
         [Serializable] private sealed class WireResult {public string type,code;public long seq;}
         [Serializable] private sealed class InteractPayload {public string target_id,phase;}
@@ -32,7 +32,7 @@ namespace CivilizationReset
         [Serializable] private sealed class DropAction {public string type="action.drop";public long seq;public DropPayload payload;}
         private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近绿色藏匿点或掉落物后交互。";private bool awaitingAction,confirmLeave;
         private Vector2 aim=Vector2.right;private Vector2 scroll;
-        private RoomMapView mapView;private long inputSeq;private float nextInput;private bool sending;
+        private RoomMapView mapView;private RoomMapView spectatorMap;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
         private Texture2D huntPortrait;private string huntAppearance;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
@@ -48,7 +48,7 @@ namespace CivilizationReset
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=30000;
             root.GetComponent<Image>().color=Color.clear;
             var page=root.AddComponent<RoomPreviewPage>();
-            page.mapView=new RoomMapView();page.owner=owner;page.token=token;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
+            page.mapView=new RoomMapView();page.spectatorMap=new RoomMapView{Spectating=true};page.owner=owner;page.token=token;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
             owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
         }
         private IEnumerator Request(string path,string method,string body,Action<long,Envelope> done)
@@ -127,7 +127,7 @@ namespace CivilizationReset
                 if(receivedMessage.generation!=socketGeneration)continue;string raw=receivedMessage.text;
                 if(raw=="disconnected"){connected=false;message="连接已断开，操作已停止。服务器保留15秒重连机会，角色仍可能受攻击。";continue;}
                 WireResult response=null;try{response=JsonUtility.FromJson<WireResult>(raw);}catch{}
-                if(response!=null&&response.type=="action.result"){awaitingAction=false;actionMessage=RoomGameplay.Result(response.code);continue;}
+                if(response!=null&&(response.type=="action.result"||response.type=="spectate.result")){awaitingAction=false;actionMessage=RoomGameplay.Result(response.code);continue;}
                 Snapshot next=null;try{next=JsonUtility.FromJson<Snapshot>(raw);}catch{}
                 if(next==null||next.type!="snapshot"||next.room==null||ticket==null||next.room.id!=ticket.match_id){CloseSocket();message="房间数据校验失败。";return;}
                 if(!mapView.Valid(next.map_version)||next.gameplay_version!=RoomGameplay.Version){CloseSocket();message="地图版本不匹配，请更新客户端。";return;}
@@ -136,13 +136,19 @@ namespace CivilizationReset
                     mapView.Gameplay=next.gameplay;actionSeq=Math.Max(actionSeq,next.gameplay.self.action_ack);
                     foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
                 }
-                snapshot=next;connected=true;received=Time.realtimeSinceStartup;
+                snapshot=next;
+                spectatorMap.State=null;spectatorMap.Gameplay=null;
+                var watch=next.spectator;
+                if(watch!=null&&watch.motion!=null&&watch.motion.self!=null&&watch.world!=null&&watch.world.target!=null&&watch.motion.self.actor_id==watch.target_actor_id){
+                    var world=watch.world;spectatorMap.State=watch.motion;
+                    spectatorMap.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{alive=world.target.alive,stone_remaining_ms=world.target.stone?1:0,pending_attack=world.target.pending_attack},visible=world.visible,items=world.items,nodes=world.nodes,npcs=world.npcs,submit_points=world.submit_points,public_progress=world.public_progress,rule_id=world.rule_id,closed_hides=world.closed_hides,frozen=world.frozen};
+                }connected=true;received=Time.realtimeSinceStartup;
                 message=next.room.status=="finished"?"服务端300秒已冻结；本轮联调无胜负、奖励结算。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
 #if UNITY_EDITOR
             if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
-            if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&!sending&&Time.realtimeSinceStartup>=nextInput){
+            if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!sending&&Time.realtimeSinceStartup>=nextInput){
                 nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused);if(direction.sqrMagnitude>.01f)aim=direction.normalized;_ = SendMove(direction,socketGeneration);
             }
 #endif
@@ -160,6 +166,15 @@ namespace CivilizationReset
         }
 #endif
         private bool CanAct(){return connected&&!busy&&!awaitingAction&&queuedAction==null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen;}
+        [Serializable] private sealed class SpectateInput {public string type="spectate",target_actor_id;}
+        private void QueueSpectate(string target){
+            if(!connected||busy||awaitingAction||queuedAction!=null||mapView.Gameplay==null||mapView.Gameplay.self.alive||mapView.Gameplay.frozen)return;
+            queuedAction=JsonUtility.ToJson(new SpectateInput{target_actor_id=target});awaitingAction=true;
+        }
+        private void CycleSpectate(int direction){
+            var watch=snapshot==null?null:snapshot.spectator;var options=watch==null?null:watch.candidates;if(options==null||options.Length==0)return;
+            int index=Array.FindIndex(options,c=>c.actor_id==watch.target_actor_id);QueueSpectate(options[index<0?0:(index+direction+options.Length)%options.Length].actor_id);
+        }
         private void QueueInteract(){
             if(!CanAct())return;var self=mapView.Gameplay.self;
             bool cancel=self.hide_state!="none"||self.interaction_remaining_ms>0;string target=cancel?(string.IsNullOrEmpty(self.hide_id)?self.interaction_target:self.hide_id):self.context==null?null:self.context.id;if(string.IsNullOrEmpty(target))return;
@@ -211,9 +226,11 @@ namespace CivilizationReset
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=size,wordWrap=true};
             bool showMap=mapView!=null&&mapView.State!=null;
             float width=showMap?Mathf.Max(220,Screen.width*.28f):Mathf.Min(800,Screen.width-40);
-            if(showMap)mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);
+            bool observing=mapView!=null&&mapView.Gameplay!=null&&!mapView.Gameplay.self.alive;
+            if(showMap){if(observing){if(connected&&spectatorMap.State!=null)spectatorMap.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,false);}
+                else mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);}
             GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
-            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("个人目标联调",style);GUILayout.Space(12);
+            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("对局与有限观战联调",style);GUILayout.Space(12);
             GUILayout.Label("开发布局 · 不计奖励\nBoss与正式结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
@@ -254,6 +271,15 @@ namespace CivilizationReset
                     if(GUILayout.Button(RoomGameplay.ItemName(held.kind,held.variant)+" · 丢弃",button,GUILayout.Height(38)))QueueDrop(held.id);
                 }
                 GUI.enabled=true;
+            }
+            if(snapshot!=null&&snapshot.spectator!=null){
+                var watch=snapshot.spectator;var candidates=watch.candidates??new RoomGameplay.SpectatorCandidate[0];
+                GUILayout.Label(string.IsNullOrEmpty(watch.target_actor_id)?"未在观战 · 可选角色 "+candidates.Length:"正在有限观战 · 对象 "+(Array.FindIndex(candidates,c=>c.actor_id==watch.target_actor_id)+1),style);
+                GUILayout.Label("不显示他人身份、目标、背包和藏匿位置。",style);
+                GUI.enabled=connected&&!busy&&!awaitingAction&&candidates.Length>0&&!mapView.Gameplay.frozen;
+                GUILayout.BeginHorizontal();if(GUILayout.Button("上一个",button,GUILayout.Height(45)))CycleSpectate(-1);if(GUILayout.Button("下一个 / 开始",button,GUILayout.Height(45)))CycleSpectate(1);GUILayout.EndHorizontal();
+                GUI.enabled=connected&&!busy&&!awaitingAction&&!string.IsNullOrEmpty(watch.target_actor_id)&&!mapView.Gameplay.frozen;
+                if(GUILayout.Button("停止观战",button,GUILayout.Height(40)))QueueSpectate("");
             }
             GUILayout.Space(12);GUI.enabled=!busy;
             if(!connected&&GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}

@@ -108,3 +108,8 @@ FD00的世界共享档案、账号唯一活跃席位和所有业务接口幂等�
 新增认证POST /v1/matches/{match_id}/reconnect；同一actor恢复，已淘汰不复活。淘汰后可申请新局，旧局继续运行；旧局结束不能释放新票据，旧凭证不能替换新局连接。客户端显示淘汰原因和退出确认。ready要求fd17-connection-development-1；详见docs/tasks/FD17-connection-lifecycle.md与tools/protocols/connection-lifecycle-v1.md。
 
 本轮范围不含有限观战、FD18持久化结算/奖励/故障恢复、Boss或机器人行为。没有完整300秒构建版本、微信或人工验收，不能标FD17整章或Demo完成。人工审核待审核。
+
+
+2026-10-08 FD17有限观战已接开发房间：已淘汰者可在服务器候选角色间切换/停止观战。镜头独立于本人状态，只含被观战者合法视野内公开表现；不下发其身份、目标、背包、私有事件、输入ack或藏匿位置。目标开始藏匿、死亡或失联立即失去观战资格，后续快照清空镜头。移动/攻击仍绑定认证actor，观战不能控制目标；客户端观战镜头不提供摇杆或聊天标点。ready升级fd17-spectating-development-1，双端同步升级，详见docs/tasks/FD17-spectating.md与tools/protocols/spectating-v1.md。
+
+开发观战候选采用保守策略（同局存活、未藏匿、在线）；正式人工验收待进行。FD18正式结算、奖励事务与异常恢复、Boss、机器人行为及完整300秒构建版本仍待补，本轮不标Demo完成。

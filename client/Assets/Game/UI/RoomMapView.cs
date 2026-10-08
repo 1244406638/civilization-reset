@@ -16,6 +16,7 @@ namespace CivilizationReset
         public Motion State {get;set;}
         public RoomGameplay.State Gameplay {get;set;}
         public bool FullMap {get;private set;}
+        public bool Spectating {get;set;}
         private bool dragging;private Vector2 joystick;
         private static Texture2D patrolCone;
         public RoomMapView(){var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
@@ -74,9 +75,9 @@ namespace CivilizationReset
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,40),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
-            GUI.Label(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
+            GUI.Label(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
-            if(!FullMap){
+            if(!FullMap&&!Spectating){
                 var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);Fill(pad,new Color(.14f,.22f,.31f,.9f));
                 GUI.Label(new Rect(pad.x+30,pad.y-26,80,26),"移动",label);
                 var evt=Event.current;

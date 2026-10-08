@@ -27,7 +27,7 @@ function room(player:string,id:string){
     }
     return safe;
 }
-function wire(player:string,id:string){const state=room(player,id);const {seed,...publicRoom}=state;const game=games.get(id)?.view(player);return {type:'snapshot',room:{...publicRoom,seats:publicRoom.seats.map(s=>{const {display_name,...appearance}=s.appearance;return {...s,appearance};})},timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,gameplay_version:GameplayVersion,self_id:player,motion:game?.motion??null,gameplay:game?.gameplay??null};}
+function wire(player:string,id:string){const state=room(player,id);const {seed,...publicRoom}=state;const game=games.get(id)?.view(player);return {type:'snapshot',room:{...publicRoom,seats:publicRoom.seats.map(s=>{const {display_name,...appearance}=s.appearance;return {...s,appearance};})},timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,gameplay_version:GameplayVersion,self_id:player,motion:game?.motion??null,gameplay:game?.gameplay??null,spectator:games.get(id)?.spectatorView(player)??null};}
 function stop(player:string){const c=connections.get(player);const ticket=c?coordinator.read(player,c.ticket):coordinator.current(player);if(ticket?.matchId){const state=coordinator.room(player,ticket.matchId);games.get(ticket.matchId)?.disconnect(player,clock()-(state.startedAt??clock()));}}
 function receipt(ticket:Ticket|null){
     if(!ticket)return null;
@@ -96,7 +96,8 @@ wss.on('connection',socket=>{
                 // A final in-flight input can arrive after the authoritative freeze.
                 if(!ticket?.matchId||ticket.status!=='started')return;
                 const state=room(player,ticket.matchId),message=JSON.parse(raw.toString()),elapsed=clock()-state.startedAt!;
-                if(message.type==='move'){
+                if(message.type==='spectate'){socket.send(JSON.stringify({type:'spectate.result',code:games.get(ticket.matchId)?.spectate(player,message)??'SPECTATE_NOT_ALLOWED'}));}
+                else if(message.type==='move'){
                     if(!games.get(ticket.matchId)?.input(player,message,elapsed))throw Error('invalid movement');
                 }else{
                     const code=games.get(ticket.matchId)?.action(player,message,elapsed)??'ROOM_NOT_ACTIVE';

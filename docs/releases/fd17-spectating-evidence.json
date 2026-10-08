@@ -1,0 +1,60 @@
+{
+  "task": "FD17 limited spectating",
+  "input_summary": "下一步；按FD1.0第17章补有限观战，只公开合法视野",
+  "git_baseline": "59f74bc8b9e9215d5f436c6f9c5b890ba655ee8a",
+  "files_sha256": {
+    "README.md": "0fb1fe1efa352388b3a2ff02204ad9a92505b066e8ec44ea26fad1ba437b0748",
+    "client/Assets/Game/UI/RoomGameplay.cs": "d0df4c14b8ddcea7beba24b392af457b408672e2addddcf991074d347c41b29e",
+    "client/Assets/Game/UI/RoomMapView.cs": "098dfe5305fae9b1f22da831ab830928dfef458855f54546e8a6a5305fda19bb",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "acd9c765ca58735c105be6fed459073a1e345cfe3a2b4c672d92f8fd176a6c0e",
+    "docs/AI_USAGE.md": "61e314cf070c8b98b6161fa2f0d34a6a7877d04b851b7ed48feabc58662ead5a",
+    "docs/THIRD_PARTY_NOTICES.md": "1b6de28b2c5773f6558190bc4ad031ff5f8b1561a71aa93f539db8734977ae2b",
+    "docs/releases/BuildManifest.md": "a73e01d058469bf000ccf192e97aa5ea151ef6e02128474c9124a7cb456e2de8",
+    "docs/tasks/FD17-spectating.md": "c46006fcf4be776962f7d0d261de3c1ecf7d8501a620949100daad5f322f39ff",
+    "docs/tasks/deployment-tools.md": "05b0472b44cf9283250b4d7a3dca7a840f40bf068ebf66ee0e4543c84c6d98ef",
+    "docs/tasks/fd1-development-plan.md": "e6741e72fef78a2eb34d0654ec131f496cb08a99caa3628f88a22c2464cea249",
+    "docs/tasks/remaining-work.md": "d03ccb248dc697322456079aabcb3db50873acd3fe81b06d1daf6dd995811a93",
+    "server/room/gameplay.ts": "a04b0ea2092bc044b3cda40bd9990f393317cf207cba25cb0a0a126def107694",
+    "server/room/host.ts": "ebaa4517c0e905e3c6ce0e7b1c911439bc3eb6e086983d63c06c9dfd941117b6",
+    "server/tests/room-http.test.ts": "e19b7631d69b1c7aaa6705c52267937389a7763f7ac9364b38b22fd1a086e77b",
+    "server/tests/room-combat-http.test.ts": "9741fd8d6128dea717a2bbc827c1a1525dcf228f0025bef55258518c3fb40ee0",
+    "server/tests/spectating.test.ts": "28bc7377de2b5a137fe834375a3c62120678299644f0c3de64ed56a0bf7d8b33",
+    "tools/README.md": "2917e6c36d348b46075e0e8f3d52035debe3f87b2c373cecca55fb319bc51039",
+    "tools/RoomHttpChecks.cs": "eec509c38a5f3902ca7a1ce86df04610c4e960c6d5d1a4df5d53a0f30097ee99",
+    "tools/protocols/connection-lifecycle-v1.md": "c9607112380b880813ec334ada1a112492708f855c690474b4bc2ba957637b45",
+    "tools/protocols/room-actions-v1.md": "a09722ca4f21a23260fd849c42f953ba04d2afcee39519aec0c3b07b5486376c",
+    "tools/protocols/spectating-v1.md": "77c821eb86ff88db20ae24e17e6054243c25d4d8750556b2855d48b3d4d14968"
+  },
+  "tests": {
+    "node_passed": 85,
+    "tuanjie_actual_assertions_passed": 30,
+    "python_api_local_and_remote_each_passed": 49,
+    "rules_codegen_tests": 4,
+    "generation_check": "passed",
+    "deployment_tests": 5
+  },
+  "logs_sha256": {
+    "fd17-spectating-node.log": "c828ca09b36ff995fdfc952cd3bace2983c8287b3f17177b72b08ca2c23a4be3",
+    "fd17-spectating-engine.log": "e960a02c7dff290c03fe715cc94909ccc3d15a99d2bdf32eca667c358ccb281a",
+    "fd17-spectating-engine-retry.log": "9c1d1e4fa97ac303eec8b00f6d97b2958609e603944d56b663ed72622ae3f827"
+  },
+  "initial_failure": "公共任务固定等待后未收到期望结果；增加最多3秒状态等待及诊断，复跑通过，奖励断言未放宽",
+  "screenshot_sha256": "8c9c0ad14689377431e55a48d7f64267ad4fcf3bebdcc774eee3764faa19270b",
+  "visual_review": "AI检查独立镜头、切换和停止按钮，无摇杆；人工验收未发生",
+  "deployment": {
+    "run_id": "e7ef1bb617004b81b8cad0e481930ae9",
+    "status": "passed",
+    "remote_host_gameplay_hash_match": true,
+    "summary_sha256": "dee51ed6d786eccef6b64cf133f5d04254020a1ecffe85976ba87736fb2a02ce"
+  },
+  "pending": [
+    "FD18正式结算/奖励事务/异常恢复",
+    "Boss与机器人行为",
+    "完整300秒构建版本",
+    "微信真机",
+    "人工审核"
+  ],
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "client_build": "not-run"
+}

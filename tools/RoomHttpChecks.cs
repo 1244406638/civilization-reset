@@ -80,7 +80,8 @@ public sealed class RoomHttpRunner:MonoBehaviour
         yield return MoveTo(page,map,new Vector2(9000,9000));
         Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.id=="Q001","actual public task target");
         typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(2.3f);
-        Check(map.Gameplay.public_progress==10&&map.Gameplay.self.memory==6,"actual task completes once and grants four memory");
+        deadline=Time.realtimeSinceStartup+3;while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.alive&&(map.Gameplay.public_progress!=10||map.Gameplay.self.memory!=6))yield return null;
+        Check(map.Gameplay.public_progress==10&&map.Gameplay.self.memory==6,"actual task completes once and grants four memory: "+JsonUtility.ToJson(map.Gameplay));
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd16-public.png");yield return new WaitForEndOfFrame();yield return null;
         yield return MoveTo(page,map,new Vector2(3000,3000));
         deadline=Time.realtimeSinceStartup+25;
@@ -115,7 +116,19 @@ public sealed class RoomHttpRunner:MonoBehaviour
         while(Time.realtimeSinceStartup<deadline&&!(bool)Field(page,"connected"))yield return null;
         Check((bool)Field(page,"connected")&&!map.Gameplay.self.alive,"actual reconnect endpoint cannot revive eliminated actor");
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd17-eliminated.png");yield return new WaitForEndOfFrame();yield return null;
+        typeof(RoomPreviewPage).GetMethod("CycleSpectate",F).Invoke(page,new object[]{1});
+        var observed=(RoomMapView)Field(page,"spectatorMap");deadline=Time.realtimeSinceStartup+5;
+        while(Time.realtimeSinceStartup<deadline&&observed.State==null)yield return null;
+        Check(observed.State!=null&&observed.State.self.actor_id!=map.State.self.actor_id,"actual server spectator camera belongs to selected actor");
+        Check(observed.Gameplay.self.objective==null&&string.IsNullOrEmpty(observed.Gameplay.self.role),"spectator render model has no private objective or identity");
+        string watched=observed.State.self.actor_id;typeof(RoomPreviewPage).GetMethod("CycleSpectate",F).Invoke(page,new object[]{1});deadline=Time.realtimeSinceStartup+5;
+        while(Time.realtimeSinceStartup<deadline&&(observed.State==null||observed.State.self.actor_id==watched))yield return null;
+        Check(observed.State!=null&&observed.State.self.actor_id!=watched,"actual client switches spectator target");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd17-spectating.png");yield return new WaitForEndOfFrame();yield return null;
+        typeof(RoomPreviewPage).GetMethod("QueueSpectate",F).Invoke(page,new object[]{""});deadline=Time.realtimeSinceStartup+5;
+        while(Time.realtimeSinceStartup<deadline&&observed.State!=null)yield return null;
+        Check(observed.State==null,"stop spectating clears camera");
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD17 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD17 SPECTATING HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }

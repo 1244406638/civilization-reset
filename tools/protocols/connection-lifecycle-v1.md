@@ -9,3 +9,6 @@ POST .../leave：reason及可选confirm_abandon=true；正式开局存活且未�
 gameplay.self新增connection_state（online/disconnected）、reconnect_remaining_ms、elimination_reason。原因player_attack/patrol/abandoned/disconnect_timeout/offline_at_freeze。目标accepted保留；断线/主动放弃不产生玩家击杀归因。服务端冻结后不再改变比赛结果。个人网络信息不发其他角色。
 
 换局后历史票据读取返回inactive（已退出/结束保留abandoned/finished），不发凭证；曾签发的旧局凭证认证时再次检查活动票据归属，不能替换新局连接。
+
+
+FD17观战升级：当前ready=fd17-spectating-development-1，新增spectate命令及独立spectator公开快照，详见spectating-v1.md。观战不改变本人actor、连接宽限或动作权限；旧版ready拒绝。

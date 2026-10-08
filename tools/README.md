@@ -165,3 +165,6 @@ FD15：部署白名单增加room/objectives.ts；ready升级fd15-objectives-deve
 
 
 FD17：既有host/gameplay/coordinator部署清单内更新，无新模块依赖或DDL。ready需fd17-connection-development-1，旧版拒绝；客户端及服务端同步升级，重启后重新登录。心跳使用WebSocket ping/pong；反向代理需保持控制帧通道。RoomHttpChecks.Run在隔离工程/18793内存API验证同席重连及淘汰后不复活；不在用户主工程运行QA。
+
+
+FD17有限观战：ready要求fd17-spectating-development-1。服务器仍在既有部署白名单内，无新增模块、DDL、端口或依赖。隔离团结工程同步RoomGameplay/RoomMapView/RoomPreviewPage及RoomHttpChecks，连接独立18793内存API测试切换和停止观战，不使用用户主工程或云端用户数据。

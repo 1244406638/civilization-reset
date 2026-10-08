@@ -30,3 +30,6 @@ FD15兼容升级：当前ready版本fd15-objectives-development-1，双方同步
 
 
 FD17升级：当前ready为fd17-connection-development-1；新增断线/主动退出淘汰与认证重连，详见connection-lifecycle-v1.md。每帧先处理失联宽限超时，再处理移动/战斗；冻结先判离线淘汰再冻结所有操作。断线动作返回DISCONNECTED，不接收权威结果。
+
+
+FD17观战升级：当前ready=fd17-spectating-development-1，新增spectate命令及独立spectator公开快照，详见spectating-v1.md。观战不改变本人actor、连接宽限或动作权限；旧版ready拒绝。

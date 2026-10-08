@@ -33,7 +33,7 @@ test('50 actual connections: role rotation -> legal attack -> stone -> owned hea
             const socket=new WebSocket(origin.replace('http:','ws:')+'/room');const client={token:tokens[i],socket,state:null as any,results:[] as any[],moveSeq:0};clients.push(client);
             socket.on('message',raw=>{const m=JSON.parse(raw.toString());if(m.type==='snapshot')client.state=m;else client.results.push(m);});
             await once(socket,'open',{signal:t.signal});const initial=Promise.race([once(socket,'message',{signal:t.signal}),once(socket,'close',{signal:t.signal}).then(()=>{throw Error('room authentication closed');})]);socket.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));await initial;
-            await call('/v1/matches/'+ticket.match_id+'/ready',tokens[i],{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd17-connection-development-1'});
+            await call('/v1/matches/'+ticket.match_id+'/ready',tokens[i],{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd17-spectating-development-1'});
         }
         const deadline=Date.now()+26000;
         while(Date.now()<deadline&&!clients.every(c=>c.state?.gameplay?.self?.role_epoch===1&&c.state.timeline?.elapsed_ms>=22500))await delay(100);
