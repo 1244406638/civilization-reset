@@ -1,0 +1,130 @@
+{
+  "date": "2026-10-09",
+  "baseline": "01298ec10563810bc41d15b17c8b9b0be15e1260",
+  "input": "继续补全实际对局表现",
+  "human_review": "待审核",
+  "tests": {
+    "resource_state_assertions": 17,
+    "synthetic_render_captures": 14,
+    "real_network_assertions": 40
+  },
+  "not_run": [
+    "客户端/微信构建",
+    "真实触屏",
+    "真人全流程",
+    "完整300秒实时"
+  ],
+  "remaining": [
+    "正式动画",
+    "最终地图美术",
+    "机器人外观"
+  ],
+  "source_hashes": [
+    {
+      "path": "README.md",
+      "sha256": "89602385a49189a414d7692383746bcfd196fdde7230c3148bab150b71136723"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "79b50b2b00d1e794f36d9fe82574323ccfd0cdcab03b4e303ce3936e6c3d5233"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "a02d05bc38c986961e010596fbf6d40baa4f45ac111f03036d44823b23a31662"
+    },
+    {
+      "path": "tools/RoomVisualChecks.cs",
+      "sha256": "840241031b1ff31d2e1c4ec5a1f14fe205d1072538c662fe0ecc95624d28d66c"
+    },
+    {
+      "path": "tools/RoomHttpChecks.cs",
+      "sha256": "3672e894606d09c3edd85a395245bd1f8f879d22b1e006706b6a5404ec35017c"
+    },
+    {
+      "path": "docs/tasks/room-visual-integration.md",
+      "sha256": "bae4fa23affdd5d365d814f2428c7dd88f0f8b179a660067df330ee47f6ecac1"
+    },
+    {
+      "path": "docs/AI_USAGE.md",
+      "sha256": "16a8e71b94f47eb64ee87d832d37a67f3fd408ce4b36b657540310e71b12caa5"
+    },
+    {
+      "path": "docs/THIRD_PARTY_NOTICES.md",
+      "sha256": "14243e49d6c879b1314304545b77bdfa192b7462b03d1955cf196d0caff4c37c"
+    },
+    {
+      "path": "docs/releases/BuildManifest.md",
+      "sha256": "1951d4393bde0aaf2974946f475b11e3e4de3d47ac6fc5c0e308a886512da7f2"
+    }
+  ],
+  "local_evidence": [
+    {
+      "path": ".artifacts/room-feedback-render-final.log",
+      "sha256": "8f751d3d2d6a09f97da26757be70cdab383b56ae4edbb094f50701270521e859"
+    },
+    {
+      "path": ".artifacts/room-feedback-http.log",
+      "sha256": "cb0a79c73e1c44b8e08ff55ea5dded2757a33ccedca09904a64f56e63c4cba70"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-attack.png",
+      "sha256": "d8d2eb214f451498d31f25a587714fa33f435144a5b8116bee28b88613712c1b"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-details.png",
+      "sha256": "5e97f67e29c1604f035822c0bb9912b8cefe1d139fd5fa3233c15e8400dd22e7"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-hidden.png",
+      "sha256": "beb7e3ef9a62ae0e0fa8deb8a92eadb9a42cbe0bb13cb65edd37677f7b29f4f7"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-left.png",
+      "sha256": "446e3ec77e9e11adaf48e78a397af47a8d7e671d9a1d53a7a10216413ea08523"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-map.png",
+      "sha256": "43b617b58f0e488d08f93dbfdf866c70118549a5b937dbf16828c28f14689122"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-normal.png",
+      "sha256": "a74332e4ed2c35186d8002c12dd0bd32b11e09c0673f4fbc6c9ba09275dfcf88"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-stone.png",
+      "sha256": "b0bdefdf6891eb98b33d5fadfc31e62ac946cb8ccdbcb4f08c9985eeb039dba3"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-attack.png",
+      "sha256": "cce9f84cd7a733d965dc3ec50bfb0b396b932e9f78a6f84e6194cba0c9364c5b"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-details.png",
+      "sha256": "607fe4c2a39ce4d9ffea92caf2de7c40ef6a8284b6081028f4a924212b1e2af5"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-hidden.png",
+      "sha256": "903fd52e19d0b992f83d206521f22081b109f137a94e5222b5aa8c757ee130c8"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-left.png",
+      "sha256": "2c652458e809dccc44939f7fd15675154ab500d220a1a9b80d6e42fe82a522eb"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-map.png",
+      "sha256": "1bab5ec3bddb5cc993f7907dcc10882ebe1b27799e1049de8e2a08321db9e424"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-normal.png",
+      "sha256": "1c587e701dd5c7abacbdd5ce33f7d9bf789b284551c433f2cf982966ce81f063"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-stone.png",
+      "sha256": "9cbc09fd2c4a97a78f8e97c21f45647eff28bfc43c7aed5b7ba80aa399713dee"
+    },
+    {
+      "path": ".artifacts/room-feedback-live.png",
+      "sha256": "899de717aaf229bebc6eba0baaa4266588cfeb01941d4247e8ac4cb64e423cba"
+    }
+  ]
+}

@@ -128,6 +128,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
         while(Time.realtimeSinceStartup<deadline&&observed.State==null)yield return null;
         Check(observed.State!=null&&observed.State.self.actor_id!=map.State.self.actor_id,"actual server spectator camera belongs to selected actor");
         Check(observed.Gameplay.self.objective==null&&string.IsNullOrEmpty(observed.Gameplay.self.role),"spectator render model has no private objective or identity");
+        Check(observed.Gameplay.self.health>0&&observed.Gameplay.self.health<=3,"spectator health bar receives living target's public health");
         string watched=observed.State.self.actor_id;typeof(RoomPreviewPage).GetMethod("CycleSpectate",F).Invoke(page,new object[]{1});deadline=Time.realtimeSinceStartup+5;
         while(Time.realtimeSinceStartup<deadline&&(observed.State==null||observed.State.self.actor_id==watched))yield return null;
         Check(observed.State!=null&&observed.State.self.actor_id!=watched,"actual client switches spectator target");

@@ -123,3 +123,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 实际开发对局开始接入已有男女角色静态精灵、巡逻者与基础HUD，详见 docs/tasks/room-visual-integration.md。行走/攻击动画、最终地图美术和机器人外观仍未完成，不能将服务器闭环等同于完整游戏画面交付。
+
+
+对局表现第二步已补权威移动朝向、公开生命条、交互高亮、地面瓷砖及详情输入隔离；观战公开生命同步修正。正式动画和地图美术仍待补，见 docs/tasks/room-visual-integration.md。

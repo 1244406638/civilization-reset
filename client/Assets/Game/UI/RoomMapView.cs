@@ -14,7 +14,20 @@ namespace CivilizationReset
         [Serializable] public sealed class Actor {public string actor_id;public float x,y;public long ack;}
         [Serializable] public sealed class Motion {public Actor self;public Actor[] visible;}
         public Data Map {get;private set;}
-        public Motion State {get;set;}
+        private Motion state;
+        private readonly Dictionary<string,Vector2> lastPositions=new Dictionary<string,Vector2>();
+        private readonly Dictionary<string,bool> facingLeft=new Dictionary<string,bool>();
+        public Motion State {get{return state;}set{
+            var current=new HashSet<string>();
+            if(value!=null&&value.self!=null){var actors=new List<Actor>(value.visible??new Actor[0]);actors.Add(value.self);
+                foreach(var actor in actors){if(actor==null||string.IsNullOrEmpty(actor.actor_id))continue;current.Add(actor.actor_id);Vector2 before;
+                    if(lastPositions.TryGetValue(actor.actor_id,out before)&&Mathf.Abs(actor.x-before.x)>.1f)facingLeft[actor.actor_id]=actor.x<before.x;
+                    lastPositions[actor.actor_id]=new Vector2(actor.x,actor.y);
+                }}
+            foreach(var id in new List<string>(lastPositions.Keys))if(!current.Contains(id)){lastPositions.Remove(id);facingLeft.Remove(id);}
+            state=value;
+        }}
+        public bool FacesLeft(string id){bool value;return id!=null&&facingLeft.TryGetValue(id,out value)&&value;}
         public RoomGameplay.State Gameplay {get;set;}
         public bool FullMap {get;private set;}
         public bool Spectating {get;set;}
@@ -22,7 +35,10 @@ namespace CivilizationReset
         private readonly Dictionary<string,Texture2D> art=new Dictionary<string,Texture2D>();
         public Texture2D Art(string name){Texture2D value;if(!art.TryGetValue(name,out value)){value=Resources.Load<Texture2D>("UI05/"+name);art[name]=value;}return value;}
         public string ActorArt(string id){string value;return id!=null&&Appearances.TryGetValue(id,out value)?value=="appearance_male_01"?"sprite_male":value=="appearance_female_01"?"sprite_female":null:null;}
-        private void Picture(Rect rect,string name,Color tint){var texture=name==null?null:Art(name);if(!texture){Fill(rect,tint);return;}var old=GUI.color;GUI.color=tint;GUI.DrawTexture(rect,texture,ScaleMode.ScaleToFit);GUI.color=old;}
+        private void Picture(Rect rect,string name,Color tint,bool flip=false){var texture=name==null?null:Art(name);if(!texture){Fill(rect,tint);return;}var old=GUI.color;GUI.color=tint;
+            float fit=Mathf.Min(rect.width/texture.width,rect.height/texture.height);var image=new Rect(rect.center.x-texture.width*fit/2,rect.center.y-texture.height*fit/2,texture.width*fit,texture.height*fit);
+            GUI.DrawTextureWithTexCoords(image,texture,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));GUI.color=old;}
+        private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
         private static Texture2D patrolCone;
         public RoomMapView(){var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
@@ -45,12 +61,12 @@ namespace CivilizationReset
             GUI.BeginGroup(viewport);
             Func<float,float,Vector2> point=(x,y)=>new Vector2((x-left)*scale+(viewport.width-worldW*scale)/2,viewport.height-(y-bottom)*scale-(viewport.height-worldH*scale)/2);
             foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);Fill(new Rect(p.x,p.y,room.w*scale,room.h*scale),new Color(.22f,.29f,.34f));var center=point(room.x+room.w/2,room.y+room.h/2);GUI.Label(new Rect(center.x-25,center.y-20,80,40),room.id,label);}
-            if(!FullMap){for(float x=Mathf.Floor(left/1000)*1000;x<=left+worldW;x+=1000){var p=point(x,bottom);Fill(new Rect(p.x,0,1,viewport.height),new Color(.65f,.72f,.72f,.13f));}for(float y=Mathf.Floor(bottom/1000)*1000;y<=bottom+worldH;y+=1000){var p=point(left,y);Fill(new Rect(0,p.y,viewport.width,1),new Color(.65f,.72f,.72f,.13f));}}
+            if(!FullMap){for(float x=Mathf.Floor(left/1000)*1000;x<=left+worldW;x+=1000)for(float y=Mathf.Floor(bottom/1000)*1000;y<=bottom+worldH;y+=1000){var p=point(x,y+1000);bool alternate=((int)(x/1000)+(int)(y/1000))%2==0;Fill(new Rect(p.x+1,p.y+1,1000*scale-2,1000*scale-2),alternate?new Color(.38f,.42f,.44f,.7f):new Color(.31f,.36f,.4f,.7f));}}
             foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}
-            foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}
+            foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}}
             if(!FullMap){
                 if(Gameplay!=null){
-                    foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Fill(new Rect(p.x-10,p.y-10,20,20),node.completed?Color.gray:new Color(.2f,.8f,.9f));
+                    foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));
                         }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
                         var p=point(npc.x,npc.y);
@@ -66,7 +82,7 @@ namespace CivilizationReset
                         GUI.Label(new Rect(p.x-45,p.y-height-28,130,28),npc.state=="telegraph"?"危险扇形":npc.state=="recover"?"攻击恢复":"巡逻者",label);
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
-                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
+                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
                 }
                 var actors=new List<Actor>(State.visible??new Actor[0]);actors.Add(State.self);actors.Sort((a,b)=>b.y.CompareTo(a.y));
                 foreach(var actor in actors){bool ownActor=actor.actor_id==State.self.actor_id;var self=Gameplay==null?null:Gameplay.self;RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);DrawActor(actor.actor_id,point(actor.x,actor.y),scale,ownActor,ownActor?self!=null&&(!self.alive||self.stone_remaining_ms>0):status!=null&&(!status.alive||status.stone),ownActor?self!=null&&self.pending_attack:status!=null&&status.pending_attack,ownActor&&self!=null&&self.hide_state=="hidden");}
@@ -98,8 +114,10 @@ namespace CivilizationReset
             if(FullMap){Fill(new Rect(feet.x-4,feet.y-4,8,8),Color.yellow);return;}
             float height=1700*scale;
             Picture(new Rect(feet.x-height*.36f,feet.y-height*.12f,height*.72f,height*.24f),"target_ring",own?new Color(1,.85f,.4f):new Color(.5f,.8f,1));
-            Picture(new Rect(feet.x-height*.34f,feet.y-height,height*.68f,height),ActorArt(id)??"icon_move",stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white);
-            if(stone||attacking)Picture(new Rect(feet.x-14,feet.y-height-30,28,28),stone?"status_petrified":"icon_attack",Color.white);
+            Picture(new Rect(feet.x-height*.34f,feet.y-height,height*.68f,height),ActorArt(id)??"icon_move",stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white,FacesLeft(id));
+            int health=-1;if(Gameplay!=null){var other=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==id);health=own&&Gameplay.self!=null?Gameplay.self.health:other!=null?other.health:-1;}
+            if(health>=0){float bar=Mathf.Clamp(height*.6f,26,54);Fill(new Rect(feet.x-bar/2-1,feet.y-height-10,bar+2,6),new Color(.03f,.06f,.1f));Fill(new Rect(feet.x-bar/2,feet.y-height-9,bar*Mathf.Clamp01(health/3f),4),own?new Color(.4f,.9f,.6f):new Color(.45f,.75f,1));}
+            if(stone||attacking)Picture(new Rect(feet.x-12,feet.y-height-38,24,24),stone?"status_petrified":"icon_attack",Color.white);
         }
     }
 }

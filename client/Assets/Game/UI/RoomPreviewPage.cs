@@ -145,22 +145,21 @@ namespace CivilizationReset
                 snapshot=next;
                 mapView.Appearances.Clear();spectatorMap.Appearances.Clear();
                 foreach(var seat in next.room.seats??new Seat[0])if(!string.IsNullOrEmpty(seat.actorId)&&seat.appearance!=null){mapView.Appearances[seat.actorId]=seat.appearance.base_avatar_id;spectatorMap.Appearances[seat.actorId]=seat.appearance.base_avatar_id;}
-                spectatorMap.State=null;spectatorMap.Gameplay=null;
                 var watch=next.spectator;
                 if(watch!=null&&watch.motion!=null&&watch.motion.self!=null&&watch.world!=null&&watch.world.target!=null&&watch.motion.self.actor_id==watch.target_actor_id){
                     var world=watch.world;spectatorMap.State=watch.motion;
-                    spectatorMap.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{alive=world.target.alive,stone_remaining_ms=world.target.stone?1:0,pending_attack=world.target.pending_attack},visible=world.visible,items=world.items,nodes=world.nodes,npcs=world.npcs,submit_points=world.submit_points,public_progress=world.public_progress,rule_id=world.rule_id,closed_hides=world.closed_hides,frozen=world.frozen};
-                }connected=true;received=Time.realtimeSinceStartup;
+                    spectatorMap.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{health=world.target.health,alive=world.target.alive,stone_remaining_ms=world.target.stone?1:0,pending_attack=world.target.pending_attack},visible=world.visible,items=world.items,nodes=world.nodes,npcs=world.npcs,submit_points=world.submit_points,public_progress=world.public_progress,rule_id=world.rule_id,closed_hides=world.closed_hides,frozen=world.frozen};
+                }else{spectatorMap.State=null;spectatorMap.Gameplay=null;}connected=true;received=Time.realtimeSinceStartup;
                 message=next.room.status=="finished"?"服务端300秒已冻结，请查看下方权威结算结果。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
 #if UNITY_EDITOR
             if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
             if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!sending&&Time.realtimeSinceStartup>=nextInput){
-                nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused);if(direction.sqrMagnitude>.01f)aim=direction.normalized;_ = SendMove(direction,socketGeneration);
+                nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;_ = SendMove(direction,socketGeneration);
             }
 #endif
-            if(Application.isFocused&&connected){if(Input.GetKeyDown(KeyCode.E))QueueInteract();if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
+            if(Application.isFocused&&connected&&!details&&!confirmLeave){if(Input.GetKeyDown(KeyCode.E))QueueInteract();if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
             if(connected&&Time.realtimeSinceStartup-received>5){CloseSocket();message="5秒未收到服务器快照，已停止显示推进。请重试连接。";}
         }
 #if UNITY_EDITOR
@@ -356,7 +355,7 @@ namespace CivilizationReset
             GUI.Box(new Rect(12,cardY,cardWidth,cardHeight),GUIContent.none);
             GUI.Label(new Rect(24,cardY+6,cardWidth-24,cardHeight-8),RoomGameplay.ObjectiveText(self.objective)+"\n记忆 "+self.memory+" · 公共进度 "+mapView.Gameplay.public_progress+" / 100",label);
             string status=!connected?"连接中断，操作已暂停":mapView.Gameplay.frozen?"对局结束，等待权威结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击前摇":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
-            if(mapView.Gameplay.warning!=null)status+=" · 身份即将轮换";
+            if(mapView.Gameplay.warning!=null&&mapView.Gameplay.warning.effective_tick>0)status+=" · 身份即将轮换";
             GUI.Label(new Rect(150,viewHeight-(compact?116:142),Mathf.Max(20,width-166),compact?32:56),status,label);
             bool wasEnabled=GUI.enabled;
             GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;

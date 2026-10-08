@@ -32,18 +32,31 @@ public sealed class RoomVisualRunner:MonoBehaviour
         map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=9000,y=8000},visible=new[]{new RoomMapView.Actor{actor_id="other",x=11000,y=8000}}};
         map.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{health=2,alive=true,role="pursuer",hide_state="none",context=new RoomGameplay.Context{id="task",kind="public"}},visible=new[]{new RoomGameplay.Visible{actor_id="other",health=3,alive=true}},npcs=new[]{new RoomGameplay.Npc{x=12500,y=10500,state="telegraph",aim_x=-1}},items=new[]{new RoomGameplay.Point{x=9000,y=6000,kind="memory"}}};
         Set("mapView",map);Set("spectatorMap",new RoomMapView());Set("font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set("connected",true);
+        map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",x=7500,y=7000}};
         var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
         Check(map.ActorArt("self")=="sprite_female"&&map.ActorArt("other")=="sprite_male","appearance mapping");
+        var facing=new RoomMapView();
+        facing.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=100},visible=new[]{new RoomMapView.Actor{actor_id="other",x=200}}};
+        facing.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=90},visible=new[]{new RoomMapView.Actor{actor_id="other",x=190}}};
+        Check(facing.FacesLeft("self")&&facing.FacesLeft("other"),"authoritative horizontal movement turns both actors left");
+        facing.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=90,y=10}};
+        Check(facing.FacesLeft("self")&&!facing.FacesLeft("other"),"vertical motion retains facing; invisible actor history removed");
+        facing.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=95,y=10}};Check(!facing.FacesLeft("self"),"rightward movement turns right");
+        facing.State=null;Check(!facing.FacesLeft("self"),"disconnect/reset clears cached facing");
+        typeof(RoomMapView).GetField("dragging",Flags).SetValue(map,true);typeof(RoomMapView).GetField("joystick",Flags).SetValue(map,Vector2.right);
+        Check(map.Direction(false)==Vector2.zero&&!(bool)typeof(RoomMapView).GetField("dragging",Flags).GetValue(map),"disabled world input clears held joystick");
         foreach(var name in new[]{"sprite_male","sprite_female","sprite_sentry","health_full","health_empty","joystick_base","joystick_knob","target_ring","status_petrified","icon_attack","memory_fragment"})Check(map.Art(name)!=null,"missing art "+name);
         foreach(var dimensions in new[]{new Vector2Int(1280,720),new Vector2Int(640,360)}){
             Size(dimensions.x,dimensions.y);yield return new WaitForSecondsRealtime(.8f);
-            foreach(var state in new[]{"normal","stone","hidden","map","details"}){
+            foreach(var state in new[]{"normal","stone","hidden","left","attack","map","details"}){
+                map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=state=="left"?8900:9000,y=8000},visible=map.State.visible};
                 map.Gameplay.self.stone_remaining_ms=state=="stone"?1200:0;map.Gameplay.self.hide_state=state=="hidden"?"hidden":"none";
+                map.Gameplay.self.pending_attack=state=="attack";
                 typeof(RoomMapView).GetProperty("FullMap").SetValue(map,state=="map",null);Set("details",state=="details");
-                yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-visual-"+dimensions.x+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;
+                yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-feedback-"+dimensions.x+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;
             }
         }
-        Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/mapping assertions, 10 synthetic captures; no build");EditorApplication.Exit(0);
+        Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 14 synthetic captures; no build");EditorApplication.Exit(0);
     }
     void OnGUI(){if(page)typeof(RoomPreviewPage).GetMethod("OnGUI",Flags).Invoke(page,null);}
 }
