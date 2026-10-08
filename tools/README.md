@@ -137,3 +137,6 @@ FD07配置/设置验证：Python discover现49项（test_api.py47项+进程2项�
 
 
 FD08聚合验证：Python discover51项（test_api.py49项+独立进程2项）；AuthHttpChecks.Run在隔离团结工程对18793独立API验证48项断言，LobbyCompactChecks.Run覆盖9态×2尺寸。同步TutorialEntryPage.cs、LobbyView.cs及测试脚本。原始日志fd08-http.log、fd08-render.log和截图位于.artifacts；不代表客户端构建。
+
+
+FD09内部调度验证：node --test server/tests/match-coordinator.test.ts server/tests/round-timeline.test.ts（21项）；Python tools/codegen/generate_rules.py --check及tools/tests/test_rules_codegen.py（3项）。隔离团结工程同步生成RulesGenerated.cs和RulesBaselineChecks.cs，执行-batchmode -quit -executeMethod RulesBaselineChecks.Run。日志fd09-matching-tests.log/fd09-rules-engine.log留在.artifacts。本轮未改变Python接口或部署入口，不执行无关服务部署，不表示公网匹配可用。

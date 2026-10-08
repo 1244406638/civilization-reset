@@ -11,6 +11,7 @@ public static class RulesBaselineChecks
         if (!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))
             throw new Exception("Use the isolated QA project");
         if (RulesGenerated.Seats != 50 || RulesGenerated.MinimumReadyHumans != 1 ||
+            RulesGenerated.MatchCollectionSeconds != 5 || RulesGenerated.HumanLoadSeconds != 20 ||
             RulesGenerated.InitialHealth != 3 || RulesGenerated.DurationSeconds != 300 || RulesGenerated.TickRate != 20)
             throw new Exception("FD00 constants differ");
         var changes = RulesGenerated.Events.Where(e => e.Kind == "role.changed").Select(e => e.Second).ToArray();

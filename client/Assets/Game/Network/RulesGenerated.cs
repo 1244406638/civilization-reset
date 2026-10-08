@@ -12,6 +12,8 @@ namespace CivilizationReset.Protocol
         public const int SafetyEndsSeconds = 20;
         public const int FinalStartsSeconds = 240;
         public const int IdentityWarningSeconds = 15;
+        public const int MatchCollectionSeconds = 5;
+        public const int HumanLoadSeconds = 20;
         public struct ScheduledEvent
         {
             public readonly int Second;

@@ -8,6 +8,8 @@ export const InitialHealth = 3;
 export const SafetyEndsSeconds = 20;
 export const FinalStartsSeconds = 240;
 export const IdentityWarningSeconds = 15;
+export const MatchCollectionSeconds = 5;
+export const HumanLoadSeconds = 20;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),

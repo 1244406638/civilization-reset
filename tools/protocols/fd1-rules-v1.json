@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00 and 26",
+  "source": "FD1.0 modules 00, 09 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -9,7 +9,9 @@
     "InitialHealth": 3,
     "SafetyEndsSeconds": 20,
     "FinalStartsSeconds": 240,
-    "IdentityWarningSeconds": 15
+    "IdentityWarningSeconds": 15,
+    "MatchCollectionSeconds": 5,
+    "HumanLoadSeconds": 20
   },
   "events": [
     {"second": 0, "kind": "round.started"},
