@@ -282,7 +282,8 @@
       "label_center_x": 1822,
       "label_baseline_y": 150,
       "preserve_aspect": true,
-      "nine_slice": false
+      "nine_slice": false,
+      "baseline_y": 150
     },
     {
       "id": "Toolbar_notice",
@@ -325,7 +326,8 @@
       "label_center_x": 1822,
       "label_baseline_y": 278,
       "preserve_aspect": true,
-      "nine_slice": false
+      "nine_slice": false,
+      "baseline_y": 278
     },
     {
       "id": "Toolbar_help",
@@ -368,7 +370,8 @@
       "label_center_x": 1822,
       "label_baseline_y": 406,
       "preserve_aspect": true,
-      "nine_slice": false
+      "nine_slice": false,
+      "baseline_y": 406
     },
     {
       "id": "Footer_agreement",
@@ -459,7 +462,8 @@
       "color": "#FFFFFF",
       "align": "left",
       "letter_spacing_px": 2.0,
-      "anchor": "center"
+      "anchor": "center",
+      "baseline_y": 64.0
     },
     {
       "id": "Decoration_64_108",
@@ -475,7 +479,8 @@
       "color": "#FFFFFF",
       "align": "left",
       "letter_spacing_px": 2.0,
-      "anchor": "center"
+      "anchor": "center",
+      "baseline_y": 108.0
     },
     {
       "id": "Decoration_1310_966",
@@ -491,7 +496,8 @@
       "color": "#FFFFFF",
       "align": "center",
       "letter_spacing_px": 1.0,
-      "anchor": "safe_bottom"
+      "anchor": "safe_bottom",
+      "baseline_y": 966.0
     },
     {
       "id": "Decoration_64_1004",
@@ -507,7 +513,8 @@
       "color": "#FFFFFF",
       "align": "left",
       "letter_spacing_px": 1.0,
-      "anchor": "safe_bottom"
+      "anchor": "safe_bottom",
+      "baseline_y": 1004.0
     },
     {
       "id": "Decoration_64_1040",
@@ -523,7 +530,8 @@
       "color": "#DFEBF7",
       "align": "left",
       "letter_spacing_px": 1.0,
-      "anchor": "safe_bottom"
+      "anchor": "safe_bottom",
+      "baseline_y": 1040.0
     },
     {
       "id": "Decoration_1163_1037",
@@ -539,7 +547,8 @@
       "color": "#CCDDEC",
       "align": "center",
       "letter_spacing_px": 0.0,
-      "anchor": "safe_bottom"
+      "anchor": "safe_bottom",
+      "baseline_y": 1037.0
     },
     {
       "id": "Decoration_1317_1037",
@@ -555,7 +564,8 @@
       "color": "#CCDDEC",
       "align": "center",
       "letter_spacing_px": 0.0,
-      "anchor": "safe_bottom"
+      "anchor": "safe_bottom",
+      "baseline_y": 1037.0
     }
   ]
 }

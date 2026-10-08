@@ -236,3 +236,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-09 视觉联合基线仅引用用户既有两份需求DOCX及UI01—07资源，无新增第三方依赖、字体或美术。
+
+
+2026-10-09 UI01文字校准复用原包SVG基线及项目既有LobbyChineseRegular/Bold字体，未引入外部素材、字体或依赖。

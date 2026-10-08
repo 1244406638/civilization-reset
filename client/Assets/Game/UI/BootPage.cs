@@ -14,7 +14,7 @@ namespace CivilizationReset
             public string id,type,asset,text,label,color,tint,anchor,pressed_asset,disabled_asset,icon;
             public float[] rect_xywh,hit_rect,icon_rect_xywh,icon_rect,label_baseline;
             public int font_size, font_weight;
-            public float letter_spacing_px, skew_x_degrees;
+            public float letter_spacing_px, skew_x_degrees, baseline_y;
             public string align;
             public bool preserve_aspect;
         }
@@ -63,8 +63,29 @@ namespace CivilizationReset
                 });
                 var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
             }
+            CalibrateBootText(layout);
             if(ResourceFolder=="UI02"){foreach(var control in GetComponentsInChildren<Button>(true)){if(!control.GetComponent<BootPressFeedback>())control.gameObject.AddComponent<BootPressFeedback>().Bind(control.transform.parent.GetComponentsInChildren<Text>(true));}var hit=transform.Find("LoginButton").GetComponentInChildren<Button>(true);var feedback=hit.GetComponent<BootPressFeedback>();if(!feedback)feedback=hit.gameObject.AddComponent<BootPressFeedback>();feedback.Bind(transform.Find("LoginLabel").GetComponentsInChildren<Text>(true));}
             if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();var bootstrap=GetComponent<BootstrapClient>();if(!bootstrap)bootstrap=gameObject.AddComponent<BootstrapClient>();bootstrap.Initialize();}
+        }
+        private void CalibrateBootText(Layout layout)
+        {
+            if(ResourceFolder!="UI01")return;
+            var regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");
+            var bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
+            foreach(var node in layout.nodes){
+                if(node.baseline_y<=0)continue;
+                var group=transform.Find(node.id);if(!group)continue;
+                var label=group.GetComponentInChildren<Text>(true);if(!label)continue;
+                label.font=node.font_weight>=700?bold:regular;
+                label.fontStyle=FontStyle.Normal;
+                var effect=label.GetComponent<BootTextSpacing>();
+                if(!effect)effect=label.gameObject.AddComponent<BootTextSpacing>();
+                effect.AlignBaseline=true;
+                effect.BaselineFromTop=node.baseline_y+label.rectTransform.anchoredPosition.y;
+                effect.Spacing=node.letter_spacing_px;effect.Skew=node.skew_x_degrees;
+                effect.Centered=node.align!="left";
+                label.SetVerticesDirty();
+            }
         }
         public void ShowLogin()
         {

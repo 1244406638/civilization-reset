@@ -418,3 +418,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 用户要求双文档、UI资源和效果图共同约束开发。AI提取两份DOCX并核对FD03—09及流程第4节，整理144种状态/模板、正式规则冲突与文字代码风险。产物docs/tasks/ui-function-visual-acceptance.md，证据docs/releases/ui-visual-baseline-evidence.json。未修改运行代码，未执行截图对比或引擎构建；不声称排版已修复。人工修改未发生，人工审核待审核。
+
+
+2026-10-09 根据用户“边校准边开发、质量优先”，完成UI01就绪页文字基线第一轮；范围、输入、历史失败和真实测试见docs/tasks/UI01-typography-calibration.md，内容哈希与日志摘要见docs/releases/ui01-typography-evidence.json。预制体/动态×两尺寸检查通过；最终10状态×5尺寸回归通过。其他状态视觉未完成，未构建/联网/真机。人工审核待审核。

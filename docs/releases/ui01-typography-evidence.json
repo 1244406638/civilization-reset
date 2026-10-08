@@ -1,0 +1,42 @@
+{
+  "baseline": "feccfd734066e668d639d9086ad258550019de56",
+  "human_review": "待审核",
+  "scope": "UI01 ready single-line baseline calibration; prefab and dynamic paths",
+  "source_hashes": {
+    "client/Assets/Game/UI/BootPage.cs": "fe5af0ea5b7a74c1f29152b01330367b02db5055bd996a3db2f280bab4a92109",
+    "client/Assets/Game/UI/BootTextSpacing.cs": "5bd5d75a2c47d95f1debf6df8b06fe3a4a192184e3e2f83d2f685b10adf8169d",
+    "client/Assets/Resources/UI01/layout.json": "c7be6deecee40fb8a54e6ec9bc43d7c47a03f539b67e57ba2cfc3a6657b4faf0",
+    "tools/BootTypographyChecks.cs": "e12e5780b9963b9a4240ebd648b4f0b263bdb3ea1b2a41359f22abde0447dbf8"
+  },
+  "log_hashes": {
+    ".artifacts/ui01-typography-verified.log": "28d68a26b2ac6fe28c559bf4de07ce4ae6d94dffc01d3db11577f1230bf2f496",
+    ".artifacts/ui01-regression-final.log": "b1b11a2fc18cc755739fcb91ef7468dada94f6d6cde3be84e1c9bde4671652c6"
+  },
+  "screenshots": {
+    ".artifacts/ui01-typography-dynamic-1920.png": "290adbef265fc1a8e055cd9988f5eb9cebeae5e1f625313f8902fd10e3ca76da",
+    ".artifacts/ui01-typography-dynamic-1280.png": "263b6ad3b74aa0884ea707833acdd62b43ca26055ba22a8a088df3066d7215b9",
+    ".artifacts/ui01-typography-prefab-1920.png": "290adbef265fc1a8e055cd9988f5eb9cebeae5e1f625313f8902fd10e3ca76da",
+    ".artifacts/ui01-typography-prefab-1280.png": "263b6ad3b74aa0884ea707833acdd62b43ca26055ba22a8a088df3066d7215b9"
+  },
+  "checks": [
+    "17 labels x 2 creation paths x 2 render scales; baseline tolerance 1.1 logical pixels",
+    "original entry hit 650x164 and skew -10; body upright",
+    "existing 10 states x 5 sizes functional/layout regression"
+  ],
+  "earlier_failures": [
+    "test GetMesh API signature corrected",
+    "glyph unavailable during scaled baseline check; exact raster-size glyph requested before metrics, rerun passed"
+  ],
+  "not_run": [
+    "full eight-state visual parity",
+    "runtime bootstrap/network",
+    "platform build",
+    "phone",
+    "human acceptance"
+  ],
+  "remaining": [
+    "source preview weight differs from SVG weight declaration",
+    "tagline background differs",
+    "update and error layout parity"
+  ]
+}
