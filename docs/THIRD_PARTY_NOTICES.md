@@ -218,3 +218,6 @@ FD18持久化交接仅使用现有Python标准库sqlite3/threading/queue和既�
 FD19使用现有Node/Python标准库及既有SQLite，无新增第三方依赖、素材或模型决策。需求来源为用户提供并归档的FD1.0第19章。
 
 FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无新增第三方代码、依赖、素材；依据用户提供FD1.0第18/19章。
+
+
+2026-10-09 对局表现复用项目已有用户UI05素材：sprite_male/female/sentry、摇杆、生命/物品/状态图标。无新增外部素材、图片生成、第三方依赖或引擎升级；原素材来源与使用权记录不变。

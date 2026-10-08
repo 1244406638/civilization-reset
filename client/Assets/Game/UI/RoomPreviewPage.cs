@@ -13,12 +13,13 @@ using System.Net.WebSockets;
 
 namespace CivilizationReset
 {
-    // Explicit editor room integration, not a playable map or a client-authoritative match.
+    // Development room presentation; all gameplay outcomes remain server-authoritative.
     public sealed class RoomPreviewPage : MonoBehaviour
     {
         [Serializable] private sealed class Ticket { public string ticket_id,status,match_id,room_ticket,room_endpoint; }
         [Serializable] private sealed class Envelope { public Ticket data;public string code; }
-        [Serializable] private sealed class Seat {public string actorId;public bool isBot;}
+        [Serializable] private sealed class Appearance {public string base_avatar_id;}
+        [Serializable] private sealed class Seat {public string actorId;public bool isBot;public Appearance appearance;}
         [Serializable] private sealed class Room {public string id,status;public Seat[] seats;}
         [Serializable] private sealed class Timeline {public float remaining_ms;public string phase;}
         [Serializable] private sealed class Snapshot {public string type,map_version,gameplay_version,self_id;public RoomGameplay.State gameplay;public RoomGameplay.Spectator spectator;public Room room;public Timeline timeline;public RoomMapView.Motion motion;}
@@ -36,6 +37,7 @@ namespace CivilizationReset
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
         private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;private bool developmentCommitted;private float nextResultPoll;private string settledCoins;
         private Texture2D huntPortrait;private string huntAppearance;
+        private bool details;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
         private struct Incoming {public int generation;public string text;}
         private int socketGeneration;
@@ -141,6 +143,8 @@ namespace CivilizationReset
                     foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
                 }
                 snapshot=next;
+                mapView.Appearances.Clear();spectatorMap.Appearances.Clear();
+                foreach(var seat in next.room.seats??new Seat[0])if(!string.IsNullOrEmpty(seat.actorId)&&seat.appearance!=null){mapView.Appearances[seat.actorId]=seat.appearance.base_avatar_id;spectatorMap.Appearances[seat.actorId]=seat.appearance.base_avatar_id;}
                 spectatorMap.State=null;spectatorMap.Gameplay=null;
                 var watch=next.spectator;
                 if(watch!=null&&watch.motion!=null&&watch.motion.self!=null&&watch.world!=null&&watch.world.target!=null&&watch.motion.self.actor_id==watch.target_actor_id){
@@ -237,17 +241,33 @@ namespace CivilizationReset
         }
         private void OnGUI()
         {
-            var oldColor=GUI.color;GUI.color=new Color(.035f,.06f,.1f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=oldColor;
-            int size=Mathf.Clamp(Screen.height/30,14,22);
+            var matrix=GUI.matrix;
+            float scale=Mathf.Max(1,Mathf.Min(Screen.width/1280f,Screen.height/720f));
+            GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
+            try{DrawPage(Screen.width/scale,Screen.height/scale);}finally{GUI.matrix=matrix;}
+        }
+        private void DrawPage(float viewWidth,float viewHeight)
+        {
+            var oldColor=GUI.color;GUI.color=new Color(.035f,.06f,.1f);GUI.DrawTexture(new Rect(0,0,viewWidth,viewHeight),Texture2D.whiteTexture);GUI.color=oldColor;
+            int size=Mathf.RoundToInt(Mathf.Clamp(viewHeight/30,14,22));
             var style=new GUIStyle(GUI.skin.label){font=font,fontSize=size,wordWrap=true};
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=size,wordWrap=true};
             bool showMap=mapView!=null&&mapView.State!=null;
-            float width=showMap?Mathf.Max(220,Screen.width*.28f):Mathf.Min(800,Screen.width-40);
             bool observing=mapView!=null&&mapView.Gameplay!=null&&!mapView.Gameplay.self.alive;
-            if(showMap){if(observing){if(connected&&spectatorMap.State!=null)spectatorMap.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,false);}
-                else mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);}
-            GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
+            bool panel=details||!showMap||(observing&&spectatorMap.State==null)||resultPreview!=null||confirmLeave||!connected;
+            float width=showMap?Mathf.Min(viewWidth,Mathf.Max(260,viewWidth*.28f)):Mathf.Min(800,viewWidth-40);
+            bool compactPanel=panel&&showMap&&viewWidth<900;
+            if(compactPanel)width=viewWidth;
+            float sceneWidth=viewWidth-(panel&&viewWidth>=900?width:0);
+            if(showMap&&!compactPanel){if(observing){if(connected&&spectatorMap.State!=null)spectatorMap.Draw(new Rect(0,80,sceneWidth,viewHeight-80),font,false);}
+                else mapView.Draw(new Rect(0,80,sceneWidth,viewHeight-80),font,connected);
+                DrawHud(sceneWidth,viewHeight,style,button,observing);
+            }
+            if(!panel)return;
+            var prior=GUI.color;GUI.color=new Color(.04f,.08f,.13f);GUI.DrawTexture(new Rect(showMap?viewWidth-width:(viewWidth-width)/2,0,width,viewHeight),Texture2D.whiteTexture);GUI.color=prior;
+            GUILayout.BeginArea(new Rect(showMap?viewWidth-width:(viewWidth-width)/2,showMap?0:40,width,viewHeight-(showMap?0:80)),GUI.skin.box);
             scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("对局与有限观战联调",style);GUILayout.Space(12);
+            if(details&&GUILayout.Button("收起详情，返回对局",button,GUILayout.Height(44)))details=false;
             GUILayout.Label("开发对局 · 测试账本\nBoss与正式结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
@@ -319,6 +339,33 @@ namespace CivilizationReset
                 else{StopAllCoroutines();StartCoroutine(Leave());}
             }
             GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
+        }
+        private void DrawHud(float width,float viewHeight,GUIStyle label,GUIStyle button,bool observing)
+        {
+            if(width<180||mapView.Gameplay==null||mapView.Gameplay.self==null)return;
+            var self=mapView.Gameplay.self;
+            GUI.Box(new Rect(8,8,width-16,64),GUIContent.none);
+            GUI.Label(new Rect(20,14,Mathf.Max(90,width-190),28),observing?"已淘汰 · 有限观战":self.role=="pursuer"?"追击者":"求生者",label);
+            for(int i=0;i<3;i++){var heart=mapView.Art(i<self.health?"health_full":"health_empty");if(heart)GUI.DrawTexture(new Rect(20+i*26,43,22,22),heart,ScaleMode.ScaleToFit);}
+            int seconds=snapshot!=null&&snapshot.timeline!=null?Mathf.Max(0,Mathf.CeilToInt(snapshot.timeline.remaining_ms/1000)):0;
+            GUI.Label(new Rect(width-178,14,85,30),(seconds/60).ToString("00")+":"+(seconds%60).ToString("00"),label);
+            if(GUI.Button(new Rect(width-92,17,72,44),details?"收起":"详情",button))details=!details;
+            if(observing||mapView.FullMap)return;
+            bool compact=viewHeight<500;
+            float cardWidth=Mathf.Min(compact?300:360,width-24),cardY=compact?118:140,cardHeight=compact?64:100;
+            GUI.Box(new Rect(12,cardY,cardWidth,cardHeight),GUIContent.none);
+            GUI.Label(new Rect(24,cardY+6,cardWidth-24,cardHeight-8),RoomGameplay.ObjectiveText(self.objective)+"\n记忆 "+self.memory+" · 公共进度 "+mapView.Gameplay.public_progress+" / 100",label);
+            string status=!connected?"连接中断，操作已暂停":mapView.Gameplay.frozen?"对局结束，等待权威结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击前摇":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
+            if(mapView.Gameplay.warning!=null)status+=" · 身份即将轮换";
+            GUI.Label(new Rect(150,viewHeight-(compact?116:142),Mathf.Max(20,width-166),compact?32:56),status,label);
+            bool wasEnabled=GUI.enabled;
+            GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
+            string target=self.hide_state!="none"?"离开藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近目标交互":RoomGameplay.Target(self.context.kind);
+            float actionWidth=Mathf.Min(200,(width-160)/2);
+            if(GUI.Button(new Rect(width-actionWidth-14,viewHeight-80,actionWidth,62),target,button))QueueInteract();
+            GUI.enabled=CanAct()&&self.role=="pursuer"&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
+            if(GUI.Button(new Rect(width-actionWidth*2-24,viewHeight-80,actionWidth,62),self.role!="pursuer"?"求生者不可攻击":self.cooldown_remaining_ms>0?"冷却 "+(self.cooldown_remaining_ms/1000).ToString("0.0"):"攻击 · 空格",button))QueueAttack();
+            GUI.enabled=wasEnabled;
         }
         private void CloseSocket(){socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
 #if UNITY_EDITOR

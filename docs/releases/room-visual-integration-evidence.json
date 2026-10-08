@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-09",
+  "baseline": "dd223c08efb4a8e2bb952660e6d6678d311fba6f",
+  "input_summary": "用户指出对局仍简陋，确认先接实际角色和基础HUD",
+  "human_review": "待审核",
+  "human_edits": "未发生",
+  "tests": {
+    "isolated_editor_resource_assertions": 12,
+    "synthetic_captures": 10,
+    "real_http_websocket_assertions": 39,
+    "initial_network_run": "匹配等待超时，后台运行入口修正后通过",
+    "final_scaled_run": "39 assertions passed"
+  },
+  "not_run": [
+    "微信/客户端构建",
+    "真实触屏输入",
+    "完整300秒实时游戏",
+    "人工验收"
+  ],
+  "remaining": [
+    "最终地图美术",
+    "行走攻击动画",
+    "机器人外观配置"
+  ],
+  "sources": [
+    {
+      "path": "README.md",
+      "sha256": "6f604ffb351ccb8ae653adea32fdd113db96f9cd2e90adb3f3eb9df2c584b659"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "f2cb23077e7f1377ef7e51e3645949a1ad3504106653739d3b61c1368a1b6648"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "4c78961acc7afe2ea17d31c41e4177d174e25f9a189ab17884f89f51af9f167e"
+    },
+    {
+      "path": "tools/RoomHttpChecks.cs",
+      "sha256": "08dabf081998624035cf4ce508af4e3b11280915247970bc82e90daa0a57ef39"
+    },
+    {
+      "path": "tools/RoomVisualChecks.cs",
+      "sha256": "cadea2fb8d49cae5fda7e46edb20c41483264cee56359a31f739d6ac72c75946"
+    },
+    {
+      "path": "docs/tasks/room-visual-integration.md",
+      "sha256": "2b6d4280ab36672ac65a1ba70915183b1276481aab0f91a54bbf109b3438289a"
+    },
+    {
+      "path": "docs/AI_USAGE.md",
+      "sha256": "c55b0c67801f6bdff1fc9cdfef2e8b993248cdf237459cd03f0c07aa8da5d421"
+    },
+    {
+      "path": "docs/THIRD_PARTY_NOTICES.md",
+      "sha256": "d21f3bf1c007987c53ecc9ba960c86b8076a4842f38af65a2dbbc1c86f152580"
+    },
+    {
+      "path": "docs/releases/BuildManifest.md",
+      "sha256": "facde4d761370aeb33abc009a4d23acb1edb52c5ada38f2e3a3f0cc0903435ef"
+    }
+  ],
+  "local_evidence": [
+    {
+      "path": ".artifacts/room-visual-engine-final.log",
+      "sha256": "d55e883a184a2e8ed272dcb91aded535767473adaccc0958cfdac88ddf0e3ee3"
+    },
+    {
+      "path": ".artifacts/room-visual-http.log",
+      "sha256": "7a8cb3432fb64eec7142573e68a7000f9e67e1aeb43c9986a878b57d7af32d0d"
+    },
+    {
+      "path": ".artifacts/room-visual-http-final.log",
+      "sha256": "a6d97843f855b0455480c581fd1fc0cf4b275896ed63abca7906617a816ecd4a"
+    },
+    {
+      "path": ".artifacts/room-visual-http-scaled.log",
+      "sha256": "ce41975ebb8aba61ded1fddb7e20cae7106ecebf2f4080c9da3484eeb3ae534c"
+    },
+    {
+      "path": ".artifacts/room-visual-1280-details.png",
+      "sha256": "46a36cbef0baae9e4c71d3641fbd87d901d2701c862155415f749a60ebee509b"
+    },
+    {
+      "path": ".artifacts/room-visual-1280-hidden.png",
+      "sha256": "6cdc7dc63248acf1baf601de54e7e5dd70c9a1b05809cdb79986fb16896b3cba"
+    },
+    {
+      "path": ".artifacts/room-visual-1280-map.png",
+      "sha256": "43b617b58f0e488d08f93dbfdf866c70118549a5b937dbf16828c28f14689122"
+    },
+    {
+      "path": ".artifacts/room-visual-1280-normal.png",
+      "sha256": "50d477118c1d20ba3ef9c55c23f45ddb93ef6bf61e7e46052a2ca42b588480d7"
+    },
+    {
+      "path": ".artifacts/room-visual-1280-stone.png",
+      "sha256": "8f938d00941f5c2034aa4cc90c1be5efb805e980262a2ab26a004751726fa303"
+    },
+    {
+      "path": ".artifacts/room-visual-640-details.png",
+      "sha256": "607fe4c2a39ce4d9ffea92caf2de7c40ef6a8284b6081028f4a924212b1e2af5"
+    },
+    {
+      "path": ".artifacts/room-visual-640-hidden.png",
+      "sha256": "07ce9ddbb54115305c8746cc42eeda3e4acdbfe3e4809abd1e0b6420cee9f402"
+    },
+    {
+      "path": ".artifacts/room-visual-640-map.png",
+      "sha256": "1bab5ec3bddb5cc993f7907dcc10882ebe1b27799e1049de8e2a08321db9e424"
+    },
+    {
+      "path": ".artifacts/room-visual-640-normal.png",
+      "sha256": "9eb1d0e9172c1944e817a9eb54530cd54cec4829f2e0c41f4902733fea4e7ba9"
+    },
+    {
+      "path": ".artifacts/room-visual-640-stone.png",
+      "sha256": "f8cdbe7abddcc9f3c9f7c1c2a83b01f26350f8bf9881b0a3ce7180e181cc886d"
+    },
+    {
+      "path": ".artifacts/room-visual-live.png",
+      "sha256": "6c35d041dca0fc2d1ec4137e2819850b80389659221a509bc060f5bd65f5527f"
+    }
+  ]
+}

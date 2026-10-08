@@ -1,0 +1,49 @@
+// Isolated Editor rendering only. Synthetic states never enter the production game.
+using System;
+using System.Collections;
+using System.Reflection;
+using CivilizationReset;
+using UnityEditor;
+using UnityEngine;
+
+[InitializeOnLoad] public static class RoomVisualChecks
+{
+    static RoomVisualChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("RoomVisualChecks",false)){SessionState.SetBool("RoomVisualChecks",false);new GameObject("Visual QA").AddComponent<RoomVisualRunner>();}};}
+    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated project required");SessionState.SetBool("RoomVisualChecks",true);EditorApplication.isPlaying=true;}
+}
+public sealed class RoomVisualRunner:MonoBehaviour
+{
+    const BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
+    RoomPreviewPage page;RoomMapView map;int checks;
+    void Set(string name,object value){typeof(RoomPreviewPage).GetField(name,Flags).SetValue(page,value);}
+    void Check(bool value,string why){if(!value)throw new Exception(why);checks++;}
+    void Size(int w,int h){
+        var assembly=typeof(Editor).Assembly;var sizes=assembly.GetType("UnityEditor.GameViewSizes");var singleton=typeof(ScriptableSingleton<>).MakeGenericType(sizes);
+        var instance=singleton.GetProperty("instance").GetValue(null,null);var group=sizes.GetMethod("GetGroup").Invoke(instance,new object[]{0});
+        var type=assembly.GetType("UnityEditor.GameViewSize");var kind=assembly.GetType("UnityEditor.GameViewSizeType");
+        var size=Activator.CreateInstance(type,new object[]{Enum.ToObject(kind,1),w,h,"Room QA "+w});group.GetType().GetMethod("AddCustomSize").Invoke(group,new[]{size});
+        int count=(int)group.GetType().GetMethod("GetTotalCount").Invoke(group,null);
+        var view=EditorWindow.GetWindow(assembly.GetType("UnityEditor.GameView"));view.position=new Rect(0,0,w+20,h+70);
+        view.GetType().GetProperty("selectedSizeIndex",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).SetValue(view,count-1,null);view.Show();
+    }
+    IEnumerator Start(){
+        page=new GameObject("Synthetic room").AddComponent<RoomPreviewPage>();page.enabled=false;
+        map=new RoomMapView();map.Appearances["self"]="appearance_female_01";map.Appearances["other"]="appearance_male_01";
+        map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=9000,y=8000},visible=new[]{new RoomMapView.Actor{actor_id="other",x=11000,y=8000}}};
+        map.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{health=2,alive=true,role="pursuer",hide_state="none",context=new RoomGameplay.Context{id="task",kind="public"}},visible=new[]{new RoomGameplay.Visible{actor_id="other",health=3,alive=true}},npcs=new[]{new RoomGameplay.Npc{x=12500,y=10500,state="telegraph",aim_x=-1}},items=new[]{new RoomGameplay.Point{x=9000,y=6000,kind="memory"}}};
+        Set("mapView",map);Set("spectatorMap",new RoomMapView());Set("font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set("connected",true);
+        var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
+        Check(map.ActorArt("self")=="sprite_female"&&map.ActorArt("other")=="sprite_male","appearance mapping");
+        foreach(var name in new[]{"sprite_male","sprite_female","sprite_sentry","health_full","health_empty","joystick_base","joystick_knob","target_ring","status_petrified","icon_attack","memory_fragment"})Check(map.Art(name)!=null,"missing art "+name);
+        foreach(var dimensions in new[]{new Vector2Int(1280,720),new Vector2Int(640,360)}){
+            Size(dimensions.x,dimensions.y);yield return new WaitForSecondsRealtime(.8f);
+            foreach(var state in new[]{"normal","stone","hidden","map","details"}){
+                map.Gameplay.self.stone_remaining_ms=state=="stone"?1200:0;map.Gameplay.self.hide_state=state=="hidden"?"hidden":"none";
+                typeof(RoomMapView).GetProperty("FullMap").SetValue(map,state=="map",null);Set("details",state=="details");
+                yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-visual-"+dimensions.x+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;
+            }
+        }
+        Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/mapping assertions, 10 synthetic captures; no build");EditorApplication.Exit(0);
+    }
+    void OnGUI(){if(page)typeof(RoomPreviewPage).GetMethod("OnGUI",Flags).Invoke(page,null);}
+}

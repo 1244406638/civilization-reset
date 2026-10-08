@@ -10,7 +10,7 @@ using UnityEngine.Networking;
 [InitializeOnLoad] public static class RoomHttpChecks
 {
     static RoomHttpChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("RoomHttpChecks",false)){SessionState.SetBool("RoomHttpChecks",false);new GameObject("Room QA").AddComponent<RoomHttpRunner>();}};}
-    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");SessionState.SetBool("RoomResultClock",false);SessionState.SetBool("RoomHttpChecks",true);EditorApplication.isPlaying=true;}
+    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");EditorWindow.GetWindow(typeof(Editor).Assembly.GetType("UnityEditor.GameView")).Show();Application.runInBackground=true;EditorApplication.isPaused=false;SessionState.SetBool("RoomResultClock",false);SessionState.SetBool("RoomHttpChecks",true);EditorApplication.isPlaying=true;}
     public static void RunResult(){Run();SessionState.SetBool("RoomResultClock",true);}
 }
 public sealed class RoomHttpRunner:MonoBehaviour
@@ -34,6 +34,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
     }
     IEnumerator Start()
     {
+        Debug.Log("ROOM HTTP START: isolated real network checks");Application.runInBackground=true;
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,true);
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"http://127.0.0.1:18793");
         yield return Call("/dev/login",null,"{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\"}");Check(status==200,"login");var token=JsonUtility.FromJson<Login>(body).token;
@@ -53,6 +54,10 @@ public sealed class RoomHttpRunner:MonoBehaviour
         string before=ticket.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0];
         Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(before),"reconnect same ticket");
         var map=(RoomMapView)Field(page,"mapView");Check(map.Valid("fd10-development-1"),"generated map loaded before ready");
+        Check(map.ActorArt(map.State.self.actor_id)=="sprite_male","server seat appearance selects actual player sprite");
+        Check(map.Art("sprite_male")&&map.Art("sprite_female")&&map.Art("sprite_sentry"),"bundled world characters load");
+        Check(map.ActorArt("unknown-actor")==null,"missing appearance is not guessed");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-visual-live.png");yield return new WaitForEndOfFrame();yield return null;
         float x=map.State.self.x;
         typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+2);
         while((bool)Field(page,"sending"))yield return null;
