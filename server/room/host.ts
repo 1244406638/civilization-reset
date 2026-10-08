@@ -142,7 +142,7 @@ const timer=setInterval(()=>{
             games.get(id)?.advance(snapshot.elapsed_ms,snapshot.phase==='frozen');
             if(snapshot.phase==='frozen'){
                 const roster=resultRosters.get(id)!;
-                resultDeliveries.set(id,{event:{event:'results.frozen',match_id:id,world_id:roster.world,previews:roster.players.map(p=>games.get(id)!.result(p).preview)},next:0});
+                resultDeliveries.set(id,{event:{event:'results.frozen',match_id:id,world_id:roster.world,contribution:games.get(id)!.contributionHandoff(),previews:roster.players.map(p=>games.get(id)!.result(p).preview)},next:0});
                 coordinator.finish(id);timelines.delete(id);resultRosters.delete(id);
             }
         }

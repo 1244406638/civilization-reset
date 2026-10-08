@@ -78,7 +78,7 @@ class InboxTests(unittest.TestCase):
         with closing(self.database()) as db:
             inbox=ResultInbox(db);inbox.receive(event());inbox.read(MATCH,'p')['preview']['score']=0
             self.assertEqual(inbox.read(MATCH,'p')['preview']['score'],60)
-            self.assertEqual({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")},{'world_profiles','result_inbox','result_inbox_conflicts'})
+            self.assertEqual({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")},{'world_profiles','result_inbox','result_inbox_conflicts','contribution_inbox'})
 
     def test_authenticated_http_query_survives_api_restart_without_room(self):
         with tempfile.TemporaryDirectory() as root:

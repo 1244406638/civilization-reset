@@ -1,3 +1,4 @@
+import { ContributionEvidence,calculateContribution } from './contribution.ts';
 import { RoundResults } from './results.ts';
 import { Objectives } from './objectives.ts';
 import { RoundItems } from './round-items.ts';
@@ -34,7 +35,7 @@ export class Gameplay {
     private watching=new Map<string,string>();
     private patrols:Patrols;
     private supply:RoundItems;
-    private objectives:Objectives;private results:RoundResults;
+    private objectives:Objectives;private results:RoundResults;private contribution:ContributionEvidence;private contributionFrozen:ReturnType<ContributionEvidence['freeze']>|null=null;
     private identities:Record<string,{name:string;appearance:string;isBot:boolean}>;
     private instances=new Map<string,ItemRecord>();
     private matchId:string;
@@ -49,7 +50,7 @@ export class Gameplay {
     constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
         this.identities=structuredClone(identities);
         this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
-        this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);this.results=new RoundResults(this.matchId,humanIds);
+        this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);this.results=new RoundResults(this.matchId,humanIds);this.contribution=new ContributionEvidence(humanIds);
         if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');
         this.supply=new RoundItems(seed,humanIds);
         this.patrols=patrols;
@@ -215,13 +216,13 @@ export class Gameplay {
         if(victims.length)this.hit(victims[0],now,a.id);
     }
     advance(now:number,freeze=false){
-        if(now<this.now)throw Error('BACKWARDS_GAME_CLOCK');this.now=now;
+        if(now<this.now)throw Error('BACKWARDS_GAME_CLOCK');const activityDt=Math.min(map.tick_ms,now-this.now);this.now=now;
         if(!this.frozen)for(const [id,since] of this.disconnected){
             if(freeze||now>=R.DurationSeconds*1000)this.eliminate(id,'offline_at_freeze',R.DurationSeconds*1000);
             else if(now-since>=R.ReconnectGraceMs)this.eliminate(id,'disconnect_timeout',now);
         }
         if(freeze||now>=R.DurationSeconds*1000)this.frozen=true;
-        if(this.frozen){this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
+        if(this.frozen){this.contributionFrozen=this.contribution.freeze([...this.actors.values()].map(a=>({id:a.id,victory:a.health>0&&!this.disconnected.has(a.id)&&this.objectives.view(a.id,now).objective?.state==='accepted',stories:a.inventory.items.filter(i=>i.kind==='story').map(i=>i.id)})));this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
         for(const effective of switches){
             const warning=effective-R.IdentityWarningSeconds*1000;
             if(warning>this.lastBoundary&&warning<=now){this.warning=this.plan(effective);this.emit('role.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms});this.emit('rule.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:this.warning.closing});}
@@ -232,8 +233,9 @@ export class Gameplay {
             this.instances.set(item.id,{id:item.id,match_id:this.matchId,kind:item.kind,variant:item.variant,amount:item.amount,state:'ground',owner:'',position:{x:item.x,y:item.y},spawn_tick:Math.floor(now/map.tick_ms),expire_tick:Math.ceil(item.expires/map.tick_ms),pickup_lock_actor_id:'',pickup_lock_until_tick:0});});
         // Apply current input before locked attacks resolve, so moving out at the deadline can evade.
         for(const a of this.actors.values())this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
-        const before=this.rule==='R001'?[...this.actors.keys()].map(id=>this.movement.position(id)):[];
+        const before=[...this.actors.keys()].map(id=>this.movement.position(id));
         this.movement.advance(now);
+        for(const p of before){const after=this.movement.position(p.actor_id);if(!this.disconnected.has(p.actor_id)&&(p.x!==after.x||p.y!==after.y))this.contribution.activity(p.actor_id,now,activityDt,after.x,after.y);}
         // One footprint per actor per 200ms, independent of snapshot recipients.
         if(this.rule==='R001'&&Math.floor(now/200)!==Math.floor((now-map.tick_ms)/200))for(const p of before){const after=this.movement.position(p.actor_id);if(p.x!==after.x||p.y!==after.y)this.footprints.push({x:p.x,y:p.y,expires:now+R.FootprintLifetimeMs});}
 
@@ -247,7 +249,11 @@ export class Gameplay {
             if(a.interaction){
                 const point=a.hide?map.hiding.find(p=>p.id===a.hide):a.interaction.kind==='survey'?this.objectives.surveyPoints(a.id).find(p=>p.id===a.interaction!.target&&!p.completed):a.interaction.kind==='submit'?(this.objectives.view(a.id,now).objective?.state==='ready'?this.objectives.submitPoints(now).find(p=>p.id===a.interaction!.target):null):this.supply.nodes.find(n=>n.id===a.interaction!.target)??this.drops.get(a.interaction.target);
                 if(a.health<=0||a.stone>now||!point||!this.reachable(a.id,point.x,point.y)){this.exitHide(a,now);}
-                else if(now>=a.interaction.due){
+                else {
+                    const duration=a.hide?R.HideEnterMs:a.interaction.kind==='public'?R.PublicInteractionMs:a.interaction.kind==='survey'?R.ObjectiveSurveyMs:a.interaction.kind==='submit'?R.ObjectiveSubmitMs:R.MemoryPickupMs;
+                    const pos=this.movement.position(a.id);
+                    if(!this.disconnected.has(a.id))this.contribution.activity(a.id,now,Math.max(0,Math.min(now,a.interaction.due)-Math.max(now-activityDt,a.interaction.due-duration)),pos.x,pos.y);
+                    if(now>=a.interaction.due){
                     if(a.hide){a.hidden=true;a.hideUntil=a.interaction.due+R.HideMaximumMs;a.interaction=null;this.movement.stop(a.id);}
                     else if(a.interaction.kind==='survey'){this.objectives.finishSurvey(a.id,a.interaction.target,now);a.interaction=null;}
                     else if(a.interaction.kind==='submit'){
@@ -257,12 +263,13 @@ export class Gameplay {
                     }
                     else if(this.supply.nodes.some(n=>n.id===a.interaction!.target)){
                         const id=a.interaction.target;
-                        if(this.supply.complete(id,a.id,now)){this.results.publicTask(a.id,id);a.inventory.memory+=R.PublicMemoryReward;
+                        if(this.supply.complete(id,a.id,now)){this.results.publicTask(a.id,id);this.contribution.publicTask(a.id,id);a.inventory.memory+=R.PublicMemoryReward;
                             this.emit('public.completed',now,[...this.actors.keys()],{node_id:id,progress:this.supply.progress});
                             for(const other of this.actors.values())if(other!==a&&other.interaction?.target===id){other.interaction=null;this.emit('public.already_completed',now,[other.id],{node_id:id});}}
                         else this.emit('public.already_completed',now,[a.id],{node_id:id});
                         a.interaction=null;
                     }else{this.pickup(a,a.interaction.target,now);a.interaction=null;}
+                    }
                 }
             }
             this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
@@ -271,6 +278,7 @@ export class Gameplay {
         this.footprints=this.footprints.filter(p=>p.expires>now);
         for(const [id,item] of this.drops)if(item.expires<=now){this.drops.delete(id);this.instances.get(id)!.state='expired';}
     }
+    contributionHandoff(){if(!this.contributionFrozen)throw Error('ROUND_NOT_FROZEN');return {scope:'development',facts:structuredClone(this.contributionFrozen),calculation:calculateContribution(this.contributionFrozen,new Set<string>())};}
     result(id:string){if(!this.actors.has(id))throw Error('ACTOR_NOT_FOUND');return this.results.result(id);}
     private watchable(id:string){const a=this.actors.get(id);return !!a&&a.health>0&&!a.hide&&!a.hidden&&!this.disconnected.has(id);}
     spectate(id:string,message:any):string {

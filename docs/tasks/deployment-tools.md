@@ -110,3 +110,11 @@ FD18持久化交接部署：增加result_inbox.py与test_result_inbox.py到明�
 验证完成：93项Node回归通过；随后扩展真实HTTP/WebSocket测试并单独复跑通过，验证50名真人自动落库、整个API/房间进程重启、同账号重新登录后相同摘要可查，且不伪造运行中房间。7项持久化测试验证十次重复、冲突整批拒绝/唯一异常、注入数据库失败回滚/重试、未知档案/坏摘要、结果隔离及重启认证查询。3项RoomBridge测试通过，新增前两次处理失败后重试成功、确认后停止投递与RPC不阻塞；5项部署工具测试通过，含持久化测试失败禁止打包。
 
 部署3340b0fe53544b93b52a1a7fc8704444通过，本地与远端各49项API及7项持久化测试通过，健康检查/摘要上传成功。只读核验远端新增两表；result_inbox.py、room_bridge.py、host.ts哈希与本机一致。基线5af5e2cf7d79e64dbb79c6137fc49a12ccba7087，部署工作区有本轮修改，实际内容以清单哈希识别。部署摘要的旧database_migration标签仍只写FD05，本轮实际已执行新增两表；工具后续标签已补FD18，原始部署证据不改写。客户端代码本轮未变，未重跑团结编辑器/构建/真机；未执行完整300秒实时、远端失败回退注入或人工审核，人工审核待审核。详见docs/releases/fd18-result-persistence-evidence.json。
+
+
+FD19部署新增room/contribution.ts、contribution_eligibility.py、rules_generated.py和test_contribution.py白名单；打包与远端均先执行贡献测试。现有SQLite新增contribution_inbox/contribution_eligibility，沿用停服备份和候选迁移；回退同时恢复新模块旧副本与数据库。生成器新增server/local/rules_generated.py，与TS/C#从相同规则源生成。内部冻结交接新增可选contribution，旧结果无证据仍可读；公开API与ready版本不变。正式开局预留hook未启用，开发世界不消耗资格/推进贡献。
+
+
+验证：100项Node回归通过，新增7项贡献/活动测试，含碰墙零活动、同tick去重、延迟限制、30000ms边界、唯一节点/故事、最高7分及余数分配。真实HTTP/WebSocket用实际移动/提交完成一局，冻结自动保存50名真人证据，开发贡献与资格消费均为0；全服务重启查询摘要一致。6项Python贡献测试含20线程并发资格上限、北京时间跨日、重复/冲突、开发隔离及证据写入故障导致整批回滚；4项生成器、5项部署工具测试通过。
+
+部署bd99f0f58b0a47dba0bda363376eacfe通过：本地和远端各49项API、7项结果持久化、6项贡献测试通过，健康检查及摘要上传成功；只读核验新表contribution_inbox/contribution_eligibility，远端贡献模块/资格模块/结果收件/gameplay哈希与本机一致。基线8db59cffa6a7a52ea38657b3bf7f80abc39ad40e，部署含本轮未提交源码，按清单哈希识别。没有正式开局hook、正式奖励到账或世界累计；未执行团结编辑器、客户端构建、微信、完整300秒实时、远端回退故障注入或人工验收。人工审核待审核。证据见docs/releases/fd19-contribution-core-evidence.json。

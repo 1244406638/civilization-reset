@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn,spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -73,6 +73,9 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         // Querying is not what persists the batch: all 50 player records were delivered automatically.
         for(const c of clients){const saved=(await call(resultPath,c.token)).data;assert.equal(saved.durable,true);assert.equal(saved.preview.actor_id,c.state.self_id);c.socket.terminate();}
         const exited=once(child,'exit');child.kill();await exited;
+        const audit=spawnSync(process.env.CR_TEST_PYTHON||'python3',['-B','-c',"import sqlite3,json,sys; c=sqlite3.connect(sys.argv[1]); row=c.execute('SELECT body FROM contribution_inbox WHERE match_id=?',(sys.argv[2],)).fetchone(); assert row; e=json.loads(row[0]); assert len(e['facts'])==50; assert e['calculation']['total']==0; f=next(f for f in e['facts'] if f['actor_id']==sys.argv[3]); assert f['active_ms']>=3000; assert c.execute('SELECT count(*) FROM contribution_eligibility').fetchone()[0]==0; c.close()",join(temp,'state.db'),chosen.ticket.match_id,chosen.state.self_id],{encoding:'utf8'});
+        assert.equal(audit.status,0,audit.stderr);
+
         child=startApi();const [newPort]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});origin='http://127.0.0.1:'+newPort;
         const login=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1',resume_key:chosen.resume});
         assert.deepEqual((await call(resultPath,login.token)).data,result);

@@ -1,0 +1,88 @@
+{
+  "task": "FD19 contribution evidence and eligibility core",
+  "input_summary": "下一步；按FD19接有效活动、贡献计算、内部开局资格模块，开发世界不消耗正式额度",
+  "git_baseline": "8db59cffa6a7a52ea38657b3bf7f80abc39ad40e",
+  "files_sha256": {
+    "README.md": "9a5379d1812f0fda96ab5b662194a19b7fb0a12be000739e29ecbd66f1883369",
+    "client/Assets/Game/Network/RulesGenerated.cs": "1ffa509e79809a75bd4abee997344e57d9ea0b927d2ef3c1f0783bed8b0b1daa",
+    "docs/AI_USAGE.md": "f150cc5dccdf4e5cfffa35c783ce3a3f34253f5476d22d048020245a49572355",
+    "docs/THIRD_PARTY_NOTICES.md": "743f074dc8b4b93de501df8ee9e913f28df1ece5150daafd1bfa30d79e796d59",
+    "docs/releases/BuildManifest.md": "6280fdd97c312195fb75f7e1cdc8f5cc30e01b63d3abd55f3bccfb9f58c10928",
+    "docs/tasks/FD19-contribution-core.md": "23ce43630fb1ad49ff684be2d15a335963e154cfc3f4a5118f45eb468a75a842",
+    "docs/tasks/deployment-tools.md": "e7d2e4da2cb3ecb076c3284f9ceb11a364ce450e4cb3d553b5c37764b2c38f45",
+    "docs/tasks/fd1-development-plan.md": "36d1cd523dcf487e17316d129685ee37ab9509fb3ab893830f1d6501ca871426",
+    "docs/tasks/remaining-work.md": "055b5e33aaf112f709c07eb48b40282a85e8945d3c611d4ef3a0ef460b0b030f",
+    "server/local/app.py": "8137f2719dce46a076dbab7ef40ff6850df5092bf76049786224fc2052d64e0a",
+    "server/local/contribution_eligibility.py": "89a65545f5bf8dfe0d8e03fe96c18fd0accbc67112689bd921b2f367fa87d768",
+    "server/local/rules_generated.py": "b7bc55868a64232229ab17173e95cf9e68fbc82d51e0cb6c2c002b35fa8a15d8",
+    "server/local/result_inbox.py": "8dc45b70814b438f8b23cf4915f77a9c9d37ec8d318c05e8886545ac507da137",
+    "server/local/test_result_inbox.py": "587812063891945ed87833bd8e4eb151e810164569374f6ea3b2a004a7b52640",
+    "server/local/test_contribution.py": "0a65f8a3d65858d185ceb1b87d7853901d6e28f8c529c7b0315cfde3bb5fa1f2",
+    "server/room/contribution.ts": "0872635e66313753508cee58f96c75fb2ab2dd022a75c0c817742db5594020eb",
+    "server/room/gameplay.ts": "8428ddab04c32d72cecb7e3e67aa611bd0f22a5c6846b21adc0c47950b88ebfa",
+    "server/room/host.ts": "f612e1775f0cf5c29cddcc1585a826a60c10b1be8637980aa5f995f03ba6061b",
+    "server/shared/rules-generated.ts": "97edc0d96cbe2dcc6cf0410d7fdc1375e3d3bef8f3e13a185195a4c2344537ab",
+    "server/tests/contribution.test.ts": "822d2f5bc34561c26b552d169bb3b3144d65c1f74b9c33b160d468b2e90c9228",
+    "server/tests/objective-http.test.ts": "475b28508b4d220e4f3314508aaec5a57903701bf9b3ca06c4304097e4c06a64",
+    "tools/README.md": "203a9f92da5b39e7b46d08a306a5860b0ba10c41c029bbd4c5c9abf3f4b049e1",
+    "tools/codegen/generate_rules.py": "6cda3812633b228029b5451d30b8915ccd108313f90afd178566983c163f9729",
+    "tools/deploy.py": "29c6cf10f5c8b260da4b0de257133822cdf440f374e1ada7205da76cb87c9512",
+    "tools/tests/test_deploy.py": "7c7a4bb0b9b875228f1145477cc9f607c579fb865c0d7766df7ffb7952715742",
+    "tools/protocols/contribution-v1.md": "4891c3557ee551ffa38db5f00e64eecf56fe7adce163bce766048b7f9ebc73c1",
+    "tools/protocols/fd1-rules-v1.json": "321f6f75cb49a476044dd552582936c19a4c056bb64842d588fc9c1745ce4627"
+  },
+  "tests": {
+    "node_passed": 100,
+    "contribution_python_local_and_remote_each": 6,
+    "api_local_and_remote_each": 49,
+    "result_inbox_local_and_remote_each": 7,
+    "codegen": 4,
+    "deployment_tools": 5
+  },
+  "logs_sha256": {
+    ".artifacts\\fd19-codegen.log": "638d287c0b0a39696192d173099f90dfd19c0b1b2df974802576f431e7c9eb0b",
+    ".artifacts\\fd19-core-node.log": "cfe810786b2d5f84c5b43e42b2b1a70dc05ecb0c5908a8d6f58afffe283119c2",
+    ".artifacts\\fd19-core-python.log": "4a1dadc47a0df1ac82256d859f6b85b639b37893802512f44ed06ec387a388a4",
+    ".artifacts\\fd19-deploy-tests.log": "fa40b7d36f9a47c65156adb92974bf9244b16aeedccaded325be5e9fffbee20e",
+    ".artifacts\\fd19-initial.log": "15f1e745b07af9eacc6daaeaf0745edbd81106893fafc701fa44388eae5e1e80",
+    ".artifacts\\fd19-node.log": "74d236bd54e808a62cdd3ca600429c9e82f2abf5acbed54fedaa31b1c61a3504",
+    ".artifacts\\fd19-python.log": "ccf7dff0f65e474d6d73756eb5c0c0aef0ed82e8b4f32f83e074ba9cbcbd4a6d",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\api-tests.log": "1be88184d9e7fdb0f13ee260ecdf21c1f8209005c644ec3299b1706139172316",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\contribution-tests.log": "9f499bcf7c707314f83614931f7a00222583c9f14993047c4278622f39d1fa11",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\git-head.log": "066a73084e973830173349b29cb3608a4937bdc7d0309c9ce976a898f7714462",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\git-status.log": "86290cae67ebe88242f68c6b517b9e27b2526e7c754cbe907079feb64f4cff93",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\push-logs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\remote-deploy.log": "7f0206449ad8282230be6fed04a40cc5bd710d791a603ef57b877778a1d8f6d2",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\remote-prepare.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\result-inbox-tests.log": "a6f54e8bbea5a5f84a4eb2ca92b969a871c928ac1ebd6db73207da8fd2f1581e",
+    ".artifacts\\bd99f0f58b0a47dba0bda363376eacfe\\upload.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "deployment": {
+    "run_id": "bd99f0f58b0a47dba0bda363376eacfe",
+    "status": "passed",
+    "evidence_sha256": "f508ff32c0f682787774fa8ec680c8cb51a0b778c6859f1a1d86036bed0205e6",
+    "schema_readonly_verified": [
+      "contribution_inbox",
+      "contribution_eligibility"
+    ],
+    "remote_source_hash_verified": [
+      "contribution_eligibility.py",
+      "result_inbox.py",
+      "room/contribution.ts",
+      "room/gameplay.ts"
+    ]
+  },
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "not_completed": [
+    "正式世界开局资格hook",
+    "统一奖励事务",
+    "世界累计与阶段发布",
+    "客户端重启结果入口",
+    "团结编辑器与构建",
+    "微信真机",
+    "完整300秒实时验收",
+    "远端回退故障注入"
+  ],
+  "scope_note": "贡献公式内部核心可测；实际开发房间资格为空、贡献为0，不计正式世界。"
+}

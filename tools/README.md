@@ -174,3 +174,6 @@ FD18结果核心：部署白名单新增room/results.ts；ready为fd18-result-de
 
 
 FD18持久化交接部署：增加result_inbox.py与test_result_inbox.py到明确白名单，本地/远端打包均运行独立持久化测试。现有state.sqlite3新增result_inbox/result_inbox_conflicts，候选LocalServer在停服备份后创建表；失败沿用SQLite备份还原，同时保留/恢复previous-result_inbox.py。回退到旧版本后不得继续写入新结果，须恢复部署前数据库。协议新增可选durable字段，旧客户端兼容，无ready版本变化；SQLite结果和冲突记录含用户数据，不提交Git。正式奖励和运行中恢复仍未实现。
+
+
+FD19部署新增room/contribution.ts、contribution_eligibility.py、rules_generated.py和test_contribution.py白名单；打包与远端均先执行贡献测试。现有SQLite新增contribution_inbox/contribution_eligibility，沿用停服备份和候选迁移；回退同时恢复新模块旧副本与数据库。生成器新增server/local/rules_generated.py，与TS/C#从相同规则源生成。内部冻结交接新增可选contribution，旧结果无证据仍可读；公开API与ready版本不变。正式开局预留hook未启用，开发世界不消耗资格/推进贡献。

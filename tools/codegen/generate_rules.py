@@ -58,7 +58,8 @@ def generate(schema):
         cs.append('        public const string RoundContentJson = ' + json.dumps(encoded) + ';')
     cs += ['    }', '}']
     return {'server/shared/rules-generated.ts': '\n'.join(ts) + '\n',
-            'client/Assets/Game/Network/RulesGenerated.cs': '\n'.join(cs) + '\n'}
+            'client/Assets/Game/Network/RulesGenerated.cs': '\n'.join(cs) + '\n',
+            'server/local/rules_generated.py': '# Generated from tools/protocols/fd1-rules-v1.json; do not edit.\n' + '\n'.join(f'{k} = {v}' for k,v in constants.items()) + '\n'}
 
 
 def main():

@@ -12,7 +12,7 @@ import uuid
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {'app.py': 'server/local/app.py', 'test_api.py': 'server/local/test_api.py',
+FILES = {'contribution_eligibility.py':'server/local/contribution_eligibility.py','rules_generated.py':'server/local/rules_generated.py','test_contribution.py':'server/local/test_contribution.py','room/contribution.ts':'server/room/contribution.ts','app.py': 'server/local/app.py', 'test_api.py': 'server/local/test_api.py',
          'room_bridge.py':'server/local/room_bridge.py','result_inbox.py':'server/local/result_inbox.py','test_result_inbox.py':'server/local/test_result_inbox.py','install-room-runtime.py':'tools/install-room-runtime.py',
          'room/host.ts':'server/room/host.ts','room/match-coordinator.ts':'server/room/match-coordinator.ts',
          'room/round-timeline.ts':'server/room/round-timeline.ts','shared/rules-generated.ts':'server/shared/rules-generated.ts',
@@ -51,6 +51,7 @@ tar -xzf "$archive" -C "$run/stage" --no-same-owner --no-same-permissions
 cd "$run/stage"
 python3 -B test_api.py
 python3 -B test_result_inbox.py
+python3 -B test_contribution.py
 python3 -B install-room-runtime.py "$run/stage"
 node="$base/runtime/node-v24.16.0-linux-x64/bin/node"
 test "$("$node" --version)" = v24.16.0
@@ -70,6 +71,7 @@ cp "$base/app.py" "$run/previous-app.py"
 if test -f "$base/room-config.json"; then cp "$base/room-config.json" "$run/previous-room-config.json"; fi
 if test -f "$base/room_bridge.py"; then cp "$base/room_bridge.py" "$run/previous-room_bridge.py"; fi
 if test -f "$base/result_inbox.py"; then cp "$base/result_inbox.py" "$run/previous-result_inbox.py"; fi
+for module in contribution_eligibility.py rules_generated.py; do if test -f "$base/$module"; then cp "$base/$module" "$run/previous-$module"; fi; done
 cp app.py "$base/app.py.next"
 sudo -n systemctl stop civilization-reset-test
 if ! python3 - "$run" <<'PY'
@@ -102,6 +104,7 @@ fi
 mv "$base/app.py.next" "$base/app.py"
 cp room_bridge.py "$base/room_bridge.py"
 cp result_inbox.py "$base/result_inbox.py"
+cp contribution_eligibility.py rules_generated.py "$base/"
 python3 - "$base" "$release" "$node" <<'PY'
 import json,sys
 from pathlib import Path
@@ -137,6 +140,7 @@ PY
     if test -f "$run/previous-room-config.json"; then cp "$run/previous-room-config.json" "$base/room-config.json"; else rm -f "$base/room-config.json"; fi
     if test -f "$run/previous-room_bridge.py"; then cp "$run/previous-room_bridge.py" "$base/room_bridge.py"; fi
     if test -f "$run/previous-result_inbox.py"; then cp "$run/previous-result_inbox.py" "$base/result_inbox.py"; fi
+    for module in contribution_eligibility.py rules_generated.py; do if test -f "$run/previous-$module"; then cp "$run/previous-$module" "$base/$module"; fi; done
     mv "$base/app.py.next" "$base/app.py"
     sudo -n systemctl restart civilization-reset-test
     echo 'Deployment failed; previous app restored' >&2
@@ -155,7 +159,7 @@ class Pipeline:
                        'status': 'running', 'steps': [], 'protocol': 'local-test-v0',
                        'client_build': 'not-run', 'human_review': 'pending',
                        'rules_version': 'fd1-baseline-1', 'room_runtime': {'node':'24.16.0','ws':'8.22.0'},
-                       'database_migration': 'fd05-world-profiles-v1 + fd18-result-inbox-v1; backup required; rollback must restore pre-deploy SQLite before old writes'}
+                       'database_migration': 'fd05-world-profiles-v1 + fd18-result-inbox-v1 + fd19-contribution-core-v1; backup required; rollback must restore pre-deploy SQLite before old writes'}
         self.save()
 
     def save(self):
@@ -191,6 +195,7 @@ class Pipeline:
             (stage / name).write_bytes(data)
         self.run('api-tests', [sys.executable, '-B', 'test_api.py'], cwd=stage)
         self.run('result-inbox-tests', [sys.executable, '-B', 'test_result_inbox.py'], cwd=stage)
+        self.run('contribution-tests', [sys.executable, '-B', 'test_contribution.py'], cwd=stage)
         archive = self.out / 'package.tar.gz'
         with tarfile.open(archive, 'w:gz') as tar:
             for name, data in payload.items():

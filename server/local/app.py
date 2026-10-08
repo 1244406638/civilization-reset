@@ -16,6 +16,7 @@ from urllib.parse import urlsplit, parse_qs
 from datetime import datetime, timezone
 from room_bridge import configured_bridge, RoomError
 from result_inbox import ResultInbox
+from contribution_eligibility import ContributionEligibility
 import socket
 import select
 
@@ -281,6 +282,7 @@ class LocalServer(ThreadingHTTPServer):
             self.profiles={(account,world):json.loads(body) for account,world,body in self.db.execute('SELECT account_id,world_id,body FROM world_profiles')} if self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='world_profiles'").fetchone() else {}
             self.persist()
             self.result_inbox=ResultInbox(self.db)
+            self.contribution_eligibility=ContributionEligibility(self.db)
             self.room_bridge=configured_bridge(self.receive_results)
         except Exception:
             self.db.close();super().server_close();raise

@@ -89,6 +89,11 @@ namespace CivilizationReset.Protocol
         public const int ScoreTrickCap = 10;
         public const int ScoreMaximum = 100;
         public const int EscapeChaseMs = 2000;
+        public const int EffectiveActivityMs = 30000;
+        public const int DailyContributionLimit = 10;
+        public const int ContributionPublicCap = 100;
+        public const int ContributionPublicDivisor = 25;
+        public const int ContributionStoryCap = 2;
         public struct ScheduledEvent
         {
             public readonly int Second;

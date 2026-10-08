@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17, 18 and 26",
+  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17, 18, 19 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -86,7 +86,12 @@
     "ScoreTrick": 5,
     "ScoreTrickCap": 10,
     "ScoreMaximum": 100,
-    "EscapeChaseMs": 2000
+    "EscapeChaseMs": 2000,
+    "EffectiveActivityMs": 30000,
+    "DailyContributionLimit": 10,
+    "ContributionPublicCap": 100,
+    "ContributionPublicDivisor": 25,
+    "ContributionStoryCap": 2
   },
   "events": [
     {

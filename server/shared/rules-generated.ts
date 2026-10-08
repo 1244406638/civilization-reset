@@ -85,6 +85,11 @@ export const ScoreTrick = 5;
 export const ScoreTrickCap = 10;
 export const ScoreMaximum = 100;
 export const EscapeChaseMs = 2000;
+export const EffectiveActivityMs = 30000;
+export const DailyContributionLimit = 10;
+export const ContributionPublicCap = 100;
+export const ContributionPublicDivisor = 25;
+export const ContributionStoryCap = 2;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),
