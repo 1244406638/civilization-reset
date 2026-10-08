@@ -194,6 +194,51 @@ class TutorialSimulation:
     def snapshot(self,revision):
         return {**{k:getattr(self,k) for k in ('runtime_id','step','phase','x','y','enemy_x','enemy_y','target_x','target_y','health','identity','alive','task_count','timer','paused','complete','bot_health','loot','health_pack','seq','input_ack')},'motion_version':2,'learned_steps':list(self.learned),'progress_revision':revision,'tutorial_version':'1.0'}
 
+class GroupTutorial(TutorialSimulation):
+    rules_version='fd07-v1'
+    def __init__(self,role,now,replay=False):
+        record=role.get('fd07_tutorial')
+        if record and (not isinstance(record,dict) or record.get('tutorial_version')!='fd07-v1' or record.get('stage_id') not in ('G01','G02','G03') or record.get('status') not in ('not_started','in_progress','completed','skipped') or type(record.get('revision')) is not int or record['revision']<0):raise ValueError('CHECKPOINT_UNKNOWN')
+        replay=replay or bool(record and record['status'] in ('completed','skipped'))
+        stage='G01' if replay or not record else record['stage_id']
+        step={'G01':1,'G02':3,'G03':6}[stage]
+        self.map_opened=False;self.submitted=False;self.record_revision=record['revision'] if record else 0
+        super().__init__({'training_step':step,'learned_steps':list(range(1,step))},now,replay)
+    @property
+    def stage_id(self):return 'G01' if self.step<=2 else 'G02' if self.step<=5 else 'G03'
+    def reset(self):
+        super().reset()
+        if self.step==6:
+            self.task_count=0;self.submitted=False;self.phase='collect';self.target_x,self.target_y=750.,700.
+    def advance(self):
+        if self.step==1 and not self.map_opened:return
+        if self.step==4 and self.phase=='stone':
+            self.phase='heal';self.timer=0;self.target_x,self.target_y=self.enemy_x-55,self.enemy_y;return
+        super().advance()
+    def tick(self,now,command,x=0,y=0):
+        old_step=self.step;old_phase=self.phase
+        if command=='map' and not self.paused and self.alive:
+            self.map_opened=True;self.paused=True;self.input_credit=0.;self.budget_last=now;return
+        if self.step==6 and not self.submitted:self.timer=60.
+        super().tick(now,command,x,y)
+        if self.paused or not self.alive or self.complete or self.step!=old_step:return
+        if self.step==4 and old_phase=='heal' and command=='interact' and math.hypot(self.x-self.target_x,self.y-self.target_y)<=110:
+            self.health=3;self.health_pack=False;self.advance()
+        if self.step==6 and command=='interact' and math.hypot(self.x-self.target_x,self.y-self.target_y)<=110:
+            if self.phase=='collect':self.task_count=1;self.phase='submit';self.target_x,self.target_y=1250.,700.
+            elif self.phase=='submit':self.submitted=True;self.phase='survive';self.timer=60.
+    def fixed_action(self,now,command,frames):
+        # Map is a UI intent; it need not wait for a movement frame budget.
+        if command=='map' and not self.paused and self.alive:
+            self.map_opened=True;self.paused=True;self.input_credit=0.;self.budget_last=now;return
+        super().fixed_action(now,command,frames)
+    def snapshot(self,revision):
+        return {**super().snapshot(revision),'rules_version':self.rules_version,'stage_id':self.stage_id,'map_opened':self.map_opened,'submitted':self.submitted}
+
+def tutorial_complete(role):
+    record=role.get('fd07_tutorial')
+    return record.get('status') in ('completed','skipped') if isinstance(record,dict) else role.get('onboarding_state')=='completed'
+
 class LocalServer(ThreadingHTTPServer):
     def __init__(self, address=('127.0.0.1', 8787), state_path=None):
         super().__init__(address, Handler)
@@ -505,7 +550,9 @@ class Handler(BaseHTTPRequestHandler):
             minimum=max(entry['min_client_build'],config['min_client_build'])
             if data['client_build']<minimum or data['manifest_version']!=config['manifest_version'] or data['protocol_version']!='local-test-v0':
                 return self.auth_reply(200,{'entry_state':'update_required','required_client_build':minimum,'manifest_version':config['manifest_version'],'protocol_version':'local-test-v0'})
-            state=role.get('onboarding_state');checkpoint=role.get('onboarding_checkpoint')
+            record=role.get('fd07_tutorial')
+            state=('completed' if record.get('status') in ('completed','skipped') else record.get('status')) if isinstance(record,dict) else role.get('onboarding_state')
+            checkpoint=record.get('stage_id') if isinstance(record,dict) else role.get('onboarding_checkpoint')
             if state not in ('not_started','in_progress','completed') or not isinstance(checkpoint,str) or not checkpoint:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
             return self.auth_reply(200,{'entry_state':'lobby' if state=='completed' else 'tutorial','profile_revision':profile['revision'],
                 'player_snapshot':{'role_id':role['role_id'],'player_id':role['player_id'],'world_id':role['world_id'],'display_name':role['display_name'],'appearance':role['appearance'],
@@ -588,7 +635,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith('/training/'):
             account=self.session_token()
             if account is None:return self.reply(401,{'error':'AUTH_EXPIRED'})
-            if data.get('tutorial_version')!='1.0':return self.reply(409,{'error':'VERSION_CHANGED'})
+            if data.get('tutorial_version')!='1.0' or data.get('rules_version','legacy-six') not in ('legacy-six','fd07-v1'):return self.reply(409,{'error':'VERSION_CHANGED'})
             server_id=data.get('server_id');role_id=data.get('role_id')
             if not isinstance(server_id,str) or not isinstance(role_id,str):return self.reply(400,{'error':'invalid_body'})
             with self.server.lock:
@@ -611,7 +658,7 @@ class Handler(BaseHTTPRequestHandler):
                 role=next((r for r in self.server.roles.get((token,server_id),[]) if r['role_id']==role_id),None)
                 if role is None:return self.reply(404,{'error':'ROLE_NOT_FOUND'})
                 if self.path in ('/lobby/prepare','/lobby/campaign','/lobby/ranking'):
-                    if role['onboarding_state']!='completed':return self.reply(409,{'error':'tutorial_required'})
+                    if not tutorial_complete(role):return self.reply(409,{'error':'tutorial_required'})
                     if any(not isinstance(data.get(k),str) or not 1<=len(data[k])<=64 for k in ('page_instance_id','request_id')):return self.reply(400,{'error':'invalid_scope'})
                     scope={k:data[k] for k in ('server_id','role_id','page_instance_id','request_id')}
                     if self.path=='/lobby/prepare':return self.reply(200,{**scope,'kind':'blocked','code':'MODE_LOCKED','message':'正式匹配服务尚未接入。'})
@@ -633,10 +680,12 @@ class Handler(BaseHTTPRequestHandler):
                         except (ValueError,OSError):pass
                     if not valid_campaign(campaign):return self.reply(200,{**scope,'kind':'unavailable','message':'全服活动数据尚未配置或暂不可用。'})
                     return self.reply(200,{**scope,'kind':'ready','campaign':campaign})
-                snapshot={'role':role,'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),'completion_kind':role.get('onboarding_completion_kind',''),'matching_available':False}
+                view_role=copy.deepcopy(role)
+                if isinstance(role.get('fd07_tutorial'),dict):view_role['onboarding_completion_kind']=role['fd07_tutorial']['status']
+                snapshot={'role':view_role,'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),'completion_kind':role.get('onboarding_completion_kind',''),'matching_available':False}
                 if self.path=='/tutorial/open':return self.reply(200,snapshot)
                 if self.path=='/lobby/open':
-                    if role['onboarding_state']!='completed':return self.reply(409,{'error':'tutorial_required'})
+                    if not tutorial_complete(role) and role.get('fd07_tutorial',{}).get('status')!='in_progress':return self.reply(409,{'error':'tutorial_required'})
                     snapshot['features']=[{'module':module,'enabled':False,'reason':reason} for module,reason in (
                         ('character_outfit','装扮保存与可用外观服务尚未接入。'),
                         ('inventory','背包物品与库存服务尚未接入。'),
@@ -750,16 +799,26 @@ class Handler(BaseHTTPRequestHandler):
             result=self.server.issue_access(sid)
         self.reply(200,result)
 
+    def save_group(self,role,runtime,status):
+        previous=role.get('fd07_tutorial',{})
+        if previous.get('status') in ('completed','skipped'):return
+        revision=previous.get('revision',0)+1
+        role['fd07_tutorial']={'player_id':role['player_id'],'tutorial_version':'fd07-v1','stage_id':runtime.stage_id,'status':status,'revision':revision,'updated_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z')}
+        runtime.record_revision=revision;role['progress_revision']=role.get('progress_revision',0)+1
+
     def training(self,data,account,server_id,role):
         scope=(account,server_id,role['role_id']);current=self.server.runtimes.get(scope)
         if self.path=='/training/open':
             open_id=data.get('open_id')
             if not isinstance(open_id,str) or not 1<=len(open_id)<=64:return 400,{'error':'invalid_open_id'}
             if not current or current[0]!=open_id:
-                try:runtime=TutorialSimulation(role,self.server.clock(),data.get('replay') is True)
+                try:runtime=(GroupTutorial if data.get('rules_version')=='fd07-v1' else TutorialSimulation)(role,self.server.clock(),data.get('replay') is True)
                 except ValueError:return 409,{'error':'CHECKPOINT_UNKNOWN'}
                 self.server.runtimes[scope]=(open_id,runtime)
             else:runtime=current[1]
+            if getattr(runtime,'rules_version','legacy-six')!=data.get('rules_version','legacy-six'):return 409,{'error':'VERSION_CHANGED'}
+            if isinstance(runtime,GroupTutorial) and not runtime.replay and 'fd07_tutorial' not in role:
+                self.save_group(role,runtime,'in_progress')
             return 200,runtime.snapshot(role.get('progress_revision',0))
         mid=data.get('mutation_id');key=scope+('training-save',mid) if isinstance(mid,str) else None
         if self.path=='/training/status':
@@ -772,9 +831,12 @@ class Handler(BaseHTTPRequestHandler):
             if prior:return (200,prior[1]) if prior[0]==payload else (409,{'error':'mutation_payload_mismatch'})
         if not current or data.get('runtime_id')!=current[1].runtime_id:return 409,{'error':'ENTRY_EXPIRED'}
         runtime=current[1]
+        grouped=isinstance(runtime,GroupTutorial)
+        if getattr(runtime,'rules_version','legacy-six')!=data.get('rules_version','legacy-six'):return 409,{'error':'VERSION_CHANGED'}
+        if grouped and not runtime.replay and role.get('fd07_tutorial',{}).get('revision',0)!=runtime.record_revision:return 409,{'error':'REVISION_CONFLICT'}
         if self.path=='/training/action':
             seq=data.get('seq');command=data.get('command');x=data.get('x',0);y=data.get('y',0)
-            if type(seq) is not int or command not in ('move','interact','attack','pause','resume','retry') or type(x) not in (int,float) or type(y) not in (int,float) or not math.isfinite(x) or not math.isfinite(y):return 400,{'error':'invalid_intent'}
+            if type(seq) is not int or command not in (('move','interact','attack','pause','resume','retry','map') if grouped else ('move','interact','attack','pause','resume','retry')) or type(x) not in (int,float) or type(y) not in (int,float) or not math.isfinite(x) or not math.isfinite(y):return 400,{'error':'invalid_intent'}
             payload=json.dumps(data,sort_keys=True)
             if seq==runtime.seq and payload==runtime.previous_payload:return 200,runtime.previous_reply
             if seq!=runtime.seq+1:return 409,{'error':'SEQUENCE_CONFLICT'}
@@ -785,11 +847,14 @@ class Handler(BaseHTTPRequestHandler):
                 for index,frame in enumerate(frames):
                     if not isinstance(frame,dict) or type(frame.get('seq')) is not int or frame['seq']!=runtime.input_ack+index+1:return 400,{'error':'invalid_input_sequence'}
                     if any(type(frame.get(axis)) not in (int,float) or not math.isfinite(frame[axis]) for axis in ('x','y')):return 400,{'error':'invalid_input_vector'}
+            previous_stage=runtime.stage_id if grouped else None
             previous_learned=list(runtime.learned)
             if version==2:runtime.fixed_action(self.server.clock(),command,frames)
             else:runtime.tick(self.server.clock(),command,x,y)
             runtime.seq=seq
-            if previous_learned!=runtime.learned:
+            if grouped:
+                if not runtime.replay and (previous_stage!=runtime.stage_id or runtime.complete):self.save_group(role,runtime,'completed' if runtime.complete else 'in_progress')
+            elif previous_learned!=runtime.learned:
                 if not runtime.replay:
                     role['learned_steps']=list(runtime.learned);role['training_step']=runtime.step;role['onboarding_checkpoint']='tutorial_step_'+str(runtime.step)
                     if role.get('onboarding_state')!='completed':role['onboarding_state']='in_progress'
@@ -803,6 +868,10 @@ class Handler(BaseHTTPRequestHandler):
             if type(data.get('expected_revision')) is not int or data.get('expected_revision')!=role.get('progress_revision',0):return 409,{'error':'REVISION_CONFLICT'}
             if kind=='finished' and not runtime.complete:return 409,{'error':'TRAINING_NOT_FINISHED'}
             runtime.paused=True
+            if grouped:
+                if not runtime.replay and kind=='skipped':self.save_group(role,runtime,'skipped')
+                result={'kind':'committed','completion_kind':role.get('fd07_tutorial',{}).get('status',''),'progress_revision':role.get('progress_revision',0),'learned_steps':list(runtime.learned)}
+                self.server.mutations[key]=(payload,copy.deepcopy(result));return 200,result
             if not runtime.replay or kind=='finished':role['learned_steps']=list(runtime.learned);role['training_step']=runtime.step
             if kind in ('finished','skipped'):
                 role['onboarding_state']='completed'

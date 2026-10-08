@@ -1,0 +1,73 @@
+{
+  "baseline": "98d75c5174a14ac5a24eb6fedaefdd8a506b523f",
+  "input": "用户要求继续按照文档开发；FD07按三组落实实际训练",
+  "result": "2026-10-08 FD07实际三组训练：新增rules_version=fd07-v1，保留legacy-six与旧保存日志。G01强制地图/移动/公共节点，G02完整15秒预警与反向预警、攻击/石化/主动回血/避险，G03采集→提交→存活。服务器判定所有训练结果，整组边界写入fd07_tutorial；中途恢复本组起点，终态重练不降级，无经济或正式比赛奖励。FD06有新版记录时按新版恢复；暂停保存可返回大厅，未完成时大厅练习恢复原组。客户端新增地图触点/M、小屏地图按钮及回血/采集/提交提示，地图打开暂停且快速关闭等待服务端确认后恢复。48项Python回归通过（46项API+2项独立进程），包含真实HTTP全流程、重启/旧协议兼容、错误规则、陈旧进度和边界保存失败回滚。全流程使用加速服务器时钟，最初测试路线撞上追猎者失败，改为绕行后通过，未改死亡判定。团结隔离工程TrainingStatesRender通过既有15态、三组新增6张渲染和地图快速关闭断言；初次新增脚本导入有临时缺类错误，重跑干净日志通过。AI查看640小屏回血/提交渲染可读。AuthHttpChecks真实Python API+团结40项断言通过，含重练、开始、地图暂停/恢复、保存返回大厅。部署2b0e678791a74b3f93817142fcf6c801本地/远端46项API、停服备份与既有迁移检查、health/摘要上传通过，无新增DDL。未执行客户端构建、微信真机或人工完整游戏验收；设置页重练入口、/v1/tutorial/start训练配置下发仍待补齐，不标FD07整章完成。AI实现自检，人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "server/local/app.py": "391cfbef51f51e4eb44743cacf3d59955a3309998b6d1fbebe758bc4b31c78fa",
+    "server/local/test_api.py": "1247276f34b1c3074b3103b5ef62db61abff197d5a854edb7b049a753773efc3",
+    "client/Assets/Game/UI/TrainingPage.cs": "1e16183a144d001df434a0efce30d13b9e6b83dd70bf7640df7ff0bcd06abc51",
+    "client/Assets/Game/UI/TrainingPage.Compact.cs": "274b60f61454c1c1329aa85ddbc085abaf84696d5a5dfb6ee498626eac08b326",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "710b010688db9c1fb625328c81435831740cb0df2e202c81e547d8b35662c394",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs.meta": "d7687f280da4b48de932428edafd26adaac4d2c9611bd4adf3edf4fced4cfe4a",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "7803f3d1d7f722a12b23d20925de2f6da616278bfe0d49115ec076d263e70c31",
+    "tools/AuthHttpChecks.cs": "f7b63e708b30bc65f54dfc7e13b2b5a6b425f1fab1f6bc973b3bfa28bde0ee16",
+    "tools/TrainingStatesRender.cs": "01c43ae72bed2deac532dd2a1f98bb7a5cc9884f9cdafe27e613b73fa85d5e32",
+    "tools/protocols/tutorial-v1.md": "fc949da329aec6f056b22059c198860e4ac539bd016dc9a33323cf07afd58c80",
+    "docs/tasks/FD07-training.md": "8ec8c871d6904eea11ea9cee32e43cd86b11a78bd43757d00734454792f8b2fc"
+  },
+  "logs_sha256": {
+    "fd07-training-render-final.log": "082d4dd70ad663ec8a6bc8f9c428185c2a9b53a0e241bc30c8181b0ac25b795e",
+    "fd07-training-http-final.log": "9d1f35232e959b142628be1a0f46b6a489ac846d84f5d2c88a4075d6550317a1"
+  },
+  "deployment": {
+    "run_id": "2b0e678791a74b3f93817142fcf6c801",
+    "status": "passed",
+    "git_commit": "98d75c5174a14ac5a24eb6fedaefdd8a506b523f",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:04.385118+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:04.413244+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:29.803697+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:30.434190+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:31.073162+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:50.796802+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-08T06:40:51.463665+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "391cfbef51f51e4eb44743cacf3d59955a3309998b6d1fbebe758bc4b31c78fa",
+      "test_api.py": "1247276f34b1c3074b3103b5ef62db61abff197d5a854edb7b049a753773efc3"
+    },
+    "archive_sha256": "b4a5dc9cfe9c2b233cc18b6a1251cd056683dc99c064c4ef10fce633c6a3b0d0",
+    "database_migration": "fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes"
+  },
+  "prior_deployment": "48bccd14fba5475b893e468abe877ecd"
+}

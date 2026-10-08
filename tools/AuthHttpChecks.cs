@@ -89,7 +89,7 @@ public sealed class AuthHttpRunner:MonoBehaviour
         while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<TutorialEntryPage>()==null)yield return null;
         var restoredEntry=root.GetComponentInChildren<TutorialEntryPage>();
         Check(restoredEntry!=null&&root.GetComponentsInChildren<TutorialEntryPage>().Length==1,"FD06 repeated click opens only one restored page");
-        Check((string)typeof(TutorialEntryPage).GetField("destination",F).GetValue(restoredEntry)=="tutorial","FD06 first role restores tutorial");
+        Check((string)typeof(TutorialEntryPage).GetField("destination",F).GetValue(restoredEntry)=="lobby","FD06 skipped FD07 restores lobby");
         yield return Call("/tutorial/skip","{\"server_id\":\"local-1\",\"role_id\":\""+role+"\",\"mutation_id\":\"entry-qa-skip\",\"expected_revision\":0}",third.token);
         Check(status==200,"server acknowledges tutorial skip");deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&(bool)typeof(TutorialEntryPage).GetField("busy",F).GetValue(restoredEntry))yield return null;
@@ -100,6 +100,29 @@ public sealed class AuthHttpRunner:MonoBehaviour
         while(Time.realtimeSinceStartup<deadline&&root.GetComponentInChildren<TutorialEntryPage>()==null)yield return null;
         restoredEntry=root.GetComponentInChildren<TutorialEntryPage>();
         Check(restoredEntry!=null&&(string)typeof(TutorialEntryPage).GetField("destination",F).GetValue(restoredEntry)=="lobby","FD06 reentry uses current server progress and restores lobby");
+
+        deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&(bool)typeof(TutorialEntryPage).GetField("busy",F).GetValue(restoredEntry))yield return null;
+        typeof(TutorialEntryPage).GetMethod("StartTraining",F).Invoke(restoredEntry,new object[]{true});
+        var training=root.GetComponentInChildren<TrainingPage>();deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&typeof(TrainingPage).GetField("state",F).GetValue(training)==null)yield return null;
+        var trainingState=(TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training);
+        Check(trainingState!=null&&trainingState.rules_version=="fd07-v1"&&trainingState.stage_id=="G01","actual training opens FD07 replay");
+        typeof(TrainingPage).GetMethod("ModalAction",F).Invoke(training,new object[]{"BeginRequested"});deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).paused)yield return null;
+        Check(!((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).paused,"actual training resumes");
+        typeof(TrainingPage).GetMethod("ToggleMap",F).Invoke(training,null);deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&!((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).map_opened)yield return null;
+        trainingState=(TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training);
+        Check(trainingState.map_opened&&trainingState.paused,"map request credited and paused by server");
+        typeof(TrainingPage).GetMethod("ToggleMap",F).Invoke(training,null);deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).paused)yield return null;
+        Check(!((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).paused,"closing map resumes actual runtime");
+        deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&(bool)typeof(TrainingPage).GetField("busy",F).GetValue(training))yield return null;
+        typeof(TrainingPage).GetMethod("ModalAction",F).Invoke(training,new object[]{"LeaveRequested"});deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&training!=null)yield return null;
+        Check(training==null&&restoredEntry.gameObject.activeSelf,"saved checkpoint returns to lobby");
 
         yield return Call("/v1/servers",null,third.token);var directory=JsonUtility.FromJson<Servers>(body).data;Check(status==200&&directory.last_server_id=="local-1"&&directory.last_world_id=="development-main","real admission persists recent server");Destroy(root);yield return null;
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18794");

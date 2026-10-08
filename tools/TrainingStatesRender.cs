@@ -77,7 +77,7 @@ public static class TrainingStatesRender
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var go=new GameObject("Training",typeof(RectTransform),typeof(TrainingPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
             var page=go.GetComponent<TrainingPage>();Set(page,"font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set(page,"appearance",i==14?"appearance_male_01":"appearance_female_01");Set(page,"canSkip",true);Call(page,"Build");
-            var state=new TrainingPage.State{motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
+            var state=new TrainingPage.State{rules_version="fd07-v1",stage_id=steps[i]<=2?"G01":steps[i]<=5?"G02":"G03",motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
             if(i==9)Set(page,"skipConfirm",true);if(i==11){Set(page,"offline",true);Set(page,"busy",true);}
             if(i==10){var type=typeof(TrainingPage).GetNestedType("Journal",BindingFlags.NonPublic);var j=Activator.CreateInstance(type);type.GetField("payload").SetValue(j,"{}");type.GetField("started").SetValue(j,DateTime.UtcNow.Ticks);Set(page,"journal",j);}
             Call(page,"Accept",state);Call(page,"Refresh");
@@ -135,6 +135,21 @@ public static class TrainingStatesRender
                     CaptureExtra(page,camera,rt,directory,waiting?"tutorial-loading":"restore-failed");
                 }
                 Debug.Log("UI05 loading/restore failure presentation PASS");
+            }
+            if(i==1){
+                foreach(string phase in new[]{"heal","collect","submit"}){
+                    state.step=phase=="heal"?4:6;state.phase=phase;state.stage_id=phase=="heal"?"G02":"G03";state.task_count=phase=="submit"?1:0;state.health_pack=phase=="heal";
+                    Call(page,"Accept",state);Set(page,"displayedPlayer",new Vector2(state.target_x,state.target_y));Call(page,"Refresh");
+                    Check(((Button)Get(page,"action")).interactable,"group interaction disabled: "+phase);
+                    Call(page,"QueueAction");Check((string)Get(page,"queued")=="interact","group command: "+phase);Set(page,"queued","");
+                    CaptureExtra(page,camera,rt,directory,"group-"+phase);
+                }
+                Call(page,"ToggleMap");Check(Get(page,"mapOverlay")!=null&&(string)Get(page,"queued")=="map","map intent missing");
+                Check(!((PrototypeJoystick)Get(page,"joystick")).InputEnabled,"map movement still enabled");
+                Call(page,"ToggleMap");Check((string)Get(page,"queued")=="map","quick close lost map intent");
+                state.map_opened=true;state.paused=true;Call(page,"Accept",state);
+                Check((string)Get(page,"queued")=="resume","map acknowledgment did not resume after quick close");
+                Debug.Log("FD07 heal/collect/submit controls and map race PASS");
             }
             if(i==10){
                 var pending=Get(page,"journal");

@@ -586,6 +586,133 @@ class CharacterRecoveryTests(unittest.TestCase):
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'finished')
 
+    def test_fd07_groups_http_to_lobby(self):
+        now=[100.0]
+        self.server.clock=lambda:now[0]
+        token=self.login()
+        created=self.request('/characters',self.create_payload(token),token)[1]
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0','rules_version':'fd07-v1'}
+        state=self.request('/training/open',{**scope,'open_id':'full-flow'},token)[1]
+        visited={state['step']}
+
+        def action(command='move', x=0, y=0):
+            nonlocal state
+            now[0]+=.25
+            frames=[{'seq':state['input_ack']+i+1,'x':x,'y':y} for i in range(15)]
+            payload={**scope,'runtime_id':state['runtime_id'],'seq':state['seq']+1,
+                     'motion_version':2,'inputs':frames,'command':command}
+            code,state=self.request('/training/action',payload,token)
+            self.assertEqual(code,200);self.assertTrue(state['alive'],str(state))
+            visited.add(state['step'])
+
+        def move_to(x,y,step):
+            for _ in range(120):
+                if state['step']!=step or state['complete']:return
+                dx=x-state['x'];dy=y-state['y']
+                distance=(dx*dx+dy*dy)**.5
+                if distance<2:return
+                action(x=dx/max(65,distance),y=dy/max(65,distance))
+            self.fail('Waypoint did not converge')
+
+        action('resume')
+        move_to(750,700,1);self.assertEqual(state['step'],1)
+        action('map');self.assertTrue(state['paused']);self.assertTrue(state['map_opened'])
+        action('resume');action();self.assertEqual(state['step'],2)
+        move_to(1250,700,2);action('interact');self.assertEqual(state['step'],3)
+        for _ in range(62):
+            if state['step']!=3:break
+            action()
+        self.assertEqual(state['step'],4)
+        move_to(930,800,4);action('attack')
+        self.assertEqual(state['phase'],'reverse_warning')
+        for _ in range(80):
+            if state['phase']=='heal':break
+            action()
+        self.assertEqual(state['phase'],'heal');self.assertEqual(state['health'],2)
+        move_to(state['target_x'],state['target_y'],4);action('interact')
+        self.assertEqual(state['step'],5);self.assertEqual(state['health'],3)
+        for point in [(400,1250),(1800,1250),(1750,700)]:move_to(*point,5)
+        self.assertEqual(state['step'],6)
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['stage_id'],'G03')
+        self.assertFalse(state['submitted']);self.assertEqual(state['task_count'],0)
+        premature={**scope,'runtime_id':state['runtime_id'],'mutation_id':'premature','expected_revision':state['progress_revision'],'kind':'finished'}
+        self.assertEqual(self.request('/training/save',premature,token)[0],409)
+        move_to(750,700,6);action('interact');self.assertEqual(state['phase'],'submit')
+        self.assertEqual(state['task_count'],1);self.assertFalse(state['submitted'])
+        move_to(750,1300,6);move_to(2100,1300,6);move_to(2100,700,6);move_to(1250,700,6);action('interact');self.assertTrue(state['submitted'])
+        # Follow an obstacle-free circuit faster than the authoritative pursuer.
+        for _ in range(8):
+            for point in [(400,1300),(2100,1300),(2100,700),(400,700)]:
+                if state['complete']:break
+                move_to(*point,6)
+            if state['complete']:break
+        self.assertTrue(state['complete']);self.assertEqual(visited,set(range(1,7)))
+        self.assertEqual(state['learned_steps'],list(range(1,7)))
+        save={**scope,'runtime_id':state['runtime_id'],'mutation_id':'full-finish',
+              'expected_revision':state['progress_revision'],'kind':'finished'}
+        code,receipt=self.request('/training/save',save,token)
+        self.assertEqual(code,200);self.assertEqual(receipt['completion_kind'],'completed')
+        self.stop_server();self.start_server();token=self.login()
+        self.assertEqual(self.request('/training/status',save,token)[1]['result'],receipt)
+        self.assertEqual(self.request('/training/save',save,token)[1],receipt)
+        self.assertEqual(self.request('/lobby/open',scope,token)[0],200)
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['status'],'completed')
+        replay=self.request('/training/open',{**scope,'open_id':'replay-completed','replay':True},token)[1]
+        self.assertEqual(replay['step'],1)
+        checkpoint={**scope,'runtime_id':replay['runtime_id'],'mutation_id':'keep-finished',
+                    'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
+        self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'completed')
+
+    def test_fd07_group_resume_skip_and_conflict(self):
+        token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0','rules_version':'fd07-v1'}
+        version={'tutorial_version':'fd07-v1'}
+        self.request('/v1/tutorial/start',version,token)
+        self.request('/v1/tutorial/progress',{**version,'stage_id':'G01','status':'completed','expected_revision':1},token)
+        state=self.request('/training/open',{**scope,'open_id':'group-resume'},token)[1]
+        self.assertEqual(state['step'],3);self.assertEqual(state['timer'],15)
+        save={**scope,'runtime_id':state['runtime_id'],'mutation_id':'return-lobby','expected_revision':state['progress_revision'],'kind':'checkpoint'}
+        self.assertEqual(self.request('/training/save',save,token)[0],200)
+        self.assertEqual(self.request('/lobby/open',scope,token)[0],200)
+        self.stop_server();self.start_server();token=self.login()
+        state=self.request('/training/open',{**scope,'open_id':'after-restart'},token)[1]
+        self.assertEqual(state['step'],3);self.assertTrue(state['paused']);self.assertEqual(state['timer'],15)
+        action={**scope,'runtime_id':state['runtime_id'],'seq':1,'command':'resume'}
+        self.assertEqual(self.request('/training/action',{**action,'rules_version':'legacy-six'},token)[1]['error'],'VERSION_CHANGED')
+        self.request('/v1/tutorial/skip',version,token)
+        self.assertEqual(self.request('/training/action',action,token)[1]['error'],'REVISION_CONFLICT')
+        self.assertEqual(self.request('/lobby/open',scope,token)[0],200)
+        replay=self.request('/training/open',{**scope,'open_id':'repeat'},token)[1]
+        self.assertEqual(replay['step'],1)
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['status'],'skipped')
+
+    def test_fd07_group_failed_boundary_save(self):
+        from unittest.mock import patch
+        token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0','rules_version':'fd07-v1'}
+        state=self.request('/training/open',{**scope,'open_id':'save-failure'},token)[1]
+        key=(self.server.accounts[token],'local-1',scope['role_id'])
+        runtime=self.server.runtimes[key][1]
+        # Failure injection at the G01 boundary, not the full-flow acceptance path.
+        runtime.step=2;runtime.reset();runtime.x=1250;runtime.y=700;runtime.paused=False
+        with patch.object(self.server,'persist',side_effect=OSError('injected')):
+            self.assertEqual(self.request('/training/action',{**scope,'runtime_id':state['runtime_id'],'seq':1,'command':'interact'},token)[0],503)
+        self.assertNotIn(key,self.server.runtimes)
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['stage_id'],'G01')
+        restored=self.request('/training/open',{**scope,'open_id':'retry'},token)[1]
+        self.assertEqual(restored['step'],1)
+
+    def test_fd07_map_discards_movement_budget(self):
+        from app import GroupTutorial
+        simulation=GroupTutorial({},0);simulation.fixed_action(0,'resume',[])
+        simulation.fixed_action(.5,'map',[{'seq':1,'x':1,'y':0}])
+        self.assertTrue(simulation.map_opened);self.assertTrue(simulation.paused)
+        self.assertEqual(simulation.x,400);self.assertEqual(simulation.input_credit,0)
+        simulation.fixed_action(10,'resume',[])
+        simulation.fixed_action(10,'move',[{'seq':1,'x':1,'y':0}])
+        self.assertEqual(simulation.x,400)
+        with self.assertRaises(ValueError):GroupTutorial({'fd07_tutorial':{'tutorial_version':'fd07-v1','stage_id':'G01','status':'in_progress','revision':None}},0)
+
     def test_fd07_sequence_restart_and_no_rewards(self):
         import copy
         token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token)

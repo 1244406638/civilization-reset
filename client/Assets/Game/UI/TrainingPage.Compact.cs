@@ -28,6 +28,7 @@ namespace CivilizationReset
             compactStatus=LeftLabel(compactRoot,"",18,9,w-148,26,18);
             compactTask=LeftLabel(compactRoot,"",18,35,w-148,24,16);
             CompactButton("暂停",w-108,8,100,Pause);
+            CompactButton("地图",w-108,108,100,ToggleMap);
             if(canSkip)CompactButton("跳过",w-108,58,100,()=>{Pause();skipConfirm=true;Refresh();});
             Box(compactRoot,137,h-96,w-274,88,new Color(.025f,.12f,.23f,.92f));
             compactGuide=Label(compactRoot,"",147,h-92,w-294,80,16);
@@ -48,9 +49,10 @@ namespace CivilizationReset
         private void UpdateCompactText()
         {
             if(!compactMode||!compactStatus)return;
-            compactStatus.text=state==null?"连接训练…":"引导 "+state.step+"/6  生命 "+state.health+"/3  "+(state.identity=="attacker"?"进攻":"防守");
+            compactStatus.text=state==null?"连接训练…":(state.rules_version=="fd07-v1"?state.stage_id+" / 3":"引导 "+state.step+"/6")+"  生命 "+state.health+"/3  "+(state.identity=="attacker"?"进攻":"防守");
             compactTask.text=state==null?"":"保持存活 · 记忆碎片 "+state.task_count+"/1";
             compactGuide.text=state==null?"正在连接…":state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.timer>0?warningText.text:Time.unscaledTime<recoveryUntil?"进入下一练习\n生命已恢复":stepTitle.text+"\n"+(state.step==2||state.step==4?actionHint.text:state.step==1?"拖动左下摇杆":"避开危险范围");
+            if(state!=null&&state.rules_version=="fd07-v1"){compactTask.text=taskText.text;compactGuide.text=state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.step==3||state.phase=="reverse_warning"?warningText.text:callout.text;}
             compactAction.text=actionLabel.text;compactActionIcon.sprite=actionIcon.sprite;compactActionIcon.color=actionIcon.color;
         }
         private void LayoutCompactModal()

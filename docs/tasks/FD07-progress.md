@@ -13,3 +13,6 @@
 
 
 2026-10-07 FD07进度基础：新增GET /v1/tutorial及POST start/progress/skip，独立fd07-v1记录player_id/stage_id/status/revision/updated_at，G01→G02→G03顺序与expected_revision校验；重复start/skip不重复写入，completed与skipped区分且终态不降级。由Bearer解析本人开发世界角色，未知版本/伪造字段/损坏记录拒绝；写入失败回滚，中途重启恢复当前组。仅角色下新增fd07_tutorial，不改旧六步训练、默认权益、经济或比赛字段。新增TutorialProgressClient适配层，复用会话刷新，校验玩家与进度响应，不自动将旧训练上报新版完成。44项Python回归通过；原版隔离团结真实API共35项断言通过，新增读取/开始/推进/陈旧revision拒绝/跳过/终态保持及错误玩家检查。首次引擎导入新脚本有暂时缺类错误后重编译通过，第二次干净日志退出0且无CS错误。部署0bd3e943f8f6446b9adfbbadf5d8800b本地/远端42项API测试、停服备份/既有表检查、health及摘要上传通过，无新增DDL；云端无认证GET返回401信封，未访问或创建账号数据。未执行客户端构建、微信真机或三组实际交互验收；地图打开/实际回血/目标提交、start训练配置、三组界面绑定、设置重练和FD06切换尚未完成，不标FD07整章通过。AI实现自检，人工修改未发生，人工审核待审核。
+
+
+2026-10-08增量：本记录中“三组尚未绑定”已由FD07-training.md中的实现覆盖，独立版本现在通过/training/*绑定地图/回血/采集提交及组恢复。start训练配置和设置页重练仍未实现。

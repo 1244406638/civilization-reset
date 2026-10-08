@@ -128,3 +128,6 @@ FD06：服务端unittest discover共41项，打包test_api.py共39项。AuthHttp
 
 
 FD07进度：Python unittest discover共44项，打包test_api.py共42项；AuthHttpChecks.Run扩展到35项真实API断言（独立18793服务和隔离团结工程），需同步TutorialProgressClient.cs与.meta。进度适配层尚未挂入旧训练流程；测试通过不表示三组交互或构建验收完成。
+
+
+FD07实际训练：unittest discover现48项；部署包test_api.py为46项。隔离团结工程同步TrainingPage*.cs（含Groups与meta）、TutorialEntryPage及TrainingStatesRender.cs/AuthHttpChecks.cs；TrainingStatesRender.Run使用-batchmode -quit，新增回血/采集/提交桌面和640渲染及地图快速关闭断言；AuthHttpChecks.Run连接18793独立内存服务，不加-quit，自行退出，现40项断言。截图与原始日志保留.artifacts，不提交。

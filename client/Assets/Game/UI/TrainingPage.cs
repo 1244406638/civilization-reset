@@ -12,10 +12,10 @@ namespace CivilizationReset
     public sealed partial class TrainingPage : MonoBehaviour
     {
         [Serializable] public sealed class State {
-            public string runtime_id,phase,identity,tutorial_version;public int step,health,task_count,seq,progress_revision,bot_health,input_ack,motion_version;
-            public float x,y,enemy_x,enemy_y,target_x,target_y,timer;public bool paused,alive,complete,loot,health_pack;public int[] learned_steps;
+            public string runtime_id,phase,identity,tutorial_version,rules_version,stage_id;public int step,health,task_count,seq,progress_revision,bot_health,input_ack,motion_version;
+            public float x,y,enemy_x,enemy_y,target_x,target_y,timer;public bool paused,alive,complete,loot,health_pack,map_opened,submitted;public int[] learned_steps;
         }
-        [Serializable] private sealed class Request {public string server_id,role_id,tutorial_version="1.0",open_id,runtime_id,command,mutation_id,kind;public bool replay;public int seq,expected_revision,motion_version=2;public float x,y;public TrainingMotion.InputFrame[] inputs;}
+        [Serializable] private sealed class Request {public string rules_version="fd07-v1";public string server_id,role_id,tutorial_version="1.0",open_id,runtime_id,command,mutation_id,kind;public bool replay;public int seq,expected_revision,motion_version=2;public float x,y;public TrainingMotion.InputFrame[] inputs;}
         [Serializable] private sealed class Reply {public string kind,error;}
         [Serializable] private sealed class Journal {public string payload,destination;public long started;}
         private TutorialEntryPage owner;private string token,server,role,appearance,openId,journalPath;private bool replay,busy,offline,wantsPause,foreground=true,skipConfirm,authExpired,pausePending;
@@ -89,6 +89,7 @@ namespace CivilizationReset
             if(canSkip){ArtButton("btn_secondary_normal",1300,40,248,55,()=>{Pause();skipConfirm=true;Refresh();});var skipLabel=Label(canvas,"跳过引导",1300,43,248,46,24);skipLabel.color=new Color(.06f,.2f,.33f);}
             actionHint=Label(canvas,"",1570,738,340,38,23);recoveryHint=Label(canvas,"进入下一练习，生命已恢复",580,340,760,54,28);recoveryHint.gameObject.SetActive(false);
             diagnostics=Label(canvas,"",550,790,1000,45,22);diagnostics.gameObject.SetActive(false);
+            var mapTouch=Box(canvas,1640,30,230,266,Color.clear);mapTouch.raycastTarget=true;mapTouch.gameObject.AddComponent<Button>().onClick.AddListener(ToggleMap);
             Refresh();
         }
         private Request Scope(){return new Request{server_id=server,role_id=role};}
@@ -112,10 +113,10 @@ namespace CivilizationReset
         }
         private IEnumerator OpenRuntime()
         {if(busy||!foreground||authExpired||recoveryBlocked||journal!=null)yield break;busy=true;offline=false;pausePending=false;state=null;Refresh();var data=Scope();data.open_id=openId;data.replay=replay;yield return Send("/training/open",JsonUtility.ToJson(data),(code,body)=>{if(body!=null)AcceptBody(body);else{offline=true;notice=code==409?"教程版本或检查点不兼容，请返回角色页。":"连接失败，恢复网络后重试。";}});busy=false;Refresh();if(!offline&&state!=null)StartCoroutine(Pump());}
-        private bool CanAct(){return CanPlay()&&((state.step==2&&Vector2.Distance(displayedPlayer,new Vector2(state.target_x,state.target_y))<=110)||(state.step==4&&state.phase=="attack"&&state.identity=="attacker"&&Vector2.Distance(displayedPlayer,new Vector2(state.enemy_x,state.enemy_y))<=110));}
-        private void QueueAction(){if(CanAct())queued=state.step==2?"interact":"attack";}
-        private void UpdateControls(){if(!action||!joystick)return;joystick.InputEnabled=CanPlay()&&state.phase!="stone";bool ready=CanAct();action.interactable=ready;actionIcon.color=actionLabel.color=ready?Color.white:new Color(.65f,.7f,.75f);actionHint.text=!CanPlay()?"":state.phase=="stone"?"石化中":state.step==2?(ready?"交互（E）":"靠近记忆碎片"):state.step==4&&state.phase=="attack"?(ready?"攻击（E）":"靠近教学机器人"):"当前无需操作";recoveryHint.gameObject.SetActive(CanPlay()&&Time.unscaledTime<recoveryUntil);}
-        private bool CanPlay(){return state!=null&&!state.paused&&!state.complete&&state.alive&&!offline&&!wantsPause&&!pausePending&&!skipConfirm&&foreground&&journal==null;}
+        private bool CanAct(){return CanPlay()&&(((state.step==2||state.phase=="heal"||state.step==6&&!state.submitted)&&Vector2.Distance(displayedPlayer,new Vector2(state.target_x,state.target_y))<=110)||(state.step==4&&state.phase=="attack"&&state.identity=="attacker"&&Vector2.Distance(displayedPlayer,new Vector2(state.enemy_x,state.enemy_y))<=110));}
+        private void QueueAction(){if(CanAct())queued=state.step==4&&state.phase=="attack"?"attack":"interact";}
+        private void UpdateControls(){if(!action||!joystick)return;joystick.InputEnabled=CanPlay()&&state.phase!="stone";bool ready=CanAct();action.interactable=ready;actionIcon.color=actionLabel.color=ready?Color.white:new Color(.65f,.7f,.75f);actionHint.text=!CanPlay()?"":state.phase=="stone"?"石化中":state.phase=="heal"?(ready?"回血（E）":"靠近血包"):state.step==6&&!state.submitted?(ready?"操作（E）":"靠近目标光圈"):state.step==2?(ready?"交互（E）":"靠近公共节点"):state.step==4&&state.phase=="attack"?(ready?"攻击（E）":"靠近教学机器人"):"当前无需操作";recoveryHint.gameObject.SetActive(CanPlay()&&Time.unscaledTime<recoveryUntil);}
+        private bool CanPlay(){return !mapOverlay&&state!=null&&!state.paused&&!state.complete&&state.alive&&!offline&&!wantsPause&&!pausePending&&!skipConfirm&&foreground&&journal==null;}
         private static bool Finite(float value){return !float.IsNaN(value)&&!float.IsInfinity(value);}
         private void AcceptBody(string body){State next=null;try{if(!string.IsNullOrEmpty(body))next=JsonUtility.FromJson<State>(body);}catch(ArgumentException){}Accept(next);}
         private void Accept(State next){
@@ -123,28 +124,28 @@ namespace CivilizationReset
                 ||!Finite(next.x)||!Finite(next.y)||!Finite(next.enemy_x)||!Finite(next.enemy_y)||!Finite(next.target_x)||!Finite(next.target_y)||!Finite(next.timer)||next.timer<0){
                 offline=true;queued="";if(joystick)joystick.ResetInput();notice="训练状态无效，已暂停。请恢复检查点后继续。";return;
             }
-            if(next.motion_version!=2){offline=true;notice="训练服务版本不兼容，请更新服务后重试。";return;}if(state!=null&&next.step!=state.step&&next.health>state.health)recoveryUntil=Time.unscaledTime+3;bool snap=state==null||state.runtime_id!=next.runtime_id||state.step!=next.step||state.alive!=next.alive||next.paused||(next.phase=="stone"&&state.phase!="stone");state=next;if(next.paused)pausePending=false;lastSnapshotTime=Time.realtimeSinceStartup;motion.Receive(new Vector2(state.x,state.y),state.input_ack,snap||!displayReady);displayedPlayer=motion.Position;if(snap||!displayReady){displayedEnemy=new Vector2(state.enemy_x,state.enemy_y);displayReady=true;}DrawWorld();}
+            if(next.motion_version!=2||next.rules_version!="fd07-v1"){offline=true;notice="训练服务版本不兼容，请更新服务后重试。";return;}if(state!=null&&next.step!=state.step&&next.health>state.health)recoveryUntil=Time.unscaledTime+3;bool snap=state==null||state.runtime_id!=next.runtime_id||state.step!=next.step||state.alive!=next.alive||next.paused||(next.phase=="stone"&&state.phase!="stone");state=next;if(mapAwaiting&&next.paused&&next.map_opened){mapAwaiting=false;if(mapResume){mapResume=false;queued="resume";}}if(next.paused)pausePending=false;lastSnapshotTime=Time.realtimeSinceStartup;motion.Receive(new Vector2(state.x,state.y),state.input_ack,snap||!displayReady);displayedPlayer=motion.Position;if(snap||!displayReady){displayedEnemy=new Vector2(state.enemy_x,state.enemy_y);displayReady=true;}DrawWorld();}
         private IEnumerator Pump()
         {
             while(gameObject.activeSelf&&state!=null&&!offline&&journal==null){
                 float nextSend=Time.realtimeSinceStartup+.05f;
                 if(!busy&&(!state.paused||!string.IsNullOrEmpty(queued)||wantsPause)){string command=queued;queued="";if(wantsPause){command="pause";wantsPause=false;pausePending=true;}if(string.IsNullOrEmpty(command))command="move";
                     var data=Scope();data.runtime_id=state.runtime_id;data.seq=state.seq+1;data.command=command;data.inputs=motion.Pending();
-                    busy=true;yield return Send("/training/action",JsonUtility.ToJson(data),(code,body)=>{if(body!=null)AcceptBody(body);else{offline=true;joystick.ResetInput();notice="连接中断，训练已暂停。恢复时从本步检查点继续。";}});busy=false;Refresh();
+                    busy=true;yield return Send("/training/action",JsonUtility.ToJson(data),(code,body)=>{if(body!=null)AcceptBody(body);else{offline=true;joystick.ResetInput();notice="连接中断，训练已暂停。恢复时从本组起点继续。";}});busy=false;Refresh();
                 }
                 do{yield return null;}while(Time.realtimeSinceStartup<nextSend);
             }
         }
         private void Pause(){if(!joystick||journal!=null)return;joystick.ResetInput();queued="";wantsPause=true;skipConfirm=false;Refresh();}
         private void UpdateSaveRecovery(){if(journal==null)return;if(saveRetry.Expired(Time.realtimeSinceStartup)&&!saveWaitShown){saveWaitShown=true;notice="超过30秒仍未确认。日志已保留，请恢复网络后点击查询结果。";Refresh();}if(saveRetry.ShouldQuery(Time.realtimeSinceStartup,busy,foreground,authExpired))StartCoroutine(Resolve(true));}
-        private void Update(){UpdateSaveRecovery();if(Input.GetKeyDown(KeyCode.E))QueueAction();if(Input.GetKeyDown(KeyCode.Escape))Pause();if(Input.GetKeyDown(KeyCode.F3))diagnostics.gameObject.SetActive(!diagnostics.gameObject.activeSelf);float ms=Time.unscaledDeltaTime*1000;frameMs=frameCount==0?ms:Mathf.Lerp(frameMs,ms,.05f);frameCount++;peakFrameMs=Mathf.Max(peakFrameMs,ms);if(ms>33.4f)slowFrames++;if(diagnostics.gameObject.activeSelf&&Time.realtimeSinceStartup>nextDiagnostics){nextDiagnostics=Time.realtimeSinceStartup+.5f;diagnostics.text="帧耗时 "+frameMs.ToString("F1")+"ms  请求往返 "+(requestRtt*1000).ToString("F0")+"ms  慢帧 "+slowFrames+" / "+frameCount;}Resize();}
+        private void Update(){UpdateSaveRecovery();if(Input.GetKeyDown(KeyCode.M))ToggleMap();if(Input.GetKeyDown(KeyCode.E))QueueAction();if(Input.GetKeyDown(KeyCode.Escape))Pause();if(Input.GetKeyDown(KeyCode.F3))diagnostics.gameObject.SetActive(!diagnostics.gameObject.activeSelf);float ms=Time.unscaledDeltaTime*1000;frameMs=frameCount==0?ms:Mathf.Lerp(frameMs,ms,.05f);frameCount++;peakFrameMs=Mathf.Max(peakFrameMs,ms);if(ms>33.4f)slowFrames++;if(diagnostics.gameObject.activeSelf&&Time.realtimeSinceStartup>nextDiagnostics){nextDiagnostics=Time.realtimeSinceStartup+.5f;diagnostics.text="帧耗时 "+frameMs.ToString("F1")+"ms  请求往返 "+(requestRtt*1000).ToString("F0")+"ms  慢帧 "+slowFrames+" / "+frameCount;}Resize();}
         private void LateUpdate(){if(state==null)return;bool playing=CanPlay();displayedPlayer=motion.Tick(playing&&state.phase!="stone"?MoveInput():Vector2.zero,Time.unscaledDeltaTime,playing);if(CanPlay()&&Time.realtimeSinceStartup-lastSnapshotTime<.35f){float blend=1-Mathf.Exp(-Time.unscaledDeltaTime/0.065f);displayedEnemy=Vector2.Lerp(displayedEnemy,new Vector2(state.enemy_x,state.enemy_y),blend);}DrawWorld();UpdateMarkers();UpdateControls();UpdateCompactText();}
         private void UpdateMarkers(){if(state==null)return;stoneMark.anchoredPosition=new Vector2(displayedPlayer.x-36,-displayedPlayer.y+210);stoneTimer.rectTransform.anchoredPosition=new Vector2(displayedPlayer.x-150,-displayedPlayer.y+255);enemyName.rectTransform.anchoredPosition=new Vector2(displayedEnemy.x-150,-displayedEnemy.y+160);var direction=new Vector2(state.target_x,state.target_y)-displayedPlayer;var point=displayedPlayer+Vector2.ClampMagnitude(direction,170);arrow.anchoredPosition=new Vector2(point.x-75,-point.y-25);arrow.localEulerAngles=new Vector3(0,0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg);}
         private void DrawWorld(){if(state==null||!actor)return;world.anchoredPosition=new Vector2(-Mathf.Clamp(displayedPlayer.x-960,0,480),Mathf.Clamp(displayedPlayer.y-540,0,520));Place(actor,displayedPlayer.x,displayedPlayer.y,83,124);playerName.anchoredPosition=new Vector2(displayedPlayer.x-90,-displayedPlayer.y+170);Place(enemy,displayedEnemy.x,displayedEnemy.y,110,124);float diameter=state.step==5?190:110;danger.anchoredPosition=new Vector2(displayedEnemy.x-diameter/2,-displayedEnemy.y+diameter/2);Place(loot,displayedEnemy.x+55,displayedEnemy.y,50,50);Place(pack,displayedEnemy.x-55,displayedEnemy.y,38,38);mapDot.anchoredPosition=new Vector2(displayedPlayer.x/2400*174-3.5f,-displayedPlayer.y/1600*179+3.5f);}
         private void Resize(){if(!canvas)return;var rt=(RectTransform)transform;var a=Screen.safeArea;if(lastSize==rt.rect.size&&lastSafeArea==a)return;lastSize=rt.rect.size;lastSafeArea=a;float k=Mathf.Min(rt.rect.width*a.width/Mathf.Max(1,Screen.width)/1920,rt.rect.height*a.height/Mathf.Max(1,Screen.height)/1080);canvas.localScale=Vector3.one*k;canvas.anchoredPosition=new Vector2(rt.rect.width*(a.x+a.width/2)/Mathf.Max(1,Screen.width)-960*k,-rt.rect.height*(1-(a.y+a.height/2)/Mathf.Max(1,Screen.height))+540*k);float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;ApplyCompact(Mathf.Min(a.width/1920,a.height/1080)/density);}
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x-w/2,-y+h);}
         private string VisualState(){if(state==null)return "move";if(state.step==4&&state.phase=="stone")return "stone";if(state.step==3||state.phase=="reverse_warning")return "role_warning";return new[]{"","move","interact","role_warning","attack","patrol","final"}[Mathf.Clamp(state.step,1,6)];}
-        private void ModalAction(string evt){if(busy)return;switch(evt){case "BeginRequested":case "ResumeRequested":welcomeDismissed=true;queued="resume";break;case "SkipRequested":skipConfirm=true;break;case "SkipCancelled":skipConfirm=false;welcomeDismissed=true;queued="resume";break;case "SkipConfirmed":StartCoroutine(Save("skipped","lobby"));break;case "FinishRequested":StartCoroutine(Save("finished","lobby"));break;case "ReplayRequested":StartCoroutine(Save("finished","replay"));break;case "LeaveRequested":StartCoroutine(Save("checkpoint","character"));break;case "RetryStepRequested":queued="retry";break;case "CommitRetryRequested":StartCoroutine(Resolve());break;case "StayRequested":notice="保存结果仍待确认，训练保持暂停。";break;}Refresh();}
+        private void ModalAction(string evt){if(busy)return;switch(evt){case "BeginRequested":case "ResumeRequested":welcomeDismissed=true;queued="resume";break;case "SkipRequested":skipConfirm=true;break;case "SkipCancelled":skipConfirm=false;welcomeDismissed=true;queued="resume";break;case "SkipConfirmed":StartCoroutine(Save("skipped","lobby"));break;case "FinishRequested":StartCoroutine(Save("finished","lobby"));break;case "ReplayRequested":StartCoroutine(Save("finished","replay"));break;case "LeaveRequested":StartCoroutine(Save("checkpoint",state!=null&&state.rules_version=="fd07-v1"?"lobby":"character"));break;case "RetryStepRequested":queued="retry";break;case "CommitRetryRequested":StartCoroutine(Resolve());break;case "StayRequested":notice="保存结果仍待确认，训练保持暂停。";break;}Refresh();}
         private void Refresh()
         {
             if(state!=null){Place(goal,state.target_x,state.target_y+48,180,96);Place(item,state.target_x,state.target_y,48,54);objectName.anchoredPosition=new Vector2(state.target_x-100,-state.target_y+100);objectName.gameObject.SetActive(state.step==2);
@@ -167,7 +168,8 @@ namespace CivilizationReset
             }
             UpdateMarkers();actionLabel.text=state!=null&&state.step==2?"交互":"攻击";actionIcon.sprite=state!=null&&state.step==2?handIcon:attackIcon;
             var actionText=visuals.Find(VisualState(),"ContextActionLabel");var actionArt=visuals.Find(VisualState(),"ContextActionIcon");if(actionText!=null)actionLabel.text=actionText.text;if(actionArt!=null)actionIcon.sprite=Cached("UI05/"+actionArt.asset);
-            UpdateControls();
+            RefreshGroups();UpdateControls();
+            if(mapOverlay){if(modal)modal.SetActive(false);return;}
             string template=journal!=null?"save_failed":offline||state==null?"reconnecting":state.complete?"complete":!state.alive?"retry_step":skipConfirm?"skip_confirm":state.paused||wantsPause||pausePending?(!welcomeDismissed&&state.step==1?"welcome":"paused"):"";
             string nextModal=template+busy+notice+authExpired;
             if(nextModal==modalKey)return;modalKey=nextModal;
@@ -175,8 +177,9 @@ namespace CivilizationReset
             if(template=="")return;
             joystick.ResetInput();var copy=new Dictionary<string,string>();
             if(template=="complete")copy["ModalBody2"]="保存训练结果后进入大厅；匹配功能暂未开放。";
-            if(template=="welcome")copy["ModalBody1"]="先学会移动、交互、身份互换与生存。";
-            if(template=="skip_confirm"){copy["ModalBody1"]="跳过后进入大厅，不会标记已学完六步。";copy["ModalBody2"]="之后可在大厅点击「再次练习」补做。";}
+            if(template=="paused"){copy["ModalSecondaryLabel"]="保存返回大厅";copy["ModalBody2"]="已完成整组会保留；本组下次从起点继续。";}
+            if(template=="welcome")copy["ModalBody1"]="三组教学：探索、攻击与回血、采集提交并存活。";
+            if(template=="skip_confirm"){copy["ModalBody1"]="跳过后进入大厅，不会标记已完成三组教学。";copy["ModalBody2"]="之后可在大厅点击「再次练习」补做。";}
             if(template=="save_failed"){copy["ModalBody1"]=saveWaitShown?"本次结果待确认，训练保持暂停。":"正在自动查询原操作，确认后继续。";copy["ModalPrimaryLabel"]="查询结果";}
             if(template=="save_failed"&&busy){
                 var pending=JsonUtility.FromJson<Request>(journal.payload);
@@ -186,7 +189,7 @@ namespace CivilizationReset
             }else if(template=="reconnecting"){
                 copy["ModalTitle"]=busy?"正在准备私人训练":"训练暂时无法恢复";
                 copy["ModalBody1"]=busy?"正在加载角色与训练检查点。":recoveryBlocked?"本机保存日志无法读取。":"请恢复连接后重试。";
-                copy["ModalBody2"]=busy?"请稍候，训练尚未开始。":recoveryBlocked?"日志已保留，暂不能开启新的训练。":"从本步检查点继续，不会重复创建角色。";
+                copy["ModalBody2"]=busy?"请稍候，训练尚未开始。":recoveryBlocked?"日志已保留，暂不能开启新的训练。":"从本组起点继续，不会重复创建角色。";
             }else if(busy)copy["ModalBody2"]="正在连接服务器，请稍候…";
             if(!busy&&!string.IsNullOrEmpty(notice)&&(offline||journal!=null))copy["ModalBody2"]=notice;
             if(authExpired){template="paused";copy["ModalTitle"]="登录已过期";copy["ModalBody1"]="重新登录后恢复原角色与待确认操作。";copy["ModalBody2"]="本机保存日志将保留。";copy["ModalPrimaryLabel"]="重新登录";copy["ModalSecondaryLabel"]="返回角色";}

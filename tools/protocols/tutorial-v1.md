@@ -10,3 +10,13 @@
 记录{player_id,tutorial_version,stage_id,status,revision,updated_at}；stage_id表示待进行阶段（completed时为G03），status为not_started/in_progress/completed/skipped。updated_at为服务器UTC时间，revision每次真实变化加1。仅在角色下保存fd07_tutorial，不改旧训练进度、默认权益、经济或正式对局字段。写入失败503 SAVE_FAILED并回滚内存；未知版本409 TUTORIAL_VERSION_UNSUPPORTED，损坏记录503 TUTORIAL_STATE_UNAVAILABLE，不重建空记录。
 
 本轮只实现进度接口/存储，不自动接入旧训练完成回调，不改变FD06当前路由。三组实际地图/回血/提交交互、训练客户端接入、新旧引导切换及设置重练入口待后续；不可标FD07整章验收通过。
+
+## 2026-10-08 实际训练扩展
+
+覆盖上一段“尚未接入”的当轮状态：/training/*请求可携带rules_version=fd07-v1（tutorial_version仍为1.0，旧日志兼容）；未带字段继续旧六步。新版snapshot增加rules_version、stage_id、map_opened、submitted。新增map意图，仅表明玩家实际打开地图；交互仍由服务端位置判定。运行实例绑定规则版本，混用409 VERSION_CHANGED。新客户端只播放fd07-v1快照。
+
+内部仍用step1–6承载既有场景资源，显示与持久检查点为G01(step1–2)、G02(step3–5)、G03(step6)。G01先打开地图再到达目标，公共节点交互后完成。G02石化结束进入heal，接近血包并interact才恢复生命，再避开危险完成。G03 phase=collect→submit→survive，采集不等于提交，只有提交后存活到60秒开发演练结束才完成。仅整组完成推进fd07_tutorial，未完成组重新open从组起点恢复。旧learned_steps/training_step不改变。
+
+自动组保存与角色快照同事务；progress_revision继续作为保存并发版本，fd07_tutorial.revision校验运行中外部进度变化。completed/skipped再次练习自动replay，不覆写历史FD07终态。保存skipped与finished分别记录，checkpoint不授予完成。新FD07记录存在时，FD06与大厅准入按其状态判断，否则兼容旧引导。原保存日志按原载荷恢复。
+
+新版保存receipt.completion_kind为in_progress/completed/skipped；大厅role.onboarding_completion_kind投影新版状态，旧存档字段本身不修改。地图intent清空移动时间预算；客户端关闭地图须等待暂停确认后发resume。
