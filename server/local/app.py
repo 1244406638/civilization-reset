@@ -92,6 +92,10 @@ def valid_campaign(value):
 
 class TutorialSimulation:
     """Development world geometry. Every gameplay fact is computed here, never accepted from UI."""
+    MOVE_SPEED=260
+    WARNING_SECONDS=15
+    STONE_SECONDS=2
+    SURVIVAL_SECONDS=60
     OBSTACLES=((900,300,220,300),(1400,900,240,240))
     def __init__(self, role, now, replay=False):
         self.runtime_id=secrets.token_hex(16)
@@ -110,10 +114,10 @@ class TutorialSimulation:
         self.target_x,self.target_y=(750.,700.) if self.step==1 else (1250.,700.)
         self.task_count=1 if self.step>=3 else 0
         self.bot_health=3;self.loot=False;self.health_pack=False
-        if self.step==3:self.phase='warning';self.timer=15
+        if self.step==3:self.phase='warning';self.timer=self.WARNING_SECONDS
         if self.step==4:self.phase='attack';self.identity='attacker';self.x=800.;self.y=800.
         if self.step==5:self.target_x,self.target_y=1750.,700.;self.enemy_x,self.enemy_y=1250.,700.
-        if self.step==6:self.timer=60.;self.enemy_x,self.enemy_y=1650.,700.
+        if self.step==6:self.timer=float(self.SURVIVAL_SECONDS);self.enemy_x,self.enemy_y=1650.,700.
 
     def walk(self,x,y):
         if not (40<=x<=2360 and 40<=y<=1560):return False
@@ -136,7 +140,7 @@ class TutorialSimulation:
         dt=min(gap,.25);self.simulation_time+=dt
         length=max(1,math.hypot(x,y));x/=length;y/=length
         if self.phase!='stone':
-            nx=self.x+x*260*dt;ny=self.y+y*260*dt
+            nx=self.x+x*self.MOVE_SPEED*dt;ny=self.y+y*self.MOVE_SPEED*dt
             if self.walk(nx,self.y):self.x=nx
             if self.walk(self.x,ny):self.y=ny
         if self.step==1 and math.hypot(self.x-self.target_x,self.y-self.target_y)<=60:self.advance()
@@ -148,13 +152,13 @@ class TutorialSimulation:
         elif self.step==4:
             distance=math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)
             if self.phase=='attack' and command=='attack' and distance<=110:
-                self.bot_health-=1;self.phase='reverse_warning';self.timer=15;self.loot=True;self.health_pack=True
+                self.bot_health-=1;self.phase='reverse_warning';self.timer=self.WARNING_SECONDS;self.loot=True;self.health_pack=True
             elif self.phase=='reverse_warning':
                 self.timer=max(0,self.timer-dt)
                 if self.timer==0:self.identity='defender';self.phase='receive_hit'
             elif self.phase=='receive_hit':
                 scale=min(1,300*dt/max(.001,distance));self.enemy_x+=(self.x-self.enemy_x)*scale;self.enemy_y+=(self.y-self.enemy_y)*scale
-                if math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)<=55:self.health=2;self.phase='stone';self.timer=2;self.loot=True;self.health_pack=True
+                if math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)<=55:self.health=2;self.phase='stone';self.timer=self.STONE_SECONDS;self.loot=True;self.health_pack=True
             elif self.phase=='stone':
                 self.timer=max(0,self.timer-dt)
                 if self.timer==0:self.advance()
@@ -196,6 +200,9 @@ class TutorialSimulation:
 
 class GroupTutorial(TutorialSimulation):
     rules_version='fd07-v1'
+    @classmethod
+    def config(cls):
+        return {'rules_version':cls.rules_version,'motion_version':2,'stage_ids':['G01','G02','G03'],'move_speed':cls.MOVE_SPEED,'identity_warning_seconds':cls.WARNING_SECONDS,'stone_seconds':cls.STONE_SECONDS,'survival_seconds':cls.SURVIVAL_SECONDS}
     def __init__(self,role,now,replay=False):
         record=role.get('fd07_tutorial')
         if record and (not isinstance(record,dict) or record.get('tutorial_version')!='fd07-v1' or record.get('stage_id') not in ('G01','G02','G03') or record.get('status') not in ('not_started','in_progress','completed','skipped') or type(record.get('revision')) is not int or record['revision']<0):raise ValueError('CHECKPOINT_UNKNOWN')
@@ -219,21 +226,21 @@ class GroupTutorial(TutorialSimulation):
         old_step=self.step;old_phase=self.phase
         if command=='map' and not self.paused and self.alive:
             self.map_opened=True;self.paused=True;self.input_credit=0.;self.budget_last=now;return
-        if self.step==6 and not self.submitted:self.timer=60.
+        if self.step==6 and not self.submitted:self.timer=float(self.SURVIVAL_SECONDS)
         super().tick(now,command,x,y)
         if self.paused or not self.alive or self.complete or self.step!=old_step:return
         if self.step==4 and old_phase=='heal' and command=='interact' and math.hypot(self.x-self.target_x,self.y-self.target_y)<=110:
             self.health=3;self.health_pack=False;self.advance()
         if self.step==6 and command=='interact' and math.hypot(self.x-self.target_x,self.y-self.target_y)<=110:
             if self.phase=='collect':self.task_count=1;self.phase='submit';self.target_x,self.target_y=1250.,700.
-            elif self.phase=='submit':self.submitted=True;self.phase='survive';self.timer=60.
+            elif self.phase=='submit':self.submitted=True;self.phase='survive';self.timer=float(self.SURVIVAL_SECONDS)
     def fixed_action(self,now,command,frames):
         # Map is a UI intent; it need not wait for a movement frame budget.
         if command=='map' and not self.paused and self.alive:
             self.map_opened=True;self.paused=True;self.input_credit=0.;self.budget_last=now;return
         super().fixed_action(now,command,frames)
     def snapshot(self,revision):
-        return {**super().snapshot(revision),'rules_version':self.rules_version,'stage_id':self.stage_id,'map_opened':self.map_opened,'submitted':self.submitted}
+        return {**super().snapshot(revision),'rules_version':self.rules_version,'stage_id':self.stage_id,'map_opened':self.map_opened,'submitted':self.submitted,'training_config':self.config()}
 
 def tutorial_complete(role):
     record=role.get('fd07_tutorial')
@@ -505,7 +512,7 @@ class Handler(BaseHTTPRequestHandler):
         if value['status']=='not_started':
             if value['stage_id']!='G01' or value['revision']!=0 or value.get('updated_at') is not None:return self.auth_reply(503,code='TUTORIAL_STATE_UNAVAILABLE')
         elif value['revision']<1 or not isinstance(value.get('updated_at'),str) or not value['updated_at']:return self.auth_reply(503,code='TUTORIAL_STATE_UNAVAILABLE')
-        if data is None:return self.auth_reply(200,value)
+        if data is None:return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
         fields={'tutorial_version','stage_id','status','expected_revision'} if self.path=='/v1/tutorial/progress' else {'tutorial_version'}
         if set(data)!=fields:return self.auth_reply(400,code='INVALID_ARGUMENT')
         if data['tutorial_version']!='fd07-v1':return self.auth_reply(409,code='TUTORIAL_VERSION_UNSUPPORTED')
@@ -516,10 +523,10 @@ class Handler(BaseHTTPRequestHandler):
             if value['stage_id']=='G03':value['status']='completed'
             else:value['stage_id']='G02' if value['stage_id']=='G01' else 'G03'
         elif self.path=='/v1/tutorial/start':
-            if value['status']!='not_started':return self.auth_reply(200,value)
+            if value['status']!='not_started':return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
             value['status']='in_progress'
         else:
-            if value['status'] in ('completed','skipped'):return self.auth_reply(200,value)
+            if value['status'] in ('completed','skipped'):return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
             if not role.get('can_skip',True):return self.auth_reply(409,code='SKIP_NOT_ALLOWED')
             value['status']='skipped'
         value['revision']+=1;value['updated_at']=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
@@ -529,7 +536,7 @@ class Handler(BaseHTTPRequestHandler):
             if had:role['fd07_tutorial']=old
             else:role.pop('fd07_tutorial',None)
             return self.auth_reply(503,code='SAVE_FAILED')
-        return self.auth_reply(200,value)
+        return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
         if self.path in ('/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip'):return self.tutorial_progress(data)

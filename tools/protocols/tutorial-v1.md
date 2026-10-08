@@ -20,3 +20,6 @@
 自动组保存与角色快照同事务；progress_revision继续作为保存并发版本，fd07_tutorial.revision校验运行中外部进度变化。completed/skipped再次练习自动replay，不覆写历史FD07终态。保存skipped与finished分别记录，checkpoint不授予完成。新FD07记录存在时，FD06与大厅准入按其状态判断，否则兼容旧引导。原保存日志按原载荷恢复。
 
 新版保存receipt.completion_kind为in_progress/completed/skipped；大厅role.onboarding_completion_kind投影新版状态，旧存档字段本身不修改。地图intent清空移动时间预算；客户端关闭地图须等待暂停确认后发resume。
+
+## 配置扩展
+GET /v1/tutorial及start/progress/skip成功data附加training_config；原记录字段不变，附加配置不写入角色。新版/training快照也包含同源配置。配置字段：rules_version=fd07-v1、motion_version=2、stage_ids=[G01,G02,G03]、move_speed=260、identity_warning_seconds=15、stone_seconds=2、survival_seconds=60。均为既有开发训练常量，非正式比赛参数。客户端只接受支持的配置组合，否则停止训练并提示版本不兼容；旧客户端忽略附加字段，legacy-six快照不变。设置入口未完成组恢复原组，终态重练保留历史状态。

@@ -42,6 +42,9 @@ public sealed class AuthHttpRunner:MonoBehaviour
         Check(progress.Success&&progress.Progress.status=="not_started","FD07 read does not complete old training");
         yield return TutorialProgressClient.Start(first.token,world.profile.player_id,r=>progress=r);
         Check(progress.Success&&progress.Progress.stage_id=="G01"&&progress.Progress.revision==1,"FD07 starts G01");
+        Check(TutorialProgressClient.ValidConfig(progress.Progress.training_config),"start supplies training configuration");
+        var badConfig=JsonUtility.FromJson<TutorialProgressClient.Config>(JsonUtility.ToJson(progress.Progress.training_config));badConfig.move_speed=999;
+        Check(!TutorialProgressClient.ValidConfig(badConfig)&&!TutorialProgressClient.ValidConfig(null),"unsupported or missing configuration rejected");
         var originalProgress=progress.Progress;
         Check(!TutorialProgressClient.Valid(originalProgress,"foreign-player"),"FD07 rejects foreign player response");
         yield return TutorialProgressClient.Complete(first.token,originalProgress,r=>progress=r);
@@ -103,11 +106,16 @@ public sealed class AuthHttpRunner:MonoBehaviour
 
         deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&(bool)typeof(TutorialEntryPage).GetField("busy",F).GetValue(restoredEntry))yield return null;
-        typeof(TutorialEntryPage).GetMethod("StartTraining",F).Invoke(restoredEntry,new object[]{true});
+        var settingsView=(LobbyView)typeof(TutorialEntryPage).GetField("lobbyView",F).GetValue(restoredEntry);
+        settingsView.Handle("SettingsRequested");
+        var settingsModal=(GameObject)typeof(LobbyView).GetField("modal",F).GetValue(settingsView);
+        Check(settingsModal!=null,"settings opens training panel");
+        settingsModal.transform.Find("TutorialReplay touch").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
         var training=root.GetComponentInChildren<TrainingPage>();deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&typeof(TrainingPage).GetField("state",F).GetValue(training)==null)yield return null;
         var trainingState=(TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training);
         Check(trainingState!=null&&trainingState.rules_version=="fd07-v1"&&trainingState.stage_id=="G01","actual training opens FD07 replay");
+        Check(TutorialProgressClient.ValidConfig(trainingState.training_config),"actual training uses supported server configuration");
         typeof(TrainingPage).GetMethod("ModalAction",F).Invoke(training,new object[]{"BeginRequested"});deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).paused)yield return null;
         Check(!((TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training)).paused,"actual training resumes");

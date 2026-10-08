@@ -77,7 +77,7 @@ public static class TrainingStatesRender
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var go=new GameObject("Training",typeof(RectTransform),typeof(TrainingPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
             var page=go.GetComponent<TrainingPage>();Set(page,"font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set(page,"appearance",i==14?"appearance_male_01":"appearance_female_01");Set(page,"canSkip",true);Call(page,"Build");
-            var state=new TrainingPage.State{rules_version="fd07-v1",stage_id=steps[i]<=2?"G01":steps[i]<=5?"G02":"G03",motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
+            var state=new TrainingPage.State{training_config=JsonUtility.FromJson<TutorialProgressClient.Config>("{\"rules_version\":\"fd07-v1\",\"motion_version\":2,\"move_speed\":260,\"identity_warning_seconds\":15,\"stone_seconds\":2,\"survival_seconds\":60,\"stage_ids\":[\"G01\",\"G02\",\"G03\"]}"),rules_version="fd07-v1",stage_id=steps[i]<=2?"G01":steps[i]<=5?"G02":"G03",motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
             if(i==9)Set(page,"skipConfirm",true);if(i==11){Set(page,"offline",true);Set(page,"busy",true);}
             if(i==10){var type=typeof(TrainingPage).GetNestedType("Journal",BindingFlags.NonPublic);var j=Activator.CreateInstance(type);type.GetField("payload").SetValue(j,"{}");type.GetField("started").SetValue(j,DateTime.UtcNow.Ticks);Set(page,"journal",j);}
             Call(page,"Accept",state);Call(page,"Refresh");
@@ -113,6 +113,9 @@ public static class TrainingStatesRender
                     Set(page,"offline",false);Call(page,"Accept",bad);Check((bool)Get(page,"offline")&&ReferenceEquals(Get(page,"state"),accepted),"invalid snapshot range accepted");
                 }
                 Set(page,"offline",false);Call(page,"AcceptBody",JsonUtility.ToJson(accepted));Check(!(bool)Get(page,"offline"),"valid snapshot rejected");
+                accepted=Get(page,"state");
+                var unsupported=JsonUtility.FromJson<TrainingPage.State>(JsonUtility.ToJson(accepted));unsupported.training_config=null;
+                Call(page,"Accept",unsupported);Check((bool)Get(page,"offline")&&ReferenceEquals(Get(page,"state"),accepted),"missing configuration did not freeze training");Set(page,"offline",false);
                 Debug.Log("UI05 malformed snapshot fail-closed PASS");
             }
             if(i==10){

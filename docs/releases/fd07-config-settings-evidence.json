@@ -1,0 +1,71 @@
+{
+  "baseline": "3e37dcc849f713d3761f01ac2269af130d2d60aa",
+  "input": "用户下一步，继续FD07训练配置和设置重练入口",
+  "result": "2026-10-08 FD07配置/设置增量：tutorial GET/start/progress/skip成功data及新版训练快照附加training_config，规则/动作版本、三组、移动速度/预警/石化/生存时长与服务器模拟共用常量，配置不写入角色。客户端只接受已支持配置，缺失或不兼容停止训练；旧六步快照不变。大厅设置复用既有模态布局提供继续/再次训练，离线按钮禁用，使用原进度恢复与终态重练逻辑，不宣称其他设置已完成。49项Python回归通过，含配置/模拟一致、重复start、不持久化和拒绝客户端伪造配置；隔离团结训练交互/渲染回归和大厅9态×2尺寸通过，AI查看640设置入口可读。首轮新增配置拒绝测试引用了旧状态对象而失败，修正测试引用后重跑通过。真实Python API+团结44项断言通过，包含实际设置按钮进入训练及服务配置校验。未执行客户端构建、微信真机、人工完整流程验收或FD24全部设置；人工修改未发生，AI实现自检，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "client/Assets/Game/UI/LobbyView.cs": "e1740dc0f112ba9c5530532d233d0568662ff3ed748e29aafb9bf20004e32113",
+    "client/Assets/Game/UI/TrainingPage.cs": "7b35b9c2969dcf6ec0ecfbd7204a57bc08e3837d980e1e8a5416613a6260fab3",
+    "client/Assets/Game/UI/TutorialProgressClient.cs": "09265a5ab19e19a6e849894d4b6495c335bf50a3730253208d7a0d45bb38a01c",
+    "server/local/app.py": "48d867a32929d3c75d50044df75802c12ebae5252c4bf898ca42c3cab1a220fb",
+    "server/local/test_api.py": "f7c6dc61c03433f9bed90c079fc3e21efbbc43bcb98a856b9e195f085b6a5457",
+    "tools/AuthHttpChecks.cs": "45fa0ab65cf03cce2642c7f4baf899540373da0c936acff22059320ecd3b4d84",
+    "tools/TrainingStatesRender.cs": "54740d91059d6f3b6f326c2cae641d2867230d6ba5cd5f49eee5999664474144",
+    "tools/LobbyCompactChecks.cs": "cf7d500569a0bcfe225f807a9219c002006118731f02ba28cecfa398be3173ac",
+    "tools/protocols/tutorial-v1.md": "34be6909f6715aa5dc4bf52f06e8e088531ec2e877fa1173cf6a52b220fa4d0a",
+    "docs/tasks/FD07-config-settings.md": "a09a17eef9a5316eff8aec4d20acd287cc553360d8d598165c3befd769843803"
+  },
+  "logs_sha256": {
+    "fd07-config-render-final.log": "6aa17b1b7de8d06c6a4493f71057115ed8623d85a549d13da3cdd0acf4f6d9ff",
+    "fd07-config-http.log": "31e54f5a52ef9d9f1ded934b8cc2ed90ac3b1668fabb4d9f415ff43e5e3ee65a"
+  },
+  "deployment": {
+    "run_id": "6a214b4cc484498fa00bbe5393ea609e",
+    "status": "passed",
+    "git_commit": "3e37dcc849f713d3761f01ac2269af130d2d60aa",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:15:57.609650+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:15:57.637557+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:16:23.031726+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:16:23.678891+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:16:24.311904+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:16:44.028525+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:16:44.660301+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "48d867a32929d3c75d50044df75802c12ebae5252c4bf898ca42c3cab1a220fb",
+      "test_api.py": "f7c6dc61c03433f9bed90c079fc3e21efbbc43bcb98a856b9e195f085b6a5457"
+    },
+    "archive_sha256": "61196c938de16537fbf839eef9d9396ddfbd0a1cba855906df4ec123be921782",
+    "database_migration": "fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes"
+  }
+}

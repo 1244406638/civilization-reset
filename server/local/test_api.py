@@ -663,6 +663,22 @@ class CharacterRecoveryTests(unittest.TestCase):
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'completed')
 
+    def test_fd07_configuration_is_shared_and_not_persisted(self):
+        from app import GroupTutorial
+        token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
+        first=self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)[1]['data']
+        config=first['training_config'];self.assertEqual(config,GroupTutorial.config())
+        self.assertEqual(config['stage_ids'],['G01','G02','G03'])
+        self.assertEqual(config['identity_warning_seconds'],15)
+        scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0','rules_version':'fd07-v1','open_id':'configured'}
+        snapshot=self.request('/training/open',scope,token)[1]
+        self.assertEqual(snapshot['training_config'],config)
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0]
+        self.assertNotIn('training_config',role['fd07_tutorial'])
+        self.assertEqual(self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)[1]['data'],first)
+        config['stage_ids'].clear();self.assertEqual(GroupTutorial.config()['stage_ids'],['G01','G02','G03'])
+        self.assertEqual(self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1','training_config':config},token)[0],400)
+
     def test_fd07_group_resume_skip_and_conflict(self):
         token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
         scope={'server_id':'local-1','role_id':created['role']['role_id'],'tutorial_version':'1.0','rules_version':'fd07-v1'}

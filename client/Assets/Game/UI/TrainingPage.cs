@@ -13,7 +13,7 @@ namespace CivilizationReset
     {
         [Serializable] public sealed class State {
             public string runtime_id,phase,identity,tutorial_version,rules_version,stage_id;public int step,health,task_count,seq,progress_revision,bot_health,input_ack,motion_version;
-            public float x,y,enemy_x,enemy_y,target_x,target_y,timer;public bool paused,alive,complete,loot,health_pack,map_opened,submitted;public int[] learned_steps;
+            public float x,y,enemy_x,enemy_y,target_x,target_y,timer;public bool paused,alive,complete,loot,health_pack,map_opened,submitted;public int[] learned_steps;public TutorialProgressClient.Config training_config;
         }
         [Serializable] private sealed class Request {public string rules_version="fd07-v1";public string server_id,role_id,tutorial_version="1.0",open_id,runtime_id,command,mutation_id,kind;public bool replay;public int seq,expected_revision,motion_version=2;public float x,y;public TrainingMotion.InputFrame[] inputs;}
         [Serializable] private sealed class Reply {public string kind,error;}
@@ -124,7 +124,7 @@ namespace CivilizationReset
                 ||!Finite(next.x)||!Finite(next.y)||!Finite(next.enemy_x)||!Finite(next.enemy_y)||!Finite(next.target_x)||!Finite(next.target_y)||!Finite(next.timer)||next.timer<0){
                 offline=true;queued="";if(joystick)joystick.ResetInput();notice="训练状态无效，已暂停。请恢复检查点后继续。";return;
             }
-            if(next.motion_version!=2||next.rules_version!="fd07-v1"){offline=true;notice="训练服务版本不兼容，请更新服务后重试。";return;}if(state!=null&&next.step!=state.step&&next.health>state.health)recoveryUntil=Time.unscaledTime+3;bool snap=state==null||state.runtime_id!=next.runtime_id||state.step!=next.step||state.alive!=next.alive||next.paused||(next.phase=="stone"&&state.phase!="stone");state=next;if(mapAwaiting&&next.paused&&next.map_opened){mapAwaiting=false;if(mapResume){mapResume=false;queued="resume";}}if(next.paused)pausePending=false;lastSnapshotTime=Time.realtimeSinceStartup;motion.Receive(new Vector2(state.x,state.y),state.input_ack,snap||!displayReady);displayedPlayer=motion.Position;if(snap||!displayReady){displayedEnemy=new Vector2(state.enemy_x,state.enemy_y);displayReady=true;}DrawWorld();}
+            if(next.motion_version!=2||next.rules_version!="fd07-v1"||!TutorialProgressClient.ValidConfig(next.training_config)){offline=true;notice="训练服务版本不兼容，请更新服务后重试。";return;}if(state!=null&&next.step!=state.step&&next.health>state.health)recoveryUntil=Time.unscaledTime+3;bool snap=state==null||state.runtime_id!=next.runtime_id||state.step!=next.step||state.alive!=next.alive||next.paused||(next.phase=="stone"&&state.phase!="stone");state=next;if(mapAwaiting&&next.paused&&next.map_opened){mapAwaiting=false;if(mapResume){mapResume=false;queued="resume";}}if(next.paused)pausePending=false;lastSnapshotTime=Time.realtimeSinceStartup;motion.Receive(new Vector2(state.x,state.y),state.input_ack,snap||!displayReady);displayedPlayer=motion.Position;if(snap||!displayReady){displayedEnemy=new Vector2(state.enemy_x,state.enemy_y);displayReady=true;}DrawWorld();}
         private IEnumerator Pump()
         {
             while(gameObject.activeSelf&&state!=null&&!offline&&journal==null){
