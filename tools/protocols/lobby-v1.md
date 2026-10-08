@@ -1,0 +1,9 @@
+# FD08 开发大厅聚合协议
+
+GET /v1/lobby，无查询参数，Bearer解析development-main唯一角色，FD00信封。无角色404 ROLE_NOT_FOUND、关联损坏503 PROFILE_UNAVAILABLE、未开始教学409 TUTORIAL_REQUIRED；已开始FD07允许暂停返回大厅。只读且不创建匹配票据。
+
+data：server_id、profile（开发角色展示快照含role_id/player_id/world_id/revision）、wallet:null、wallet_available:false、selected_map_id:null、available_maps:[]、maps_available:false、world_summary:{kind:ready|unavailable,campaign?,message?}、leaderboard_summary:{kind:ready|unavailable,ranking?,message?}、unread_count:null、notifications_available:false、pending_results:[]、results_available:false、match_status_available:false、match_access:{allowed:false,world_eligible_remaining:null,block_reason:MATCH_SERVICE_UNAVAILABLE}。未知数组/null均配available标志，不表示确认没有结算或余额为0。无钱包时不能购买，贡献额度未知不会被冒充为0或当作禁赛原因。
+
+兼容客户端训练/导航附加can_skip、training_available、progress_revision、features、matching_available=false。profile中onboarding_completion_kind投影新版进度状态，不修改存档。世界/排行使用CR_CAMPAIGN_SNAPSHOT和CR_RANKING_SNAPSHOT既有只读配置/验证与大小限制；各自失败仅kind=unavailable，排行self由认证角色计算，不能由查询指定。旧/lobby/*保留。
+
+客户端校验profile.role_id/world_id、server_id、profile.revision以及当前开发版matching_available/match_access.allowed=false，未知新能力不自动开放。初次聚合后30秒分别刷新世界与排行，前台恢复重读聚合；该轮不实现未提供的结算事件源。

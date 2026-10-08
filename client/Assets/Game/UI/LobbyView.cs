@@ -38,13 +38,15 @@ namespace CivilizationReset
         public void Render(string roleName,int level,string server,string appearance,string completion,bool loading)
         {
             fullRoleName=roleName;this.appearance=appearance;this.completion=completion;ready=!loading;
-            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",server??""},
+            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",(server??"")+" · 收藏币 —"},
                 {"NextZone","全服进度暂不可用"},{"GlobalPercentage","—"},{"GlobalContributionCount","尚未接入进度服务"},
                 {"MyRank","正在加载排行…"},{"MyScore",""},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
                 {"MatchStartLabel",loading?"加载中…":"开始匹配"},{"RandomRuleCaption","私人训练不计排行与全服进度"}};
             for(int i=0;i<3;i++){copy["RankNumber"+i]="";copy["RankName"+i]="";copy["RankScore"+i]="";}
             Draw(parent,loading?"loading":appearance=="appearance_male_01"?"ready_male":"ready",false,copy);
         }
+        private string playerId;
+        public void SetProfileIdentity(string uid){playerId=uid;}
         private void Draw(Transform root,string state,bool overlay,Dictionary<string,string> copy)
         {
             foreach(var s in catalog.states){if(s.name!=state)continue;bool inModal=false;
@@ -91,7 +93,7 @@ namespace CivilizationReset
                 Show("help",new Dictionary<string,string>{{"HelpTitle","设置 · 新手训练"},{"HelpRule0","三组私人训练"},{"HelpExplanation0","探索、攻击与危险、目标与生存。"},{"HelpRule1","按组保存进度"},{"HelpExplanation1","中途离开，下次从当前组起点继续。"},{"HelpRule2","再次练习"},{"HelpExplanation2","保留历史完成记录，不发放比赛奖励。"},{"SkippedTutorialHint",!online?"当前离线，重新连接后可开始训练。":completion=="in_progress"?"训练尚未完成，可以继续上次进度。":"可以随时再次练习。"},{"TutorialReplayLabel",completion=="in_progress"?"继续训练":"再次训练"}});return;
             }
             if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
-            if(evt=="RoleSwitchRequested"){Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")},{"ModalBody2","返回当前服务器的角色列表，不会删除角色。"}});return;}
+            if(evt=="RoleSwitchRequested"){Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2","收藏币：暂不可用。返回角色列表不会删除角色。"}});return;}
             if(evt=="RankingRequested"){ShowRanking();dispatch("RankingRequested");return;}
             if(evt=="GrowthRequested"){
                 ShowGrowth();return;

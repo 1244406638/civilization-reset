@@ -342,6 +342,23 @@ class LocalServer(ThreadingHTTPServer):
     def server_close(self):
         super().server_close();self.db.close()
 
+def lobby_features():
+    return [{'module':module,'enabled':False,'reason':reason} for module,reason in (
+        ('character_outfit','装扮保存与可用外观服务尚未接入。'),('inventory','背包物品与库存服务尚未接入。'),
+        ('civilization_codex','文明图鉴内容与解锁记录尚未接入。'),('notice','公告发布服务尚未接入。'),
+        ('settings','当前仅开放新手训练入口，其他设置待接入。'),('global_composite_rank','完整榜单尚未接入；大厅可查看排行预览。'))]
+
+def lobby_summary(kind,role_id):
+    ranking=kind=='ranking';path=os.environ.get('CR_RANKING_SNAPSHOT' if ranking else 'CR_CAMPAIGN_SNAPSHOT')
+    limit=4194304 if ranking else 65536;value=None
+    if path:
+        try:
+            with open(path,encoding='utf-8') as source:content=source.read(limit+1)
+            if len(content)<=limit:
+                raw=json.loads(content);value=ranking_preview(raw,role_id) if ranking else raw if valid_campaign(raw) else None
+        except (ValueError,OSError):pass
+    return {'kind':'ready','ranking' if ranking else 'campaign':value} if value is not None else {'kind':'unavailable','message':'排行数据暂不可用，请稍后重试。' if ranking else '全服活动数据尚未配置或暂不可用。'}
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Do not log authorization headers or credentials.
@@ -356,6 +373,26 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/lobby':
+            with self.server.lock:
+                account=self.session_token()
+                if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+                if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
+                if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+                if len(roles)!=1 or not profile or profile.get('role_id')!=roles[0]['role_id'] or profile.get('player_id')!=roles[0].get('player_id'):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+                role=roles[0]
+                if not tutorial_complete(role) and role.get('fd07_tutorial',{}).get('status')!='in_progress':return self.auth_reply(409,code='TUTORIAL_REQUIRED')
+                view=copy.deepcopy(role)
+                if isinstance(role.get('fd07_tutorial'),dict):view['onboarding_completion_kind']=role['fd07_tutorial']['status']
+                return self.auth_reply(200,{'server_id':role['server_id'],'profile':view,'wallet':None,'wallet_available':False,
+                    'selected_map_id':None,'available_maps':[],'maps_available':False,'world_summary':lobby_summary('campaign',role['role_id']),
+                    'leaderboard_summary':lobby_summary('ranking',role['role_id']),'unread_count':None,'notifications_available':False,
+                    'pending_results':[],'results_available':False,'match_status_available':False,
+                    'match_access':{'allowed':False,'world_eligible_remaining':None,'block_reason':'MATCH_SERVICE_UNAVAILABLE'},
+                    'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),
+                    'features':lobby_features(),'matching_available':False})
+
         if urlsplit(self.path).path=='/v1/tutorial':
             with self.server.lock:
                 if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
@@ -669,37 +706,14 @@ class Handler(BaseHTTPRequestHandler):
                     if any(not isinstance(data.get(k),str) or not 1<=len(data[k])<=64 for k in ('page_instance_id','request_id')):return self.reply(400,{'error':'invalid_scope'})
                     scope={k:data[k] for k in ('server_id','role_id','page_instance_id','request_id')}
                     if self.path=='/lobby/prepare':return self.reply(200,{**scope,'kind':'blocked','code':'MODE_LOCKED','message':'正式匹配服务尚未接入。'})
-                    if self.path=='/lobby/ranking':
-                        ranking=None;path=os.environ.get('CR_RANKING_SNAPSHOT')
-                        if path:
-                            try:
-                                with open(path,encoding='utf-8') as source:content=source.read(4194305)
-                                if len(content)<=4194304:ranking=ranking_preview(json.loads(content),role_id)
-                            except (ValueError,OSError):pass
-                        if ranking is None:return self.reply(200,{**scope,'kind':'unavailable','message':'排行数据暂不可用，请稍后重试。'})
-                        return self.reply(200,{**scope,'kind':'ready','ranking':ranking})
-                    campaign=None;path=os.environ.get('CR_CAMPAIGN_SNAPSHOT')
-                    if path:
-                        try:
-                            with open(path,encoding='utf-8') as source:
-                                content=source.read(65537)
-                            if len(content)<=65536:campaign=json.loads(content)
-                        except (ValueError,OSError):pass
-                    if not valid_campaign(campaign):return self.reply(200,{**scope,'kind':'unavailable','message':'全服活动数据尚未配置或暂不可用。'})
-                    return self.reply(200,{**scope,'kind':'ready','campaign':campaign})
+                    return self.reply(200,{**scope,**lobby_summary('ranking' if self.path=='/lobby/ranking' else 'campaign',role_id)})
                 view_role=copy.deepcopy(role)
                 if isinstance(role.get('fd07_tutorial'),dict):view_role['onboarding_completion_kind']=role['fd07_tutorial']['status']
                 snapshot={'role':view_role,'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),'completion_kind':role.get('onboarding_completion_kind',''),'matching_available':False}
                 if self.path=='/tutorial/open':return self.reply(200,snapshot)
                 if self.path=='/lobby/open':
                     if not tutorial_complete(role) and role.get('fd07_tutorial',{}).get('status')!='in_progress':return self.reply(409,{'error':'tutorial_required'})
-                    snapshot['features']=[{'module':module,'enabled':False,'reason':reason} for module,reason in (
-                        ('character_outfit','装扮保存与可用外观服务尚未接入。'),
-                        ('inventory','背包物品与库存服务尚未接入。'),
-                        ('civilization_codex','文明图鉴内容与解锁记录尚未接入。'),
-                        ('notice','公告发布服务尚未接入。'),
-                        ('settings','设置页面尚未接入。'),
-                        ('global_composite_rank','完整榜单尚未接入；大厅可查看排行预览。'))]
+                    snapshot['features']=lobby_features()
                     return self.reply(200,snapshot)
                 mid=data.get('mutation_id')
                 if not isinstance(mid,str) or not 1<=len(mid)<=64:return self.reply(400,{'error':'invalid_mutation'})

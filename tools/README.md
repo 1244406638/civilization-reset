@@ -134,3 +134,6 @@ FD07实际训练：unittest discover现48项；部署包test_api.py为46项。�
 
 
 FD07配置/设置验证：Python discover现49项（test_api.py47项+进程2项）。隔离团结工程执行TrainingStatesRender.Run及LobbyCompactChecks.Run（-batchmode -quit），后者9态×2尺寸含设置在线/离线按钮。AuthHttpChecks.Run连接独立18793服务，44项真实API断言，自行退出。同步TutorialProgressClient.cs、TrainingPage.cs、LobbyView.cs和相应测试；配置不兼容测试为注入异常快照，非修改实际服务参数。
+
+
+FD08聚合验证：Python discover51项（test_api.py49项+独立进程2项）；AuthHttpChecks.Run在隔离团结工程对18793独立API验证48项断言，LobbyCompactChecks.Run覆盖9态×2尺寸。同步TutorialEntryPage.cs、LobbyView.cs及测试脚本。原始日志fd08-http.log、fd08-render.log和截图位于.artifacts；不代表客户端构建。

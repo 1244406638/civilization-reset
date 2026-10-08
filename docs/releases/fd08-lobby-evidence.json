@@ -1,0 +1,69 @@
+{
+  "baseline": "b8bf6d81e29dbc3f800878ac8fe12e0c63f20ea9",
+  "input": "用户继续推进；按FD1.0第08章开发大厅聚合基础",
+  "result": "2026-10-08 FD08大厅聚合基础：新增GET /v1/lobby，按认证账号解析唯一开发世界档案，校验角色关联和教学准入，只读无奖励/票据写入。返回profile、真实配置的世界/排行摘要及各模块可用标记；余额/通知/地图/结算/比赛依赖缺失明确null或不可用，未伪造0余额/空结算或开放匹配。提取摘要读取供新旧接口共用，保持文件大小/结构限制；独立模块失败不阻断核心大厅。客户端改用聚合信封并校验当前角色/服务器/世界/版本和开发能力，显示UID入口及收藏币未知，初次聚合后世界/排行30秒前台刷新，沿用页面代次与后台中止。51项Python回归通过后补充世界有效/排行失败反向用例；最终打包测试结果见部署记录。团结隔离工程大厅9态×2尺寸检查通过，AI查看640角色信息UID/未知币提示可读；真实Python API+团结48项断言通过，含聚合加载/错误角色与服务器拒绝及设置进入训练。未执行客户端构建、微信或人工整局验收。真实匹配票据/资源准入、钱包、地图目录、通知和结算事件刷新仍待FD09及相应模块，不标FD08整章完成。AI实现自检，人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "client_build": "not-run",
+  "sha256": {
+    "server/local/app.py": "f44ca396fb0d415b25c86b8f5097aa50d450696be9cd2c3760ca4bcda42b2ae2",
+    "server/local/test_api.py": "1165b7c90b65cb6ef36417861161f0ec908dea17b40caae1c36f0f4c61859c6a",
+    "client/Assets/Game/UI/LobbyView.cs": "8df1435cfa7a717cd346f66edc4bedd040ad53ae241ea0e5dae8ccda90034376",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "2853d6bdc27d4b5268560fb6e44ed4eb7830d37d1e88c8e6bd9b57b9ffa57668",
+    "tools/AuthHttpChecks.cs": "cca2cb2cadc8b9f42d7a5e1b221a705ca7b6108aca6d99a72626707464d23783",
+    "tools/LobbyCompactChecks.cs": "8ed399ad4467e628f279fd86fcdeb12256b046a56a8e6759f55cf5b12f686c87",
+    "tools/protocols/lobby-v1.md": "8c560dcc74d086a8400c4d30a8b34d4b0f002d65ce612998a629ec260a387688",
+    "docs/tasks/FD08-lobby.md": "9df653b79d48a60d51290e1adb8be0a4af0726d6689f7c5437db7d0437e8ccb3"
+  },
+  "logs_sha256": {
+    "fd08-http.log": "70b9f9df6eb180deb8d2da976dd7c5193aae9a1a1d38292ff1542a44b955109d",
+    "fd08-render.log": "ea6c0fee2dff2c13d7e66b9390395e4635795825bbc6a82b0300471789ed769e"
+  },
+  "deployment": {
+    "run_id": "058d2ddc7572470ca14162533f3f0b93",
+    "status": "passed",
+    "git_commit": "b8bf6d81e29dbc3f800878ac8fe12e0c63f20ea9",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:36:55.028957+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:36:55.059480+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:37:23.607364+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:37:24.277192+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:37:24.909986+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:37:45.714451+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-08T07:37:46.349659+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "f44ca396fb0d415b25c86b8f5097aa50d450696be9cd2c3760ca4bcda42b2ae2",
+      "test_api.py": "1165b7c90b65cb6ef36417861161f0ec908dea17b40caae1c36f0f4c61859c6a"
+    },
+    "archive_sha256": "9c4480856ab50456de3c4fc9bce084847e28a74ee1e0b25f4a276a96c579db00",
+    "database_migration": "fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes"
+  }
+}

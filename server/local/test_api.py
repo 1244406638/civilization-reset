@@ -663,6 +663,49 @@ class CharacterRecoveryTests(unittest.TestCase):
                     'expected_revision':replay['progress_revision'],'kind':'checkpoint'}
         self.assertEqual(self.request('/training/save',checkpoint,token)[1]['completion_kind'],'completed')
 
+    def test_fd08_lobby_scope_unknown_capabilities_and_read_only(self):
+        import copy
+        token=self.login();other=self.login('cd')
+        self.assertEqual(self.request('/v1/lobby')[0],401)
+        self.assertEqual(self.request('/v1/lobby',token=token)[0],404)
+        created=self.request('/characters',self.create_payload(token),token)[1]
+        self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'TUTORIAL_REQUIRED')
+        self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)
+        before=copy.deepcopy(self.server.roles);mutations=copy.deepcopy(self.server.mutations)
+        data=self.request('/v1/lobby',token=token)[1]['data']
+        self.assertEqual(data['profile']['role_id'],created['role']['role_id'])
+        self.assertIsNone(data['wallet']);self.assertFalse(data['wallet_available'])
+        self.assertFalse(data['match_access']['allowed']);self.assertIsNone(data['match_access']['world_eligible_remaining'])
+        self.assertFalse(data['results_available']);self.assertFalse(data['maps_available']);self.assertIsNone(data['unread_count'])
+        self.assertEqual(self.request('/v1/lobby?role_id='+created['role']['role_id'],token=other)[0],400)
+        self.assertEqual(self.request('/v1/lobby',token=other)[0],404)
+        self.assertEqual(self.request('/v1/lobby',token=token)[1]['data'],data)
+        self.assertEqual(self.server.roles,before);self.assertEqual(self.server.mutations,mutations)
+        self.server.profiles[(self.server.accounts[token],'development-main')]['player_id']='wrong'
+        self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'PROFILE_UNAVAILABLE')
+
+    def test_fd08_optional_summary_failures_are_independent(self):
+        from unittest.mock import patch
+        token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
+        self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)
+        rank=os.path.join(self.directory.name,'rank.json');campaign=os.path.join(self.directory.name,'campaign.json')
+        ranking={'rank_board_id':'dev','season_id':'dev','scope':'global','revision':1,'as_of':'2026-10-08','rows':[{'role_id':created['role']['role_id'],'name':'本人','rank':1,'score':2}]}
+        with open(rank,'w',encoding='utf-8') as out:json.dump(ranking,out)
+        with patch.dict(os.environ,{'CR_RANKING_SNAPSHOT':rank,'CR_CAMPAIGN_SNAPSHOT':campaign}):
+            data=self.request('/v1/lobby',token=token)[1]['data']
+            self.assertEqual(data['world_summary']['kind'],'unavailable')
+            self.assertEqual(data['leaderboard_summary']['ranking']['self']['role_id'],created['role']['role_id'])
+            with open(rank,'w',encoding='utf-8') as out:out.write('{broken')
+            data=self.request('/v1/lobby',token=token)[1]['data']
+            self.assertEqual(data['leaderboard_summary']['kind'],'unavailable')
+            self.assertEqual(data['profile']['role_id'],created['role']['role_id'])
+            self.assertTrue(data['training_available'])
+            world={'campaign_id':'qa-only','scope':'global','revision':1,'current':0,'target':100,'release_state':'collecting','next_zone_name':'测试区域','as_of':'test','stages':[{'zone_id':'qa','title':'测试区域','state':'collecting','category':'fiction'}]}
+            with open(campaign,'w',encoding='utf-8') as out:json.dump(world,out)
+            data=self.request('/v1/lobby',token=token)[1]['data']
+            self.assertEqual(data['world_summary']['campaign'],world)
+            self.assertEqual(data['leaderboard_summary']['kind'],'unavailable')
+
     def test_fd07_configuration_is_shared_and_not_persisted(self):
         from app import GroupTutorial
         token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]

@@ -106,6 +106,12 @@ public sealed class AuthHttpRunner:MonoBehaviour
 
         deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&(bool)typeof(TutorialEntryPage).GetField("busy",F).GetValue(restoredEntry))yield return null;
+        yield return Call("/v1/lobby",null,third.token);
+        Check(status==200&&body.Contains("MATCH_SERVICE_UNAVAILABLE")&&body.Contains("wallet_available"),"FD08 actual aggregate exposes unavailable dependencies");
+        var parser=typeof(TutorialEntryPage).GetMethod("ParseAggregate",BindingFlags.Static|BindingFlags.NonPublic);
+        Check(parser.Invoke(null,new object[]{body,"local-1",role})!=null,"FD08 current aggregate accepted");
+        Check(parser.Invoke(null,new object[]{body,"foreign",role})==null&&parser.Invoke(null,new object[]{body,"local-1","foreign"})==null,"FD08 wrong server or role rejected");
+        Check(parser.Invoke(null,new object[]{"{}","local-1",role})==null,"FD08 missing aggregate rejected");
         var settingsView=(LobbyView)typeof(TutorialEntryPage).GetField("lobbyView",F).GetValue(restoredEntry);
         settingsView.Handle("SettingsRequested");
         var settingsModal=(GameObject)typeof(LobbyView).GetField("modal",F).GetValue(settingsView);
