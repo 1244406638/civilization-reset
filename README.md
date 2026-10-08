@@ -132,3 +132,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 UI07已有匹配界面接入开发大厅真实排队、取消确认、场景同步和开局交接，详见 docs/tasks/UI07-runtime-integration.md。排队人数没有服务端汇总时显示未知；正式操作日志/准入契约与全状态验收仍待补。
+
+
+2026-10-09：按用户要求将双文档与UI01—UI07资源统一为[功能与视觉验收基线](docs/tasks/ui-function-visual-acceptance.md)。后续页面必须关联效果图，分别记录功能、文字/布局、适配与构建验收；原有功能通过不代表视觉通过。

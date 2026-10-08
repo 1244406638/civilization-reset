@@ -415,3 +415,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 用户要求仔细整理UI资源目录。AI读取七包说明、素材清单、状态绑定、源稿说明、QA与契约摘要，生成 docs/ui-reference/UI资源目录清单.md，列出全部760个非.meta文件用途与PNG尺寸；目视核对动作参考图。七包753项原始SHA记录全部匹配，JSON/SVG解析、PNG完整解码无异常，760条文件链接存在。未修改素材或游戏代码；未运行引擎、联网、真机及构建测试。基线983129b；证据见docs/releases/ui-resource-inventory-evidence.json。人工修改未发生，人工审核待审核。
+
+
+2026-10-09 用户要求双文档、UI资源和效果图共同约束开发。AI提取两份DOCX并核对FD03—09及流程第4节，整理144种状态/模板、正式规则冲突与文字代码风险。产物docs/tasks/ui-function-visual-acceptance.md，证据docs/releases/ui-visual-baseline-evidence.json。未修改运行代码，未执行截图对比或引擎构建；不声称排版已修复。人工修改未发生，人工审核待审核。

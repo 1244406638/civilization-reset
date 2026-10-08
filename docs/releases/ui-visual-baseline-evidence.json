@@ -1,0 +1,17 @@
+{
+  "baseline": "c69cb70b7e58e733ecfd23c22cd07441bb4a879f",
+  "human_review": "待审核",
+  "binding_states": 144,
+  "sources": {
+    "docs/requirements/文明重置_开发流程_v1.1.docx": "07ecb5fe74dbab2d1cde744c0f2e116340d1d8a538c74f89e5a303a21a8f4f9a",
+    "docs/requirements/文明重置_逆转玩家_00-26功能开发规格_FD1.0_正式版.docx": "2b64d9aee18971ee162b27e15164c19104c191d62cc533924c1885884d97d01b"
+  },
+  "report_sha256": "f278087f89766447e8a8e33e431545cf77e640f90287ab4e894e87b1cc2828cd",
+  "runtime_changes": false,
+  "new_visual_acceptance": "未执行",
+  "checks": [
+    "DOCX XML extraction",
+    "144 binding states catalogued",
+    "referenced previews exist"
+  ]
+}

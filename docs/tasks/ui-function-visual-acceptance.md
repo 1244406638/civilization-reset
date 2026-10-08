@@ -1,0 +1,243 @@
+# 功能、UI资源与效果图联合验收基线
+
+2026-10-09。用户要求：开发同时遵守两份文档与UI交付资源，每页对应效果图验收，修正布局和文字歪斜；不能只实现功能。人工审核：待审核。
+
+## 本轮验收条件与边界
+
+- 关联《文明重置_开发流程_v1.1.docx》第4节、第5.1节及《文明重置_逆转玩家_00-26功能开发规格_FD1.0_正式版.docx》FD00—09、FD26。
+- 为UI01—UI07每个绑定状态记录原图或复用模板、正式功能模块与视觉验收状态。
+- 列出旧UI交付与正式规则冲突，不用原稿演示数据覆盖真实业务。
+- 记录文字排版的代码风险及需执行的截图验收；没有实际渲染对比的页面不标通过。
+- 本轮交付对照基线，不声称已经修复用户报告的全部页面差异；不修改原始素材或运行代码。
+
+## 来源及适用范围
+
+[开发流程v1.1](../requirements/文明重置_开发流程_v1.1.docx)规定需求、接口、原型、美术接入、联调、验收和构建留痕。原型阶段可以占位，但占位不能作为最终视觉验收。
+
+[FD1.0正式版](../requirements/文明重置_逆转玩家_00-26功能开发规格_FD1.0_正式版.docx)确定玩法、参数与服务器权威。[UI资源清单](../ui-reference/UI资源目录清单.md)及原包说明、layout、bindings、SVG和preview确定美术布局与展示。网络协议唯一源仍是tools/protocols；包内TS为适配参考。
+
+有冲突时保留原稿布局/美术，按FD1.0调整规则及文案，并记录偏差；无法判定的视觉取舍标待确认，不把AI改稿标为用户已批准。
+
+## 已确认的规则冲突与处理
+
+|UI|旧交付|正式文档|对应处理|
+|---|---|---|---|
+|UI03|选服排队、队列取消等模板|FD04首发不增加登录排队，满服返回列表|保留原卡片风格；旧排队模板归档为首发不适用，不开发第二套排队|
+|UI04|昵称2—12、重名错误、多角色模板|FD05昵称2—10 Unicode字符，允许重名，UID区分；世界角色唯一规则|更新计数/提示与分支；重名、多角色模板不按旧语义启用|
+|UI05|六步训练和旧计数|FD07三组正式教学|保留移动/交互/预警/HUD等视觉组件，重新映射三组步骤；更新后的画面需要新对照截图|
+|UI07|示例20秒补位、5秒入场、30秒窗口|FD09收集5秒、加载上限20秒，全部就绪可提前开局|用服务端时间和真实阶段；不得为复刻示例数字伪造倒计时|
+|UI07|旧适配器allocated之后取消/离开约束|FD09 waiting可取消，assigned后走离开加载流程，started后为放弃|区分三种操作及确认文案，按当前正式协议映射|
+|UI02|协议排版样例|FD03正式协议版本与同意记录|样例只用于测试，不标正式协议；保留阅读器视觉|
+|UI06/07|演示进度、排名、人数与昵称|FD08/09真实聚合和票据|布局对齐，数字来源改为真实服务；未知有明确空态，不伪填示例值|
+
+## 已发现的实现风险（不是已确认的全部根因）
+
+|位置|代码证据|视觉风险及待做检查|
+|---|---|---|
+|BootPage.cs Build text|按rect创建MiddleCenter文字，没有统一使用普通文本节点的SVG baseline_y；UI04图标标题另用font_size×1.15估算|同一页标题、按钮与正文可能垂直偏移；需逐节点与SVG基线比较|
+|BootTextSpacing.cs|对顶点追加字距和剪切；调用由letter_spacing_px/skew_x_degrees决定|原稿允许的按钮斜体须保留，不能全局取消；检查换行、缩放、中心支点及二次斜体|
+|tools/import_ui05_layout.py|保存rect/size/center/svg，未独立保存baseline_y/text_center_x|训练文字不能假定已精准还原；需追踪运行排版后补齐元数据|
+|LobbyBaselineText.cs|根据首字符字形计算基线；首字符为空白时跳过修正|空白前缀、字体回退、混合数字中文、多行需单独渲染验证|
+|MatchView/LobbyView|使用独立baseline文字，并对部分居中文字扩大布局宽度|动态长文、按钮字距/原SVG样式与小屏不能仅靠节点存在检查|
+|UI07导入器|SUPPORTED仅8套原图布局，绑定共28状态/模板|不等于只有8态能运行，也不等于28态视觉均通过；动态复用必须逐态截图核对|
+|紧凑布局|LobbyView.Compact/MatchView.Compact另行排版|原包无独立紧凑效果稿，需形成重排图供审核；不能标与1920原图像素一致|
+
+## 每页统一验收门槛
+
+1. 在1920×1080参考尺寸，以与原图对应的明确测试状态截图；用同一文案/样例数据做视觉比较，再另跑真实接口验证。测试数据不得泄漏为运行默认值。
+2. 逐项比较背景裁切、立绘比例与脚底支点、Logo、九宫格边框、按钮位置、文字基线、对齐、字重、字距、行高和允许的倾斜。正文不继承按钮字效。
+3. 原图、当前截图、差异说明必须一一关联。记录分辨率、安全区、字体文件、引擎版本、Git提交、状态、资源哈希；截图留.artifacts，不提交构建产物。
+4. 动态字段、正式规则文案与抗锯齿差异单独说明，不能借此忽略面板错位、文字越界、拉伸或点击区错位。无法确认的改稿待用户审核。
+5. 再验收窄屏/宽屏、安全区、长昵称、未知值、加载/失败/重试、弹窗遮挡、按钮按下/禁用、页面切换及真实功能。小屏需保持同一素材风格和层次，不只缩小整张画布。
+6. 结果分为功能验证、参考尺寸视觉、适配视觉、构建、人工验收五项；任意未完成项明确保留。代码/HTTP测试通过不代替视觉通过。
+
+## 执行顺序
+
+先以UI01校准公共字体、基线、按钮字效和缩放；再检查UI02协议、UI03选服卡片、UI04昵称与人物支点；接着处理UI05三组教学重排、UI06大厅、UI07匹配全状态。每页完成截图对照再收口，不扩大“已完成”范围。与正式规则发生变化的画面制作修订对照，不覆盖原始交付稿。
+
+## 全状态追踪表
+
+以下是原包绑定状态清单，不等于实现/验收结果。原图编号来自绑定preview；复用项需同时替换事件、文案、启用条件。全部标为本轮未复验。首发不适用项按上方冲突表另行裁剪，不能为了凑状态数恢复旧规则。
+
+### UI01 → FD01/02
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`ready`|[UI01_01_点击进入](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_01_点击进入.png>)|未复验|
+|`checking`|[UI01_04_检查资源](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_04_检查资源.png>)|未复验|
+|`downloading`|[UI01_02_热更新下载](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_02_热更新下载.png>)|未复验|
+|`verifying`|[UI01_05_资源校验](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_05_资源校验.png>)|未复验|
+|`activating`|[UI01_06_准备游戏](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_06_准备游戏.png>)|未复验|
+|`offline`|[UI01_03_连接失败](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_03_连接失败.png>)|未复验|
+|`maintenance`|[UI01_07_维护提示](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_07_维护提示.png>)|未复验|
+|`upgrade_required`|[UI01_08_必要更新](<../../client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_08_必要更新.png>)|未复验|
+
+### UI02 → FD03
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`idle`|[UI02_01_首次登录](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_01_首次登录.png>)|未复验|
+|`consented`|[UI02_02_协议已勾选](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_02_协议已勾选.png>)|未复验|
+|`consent_required`|[UI02_04_请先勾选协议](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_04_请先勾选协议.png>)|未复验|
+|`authenticating`|[UI02_03_正在登录](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_03_正在登录.png>)|未复验|
+|`success`|[UI02_08_登录成功](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_08_登录成功.png>)|未复验|
+|`login_failed`|[UI02_05_登录失败](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_05_登录失败.png>)|未复验|
+|`terms`|[UI02_06_用户协议](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_06_用户协议.png>)|未复验|
+|`privacy`|[UI02_07_隐私政策](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_07_隐私政策.png>)|未复验|
+|`policy_loading`|[UI02_09_协议加载中](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_09_协议加载中.png>)|未复验|
+|`policy_failed`|[UI02_10_协议加载失败](<../../client/Assets/UIReference/UI资源/UI02_Login_Consent_v1/preview/UI02_10_协议加载失败.png>)|未复验|
+
+### UI03 → FD04
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`recommended`|[UI03_01_推荐服务器](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_01_推荐服务器.png>)|未复验|
+|`recent`|[UI03_02_最近登录](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_02_最近登录.png>)|未复验|
+|`all`|[UI03_03_全部服务器](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_03_全部服务器.png>)|未复验|
+|`maintenance`|[UI03_04_维护提示](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_04_维护提示.png>)|未复验|
+|`queue`|[UI03_05_服务器排队](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_05_服务器排队.png>)|未复验|
+|`connecting`|[UI03_06_正在连接](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_06_正在连接.png>)|未复验|
+|`connect_failed`|[UI03_07_连接失败](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_07_连接失败.png>)|未复验|
+|`list_loading`|[UI03_08_列表加载中](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_08_列表加载中.png>)|未复验|
+|`list_failed`|[UI03_09_列表加载失败](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_09_列表加载失败.png>)|未复验|
+|`recent_empty`|[UI03_10_暂无最近登录](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_10_暂无最近登录.png>)|未复验|
+|`queue_cancel`|[UI03_11_取消排队确认](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_11_取消排队确认.png>)|未复验|
+|`not_open`|[UI03_12_尚未开服](<../../client/Assets/UIReference/UI资源/UI03_Server_Select_v1/preview/UI03_12_尚未开服.png>)|未复验|
+|`list_empty`|`recent_empty`|未复验|
+|`offline`|`maintenance`|未复验|
+|`queue_reconnecting`|`queue`|未复验|
+|`queue_cancelling`|`queue_cancel`|未复验|
+|`queue_expired`|`connect_failed`|未复验|
+|`queue_error`|`connect_failed`|未复验|
+|`entry_ready`|`connecting`|未复验|
+|`cancel_failed`|`queue_cancel`|未复验|
+
+### UI04 → FD05/06
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`create_female`|[UI04_01_创建角色_女](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_01_创建角色_女.png>)|未复验|
+|`create_male`|[UI04_02_创建角色_男](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_02_创建角色_男.png>)|未复验|
+|`name_empty`|[UI04_03_请输入昵称](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_03_请输入昵称.png>)|未复验|
+|`name_invalid`|[UI04_04_昵称格式错误](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_04_昵称格式错误.png>)|未复验|
+|`name_taken`|[UI04_05_昵称已被使用](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_05_昵称已被使用.png>)|未复验|
+|`creating`|[UI04_06_正在创建](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_06_正在创建.png>)|未复验|
+|`create_failed`|[UI04_07_创建失败](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_07_创建失败.png>)|未复验|
+|`select_role`|[UI04_08_已有角色](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_08_已有角色.png>)|未复验|
+|`entering`|[UI04_09_进入游戏中](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_09_进入游戏中.png>)|未复验|
+|`enter_failed`|[UI04_10_进入失败](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_10_进入失败.png>)|未复验|
+|`leave_confirm`|[UI04_11_返回选服确认](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_11_返回选服确认.png>)|未复验|
+|`session_expired`|[UI04_12_选服会话过期](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_12_选服会话过期.png>)|未复验|
+|`preview_loading`|[UI04_13_立绘加载中](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_13_立绘加载中.png>)|未复验|
+|`preview_failed`|[UI04_14_立绘加载失败](<../../client/Assets/UIReference/UI资源/UI04_Character_v1/preview/UI04_14_立绘加载失败.png>)|未复验|
+|`create_empty`|`create_female`|未复验|
+|`name_focused`|`create_female`|未复验|
+|`name_rejected`|`name_invalid`|未复验|
+|`name_length`|`name_invalid`|未复验|
+|`context_loading`|`preview_loading`|未复验|
+|`context_failed`|`session_expired`|未复验|
+|`select_multiple`|`select_role`|未复验|
+|`create_resolving`|`creating`|未复验|
+|`create_unresolved`|`create_failed`|未复验|
+|`created`|`entering`|未复验|
+|`enter_resolving`|`entering`|未复验|
+|`tutorial_entering`|`entering`|未复验|
+|`role_limit`|`create_failed`|未复验|
+|`role_missing`|`enter_failed`|未复验|
+
+### UI05 → FD07
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`welcome`|[UI05_01_引导开始](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_01_引导开始.png>)|未复验|
+|`move`|[UI05_02_移动引导](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_02_移动引导.png>)|未复验|
+|`interact`|[UI05_03_任务交互](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_03_任务交互.png>)|未复验|
+|`role_warning`|[UI05_04_身份互换预警](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_04_身份互换预警.png>)|未复验|
+|`attack`|[UI05_05_攻击练习](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_05_攻击练习.png>)|未复验|
+|`stone`|[UI05_06_石化反馈](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_06_石化反馈.png>)|未复验|
+|`patrol`|[UI05_07_巡逻者避险](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_07_巡逻者避险.png>)|未复验|
+|`final`|[UI05_08_终局生存演练](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_08_终局生存演练.png>)|未复验|
+|`complete`|[UI05_09_引导完成](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_09_引导完成.png>)|未复验|
+|`skip_confirm`|[UI05_10_跳过确认](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_10_跳过确认.png>)|未复验|
+|`save_failed`|[UI05_11_进度保存失败](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_11_进度保存失败.png>)|未复验|
+|`reconnecting`|[UI05_12_断线恢复](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_12_断线恢复.png>)|未复验|
+|`paused`|[UI05_13_暂停训练](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_13_暂停训练.png>)|未复验|
+|`retry_step`|[UI05_14_本步重试](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_14_本步重试.png>)|未复验|
+|`move_male`|[UI05_15_男角色移动引导](<../../client/Assets/UIReference/UI资源/UI05_Tutorial_v1/preview/UI05_15_男角色移动引导.png>)|未复验|
+|`reverse_warning`|`role_warning`|未复验|
+|`saving`|`reconnecting`|未复验|
+|`lobby_loading`|`reconnecting`|未复验|
+|`lobby_failed`|`save_failed`|未复验|
+|`restore_failed`|`save_failed`|未复验|
+|`leave_saving`|`reconnecting`|未复验|
+|`checkpoint_restored`|`patrol`|未复验|
+|`skip_saving`|`reconnecting`|未复验|
+|`tutorial_loading`|`reconnecting`|未复验|
+
+### UI06 → FD08
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`ready`|[UI06_01_游戏大厅_女](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_01_游戏大厅_女.png>)|未复验|
+|`ready_male`|[UI06_02_游戏大厅_男](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_02_游戏大厅_男.png>)|未复验|
+|`growth`|[UI06_03_文明长卷](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_03_文明长卷.png>)|未复验|
+|`unlocked`|[UI06_04_新展区开放](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_04_新展区开放.png>)|未复验|
+|`preparing`|[UI06_05_达标待开放](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_05_达标待开放.png>)|未复验|
+|`help`|[UI06_06_帮助与补练](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_06_帮助与补练.png>)|未复验|
+|`loading`|[UI06_07_大厅加载](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_07_大厅加载.png>)|未复验|
+|`load_failed`|[UI06_08_大厅加载失败](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_08_大厅加载失败.png>)|未复验|
+|`offline`|[UI06_09_离线资料](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_09_离线资料.png>)|未复验|
+|`match_check`|[UI06_10_匹配准入检查](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_10_匹配准入检查.png>)|未复验|
+|`match_failed`|[UI06_11_暂不可匹配](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_11_暂不可匹配.png>)|未复验|
+|`resume`|[UI06_12_返回未结束对局](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_12_返回未结束对局.png>)|未复验|
+|`rank_empty`|[UI06_13_暂无排名](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_13_暂无排名.png>)|未复验|
+|`stale`|[UI06_14_进度待刷新](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_14_进度待刷新.png>)|未复验|
+|`role_switch`|[UI06_15_切换角色确认](<../../client/Assets/UIReference/UI资源/UI06_Lobby_v1/preview/UI06_15_切换角色确认.png>)|未复验|
+|`growth_published`|`growth`|未复验|
+|`growth_preparing`|`growth`|未复验|
+|`offline_view`|`ready`|未复验|
+|`active_match_ready`|`ready`|未复验|
+|`progress_unavailable`|`stale`|未复验|
+|`rank_failed`|`rank_empty`|未复验|
+|`resume_check`|`match_check`|未复验|
+|`training_prepare`|`match_check`|未复验|
+|`feature_unavailable`|`match_failed`|未复验|
+|`help_finished`|`help`|未复验|
+|`handoff`|`match_check`|未复验|
+
+### UI07 → FD09
+
+|绑定状态|效果图／模板|本轮视觉结论|
+|---|---|---|
+|`joining`|[UI07_01_加入匹配](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_01_加入匹配.png>)|未复验|
+|`queued`|[UI07_02_匹配等待_女](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_02_匹配等待_女.png>)|未复验|
+|`queued_male`|[UI07_03_匹配等待_男](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_03_匹配等待_男.png>)|未复验|
+|`filling`|[UI07_04_机器人补位](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_04_机器人补位.png>)|未复验|
+|`locked`|[UI07_05_阵容锁定](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_05_阵容锁定.png>)|未复验|
+|`loading`|[UI07_06_加载副本](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_06_加载副本.png>)|未复验|
+|`syncing`|[UI07_07_等待场景同步](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_07_等待场景同步.png>)|未复验|
+|`cancel_confirm`|[UI07_08_取消匹配确认](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_08_取消匹配确认.png>)|未复验|
+|`cancelling`|[UI07_09_取消结果确认中](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_09_取消结果确认中.png>)|未复验|
+|`cancelled`|[UI07_10_取消成功](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_10_取消成功.png>)|未复验|
+|`cancel_race`|[UI07_11_取消时对局已锁定](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_11_取消时对局已锁定.png>)|未复验|
+|`reconnecting`|[UI07_12_恢复匹配连接](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_12_恢复匹配连接.png>)|未复验|
+|`join_unknown`|[UI07_13_入队结果待确认](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_13_入队结果待确认.png>)|未复验|
+|`load_failed`|[UI07_14_入场加载失败](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_14_入场加载失败.png>)|未复验|
+|`unavailable`|[UI07_15_匹配暂不可用](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_15_匹配暂不可用.png>)|未复验|
+|`help`|[UI07_16_匹配帮助](<../../client/Assets/UIReference/UI资源/UI07_Match_v1/preview/UI07_16_匹配帮助.png>)|未复验|
+|`cancel_before_join_known`|`join_unknown`|未复验|
+|`asset_verifying`|`loading`|未复验|
+|`asset_mounting`|`loading`|未复验|
+|`queue_expired`|`unavailable`|未复验|
+|`entry_expired`|`unavailable`|未复验|
+|`abandon_confirm`|`cancel_confirm`|未复验|
+|`abandon_pending`|`cancelling`|未复验|
+|`abandon_too_late`|`cancel_race`|未复验|
+|`recovery_failed`|`reconnecting`|未复验|
+|`handoff`|`syncing`|未复验|
+|`returning_lobby`|`cancelled`|未复验|
+|`settings`|`queued`|未复验|
+
+## 本轮记录
+
+重新提取两份DOCX正文并核对相关章节；读取七包绑定，列出全部144种状态/模板。检查上述文字实现路径和导入器；没有执行新引擎截图、叠图或逐像素比较，文字问题仍待修复验证。历史截图和测试不能自动继承为本基线通过。
