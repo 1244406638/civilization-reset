@@ -188,3 +188,6 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 
 
 2026-10-08 FD09房间：新增ws8.22.0（MIT，https://github.com/websockets/ws），通过pnpm锁定版本/完整性，禁用可选原生扩展与安装脚本；许可证留存docs/licenses/ws-8.22.0-LICENSE.txt。Node24.16.0官方Linux x64归档来源https://nodejs.org/dist/v24.16.0/，SHA256=d804845d34eddc21dc1092b519d643ef40b1f58ec5dec5c22b1f4bd8fabde6c9；随归档保留Node及所含组件LICENSE。用途为新增房间子进程运行时，与本机既有版本一致；无新美术素材、无引擎升级。其余接入代码AI生成并自检，人工审核待审核。
+
+
+2026-10-08 FD10：地图几何、移动及测试由AI依据FD1.0第10章实现；仅Unity内置矩形绘制和既有中文字体，无新增图片/第三方库。沿用Node24.16.0及ws8.22.0，没有引擎/依赖升级。开发房间名、点位及空障碍配置不是已确认最终关卡；人工审核待审核。

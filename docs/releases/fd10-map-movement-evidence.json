@@ -1,0 +1,117 @@
+{
+  "task": "FD10 development map and authoritative movement",
+  "input_summary": "用户继续下一步；沿FD10接地图、权威移动和实际客户端，不优先微信。",
+  "git_baseline": "e724e0dc90a5b7ced742a2356228fc04fc140b52",
+  "files_sha256": {
+    "tools/protocols/map-movement-v1.json": "bef7b4331af6c9e75f0a4e551f1ac9dcd3b826b91c1a9c9f3f7d8a909127805a",
+    "tools/protocols/map-movement-v1.md": "94692d3626aa242279dff68a31e171d667b464bf24c35bb54fc6587075876aa6",
+    "tools/codegen/generate_map.py": "16c681524af9ed23515966abbc7f6c85d61b06d7003fae572cecea21c00c091d",
+    "server/shared/map-generated.ts": "239b3bc08666ad5633e6ef0c120223b76ef37b29a31eee98cc83fdf7d1830ef2",
+    "client/Assets/Resources/RoomMap.json": "da94ee5459daf100fc8ef4fc2a28c61cd272331acc762aada4f9604373fe12c0",
+    "server/room/movement.ts": "987b632e983dc6a283dcc9c1a42dc334da242c6e3a513c1ce78d2ab74ec58c95",
+    "server/room/host.ts": "3c7debc869f08c890826bbb8c7d4f50df1b5568ae4967a3e387601cd6c4709aa",
+    "server/local/app.py": "ed6772f4ff69a8bfb796cdf8dc9807e8c28be78708aa3de8ac128a91fe947d6c",
+    "server/tests/movement.test.ts": "272a9b6ddc643e7f396874d9cb13a75020d7ae17efb3c322aa20e0bc801e6d3a",
+    "server/tests/room-http.test.ts": "8c188892bae0e22d3f697c6dab52ba4b7f7ea7a8c9a8029998d0102ae87ca795",
+    "client/Assets/Game/UI/RoomMapView.cs": "e494ee892347e41b5e8ac26f38b760f8ae0f56a6f46ea0c09572e74436765d82",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "ca597870d672d49406d9d2cd5dd5f1bda8ac03f6fe07191062462a838f32b50e",
+    "tools/RoomHttpChecks.cs": "49a250e43454165736e5a66515ae17614e3162f02d320a2564b460a511982adc",
+    "tools/deploy.py": "2703e5fecb77e179f39d09c5bbfcc4d2216111ee974e567ec125075c8ac5b4c4"
+  },
+  "requirements": "FD1.0 chapter10",
+  "pending_requirements": [
+    "final room names",
+    "final obstacle and tall prop placements/assets"
+  ],
+  "tests": {
+    "node_passed": 29,
+    "engine_actual_assertions_passed": 12,
+    "python_api_local_and_remote_passed": 49,
+    "deployment_tool_passed": 5,
+    "map_generation_check": "passed",
+    "remote_map_hash_matches": true
+  },
+  "engine_log_sha256": "14e25e1f671875fb5e1ecbb87625b2395e48241655c2051ee02b2b0124cd46ff",
+  "screenshots": {
+    "fd10-room.png": "3636355c5f41d4b2e67beaf78f9a2fe55229e1ee5feab326af8cd3af890ce92c",
+    "fd10-full-map.png": "a28b136a68632d98c6e9f62e8f9dcd1b5278712f2c24c061e68983829e896c42"
+  },
+  "visual_review": "AI inspected local and full map; opaque panel/background/input blocker added; no other actor positions on full map",
+  "failures_corrected": [
+    "initial new script import missing type resolved on reimport",
+    "batchmode frame-end screenshot wait; used hidden independent graphical editor",
+    "transparent status panel exposed old background; fixed and verified"
+  ],
+  "deployment": {
+    "run_id": "d1ef267024d04a1584e8cb742bacb077",
+    "status": "passed",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:11.175339+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:11.205239+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:35.708989+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:36.343720+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:37.039422+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:59.218721+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:28:59.802824+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "ed6772f4ff69a8bfb796cdf8dc9807e8c28be78708aa3de8ac128a91fe947d6c",
+      "test_api.py": "1165b7c90b65cb6ef36417861161f0ec908dea17b40caae1c36f0f4c61859c6a",
+      "room_bridge.py": "9c9257c6f99775251fb84dfe08add8b9994829bec3a3241c8e42238158f1740c",
+      "install-room-runtime.py": "4f8e54d622764c9ad9fc1810e4e3fbf2a5f77262eac0b1dc44b38aca5c34bbb1",
+      "room/host.ts": "3c7debc869f08c890826bbb8c7d4f50df1b5568ae4967a3e387601cd6c4709aa",
+      "room/match-coordinator.ts": "efaff6d5d7ebb7a672bdfc0a23b25cbc74db7d32ada1826e89b1613b168b4f83",
+      "room/round-timeline.ts": "4b6698dc4da688b0c0d8361a470c96dbf47d26aeb09480eb7afb3c4db67e791e",
+      "shared/rules-generated.ts": "a6b99b63dc08440b16fd005e6a839cec185f63d526d048cbce2bede6137430cf",
+      "room/movement.ts": "987b632e983dc6a283dcc9c1a42dc334da242c6e3a513c1ce78d2ab74ec58c95",
+      "shared/map-generated.ts": "239b3bc08666ad5633e6ef0c120223b76ef37b29a31eee98cc83fdf7d1830ef2",
+      "package.json": "4b2062d098b8f735ba1adb5c9753010600704151120c78c4af011600b9efb71f",
+      "pnpm-lock.yaml": "0ef98a20a96a178394931f8f8085eac2072a26d79b924e43b04f1a785cc8f0c5"
+    },
+    "archive_sha256": "f0f741f11522cd195121e9c88731e974bc64913b856a507453e107d854699896"
+  },
+  "not_run": [
+    "client or WeChat build",
+    "manual acceptance",
+    "real-time full 300-second round",
+    "50-connection load test",
+    "remote rollback fault injection"
+  ],
+  "not_implemented": [
+    "hiding interaction",
+    "combat and objectives",
+    "bot AI",
+    "tall prop fading",
+    "results and rewards"
+  ],
+  "human_changes": "none",
+  "human_review": "pending"
+}

@@ -4,6 +4,8 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { MatchCoordinator } from './match-coordinator.ts';
 import type { Ticket } from './match-coordinator.ts';
 import { RoundTimeline } from './round-timeline.ts';
+import { Movement } from './movement.ts';
+import { RoomMap } from '../shared/map-generated.ts';
 
 const clock=()=>performance.now(), epoch=Date.now()-clock();
 const coordinator=new MatchCoordinator(clock);
@@ -11,6 +13,7 @@ const grants=new Map<string,{player:string,ticket:string,expires:number}>();
 const connections=new Map<string,{socket:WebSocket,ticket:string}>();
 const timelines=new Map<string,RoundTimeline>();
 const snapshots=new Map<string,unknown>();
+const movements=new Map<string,Movement>();
 const wss=new WebSocketServer({host:'127.0.0.1',port:0,maxPayload:2048,perMessageDeflate:false});
 function room(player:string,id:string){
     const value=coordinator.room(player,id);const {tickets,...safe}=value;
@@ -18,9 +21,12 @@ function room(player:string,id:string){
         // Anchor to the coordinator's start, not the first network snapshot.
         let initial=true;const start=value.startedAt!;
         timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
+        movements.set(id,new Movement(value.seats.map(s=>s.actorId)));
     }
     return safe;
 }
+function wire(player:string,id:string){const state=room(player,id);return {type:'snapshot',room:state,timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,self_id:player,motion:movements.get(id)?.view(player)??null};}
+function stop(player:string){const ticket=coordinator.current(player);if(ticket?.matchId)movements.get(ticket.matchId)?.stop(player);}
 function receipt(ticket:Ticket|null){
     if(!ticket)return null;
     const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,
@@ -46,10 +52,12 @@ function dispatch(command:any){
     const ticket=coordinator.current(player);
     if(!ticket||ticket.matchId!==command.match)throw Error('TICKET_NOT_FOUND');
     if(command.op==='ready'){
+        if(command.map_version!==RoomMap.map_version)throw Error('LOADED_MAP_MISMATCH');
         if(connections.get(player)?.ticket!==ticket.id)throw Error('ROOM_NOT_CONNECTED');
         return receipt(coordinator.ready(player,ticket.id,command.versions));
     }
     if(command.op==='leave'){
+        stop(player);
         const result=coordinator.leave(player,ticket.id);connections.get(player)?.socket.close(1000,'left');
         return receipt(result);
     }
@@ -61,7 +69,14 @@ wss.on('connection',socket=>{
     socket.on('error',()=>{});
     socket.on('message',raw=>{
         try{
-            if(player)throw Error('unsupported message');
+            if(player){
+                if(connections.get(player)?.socket!==socket)throw Error('connection replaced');
+                const ticket=coordinator.current(player);
+                // A final in-flight input can arrive after the authoritative freeze.
+                if(!ticket?.matchId||ticket.status!=='started')return;
+                if(!movements.get(ticket.matchId)?.input(player,JSON.parse(raw.toString()),clock()))throw Error('invalid movement');
+                return;
+            }
             const message=JSON.parse(raw.toString());const grant=grants.get(message.room_ticket);
             if(message.type!=='authenticate'||!grant||grant.expires<=clock())throw Error('invalid credential');
             grants.delete(message.room_ticket);
@@ -69,12 +84,13 @@ wss.on('connection',socket=>{
             const state=room(grant.player,ticket.matchId!);
             if(state.status==='finished'||state.abandoned.includes(grant.player))throw Error('room ended');
             player=grant.player;clearTimeout(timeout);
+            stop(player);
             connections.get(player)?.socket.close(1008,'connection replaced');
             connections.set(player,{socket,ticket:ticket.id});
-            socket.send(JSON.stringify({type:'snapshot',room:state,timeline:snapshots.get(state.id)??null}));
-        }catch{socket.close(1008,'authentication failed');}
+            socket.send(JSON.stringify(wire(player,state.id)));
+        }catch{socket.close(1008,player?'invalid room input':'authentication failed');}
     });
-    socket.on('close',()=>{clearTimeout(timeout);if(player&&connections.get(player)?.socket===socket)connections.delete(player);});
+    socket.on('close',()=>{clearTimeout(timeout);if(player&&connections.get(player)?.socket===socket){stop(player);connections.delete(player);}});
 });
 let step=0;
 const timer=setInterval(()=>{
@@ -82,6 +98,7 @@ const timer=setInterval(()=>{
         coordinator.tick();
         for(const [id,timeline] of timelines){
             const snapshot=timeline.advance();snapshots.set(id,snapshot);
+            movements.get(id)?.advance(clock(),snapshot.phase==='frozen');
             if(snapshot.phase==='frozen'){coordinator.finish(id);timelines.delete(id);}
         }
         for(const [key,g] of grants)if(g.expires<=clock())grants.delete(key);
@@ -91,7 +108,7 @@ const timer=setInterval(()=>{
             if(!ticket.matchId||!['loading','ready','started'].includes(ticket.status)){socket.close(1008,'ticket ended');continue;}
             const state=room(player,ticket.matchId);
             if(socket.bufferedAmount>262144){socket.terminate();continue;}
-            socket.send(JSON.stringify({type:'snapshot',room:state,timeline:snapshots.get(state.id)??null}));
+            socket.send(JSON.stringify(wire(player,state.id)));
         }
     }catch{process.exitCode=1;wss.close();clearInterval(timer);process.exit(1);}
 },50);

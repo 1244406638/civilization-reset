@@ -41,7 +41,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
         assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
         assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
-        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1'};
+        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1'};
         assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
         async function connect(grant:string){
             const ws=new WebSocket(origin.replace('http:','ws:')+'/room');
@@ -50,14 +50,22 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         }
         const opened=await connect(ticket.room_ticket);socket=opened.ws;assert.equal(opened.data.room.status,'loading');
         assert.equal((await call(ready,a,{...versions,rules_version:'wrong'})).code,'LOADED_VERSION_MISMATCH');
+        assert.equal((await call(ready,a,{...versions,map_version:'wrong'})).code,'LOADED_MAP_MISMATCH');
         assert.equal((await call(ready,a,versions)).data.status,'started');
         const [raw]=await once(socket,'message');const snapshot=JSON.parse(raw.toString());
         assert.equal(snapshot.room.seats.length,50);assert.equal(snapshot.room.seats.filter((s:any)=>s.isBot).length,49);
         const seat=snapshot.room.seats.find((s:any)=>!s.isBot).actorId;
+        const originalX=snapshot.motion.self.x;
+        socket.send(JSON.stringify({type:'move',seq:1,x:1,y:0}));
+        await new Promise(r=>setTimeout(r,230));
+        const [movedRaw]=await once(socket,'message');const moved=JSON.parse(movedRaw.toString());
+        assert.ok(moved.motion.self.x>originalX);assert.equal(moved.motion.self.ack,1);
+        const retainedX=moved.motion.self.x;
         socket.terminate();
         ticket=(await call('/v1/match/current',a)).data;
         const reconnected=await connect(ticket.room_ticket);other=reconnected.ws;
         assert.equal(reconnected.data.room.seats.find((s:any)=>!s.isBot).actorId,seat);
+        assert.equal(reconnected.data.motion.self.x,retainedX);
         const replay=new WebSocket(origin.replace('http:','ws:')+'/room');await once(replay,'open');
         const closed=once(replay,'close');replay.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));
         assert.equal((await closed)[0],1008);

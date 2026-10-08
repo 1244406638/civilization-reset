@@ -16,6 +16,7 @@ FILES = {'app.py': 'server/local/app.py', 'test_api.py': 'server/local/test_api.
          'room_bridge.py':'server/local/room_bridge.py','install-room-runtime.py':'tools/install-room-runtime.py',
          'room/host.ts':'server/room/host.ts','room/match-coordinator.ts':'server/room/match-coordinator.ts',
          'room/round-timeline.ts':'server/room/round-timeline.ts','shared/rules-generated.ts':'server/shared/rules-generated.ts',
+         'room/movement.ts':'server/room/movement.ts','shared/map-generated.ts':'server/shared/map-generated.ts',
          'package.json':'server/package.json','pnpm-lock.yaml':'server/pnpm-lock.yaml'}
 
 

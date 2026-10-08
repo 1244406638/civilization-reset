@@ -40,7 +40,18 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check((bool)Field(page,"connected"),"reconnect actual page");
         string before=ticket.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0];
         Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(before),"reconnect same ticket");
+        var map=(RoomMapView)Field(page,"mapView");Check(map.Valid("fd10-development-1"),"generated map loaded before ready");
+        float x=map.State.self.x;
+        typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+2);
+        while((bool)Field(page,"sending"))yield return null;
+        typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{Vector2.right,(int)Field(page,"socketGeneration")});
+        yield return new WaitForSecondsRealtime(.7f);
+        Check(map.State.self.x>x,"editor sends direction and receives server movement");
+        float stopped=map.State.self.x;yield return new WaitForSecondsRealtime(.4f);Check(map.State.self.x==stopped,"server input timeout stops movement");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-room.png");yield return new WaitForEndOfFrame();yield return null;
+        typeof(RoomMapView).GetProperty("FullMap").SetValue(map,true,null);yield return null;
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-full-map.png");yield return new WaitForEndOfFrame();yield return null;
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD09 ROOM HTTP PASS: "+checks+" assertions; actual editor socket, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD10 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }

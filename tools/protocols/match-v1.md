@@ -15,3 +15,6 @@ Python认证API通过私有stdin/stdout RPC连接Node子进程，不开放控制
 服务端tick每次先推进时间边界，不能用客户端时间。waiting从池第一张有效票开始5秒收集，最多50真人，超额进入后续批次。分配状态assigned，markLoading进入loading，ready携带准确地图/规则/协议/内容版本进入ready。全部剩余真人ready立即开始；加载20秒边界先到则剔除未就绪票为expired，0就绪取消房间，有就绪补足50席并started。真人与机器人显式isBot。
 
 waiting取消为cancelled；已分配cancel返回MATCH_ALREADY_ASSIGNED，leave在开局前移除；开局后leave记录abandoned但冻结名单不变，disconnect不改变席位。服务器finish结束后才释放活动占用。内部种子由服务器生成。公开快照为拷贝，不包含凭证。金额、贡献资格和对局伤害/胜负不由调度器裁决。时间单位毫秒，内部deadline不是UTC字段，HTTP适配后应转为协议时间。
+
+
+FD10增量：ready新增必填map_version=fd10-development-1，缺字段400、不匹配409 LOADED_MAP_MISMATCH。WebSocket方向输入与过滤位置快照见map-movement-v1.md。旧客户端不能在未加载地图时就绪。

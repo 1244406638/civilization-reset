@@ -147,3 +147,6 @@ FD09内部调度验证：node --test server/tests/match-coordinator.test.ts serv
 旧版“两文件/无新增依赖”范围由本段扩展：deploy.ps1现按deploy.py的明确FILES清单打包Python桥接、TS房间/生成规则、package.json/锁文件及固定运行时安装器。远端私有runtime安装Node24.16.0，房间不可变release安装ws8.22.0；仅loopback监听，由现有API代理/room，沿用SSH隧道，无公网端口新增。下载按固定官方摘要校验，不使用latest，不安装可选原生扩展。Python服务通过同目录room-config.json启动子进程（非秘密配置，不入库）；源码开发可设置CR_ROOM_NODE到固定Node程序。未配置时房间不可用。
 
 本机在server目录以pnpm11.25.0 install --frozen-lockfile --ignore-scripts恢复依赖；node --test server/tests/*.test.ts，真实HTTP测试需CR_TEST_PYTHON指定Python程序。CR_ROOM_NODE指定Node后运行server/local/test_room_bridge.py。团结隔离工程使用RoomHttpChecks.Run，需18793独立内存QA API启用房间子进程，不连接用户数据库；9项断言验证实际ClientWebSocket。正式玩法、完整构建、微信与公网WSS仍另行验收。
+
+
+FD10：python -B tools/codegen/generate_map.py生成，--check只验证。node --test server/tests/movement.test.ts验证地图/移动；room-http.test.ts扩展真实方向输入与重连位置。部署清单增加movement.ts和map-generated.ts。团结RoomHttpChecks现12项断言并截图，需要独立图形编辑器（隐藏窗口、不加-batchmode），帧末截图在batchmode会等待，不标失败为通过。QA API仍为18793内存库；同步RoomMapView.cs/RoomPreviewPage.cs及Resources/RoomMap.json，禁止在用户主工程跑QA。

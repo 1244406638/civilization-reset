@@ -1,0 +1,9 @@
+# FD10 开发地图及输入扩展
+
+唯一定义源map-movement-v1.json，generate_map.py生成TS数据和客户端Resources/RoomMap.json，禁止手工修改产物。房间按行A–L；每对水平/垂直相邻房间均有中心3格门，共17条连接，存在环路。障碍为空待正式坐标；墙和出生点布局是开发实现，不伪称正式美术地图。
+
+WebSocket认证后先收到snapshot附带map_version和self_id；客户端加载并校验对应RoomMap，ready body新增map_version。缺失返回400 INVALID_ARGUMENT，不符返回409 LOADED_MAP_MISMATCH，旧客户端不能在未加载地图的情况下ready。
+
+输入 {type:move,seq:<正整数>,x:<-1..1>,y:<-1..1>}，只接受这四字段；seq严格递增且不超过安全整数。y向上，客户端不提交坐标、时间或速度。每50ms至多按3600/20单位推进；超过300ms未收到新输入停止，断线/替换/离开清空输入；冻结不再移动。客户端20Hz发送当前方向，含零方向。输入不保存为战斗/奖励结果。
+
+snapshot扩展motion:{self:{actor_id,x,y,ack},visible:[{actor_id,x,y,ack}]}。visible仅8格以内且墙体/障碍视线可达者；self始终可见。机器人只有静态席位位置，尚无AI行为。地图全图仅自身和静态点位；不使用visible作为地图雷达。新客户端拒绝未知map_version，不在不匹配地图上移动。服务器名单保留现有只读信息，不含未授权角色位置。

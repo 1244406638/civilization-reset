@@ -1,0 +1,17 @@
+{
+  "map_id": "M001",
+  "map_version": "fd10-development-1",
+  "width": 72000,
+  "height": 54000,
+  "room_size": 18000,
+  "columns": 4,
+  "rows": 3,
+  "door_width": 3000,
+  "wall_width": 500,
+  "radius": 280,
+  "speed": 3600,
+  "tick_ms": 50,
+  "visibility": 8000,
+  "input_timeout_ms": 300,
+  "obstacles": []
+}
