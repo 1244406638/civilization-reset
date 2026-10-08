@@ -11,7 +11,7 @@ import { route,clearPath } from '../room/patrol.ts';
 import { RoomMap } from '../shared/map-generated.ts';
 import { GameplayVersion } from '../room/gameplay.ts';
 
-test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accepted; isolated clock only',{timeout:100000},async(t)=>{
+test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accepted -> frozen victory preview; isolated clock only',{timeout:100000},async(t)=>{
     // Accelerate scheduled boundaries in a copied host only. Production has no clock control API.
     const artifacts=fileURLToPath(new URL('../../.artifacts/',import.meta.url));mkdirSync(artifacts,{recursive:true});const temp=mkdtempSync(join(artifacts,'objective-http-'));
     const clock=join(temp,'offset.txt'),script=join(temp,'host.mts');writeFileSync(clock,'0');
@@ -62,5 +62,11 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         await delay(500);assert.equal(chosen.state.gameplay.self.objective.state,'ready');await until(()=>chosen.state.gameplay.self.objective.state==='accepted',5000);assert.ok(!chosen.state.gameplay.self.items.some((i:any)=>i.id===item.id));
         const accepted=chosen.state.gameplay.self.objective.accepted_tick;chosen.socket.terminate();chosen.state=null;
         const ticket=(await call('/v1/match/current',chosen.token)).data;await connect(chosen,ticket);assert.equal(chosen.state.gameplay.self.objective.state,'accepted');assert.equal(chosen.state.gameplay.self.objective.accepted_tick,accepted);
+        const resultPath='/v1/matches/'+chosen.ticket.match_id+'/result';assert.equal((await call(resultPath,chosen.token)).data.preview,null);
+        writeFileSync(clock,'300000');await until(()=>!!chosen.state.gameplay.result_preview);
+        const result=(await call(resultPath,chosen.token)).data;assert.equal(result.state,'pending');assert.equal(result.phase,'awaiting_transaction');assert.equal(result.preview.outcome,'victory');assert.ok(result.preview.score>=60);
+        assert.deepEqual(result.preview,chosen.state.gameplay.result_preview);for(let i=0;i<10;i++)assert.deepEqual((await call(resultPath,chosen.token)).data,result);
+        const other=clients.find(c=>c!==chosen);assert.equal((await call(resultPath,other.token)).data.preview.actor_id,other.state.self_id);
+
     }finally{for(const c of clients)c.socket?.terminate();child.kill();/* Raw fixture retained under ignored .artifacts for diagnosis. */}
 });

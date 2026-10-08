@@ -10,7 +10,8 @@ using UnityEngine.Networking;
 [InitializeOnLoad] public static class RoomHttpChecks
 {
     static RoomHttpChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("RoomHttpChecks",false)){SessionState.SetBool("RoomHttpChecks",false);new GameObject("Room QA").AddComponent<RoomHttpRunner>();}};}
-    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");SessionState.SetBool("RoomHttpChecks",true);EditorApplication.isPlaying=true;}
+    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");SessionState.SetBool("RoomResultClock",false);SessionState.SetBool("RoomHttpChecks",true);EditorApplication.isPlaying=true;}
+    public static void RunResult(){Run();SessionState.SetBool("RoomResultClock",true);}
 }
 public sealed class RoomHttpRunner:MonoBehaviour
 {
@@ -43,11 +44,12 @@ public sealed class RoomHttpRunner:MonoBehaviour
         float deadline=Time.realtimeSinceStartup+15;string first=null;
         while(Time.realtimeSinceStartup<deadline){yield return null;var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}
         Check(first!=null&&first.Contains("\"status\":\"started\""),"actual page reaches server started: "+Field(page,"message"));Check((bool)Field(page,"connected"),"actual ClientWebSocket connected");Check(first.Contains("\"isBot\":true"),"server supplies explicit bot seats");
+        Check(Field(page,"resultPreview")==null,"active round has no premature computed result");
         var ticket=JsonUtility.ToJson(Field(page,"ticket"));
         typeof(RoomPreviewPage).GetMethod("CloseSocket",F).Invoke(page,null);Check(!(bool)Field(page,"connected"),"disconnect stops rendering progression");
         page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Enter",F).Invoke(page,null));deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&!(bool)Field(page,"connected"))yield return null;
-        Check((bool)Field(page,"connected"),"reconnect actual page");
+        Check((bool)Field(page,"connected"),"reconnect actual page: "+Field(page,"message"));
         string before=ticket.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0];
         Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(before),"reconnect same ticket");
         var map=(RoomMapView)Field(page,"mapView");Check(map.Valid("fd10-development-1"),"generated map loaded before ready");
@@ -128,7 +130,17 @@ public sealed class RoomHttpRunner:MonoBehaviour
         typeof(RoomPreviewPage).GetMethod("QueueSpectate",F).Invoke(page,new object[]{""});deadline=Time.realtimeSinceStartup+5;
         while(Time.realtimeSinceStartup<deadline&&observed.State!=null)yield return null;
         Check(observed.State==null,"stop spectating clears camera");
+        if(SessionState.GetBool("RoomResultClock",false)){
+            SessionState.SetBool("RoomResultClock",false);System.IO.File.WriteAllText(Application.dataPath+"/../../fd18-offset.txt","300000");
+            deadline=Time.realtimeSinceStartup+8;while(Time.realtimeSinceStartup<deadline&&map.Gameplay.result_preview==null)yield return null;
+            Check(map.Gameplay.result_preview!=null&&map.Gameplay.result_preview.outcome=="eliminated","actual frozen outcome respects prior elimination");
+            Check(map.Gameplay.result_preview.score_breakdown.public_task==4,"actual completed public task remains scored after death");
+            string digest=map.Gameplay.result_preview.digest;
+            yield return (IEnumerator)typeof(RoomPreviewPage).GetMethod("QueryResult",F).Invoke(page,null);
+            var result=(RoomGameplay.ResultPreview)Field(page,"resultPreview");Check(result!=null&&result.digest==digest,"actual authenticated result query matches frozen socket digest");
+            ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd18-result.png");yield return new WaitForEndOfFrame();yield return null;
+        }
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD17 SPECTATING HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD18 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }

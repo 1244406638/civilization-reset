@@ -168,3 +168,6 @@ FD17：既有host/gameplay/coordinator部署清单内更新，无新模块依赖
 
 
 FD17有限观战：ready要求fd17-spectating-development-1。服务器仍在既有部署白名单内，无新增模块、DDL、端口或依赖。隔离团结工程同步RoomGameplay/RoomMapView/RoomPreviewPage及RoomHttpChecks，连接独立18793内存API测试切换和停止观战，不使用用户主工程或云端用户数据。
+
+
+FD18结果核心：部署白名单新增room/results.ts；ready为fd18-result-development-1，旧客户端拒绝。未增加DDL或奖励写入，结果API仅pending/preview。RoomHttpChecks.RunResult只可在.artifacts/ui05-visual-check运行，配合.artifacts/fd18-host.mts隔离时钟副本及18793内存API；普通Run不快进时钟，线上无控制时间接口。固定Node/ws/团结版本不升级。

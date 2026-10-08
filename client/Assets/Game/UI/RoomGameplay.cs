@@ -5,7 +5,7 @@ namespace CivilizationReset
 {
     public static class RoomGameplay
     {
-        public const string Version="fd17-spectating-development-1";
+        public const string Version="fd18-result-development-1";
         [Serializable] public sealed class Context {public string id,kind;}
         public static string Elimination(string reason){switch(reason){case "abandoned":return "主动放弃";case "disconnect_timeout":return "重连宽限超时";case "offline_at_freeze":return "结束时离线";case "patrol":return "被巡逻者淘汰";case "player_attack":return "生命耗尽";default:return "服务器已确认";}}
         [Serializable] public sealed class Self {public string connection_state,elimination_reason;public float reconnect_remaining_ms;public Objective objective;public Hint hunt_hint;public float hunt_warning,idle_warning;public int health,role_epoch,attack_enabled_tick,memory;public HeldItem[] items;public string interaction_kind,interaction_target;public float interaction_remaining_ms;public long action_ack;public bool alive,pending_attack,hide_warning;public string role,hide_state,hide_id;public float cooldown_remaining_ms,stone_remaining_ms,protection_remaining_ms,hide_remaining_ms;public Context context;}
@@ -22,7 +22,10 @@ namespace CivilizationReset
         [Serializable] public sealed class SpectatorCandidate {public string actor_id;public bool is_bot;}
         [Serializable] public sealed class SpectatorWorld {public Visible target;public Visible[] visible;public Point[] items;public Node[] nodes;public Npc[] npcs;public GoalPoint[] submit_points;public int public_progress;public string rule_id;public string[] closed_hides;public bool frozen;}
         [Serializable] public sealed class Spectator {public string target_actor_id;public SpectatorCandidate[] candidates;public RoomMapView.Motion motion;public SpectatorWorld world;}
-        [Serializable] public sealed class State {public Self self;public GoalPoint[] submit_points,survey_points;public Node[] nodes;public int public_progress;public string rule_id;public Warning warning;public string[] closed_hides;public Visible[] visible;public Point[] footprints,items;public Event[] events;public Npc[] npcs;public bool frozen;}
+        [Serializable] public sealed class ScoreBreakdown {public int victory,objective,public_task,memory,trick;}
+        [Serializable] public sealed class ResultPreview {public string match_id,actor_id,outcome,digest,proposed_collection_coin_delta;public bool objective_completed;public int score,frozen_tick;public string[] proposed_codex_unlocks;public ScoreBreakdown score_breakdown;}
+        public static string Outcome(string outcome){switch(outcome){case "victory":return "胜利条件已达成";case "survived_unqualified":return "未达成胜利条件";case "eliminated":return "已淘汰";default:return "等待服务器结果";}}
+        [Serializable] public sealed class State {public ResultPreview result_preview;public Self self;public GoalPoint[] submit_points,survey_points;public Node[] nodes;public int public_progress;public string rule_id;public Warning warning;public string[] closed_hides;public Visible[] visible;public Point[] footprints,items;public Event[] events;public Npc[] npcs;public bool frozen;}
         public static string ItemName(string kind,string variant){switch(kind){case "relic":return variant=="RV01"?"碎纹玉扣":variant=="RV02"?"青铜齿片":"星纹陶片";case "box":return "目标盲盒";case "story":return "开天石影";default:return kind;}}
         public static string ObjectiveText(Objective o){if(o==null||string.IsNullOrEmpty(o.type))return "20秒时分配个人目标";
             string name=o.type=="O001"?"追猎指定目标":o.type=="O002"?"寻找"+ItemName("relic",o.target_variant_id):o.type=="O003"?"同时持有3个盲盒":"调查房间 "+string.Join("、",o.survey_room_ids??new string[0]);

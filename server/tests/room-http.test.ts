@@ -41,7 +41,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
         assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
         assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
-        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd17-spectating-development-1'};
+        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd18-result-development-1'};
         assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
         async function connect(grant:string,autoPong=true){
             const ws=new WebSocket(origin.replace('http:','ws:')+'/room',{autoPong});
@@ -54,7 +54,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         assert.equal((await call(ready,a,{...versions,gameplay_version:'old'})).code,'GAMEPLAY_VERSION_MISMATCH');
         assert.equal((await call(ready,a,versions)).data.status,'started');
         const [raw]=await once(socket,'message');const snapshot=JSON.parse(raw.toString());
-        assert.equal(snapshot.room.seed,undefined);assert.equal(snapshot.gameplay_version,'fd17-spectating-development-1');
+        assert.equal(snapshot.room.seed,undefined);assert.equal(snapshot.gameplay_version,'fd18-result-development-1');
         assert.equal(snapshot.room.seats.length,50);assert.equal(snapshot.room.seats.filter((s:any)=>s.isBot).length,49);
         const seat=snapshot.room.seats.find((s:any)=>!s.isBot).actorId;
         const originalX=snapshot.motion.self.x;
@@ -91,6 +91,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         other.send(JSON.stringify({type:'action.interact',seq:2,payload:{target_id:'A-1',phase:'cancel'}}));
         await new Promise(r=>setTimeout(r,250));
         state=messages.filter(m=>m.type==='snapshot').at(-1);assert.equal(state.gameplay.self.hide_state,'none');
+        const resultPath='/v1/matches/'+ticket.match_id+'/result';assert.equal((await call(resultPath,b)).status,404);assert.equal((await call(resultPath,a)).data.phase,'round_active');
         const reconnect='/v1/matches/'+ticket.match_id+'/reconnect';
         assert.equal((await call(reconnect,b,{})).status,404);
         assert.equal((await call(reconnect,a,{actor_id:'other'})).status,400);

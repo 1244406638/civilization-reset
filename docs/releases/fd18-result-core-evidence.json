@@ -1,0 +1,76 @@
+{
+  "task": "FD18 authoritative frozen result calculation core",
+  "input_summary": "下一步；依据FD1.0第18章实现冻结结果与五项计分，奖励事务另行接入",
+  "git_baseline": "7ff53836a14ad87ab244b5d9ccf54d30bb313ff2",
+  "files_sha256": {
+    "README.md": "e9cf6c4fe675eb2c070a8a4543d36d646495ee489acc1e403efb4087f1951302",
+    "client/Assets/Game/Network/RulesGenerated.cs": "a5f872b522ecdda2b7dc5e192fcd187d88e2664a3490ea21b6f1fd6cbb8fafe9",
+    "client/Assets/Game/UI/RoomGameplay.cs": "27d483c30f396e61353bf2f1552f5fac8917def629e05753865c1d231d232b8a",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "dccb4a7ea1d16c10fb3e847ea8c67f8812c340992eaf3c0778cb8d9937278677",
+    "docs/AI_USAGE.md": "c136876138ec3606aaaa6908d54d16d25f5c16fa16c3cb8f37e8cb42f799391a",
+    "docs/THIRD_PARTY_NOTICES.md": "d5e4778a3ffcd4180bea8cfd49d9b3799e53dd313b16799c27b9d099ea292a92",
+    "docs/releases/BuildManifest.md": "5fde833e2f3bd09fea403a72808fe702f9ae440a364ebd0c620fc015354a135f",
+    "docs/tasks/FD18-result-core.md": "f71db9d5a1b428b9b98e69515ba167e08dfed4ad80d48349b7d8a17dfc9a6c57",
+    "docs/tasks/deployment-tools.md": "8be30faed318ff7191ff8c4cb22c80c1c50e60740cb43c4afa601dfa334ae633",
+    "docs/tasks/fd1-development-plan.md": "4c3e94ae92afd367772b07970340b87fdee933e93d3d37541f7aff398a72ffff",
+    "docs/tasks/remaining-work.md": "83a83c7313e7f2734b0a0b6b54488a2614da4526fc3a94ebe86f8f2d88aed62b",
+    "server/local/app.py": "6ebbb58d7e90d1abf25bc92ded7777193462c80b9e676e1c7bc0adfbe6bf26c8",
+    "server/room/gameplay.ts": "6fc87b8fb068674ae948353d2c440b3e2bf261d77b432f48015c0aebf34dc2c2",
+    "server/room/host.ts": "d81ae4c5e6a7a2877b6679a14af66f33471d26dd201cccdc81576e53eec06b86",
+    "server/room/patrol.ts": "5d3a9408dd50867a0d14fa98487412334f1219b860478e406aec875f40dd9e15",
+    "server/room/results.ts": "78c9e006a1aee32c1f0591f731c20cb92e4479d1906c121bf9eda96d88a91f7a",
+    "server/shared/rules-generated.ts": "82db2e39130d67465bdb8b81563c6e93fb45f0a4b1a9168319da7162b1512f79",
+    "server/tests/objective-http.test.ts": "58739d05811664a2143dea2c6496417db1725622c8ca55df50a7b2a3a353a405",
+    "server/tests/results.test.ts": "7613bbcc00eec3ab5d56d58de82edba21e207944e75b440a3e670b10cb3075f3",
+    "server/tests/room-combat-http.test.ts": "a563d8f707739fe3494014cc0ba276ab534c0b9dd3c4f5a7440e45dd2e7e15a8",
+    "server/tests/room-http.test.ts": "eea78b132f6dcf042b5f5229700780d71e365e9b4e780bcfdfbdc7ff04e2052d",
+    "tools/README.md": "3d4a0de5b668cedee13f666395339293a2aca6502b293ceabc6778f53a558208",
+    "tools/RoomHttpChecks.cs": "da9caacf0ebef6d83eafb32a3196fc045608d807a8e46cdddbf36a1786022d6b",
+    "tools/deploy.py": "31637ffbce7f7f26a26e80f6b422657591782514649b374d9194e56e061c6756",
+    "tools/protocols/fd1-rules-v1.json": "7fa48a0e71434e713bd8579db5f1fe41909f8604542245f52b9895e9f5f4b91c",
+    "tools/protocols/results-v1.md": "0c61b90ab2bb6c495d9e76582394302326f9fc74dbebd647c969cc35719c98b0",
+    "tools/protocols/room-actions-v1.md": "7af090316dde2e5fa39eccdaea4f6a8d67a5ca123032e7510d6ed12ffb8f43c5"
+  },
+  "tests": {
+    "node_passed": 93,
+    "tuanjie_actual_assertions_passed": 34,
+    "python_api_local_and_remote_each_passed": 49,
+    "rules_codegen_tests": 4,
+    "generation_check": "passed",
+    "deployment_tests": 5
+  },
+  "logs_sha256": {
+    "fd18-engine-final.log": "37b5d65ada5d9c596117f6519083b5aa02d825c29e322bdd184eec58f93b614c",
+    "fd18-engine-retry.log": "3674d3aa3cc717b8614da7dadeabdfe9b47870b6d1d7ba6b7731455e02e9a1ad",
+    "fd18-engine.log": "8102212def8852344ecb5aa2bd18d9acab638d7b447215b937cfebd9d15abdde",
+    "fd18-first-tests.log": "83b61c2d31a196b3823336b257ef7119afe15fb1f06002fbb6cd27419e50805e",
+    "fd18-node.log": "c7af4aede7aeea984e26bb5244b486bae0279c9820c0d34d4c6e7f40cb029df0",
+    "fd18-regressions.log": "9fef8f9c6b71caf961fa895de298c31fdc5c73da08a7c60a06597b53b9116343"
+  },
+  "screenshot_sha256": "32b77011bf0f373eb26f4806933c9947331c4065cd6e818111c4c655f28583a8",
+  "visual_review": "AI检查分数与未到账提示可读；开发联调界面，人工验收待进行",
+  "initial_failures": "Node类型擦除不支持参数属性；两次编辑器空预览反序列化检查失败。改为显式字段、校验摘要和对局归属并规范化快照空值后34项通过。",
+  "deployment": {
+    "run_id": "0d3f405af9f84a8381cf6b4e2d8e15de",
+    "status": "passed",
+    "evidence_sha256": "9507a28a930675015efc25bb60b1b55c491c7c65316c0c8dda518f7a66c0c7dd",
+    "remote_hash_verified": [
+      "room/results.ts",
+      "room/gameplay.ts",
+      "shared/rules-generated.ts"
+    ],
+    "dirty_source": true
+  },
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "not_completed": [
+    "奖励持久化事务",
+    "钱包/图鉴/排行/贡献/发件箱",
+    "重启恢复与aborted补偿",
+    "团结构建",
+    "微信真机",
+    "完整300秒实时验收",
+    "人工验收"
+  ],
+  "clock_method": "隔离host副本注入时钟，生产无时间控制入口，不修改权威完成状态"
+}

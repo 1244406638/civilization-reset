@@ -1,3 +1,4 @@
+import { RoundResults } from './results.ts';
 import { Objectives } from './objectives.ts';
 import { RoundItems } from './round-items.ts';
 import type { GroundItem } from './round-items.ts';
@@ -7,7 +8,7 @@ import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd17-spectating-development-1';
+export const GameplayVersion='fd18-result-development-1';
 export interface HeldItem {id:string;kind:'relic'|'box'|'story';variant?:string;}
 export interface Inventory {memory:number;items:HeldItem[];}
 type Drop=GroundItem;
@@ -33,7 +34,7 @@ export class Gameplay {
     private watching=new Map<string,string>();
     private patrols:Patrols;
     private supply:RoundItems;
-    private objectives:Objectives;
+    private objectives:Objectives;private results:RoundResults;
     private identities:Record<string,{name:string;appearance:string;isBot:boolean}>;
     private instances=new Map<string,ItemRecord>();
     private matchId:string;
@@ -46,8 +47,9 @@ export class Gameplay {
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
     constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
-        this.identities=structuredClone(identities);this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
-        this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);
+        this.identities=structuredClone(identities);
+        this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
+        this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);this.results=new RoundResults(this.matchId,humanIds);
         if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');
         this.supply=new RoundItems(seed,humanIds);
         this.patrols=patrols;
@@ -197,7 +199,7 @@ export class Gameplay {
         this.eliminated.set(id,'patrol');
         const attacker=a.lastHit&&now-a.lastHit.time<=R.IndirectKillMs?a.lastHit.id:'';
         a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);
-        this.objectives.recordElimination(id,attacker);
+        this.objectives.recordElimination(id,attacker);this.results.indirectKill(attacker,id);
         this.emit('actor.eliminated',now,attacker?[id,attacker]:[id],{actor_id:id,attacker_id:attacker,source_id:source,reason:'patrol'});
         if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
         for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
@@ -219,7 +221,7 @@ export class Gameplay {
             else if(now-since>=R.ReconnectGraceMs)this.eliminate(id,'disconnect_timeout',now);
         }
         if(freeze||now>=R.DurationSeconds*1000)this.frozen=true;
-        if(this.frozen){this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
+        if(this.frozen){this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
         for(const effective of switches){
             const warning=effective-R.IdentityWarningSeconds*1000;
             if(warning>this.lastBoundary&&warning<=now){this.warning=this.plan(effective);this.emit('role.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms});this.emit('rule.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:this.warning.closing});}
@@ -237,7 +239,7 @@ export class Gameplay {
 
         for(const a of [...this.actors.values()].sort((a,b)=>compare(a.id,b.id)))if(a.attack&&a.attack.due<=now)this.resolveAttack(a,now);
         this.patrols.advance(now,[...this.actors.values()].filter(a=>a.health>0&&!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),
-            this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now),false,this.objectives.aiClues(now));
+            this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now),false,this.objectives.aiClues(now),id=>{if(this.isAlive(id))this.results.escape(id);});
         this.objectives.advance(now,this.objectiveActors());
         for(const a of [...this.actors.values()].sort((a,b)=>(a.interaction?.due??Infinity)-(b.interaction?.due??Infinity)||compare(a.id,b.id))){
             if(a.stone>0&&a.stone<=now&&a.health>0){a.stone=0;this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:false});}
@@ -255,7 +257,7 @@ export class Gameplay {
                     }
                     else if(this.supply.nodes.some(n=>n.id===a.interaction!.target)){
                         const id=a.interaction.target;
-                        if(this.supply.complete(id,a.id,now)){a.inventory.memory+=R.PublicMemoryReward;
+                        if(this.supply.complete(id,a.id,now)){this.results.publicTask(a.id,id);a.inventory.memory+=R.PublicMemoryReward;
                             this.emit('public.completed',now,[...this.actors.keys()],{node_id:id,progress:this.supply.progress});
                             for(const other of this.actors.values())if(other!==a&&other.interaction?.target===id){other.interaction=null;this.emit('public.already_completed',now,[other.id],{node_id:id});}}
                         else this.emit('public.already_completed',now,[a.id],{node_id:id});
@@ -269,6 +271,7 @@ export class Gameplay {
         this.footprints=this.footprints.filter(p=>p.expires>now);
         for(const [id,item] of this.drops)if(item.expires<=now){this.drops.delete(id);this.instances.get(id)!.state='expired';}
     }
+    result(id:string){if(!this.actors.has(id))throw Error('ACTOR_NOT_FOUND');return this.results.result(id);}
     private watchable(id:string){const a=this.actors.get(id);return !!a&&a.health>0&&!a.hide&&!a.hidden&&!this.disconnected.has(id);}
     spectate(id:string,message:any):string {
         if(!exact(message,['type','target_actor_id'])||message.type!=='spectate'||typeof message.target_actor_id!=='string'||message.target_actor_id.length>128)return 'INVALID_SPECTATE';
@@ -296,7 +299,7 @@ export class Gameplay {
         const inView=(p:{x:number;y:number})=>Math.hypot(p.x-position.x,p.y-position.y)<=range&&lineOfSight(position.x,position.y,p.x,p.y);
         return {motion,gameplay:{
             submit_points:this.objectives.submitPoints(now),survey_points:this.objectives.surveyPoints(id),
-            npcs:this.patrols.view(position,range),public_progress:this.supply.progress,
+            npcs:this.patrols.view(position,range),public_progress:this.supply.progress,result_preview:this.results.preview(id),
             nodes:this.supply.nodes.filter(inView).map(n=>({...n,reserved:!this.supply.allowed(n.id,id,now)})),
             self:{...this.objectives.view(id,now),health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
                 cooldown_remaining_ms:Math.max(0,a.cooldown-now),stone_remaining_ms:Math.max(0,a.stone-now),protection_remaining_ms:Math.max(0,a.protect-now),

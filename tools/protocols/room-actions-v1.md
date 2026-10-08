@@ -33,3 +33,6 @@ FD17升级：当前ready为fd17-connection-development-1；新增断线/主动�
 
 
 FD17观战升级：当前ready=fd17-spectating-development-1，新增spectate命令及独立spectator公开快照，详见spectating-v1.md。观战不改变本人actor、连接宽限或动作权限；旧版ready拒绝。
+
+
+FD18结果核心：当前ready=fd18-result-development-1。冻结先处理离线淘汰，再记录一次性结果预览，后续动作无效；result_preview仅本人，观战白名单不包含它。详见results-v1.md，当前无正式奖励事务。

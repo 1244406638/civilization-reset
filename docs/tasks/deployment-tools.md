@@ -94,3 +94,11 @@ FD17有限观战：ready要求fd17-spectating-development-1。服务器仍在既
 FD17有限观战验证：85项Node回归全部通过（新增6项观战权限/字段过滤/目标失效/不可操控测试）；隔离团结工程30项实际网络断言通过，验证切换和停止镜头，最终截图经AI检查。首次公共任务固定等待检查失败，增加最多3秒状态等待和诊断后复跑通过，原断言未放宽。规则生成一致性、4项生成器与5项部署工具测试通过。
 
 部署e7ef1bb617004b81b8cad0e481930ae9由tools/deploy.ps1完成：本地/远端各49项Python API、SQLite备份/既有迁移检查、房间健康及摘要上传通过；远端host/gameplay哈希与本机一致。基线59f74bc8b9e9215d5f436c6f9c5b890ba655ee8a，部署时工作区有修改，以清单内容哈希标识实际源码。无新依赖、DDL或公网端口；客户端构建、微信、完整300秒及人工验收未执行，远端故障回退注入未执行。人工审核待审核。
+
+
+FD18结果核心：部署白名单新增room/results.ts；ready为fd18-result-development-1，旧客户端拒绝。未增加DDL或奖励写入，结果API仅pending/preview。RoomHttpChecks.RunResult只可在.artifacts/ui05-visual-check运行，配合.artifacts/fd18-host.mts隔离时钟副本及18793内存API；普通Run不快进时钟，线上无控制时间接口。固定Node/ws/团结版本不升级。
+
+
+FD18结果核心验证：93项Node测试通过；隔离团结编辑器34项实际HTTP/WebSocket断言通过，包含冻结前空结果、冻结后公共任务4分及重复查询摘要一致。截图经AI检查，五项分数及奖励未到账提示可读；此为开发联调界面，不是正式美术验收。规则生成一致性、4项生成器和5项部署工具测试通过。初次Node参数属性及两次编辑器空预览检查失败已修复，原日志保留；未将失败记录替换为成功。
+
+部署0d3f405af9f84a8381cf6b4e2d8e15de通过tools/deploy.ps1完成，本地和远端各49项Python API测试通过；远端results/gameplay/rules-generated的SHA256与本机一致。Git基线7ff53836a14ad87ab244b5d9ccf54d30bb313ff2，部署源包含本轮未提交修改，以内容哈希标识。无新增依赖或数据库DDL。人工修改未发生，人工审核待审核。钱包/图鉴/排行/贡献事务、重启恢复、aborted补偿未实现；团结构建、微信真机、完整300秒实时及人工验收未执行。证据摘要：docs/releases/fd18-result-core-evidence.json。

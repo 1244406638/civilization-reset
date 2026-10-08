@@ -80,6 +80,15 @@ namespace CivilizationReset.Protocol
         public const int HeartbeatIntervalMs = 2000;
         public const int HeartbeatTimeoutMs = 6000;
         public const int ReconnectGraceMs = 15000;
+        public const int ScoreVictory = 40;
+        public const int ScoreObjective = 20;
+        public const int ScorePublicTask = 4;
+        public const int ScorePublicTaskCap = 20;
+        public const int ScoreMemoryCap = 10;
+        public const int ScoreTrick = 5;
+        public const int ScoreTrickCap = 10;
+        public const int ScoreMaximum = 100;
+        public const int EscapeChaseMs = 2000;
         public struct ScheduledEvent
         {
             public readonly int Second;

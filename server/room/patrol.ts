@@ -6,7 +6,7 @@ export interface Point {x:number;y:number;}
 export interface PerceivedActor extends Point {id:string;}
 interface Guard extends Point {
     id:string;state:string;aim_x:number;aim_y:number;until:number;
-    lastSeen:number;lastPoint:Point|null;routeIndex:number;path:Point[];destination:string;
+    chaseActor:string;chaseSince:number;escapeActor:string;lastSeen:number;lastPoint:Point|null;routeIndex:number;path:Point[];destination:string;
 }
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const compare=(a:string,b:string)=>a<b?-1:a>b?1:0;
@@ -65,14 +65,14 @@ export class Patrols {
             if(step===length)g.path.shift();
         }
     }
-    advance(now:number,actors:readonly PerceivedActor[],footprints:readonly Point[],eliminate:(actor:string,source:string)=>void,freeze=false,roomClues:readonly {room:string}[]=[]){
+    advance(now:number,actors:readonly PerceivedActor[],footprints:readonly Point[],eliminate:(actor:string,source:string)=>void,freeze=false,roomClues:readonly {room:string}[]=[],escaped:(actor:string)=>void=()=>{}){
         if(now<this.clock)throw Error('BACKWARDS_PATROL_CLOCK');
         const dt=Math.min(map.tick_ms,now-this.clock);this.clock=now;
         if(freeze||now>=R.FinalStartsSeconds*1000){this.retired=true;this.guards=[];return;}
         if(this.retired||now<R.SafetyEndsSeconds*1000)return;
         if(!this.started){this.started=true;this.guards=Array.from({length:R.PatrolCount},(_,i)=>{
             const index=Math.floor(i*this.points.length/R.PatrolCount),p=this.points[index];
-            return {...p,id:'patrol-'+(i+1),state:'patrol',aim_x:1,aim_y:0,until:0,lastSeen:-Infinity,lastPoint:null,routeIndex:index,path:[],destination:''};
+            return {...p,id:'patrol-'+(i+1),state:'patrol',aim_x:1,aim_y:0,until:0,chaseActor:'',chaseSince:0,escapeActor:'',lastSeen:-Infinity,lastPoint:null,routeIndex:index,path:[],destination:''};
         });}
         const killed=new Set<string>();
         for(const g of this.guards){
@@ -86,16 +86,19 @@ export class Patrols {
             if(g.state==='recover'){if(now<g.until)continue;g.state='patrol';}
             const target=candidates[0];
             if(target){
+                if(g.chaseActor!==target.id){g.chaseActor=target.id;g.chaseSince=now;g.escapeActor='';}
+                else if(now-g.chaseSince>=R.EscapeChaseMs)g.escapeActor=target.id;
                 g.lastPoint={x:target.x,y:target.y};g.lastSeen=now;g.state='chase';
                 const d=distance(g,target);
-                if(d<=R.PatrolAttackRange){g.aim_x=d?(target.x-g.x)/d:1;g.aim_y=d?(target.y-g.y)/d:0;g.state='telegraph';g.until=now+R.PatrolWindupMs;g.path=[];continue;}
+                if(d<=R.PatrolAttackRange){g.chaseActor='';g.aim_x=d?(target.x-g.x)/d:1;g.aim_y=d?(target.y-g.y)/d:0;g.state='telegraph';g.until=now+R.PatrolWindupMs;g.path=[];continue;}
                 this.walk(g,target,R.PatrolChaseSpeed,dt);continue;
             }
+            g.chaseActor='';
             // Footprints contain points only, never actor IDs or a hidden actor's live position.
             const clue=footprints.filter(p=>distance(g,p)<=R.PatrolSight&&lineOfSight(g.x,g.y,p.x,p.y)).sort((a,b)=>distance(g,a)-distance(g,b)||a.x-b.x||a.y-b.y)[0]??roomClues.map(c=>map.rooms.find(r=>r.id===c.room)).filter(r=>!!r).map(r=>({x:r!.x+r!.w/2,y:r!.y+r!.h/2})).sort((a,b)=>distance(g,a)-distance(g,b)||a.x-b.x||a.y-b.y)[0];
             if(clue&&(!g.lastPoint||distance(g.lastPoint,clue)>.01)){g.lastPoint={...clue};g.lastSeen=now;}
             if(g.lastPoint&&now-g.lastSeen<R.PatrolForgetMs){g.state='investigate';this.walk(g,g.lastPoint,R.PatrolChaseSpeed,dt);}
-            else{g.lastPoint=null;g.state='patrol';if(distance(g,this.points[g.routeIndex])<100)g.routeIndex=(g.routeIndex+1)%this.points.length;this.walk(g,this.points[g.routeIndex],R.PatrolSpeed,dt);}
+            else{if(g.escapeActor){escaped(g.escapeActor);g.escapeActor='';}g.lastPoint=null;g.state='patrol';if(distance(g,this.points[g.routeIndex])<100)g.routeIndex=(g.routeIndex+1)%this.points.length;this.walk(g,this.points[g.routeIndex],R.PatrolSpeed,dt);}
         }
     }
     view(position:Point,range:number){return this.guards.filter(g=>distance(g,position)<=range&&lineOfSight(g.x,g.y,position.x,position.y)).map(g=>({

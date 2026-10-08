@@ -34,6 +34,7 @@ namespace CivilizationReset
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private RoomMapView spectatorMap;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
+        private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;
         private Texture2D huntPortrait;private string huntAppearance;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
         private struct Incoming {public int generation;public string text;}
@@ -68,6 +69,7 @@ namespace CivilizationReset
         private const string Versions="\"map_id\":\"M001\",\"protocol_version\":\"local-test-v0\",\"content_version\":\"local-bundled-v1\"";
         private IEnumerator Enter()
         {
+            if(resultPreview!=null&&ticket!=null){yield return QueryResult();yield break;}
             if(busy)yield break;busy=true;CloseSocket();ticket=null;snapshot=null;mapView.State=null;mapView.Gameplay=null;readySent=false;
             long status=0;Envelope reply=null;
             yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;reply=r;});
@@ -84,7 +86,7 @@ namespace CivilizationReset
                 ticket=reply.data;
             }
             if(ticket.status=="abandoned"||ticket.status=="finished"||ticket.status=="expired"||ticket.status=="cancelled"){
-                message="房间状态："+ticket.status+"。可返回大厅。";yield break;
+                message="房间状态："+ticket.status+"。可返回大厅。";if(ticket.status=="finished")yield return QueryResult();yield break;
             }
             if(ticket.status=="started"){
                 yield return Request("/v1/matches/"+ticket.match_id+"/reconnect","POST","{}",(s,r)=>{status=s;reply=r;});
@@ -133,7 +135,8 @@ namespace CivilizationReset
                 if(!mapView.Valid(next.map_version)||next.gameplay_version!=RoomGameplay.Version){CloseSocket();message="地图版本不匹配，请更新客户端。";return;}
                 if(next.motion!=null&&next.motion.self!=null&&!string.IsNullOrEmpty(next.motion.self.actor_id)){if(next.motion.self.actor_id!=next.self_id){CloseSocket();message="玩家位置归属不匹配。";return;}mapView.State=next.motion;inputSeq=Math.Max(inputSeq,next.motion.self.ack);}
                 if(next.gameplay!=null&&next.gameplay.self!=null&&!string.IsNullOrEmpty(next.gameplay.self.role)){
-                    mapView.Gameplay=next.gameplay;actionSeq=Math.Max(actionSeq,next.gameplay.self.action_ack);
+                    if(next.gameplay.result_preview!=null&&(string.IsNullOrEmpty(next.gameplay.result_preview.digest)||next.gameplay.result_preview.match_id!=next.room.id))next.gameplay.result_preview=null;
+                    mapView.Gameplay=next.gameplay;if(next.gameplay.result_preview!=null&&!string.IsNullOrEmpty(next.gameplay.result_preview.digest)&&next.gameplay.result_preview.match_id==next.room.id)resultPreview=next.gameplay.result_preview;actionSeq=Math.Max(actionSeq,next.gameplay.self.action_ack);
                     foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
                 }
                 snapshot=next;
@@ -199,6 +202,18 @@ namespace CivilizationReset
             yield return Request("/v1/matches/"+ticket.match_id+"/ready","POST","{"+Versions+",\"rules_version\":\"fd1-baseline-1\",\"map_version\":\""+mapView.Map.map_version+"\",\"gameplay_version\":\""+RoomGameplay.Version+"\"}",(status,reply)=>{
                 if(status!=200){CloseSocket();message="就绪失败："+(reply==null?"连接不可用":reply.code)+"。请重新查询。";}
             });
+        }
+        [Serializable] private sealed class ResultStatus {public string state,phase;public RoomGameplay.ResultPreview preview;}
+        [Serializable] private sealed class ResultEnvelope {public ResultStatus data;public string code;}
+        private IEnumerator QueryResult(){
+            if(queryingResult||ticket==null||string.IsNullOrEmpty(ticket.match_id))yield break;
+            string url;if(!ServiceEndpoint.TryUrl("/v1/matches/"+ticket.match_id+"/result",out url))yield break;queryingResult=true;
+            using(var r=UnityWebRequest.Get(url)){r.timeout=8;try{
+                yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                ResultEnvelope reply=null;try{reply=JsonUtility.FromJson<ResultEnvelope>(r.downloadHandler.text);}catch{}
+                if(r.responseCode==200&&reply!=null&&reply.data!=null){resultPreview=reply.data.preview!=null&&!string.IsNullOrEmpty(reply.data.preview.digest)&&reply.data.preview.match_id==ticket.match_id?reply.data.preview:null;message=resultPreview==null?"对局尚未结束。":"权威结果已计算，奖励事务尚未接入。";}
+                else message="结果暂不可用，可重试查询；不会本地补算奖励。";
+            }finally{queryingResult=false;}}
         }
         private IEnumerator Leave()
         {
@@ -271,6 +286,16 @@ namespace CivilizationReset
                     if(GUILayout.Button(RoomGameplay.ItemName(held.kind,held.variant)+" · 丢弃",button,GUILayout.Height(38)))QueueDrop(held.id);
                 }
                 GUI.enabled=true;
+            }
+            if(resultPreview!=null){
+                GUILayout.Label(RoomGameplay.Outcome(resultPreview.outcome)+" · "+resultPreview.score+" 分",style);
+                var score=resultPreview.score_breakdown;
+                if(score!=null)GUILayout.Label("胜利 "+score.victory+" / 目标 "+score.objective+" / 公共任务 "+score.public_task+" / 记忆 "+score.memory+" / 巧妙操作 "+score.trick,style);
+                GUILayout.Label("结算处理中 · 奖励未到账",style);
+                GUILayout.Label("待事务处理收藏币："+resultPreview.proposed_collection_coin_delta,style);
+            }
+            if(ticket!=null&&!string.IsNullOrEmpty(ticket.match_id)&&(resultPreview!=null||ticket.status=="finished"||(mapView.Gameplay!=null&&mapView.Gameplay.frozen))){
+                GUI.enabled=!queryingResult&&!busy;if(GUILayout.Button("重新查询权威结果",button,GUILayout.Height(42)))StartCoroutine(QueryResult());GUI.enabled=true;
             }
             if(snapshot!=null&&snapshot.spectator!=null){
                 var watch=snapshot.spectator;var candidates=watch.candidates??new RoomGameplay.SpectatorCandidate[0];

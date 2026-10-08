@@ -399,6 +399,7 @@ class Handler(BaseHTTPRequestHandler):
         player=role['player_id'];path=urlsplit(self.path).path
         try:
             if path=='/v1/match/current' and method=='GET':result=bridge.call('current',player=player)
+            elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/result',path) and method=='GET':result=bridge.call('result',player=player,match=path.split('/')[-2])
             elif path=='/v1/match/tickets' and method=='POST':
                 if not isinstance(data,dict) or set(data)!={'map_id','content_version','protocol_version'}:return self.auth_reply(400,code='INVALID_ARGUMENT')
                 if not tutorial_complete(role):return self.auth_reply(409,code='TUTORIAL_REQUIRED')
@@ -441,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path=='/room':return self.room_socket()
-        if urlsplit(self.path).path.startswith('/v1/match/'):
+        if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):
             with self.server.lock:return self.match_request('GET',None)
         if urlsplit(self.path).path=='/v1/lobby':
             with self.server.lock:
@@ -589,7 +590,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(status,value)
 
     def do_DELETE(self):
-        if urlsplit(self.path).path.startswith('/v1/match/'):
+        if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):
             with self.server.lock:return self.match_request('DELETE',None)
         if self.path!='/v1/auth/session':return self.reply(404,{'error':'not_found'})
         token=self.headers.get('Authorization','').removeprefix('Bearer ')

@@ -57,6 +57,7 @@ function dispatch(command:any){
     if(command.op==='current')return receipt(coordinator.current(player));
     if(command.op==='read')return receipt(coordinator.read(player,command.ticket));
     if(command.op==='cancel')return receipt(coordinator.cancel(player,command.ticket));
+    if(command.op==='result'){coordinator.forMatch(player,command.match);return games.get(command.match)?.result(player)??{state:'pending',phase:'round_active',next_poll_after_ms:1000,preview:null};}
     if(command.op==='reconnect'){
         const own=coordinator.forMatch(player,command.match),active=coordinator.current(player);
         if(active?.id!==own.id)throw Error('MATCH_NOT_ACTIVE');

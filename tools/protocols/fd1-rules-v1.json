@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17 and 26",
+  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17, 18 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -77,7 +77,16 @@
     "IdleRoomResetMs": 3000,
     "HeartbeatIntervalMs": 2000,
     "HeartbeatTimeoutMs": 6000,
-    "ReconnectGraceMs": 15000
+    "ReconnectGraceMs": 15000,
+    "ScoreVictory": 40,
+    "ScoreObjective": 20,
+    "ScorePublicTask": 4,
+    "ScorePublicTaskCap": 20,
+    "ScoreMemoryCap": 10,
+    "ScoreTrick": 5,
+    "ScoreTrickCap": 10,
+    "ScoreMaximum": 100,
+    "EscapeChaseMs": 2000
   },
   "events": [
     {

@@ -76,6 +76,15 @@ export const IdleRoomResetMs = 3000;
 export const HeartbeatIntervalMs = 2000;
 export const HeartbeatTimeoutMs = 6000;
 export const ReconnectGraceMs = 15000;
+export const ScoreVictory = 40;
+export const ScoreObjective = 20;
+export const ScorePublicTask = 4;
+export const ScorePublicTaskCap = 20;
+export const ScoreMemoryCap = 10;
+export const ScoreTrick = 5;
+export const ScoreTrickCap = 10;
+export const ScoreMaximum = 100;
+export const EscapeChaseMs = 2000;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),
