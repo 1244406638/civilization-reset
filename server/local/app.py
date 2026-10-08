@@ -405,7 +405,7 @@ class Handler(BaseHTTPRequestHandler):
                 config=bootstrap_config();catalog=server_catalog()
                 if catalog['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
                 if data!={'map_id':'M001','content_version':config['manifest_version'],'protocol_version':'local-test-v0'} or config['manifest_version']!='local-bundled-v1':return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
-                result=bridge.call('create',player=player,pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance']})
+                result=bridge.call('create',player=player,pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
             elif re.fullmatch(r'/v1/match/tickets/[a-f0-9-]{36}',path) and method in ('GET','DELETE'):
                 result=bridge.call('read' if method=='GET' else 'cancel',player=player,ticket=path.rsplit('/',1)[1])
             elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/(ready|leave)',path) and method=='POST':

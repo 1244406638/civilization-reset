@@ -75,7 +75,8 @@ public sealed class RoomHttpRunner:MonoBehaviour
         yield return MoveTo(page,map,new Vector2(4500,9000));
         Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.kind=="memory","actual contextual ground memory");
         typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.8f);
-        Check(map.Gameplay.self.memory==2,"actual memory pickup adds exactly two");
+        deadline=Time.realtimeSinceStartup+3; while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.memory!=2)yield return null;
+        Check(map.Gameplay.self.memory==2,"actual memory pickup adds exactly two: "+JsonUtility.ToJson(map.Gameplay.self));
         yield return MoveTo(page,map,new Vector2(9000,9000));
         Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.id=="Q001","actual public task target");
         typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(2.3f);
@@ -85,6 +86,9 @@ public sealed class RoomHttpRunner:MonoBehaviour
         deadline=Time.realtimeSinceStartup+25;
         while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.role_epoch<1)yield return null;
         Check(map.Gameplay.self.role_epoch==1&&(map.Gameplay.self.role=="pursuer"||map.Gameplay.self.role=="survivor"),"actual client receives first private identity rotation");
+        Check(map.Gameplay.self.objective!=null&&!string.IsNullOrEmpty(map.Gameplay.self.objective.type),"actual client receives own objective");
+        Check(map.Gameplay.submit_points==null||map.Gameplay.submit_points.Length==0,"submit locations are hidden before180s");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd15-objective.png");yield return new WaitForEndOfFrame();yield return null;
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-room.png");yield return new WaitForEndOfFrame();yield return null;
         typeof(RoomMapView).GetProperty("FullMap").SetValue(map,true,null);yield return null;
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-full-map.png");yield return new WaitForEndOfFrame();yield return null;
@@ -106,6 +110,6 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check(sawNpc,"actual client receives visible patrols");
         Check(!map.Gameplay.self.alive&&map.Gameplay.self.health==0,"actual server patrol eliminates stationary client");
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD16 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD15 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }

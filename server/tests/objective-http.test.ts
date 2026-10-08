@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { mkdirSync,mkdtempSync,readFileSync,writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import WebSocket from 'ws';
+import { route,clearPath } from '../room/patrol.ts';
+import { RoomMap } from '../shared/map-generated.ts';
+import { GameplayVersion } from '../room/gameplay.ts';
+
+test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accepted; isolated clock only',{timeout:100000},async(t)=>{
+    // Accelerate scheduled boundaries in a copied host only. Production has no clock control API.
+    const artifacts=fileURLToPath(new URL('../../.artifacts/',import.meta.url));mkdirSync(artifacts,{recursive:true});const temp=mkdtempSync(join(artifacts,'objective-http-'));
+    const clock=join(temp,'offset.txt'),script=join(temp,'host.mts');writeFileSync(clock,'0');
+    let source=readFileSync(new URL('../room/host.ts',import.meta.url),'utf8');
+    source=source.replace(/from '(\.\.?\/[^']+)'/g,(_,p)=>"from '"+new URL(p,new URL('../room/host.ts',import.meta.url)).href+"'");
+    source=source.replace("from 'ws'","from '"+new URL('../node_modules/ws/wrapper.mjs',import.meta.url).href+"'");
+    assert.ok(source.includes('const clock=()=>performance.now(), epoch=Date.now()-clock();'));
+    source="import { readFileSync } from 'node:fs';\n"+source.replace('const clock=()=>performance.now(), epoch=Date.now()-clock();',`let clockOffset=0;const clock=()=>{try{clockOffset=Math.max(clockOffset,Number(readFileSync(${JSON.stringify(clock)},'utf8'))||0);}catch{}return performance.now()+clockOffset;};const epoch=Date.now()-clock();`);
+    writeFileSync(script,source);
+    const child=spawn(process.env.CR_TEST_PYTHON||'python3',['-u','-B','-c',"from app import LocalServer; s=LocalServer(('127.0.0.1',0)); print(s.server_port,flush=True); s.serve_forever()"],
+        {cwd:fileURLToPath(new URL('../local/',import.meta.url)),env:{...process.env,CR_ROOM_NODE:process.execPath,CR_ROOM_SCRIPT:script}});
+    const clients:any[]=[];t.after(()=>{for(const c of clients)c.socket?.terminate();child.kill();});
+    const delay=(n:number)=>new Promise(r=>setTimeout(r,n));
+    async function until(fn:()=>boolean,ms=6000){const deadline=Date.now()+ms;while(!fn()&&Date.now()<deadline)await delay(50);assert.ok(fn(),'condition timed out');}
+    try{
+        const [port]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});const origin='http://127.0.0.1:'+port;
+        async function call(path:string,token?:string,body?:any){const r=await fetch(origin+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(5000)});const data=await r.json() as any;assert.equal(r.status,200,path+' '+data.code);return data;}
+        const versions={map_id:'M001',content_version:'local-bundled-v1',protocol_version:'local-test-v0'};
+        for(let i=0;i<50;i++){
+            const login=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1'}),token=login.token;
+            const context=await call('/character/context',token,{server_id:'local-1'});
+            await call('/characters',token,{server_id:'local-1',session_handle:context.session_handle,mutation_id:crypto.randomUUID(),appearance_id:'appearance_male_01',normalized_name:'目标验证'+i});
+            await call('/v1/tutorial/skip',token,{tutorial_version:'fd07-v1'});clients.push({token,move:0,seq:0,state:null,socket:null});
+        }
+        for(const c of clients)c.ticket=(await call('/v1/match/tickets',c.token,versions)).data;
+        await delay(5200);
+        async function connect(c:any,ticket:any){const s=new WebSocket(origin.replace('http:','ws:')+'/room');c.socket=s;s.on('message',raw=>{const m=JSON.parse(raw.toString());if(m.type==='snapshot')c.state=m;});await once(s,'open',{signal:t.signal});s.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));await until(()=>!!c.state);}
+        for(const c of clients){c.ticket=(await call('/v1/match/tickets/'+c.ticket.ticket_id,c.token)).data;await connect(c,c.ticket);await call('/v1/matches/'+c.ticket.match_id+'/ready',c.token,{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:GameplayVersion});}
+        await until(()=>clients.every(c=>c.state?.room.status==='started'));writeFileSync(clock,'20000');await until(()=>clients.every(c=>c.state?.gameplay?.self.objective?.type));
+        const candidates=clients.filter(c=>c.state.gameplay.self.objective.type==='O002');assert.equal(candidates.length,16);
+        let chosen=candidates.find(c=>c.state.gameplay.items.some((i:any)=>i.kind==='relic'&&i.variant===c.state.gameplay.self.objective.target_variant_id))??candidates[0];
+        writeFileSync(clock,'240000');await until(()=>chosen.state.timeline.elapsed_ms>=240000);assert.equal(chosen.state.gameplay.npcs.length,0);
+        async function moveTo(destination:{x:number;y:number}){
+            const deadline=Date.now()+30000;
+            while(Math.hypot(chosen.state.motion.self.x-destination.x,chosen.state.motion.self.y-destination.y)>700&&Date.now()<deadline){
+                const p=chosen.state.motion.self,path=route(p,destination);assert.ok(path.length);const next=[...path].reverse().find(v=>clearPath(p,v))??path[0];const d=Math.hypot(next.x-p.x,next.y-p.y);
+                chosen.socket.send(JSON.stringify({type:'move',seq:++chosen.move,x:(next.x-p.x)/d,y:(next.y-p.y)/d}));await delay(70);
+            }
+            chosen.socket.send(JSON.stringify({type:'move',seq:++chosen.move,x:0,y:0}));await delay(300);assert.ok(Math.hypot(chosen.state.motion.self.x-destination.x,chosen.state.motion.self.y-destination.y)<=1200);
+        }
+        const variant=chosen.state.gameplay.self.objective.target_variant_id;
+        let item=chosen.state.gameplay.items.find((i:any)=>i.kind==='relic'&&i.variant===variant);
+        if(!item){const room=RoomMap.rooms[Number(variant.slice(-1))-1];await moveTo({x:room.x+4500,y:room.y+12000});item=chosen.state.gameplay.items.find((i:any)=>i.kind==='relic'&&i.variant===variant);}
+        assert.ok(item);await moveTo(item);assert.equal(chosen.state.gameplay.self.context.id,item.id);
+        chosen.socket.send(JSON.stringify({type:'action.interact',seq:++chosen.seq,payload:{target_id:item.id,phase:'begin'}}));await until(()=>chosen.state.gameplay.self.objective.state==='ready');
+        const position=chosen.state.motion.self,submit=[...chosen.state.gameplay.submit_points].sort((a,b)=>Math.hypot(a.x-position.x,a.y-position.y)-Math.hypot(b.x-position.x,b.y-position.y))[0];await moveTo(submit);
+        assert.equal(chosen.state.gameplay.self.context.kind,'submit');chosen.socket.send(JSON.stringify({type:'action.interact',seq:++chosen.seq,payload:{target_id:submit.id,phase:'begin'}}));
+        await delay(500);assert.equal(chosen.state.gameplay.self.objective.state,'ready');await until(()=>chosen.state.gameplay.self.objective.state==='accepted',5000);assert.ok(!chosen.state.gameplay.self.items.some((i:any)=>i.id===item.id));
+        const accepted=chosen.state.gameplay.self.objective.accepted_tick;chosen.socket.terminate();chosen.state=null;
+        const ticket=(await call('/v1/match/current',chosen.token)).data;await connect(chosen,ticket);assert.equal(chosen.state.gameplay.self.objective.state,'accepted');assert.equal(chosen.state.gameplay.self.objective.accepted_tick,accepted);
+    }finally{for(const c of clients)c.socket?.terminate();child.kill();/* Raw fixture retained under ignored .artifacts for diagnosis. */}
+});

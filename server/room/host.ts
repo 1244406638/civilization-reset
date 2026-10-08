@@ -21,11 +21,11 @@ function room(player:string,id:string){
         // Anchor to the coordinator's start, not the first network snapshot.
         let initial=true;const start=value.startedAt!;
         timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
-        games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id));
+        games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id,Object.fromEntries(value.seats.map((s,i)=>[s.actorId,{name:s.appearance.display_name??(s.isBot?'机器人 '+(i+1):s.actorId),appearance:s.appearance.base_avatar_id??'',isBot:s.isBot}]))));
     }
     return safe;
 }
-function wire(player:string,id:string){const state=room(player,id);const {seed,...publicRoom}=state;const game=games.get(id)?.view(player);return {type:'snapshot',room:publicRoom,timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,gameplay_version:GameplayVersion,self_id:player,motion:game?.motion??null,gameplay:game?.gameplay??null};}
+function wire(player:string,id:string){const state=room(player,id);const {seed,...publicRoom}=state;const game=games.get(id)?.view(player);return {type:'snapshot',room:{...publicRoom,seats:publicRoom.seats.map(s=>{const {display_name,...appearance}=s.appearance;return {...s,appearance};})},timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,gameplay_version:GameplayVersion,self_id:player,motion:game?.motion??null,gameplay:game?.gameplay??null};}
 function stop(player:string){const ticket=coordinator.current(player);if(ticket?.matchId){const state=coordinator.room(player,ticket.matchId);games.get(ticket.matchId)?.disconnect(player,clock()-(state.startedAt??clock()));}}
 function receipt(ticket:Ticket|null){
     if(!ticket)return null;

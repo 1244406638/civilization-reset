@@ -1,0 +1,72 @@
+{
+  "task": "FD15 private objectives and authoritative acceptance",
+  "input_summary": "用户要求继续下一步，依据FD1.0第15章接入真实目标与提交",
+  "git_baseline": "0853325641429603d84009b5bc99d6cf34cc3066",
+  "files_sha256": {
+    "README.md": "9f72aedeb5d7eac880ed22a87079bb9bccd2cd8e1a64da801cc8fb149afdd50e",
+    "docs/AI_USAGE.md": "4a369e98d538d252d9f15913870e82a4e3aadda664cf28ad9abfdf3ec8963e8b",
+    "docs/THIRD_PARTY_NOTICES.md": "b6f6089251578bf7e2d926d207f0ae4464ab0ddfa95b45059722312ca7c263bd",
+    "docs/releases/BuildManifest.md": "1d0a80553cc230b1f2bf2f57cdc5755e43f5740f6f22d809609c2e8e2502111d",
+    "docs/tasks/FD15-objectives.md": "b7eac2be2115357c1ee102a9b00300b83bf96cd2b7dea4d0c7023bf4d59d65a6",
+    "docs/tasks/deployment-tools.md": "25072055c68de4fc0353a1ae1d47d5c8fa070513651be3ece9ad0220b04f4779",
+    "docs/tasks/fd1-development-plan.md": "9ea79143a67e6f52549cabbb45c57906b181432a77b622c14e56dd72e666af24",
+    "docs/tasks/remaining-work.md": "f6b3e895722c331351cd95ae3d695967ccf4a3dabfe6f30d0755a584c3d065c9",
+    "client/Assets/Game/Network/RulesGenerated.cs": "9dec0c47f428c72e7227119ecdc420bf463824d1cce323647f3ac16e2bfc29ef",
+    "client/Assets/Game/UI/RoomGameplay.cs": "cf8aaba5185ae0abb2635c679499fa78886bbce6a8fd80e49c38d4054e7d1446",
+    "client/Assets/Game/UI/RoomMapView.cs": "6e66a850ef6598c1ac1280cf5fdc9a940e27f103c231e0ab57512d09c19af4ea",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "6e4b7434ecf37b4c5ca241517fbfad71e193d6603675fc14bc5715b47152929e",
+    "server/local/app.py": "2d0fc03e02288888746e9457ae4992e93b6a995827d8fb3873eb7971f7d06f0d",
+    "server/room/gameplay.ts": "21277dbcb32dbf3ff9e1ab2c77fae51877ee64e7454e0539b6d9a885ebaaaf19",
+    "server/room/host.ts": "5cb5f330042638af66526241cf38ca4bb355e2842650d2725542e667a756ffa9",
+    "server/room/patrol.ts": "2ff71befcbce7880aac27d7330b26c3f315659ab31469d348d1f8412f3114712",
+    "server/room/objectives.ts": "300ddecb188256d93a4b960ab526184d1aed72189a07e6bf4e0ebc4361c8d25d",
+    "server/shared/rules-generated.ts": "330f7d7da758f3a315d4a6fd24a74e5ca1865a2325772adc7a2510619acd9fca",
+    "server/tests/room-http.test.ts": "8275840d67bf1b614c2c79c58f0122018661bebe502597d1c3bd4b79a249eef6",
+    "server/tests/room-combat-http.test.ts": "b2b5a9fbbfb7b5e50e79d77b6faf7e539e37fcff842a704107e94d782549c800",
+    "server/tests/objectives.test.ts": "60603c3eefca8967a4d6f9a837d15173f57a2ad2ef63e355daa5c40f1e566571",
+    "server/tests/objective-http.test.ts": "485dc4104885b872f0a2c7ef3cf7256728045bc670dd04ee97b08d54ffc1e251",
+    "tools/RoomHttpChecks.cs": "2f0ec3f64c70fe3d6cb1a5b071630c41b6f1caeae8d7f429982d97e94a339ead",
+    "tools/README.md": "1480daef738dcc7facc36b03960bd600ddc29372c9463f11191467b7605c07cd",
+    "tools/deploy.py": "15f178e938e499991f5ef4abd4a8d0ef76d9bbfeef5f9ed176f8841568a260c9",
+    "tools/protocols/fd1-rules-v1.json": "db3915a7aa563e24e995e661377bb195f31d277c83745731daf68f2e7e01a694",
+    "tools/protocols/objectives-v1.md": "b39166321394e888646291a3b2b4c60b9c23bc3073b1c48bbb5ffb51d12ce037",
+    "tools/protocols/room-actions-v1.md": "32736baf27aeddcc0778a78a3907f7e00e31bf06cb0695ea7ba8d5b8e30beec2",
+    "tools/protocols/round-items-v1.md": "cbcfda9e3eb913bdcb777da7a85d30dbdd1e1051871b616ee81b521e607ad0b5"
+  },
+  "tests": {
+    "node_passed": 74,
+    "tuanjie_actual_assertions_passed": 24,
+    "python_api_local_and_remote_each_passed": 49,
+    "rules_codegen_tests": 4,
+    "generation_check": "passed",
+    "deployment_tests": 5
+  },
+  "logs_sha256": {
+    "fd15-all-tests.log": "6fd440e39d2febe56ab25faf5de550d158a78369883a3d09bb90e922e6b33a7f",
+    "fd15-room-engine.log": "e0cf4b3487c8d8a92c08db1841ef96608089f070919c4be09e26f64503901047",
+    "fd15-room-engine-retry.log": "e4d95df7fc4953ed9243bbe8eefb0ace8a9b253f43f2645fded4130846ab815b",
+    "fd15-objective-http.log": "57e68442dd6962bc2ff6f759127adf0d972871da23e06efca3d0278a5d9f65c0"
+  },
+  "initial_failure": "引擎拾取固定等待后未达到2点，改为有上限的状态等待后24断言通过；初次日志保留",
+  "screenshot_sha256": "2b0c5e499428285c69c846f4cfce457f7c2da4d797a43c245620bd09d52cc385",
+  "visual_review": "AI检查目标类型/进度与公共进度显示，无人工验收",
+  "deployment": {
+    "run_id": "0a0f9b3d19244a5485f4a71f90217e5e",
+    "status": "passed",
+    "remote_objectives_gameplay_rules_hash_match": true,
+    "summary_sha256": "c1a0613c67b6897512a88233f985788ddfabc1f7d20328e5d2436787193827ae"
+  },
+  "pending": [
+    "FD17断线淘汰源",
+    "Boss及机器人行为",
+    "FD18正式结算与持久化",
+    "正式关卡锚点",
+    "完整300秒构建版本验收",
+    "微信真机",
+    "人工审核"
+  ],
+  "client_build": "not-run",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "clock_test_scope": "只在隔离host副本快进时钟；未改权威结果，非实时300秒或性能验收"
+}

@@ -65,7 +65,7 @@ export class Patrols {
             if(step===length)g.path.shift();
         }
     }
-    advance(now:number,actors:readonly PerceivedActor[],footprints:readonly Point[],eliminate:(actor:string,source:string)=>void,freeze=false){
+    advance(now:number,actors:readonly PerceivedActor[],footprints:readonly Point[],eliminate:(actor:string,source:string)=>void,freeze=false,roomClues:readonly {room:string}[]=[]){
         if(now<this.clock)throw Error('BACKWARDS_PATROL_CLOCK');
         const dt=Math.min(map.tick_ms,now-this.clock);this.clock=now;
         if(freeze||now>=R.FinalStartsSeconds*1000){this.retired=true;this.guards=[];return;}
@@ -92,7 +92,7 @@ export class Patrols {
                 this.walk(g,target,R.PatrolChaseSpeed,dt);continue;
             }
             // Footprints contain points only, never actor IDs or a hidden actor's live position.
-            const clue=footprints.filter(p=>distance(g,p)<=R.PatrolSight&&lineOfSight(g.x,g.y,p.x,p.y)).sort((a,b)=>distance(g,a)-distance(g,b)||a.x-b.x||a.y-b.y)[0];
+            const clue=footprints.filter(p=>distance(g,p)<=R.PatrolSight&&lineOfSight(g.x,g.y,p.x,p.y)).sort((a,b)=>distance(g,a)-distance(g,b)||a.x-b.x||a.y-b.y)[0]??roomClues.map(c=>map.rooms.find(r=>r.id===c.room)).filter(r=>!!r).map(r=>({x:r!.x+r!.w/2,y:r!.y+r!.h/2})).sort((a,b)=>distance(g,a)-distance(g,b)||a.x-b.x||a.y-b.y)[0];
             if(clue&&(!g.lastPoint||distance(g.lastPoint,clue)>.01)){g.lastPoint={...clue};g.lastSeen=now;}
             if(g.lastPoint&&now-g.lastSeen<R.PatrolForgetMs){g.state='investigate';this.walk(g,g.lastPoint,R.PatrolChaseSpeed,dt);}
             else{g.lastPoint=null;g.state='patrol';if(distance(g,this.points[g.routeIndex])<100)g.routeIndex=(g.routeIndex+1)%this.points.length;this.walk(g,this.points[g.routeIndex],R.PatrolSpeed,dt);}

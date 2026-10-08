@@ -34,6 +34,7 @@ namespace CivilizationReset
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
+        private Texture2D huntPortrait;private string huntAppearance;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
         private struct Incoming {public int generation;public string text;}
         private int socketGeneration;
@@ -207,8 +208,8 @@ namespace CivilizationReset
             float width=showMap?Mathf.Max(220,Screen.width*.28f):Mathf.Min(800,Screen.width-40);
             if(showMap)mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);
             GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
-            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("公共任务与物品联调",style);GUILayout.Space(12);
-            GUILayout.Label("开发布局 · 不计奖励\n个人目标、Boss与结算待接。",style);
+            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("个人目标联调",style);GUILayout.Space(12);
+            GUILayout.Label("开发布局 · 不计奖励\nBoss与正式结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);
@@ -217,6 +218,16 @@ namespace CivilizationReset
             if(mapView!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null){
                 var game=mapView.Gameplay;var self=game.self;
                 GUILayout.Label("生命 "+self.health+" / 3 · "+(self.alive?(self.role=="pursuer"?"追击者":"求生者"):"已淘汰"),style);
+                GUILayout.Label(RoomGameplay.ObjectiveText(self.objective),style);
+                if(self.objective!=null&&self.objective.type=="O001"){
+                    var targetObjective=self.objective;
+                    if(huntAppearance!=targetObjective.target_appearance){huntAppearance=targetObjective.target_appearance;huntPortrait=string.IsNullOrEmpty(huntAppearance)?null:Resources.Load<Texture2D>("UI04/portrait_"+(huntAppearance.Contains("female")?"female":"male"));}
+                    GUILayout.BeginHorizontal();if(huntPortrait){var rect=GUILayoutUtility.GetRect(54,54,GUILayout.Width(54));GUI.DrawTexture(rect,huntPortrait,ScaleMode.ScaleToFit);}
+                    GUILayout.Label(targetObjective.target_name+(targetObjective.target_is_bot?" [机器人]":""),style);GUILayout.EndHorizontal();
+                }
+                if(self.hunt_hint!=null&&!string.IsNullOrEmpty(self.hunt_hint.room))GUILayout.Label("目标房间线索："+self.hunt_hint.room,style);
+                if(self.hunt_warning>0)GUILayout.Label("注意：即将暴露你的房间线索",style);
+                if(self.idle_warning>0)GUILayout.Label("停留过久：即将向守关者提供房间线索",style);
                 GUILayout.Label("规则："+RoomGameplay.Rule(game.rule_id),style);
                 if(game.warning!=null&&game.warning.effective_tick>0){GUILayout.Label("身份将在第 "+(game.warning.effective_tick/20)+" 秒轮换",style);if(game.warning.closing_soon)GUILayout.Label("检修点即将关闭，请离开藏匿点。",style);}
                 if(self.stone_remaining_ms>0)GUILayout.Label("石化："+(self.stone_remaining_ms/1000).ToString("F1")+" 秒",style);

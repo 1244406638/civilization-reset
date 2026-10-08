@@ -72,3 +72,9 @@ FD14巡逻者：部署白名单新增room/patrol.ts；ready的gameplay_version�
 
 
 FD16：部署白名单增加room/round-items.ts；规则生成器同步RoundContent到TS及C#，不要手改生成文件。node --test server/tests/round-items.test.ts覆盖物资、公共节点与记忆守恒；RoomHttpChecks.Run新增实际记忆拾取/公共任务验证。当前ready需fd16-items-development-1，重启后重新登录。无新依赖、DDL或公网端口。
+
+
+FD15：部署白名单增加room/objectives.ts；ready升级fd15-objectives-development-1。规则来自fd1-rules-v1.json并生成双端，旧客户端拒绝ready，重启后重新登录。新增objectives.test.ts及objective-http.test.ts，后者仅在.artifacts副本注入快进时钟，线上无时间控制接口。RoomHttpChecks.Run在18793内存API/隔离团结工程验证24项；首次固定等待超时记录保留，最终复跑通过。无新DDL、依赖或公网端口。
+
+
+FD15部署0a0f9b3d19244a5485f4a71f90217e5e经tools/deploy.ps1完成：本地/远端各49项Python API通过，SQLite备份/既有迁移检查、房间健康与摘要上传通过；远端objectives.ts/gameplay.ts/生成规则哈希匹配。部署基线0853325641429603d84009b5bc99d6cf34cc3066，工作区有修改，实际内容以打包哈希记录；最终文档状态与哈希见fd15-objectives-evidence.json。未执行客户端构建或远端故障回退注入。重启后需要重新登录，临时房间不保留。

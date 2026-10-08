@@ -1,3 +1,4 @@
+import { Objectives } from './objectives.ts';
 import { RoundItems } from './round-items.ts';
 import type { GroundItem } from './round-items.ts';
 import { Patrols } from './patrol.ts';
@@ -6,13 +7,13 @@ import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd16-items-development-1';
+export const GameplayVersion='fd15-objectives-development-1';
 export interface HeldItem {id:string;kind:'relic'|'box'|'story';variant?:string;}
 export interface Inventory {memory:number;items:HeldItem[];}
 type Drop=GroundItem;
 interface ItemRecord {id:string;match_id:string;kind:string;variant?:string;amount:number;state:string;owner:string;position:{x:number;y:number}|null;spawn_tick:number;expire_tick:number;pickup_lock_actor_id:string;pickup_lock_until_tick:number;}
 interface Attack {due:number;x:number;y:number;epoch:number;}
-interface Interaction {target:string;due:number;}
+interface Interaction {target:string;due:number;kind?:string;}
 interface Actor {
     id:string;health:number;role:'pursuer'|'survivor';epoch:number;enabled:number;cooldown:number;stone:number;protect:number;
     attack:Attack|null;interaction:Interaction|null;hide:string|null;hidden:boolean;hideUntil:number;hideCooldown:Map<string,number>;
@@ -29,6 +30,8 @@ export class Gameplay {
     private actors=new Map<string,Actor>();
     private patrols:Patrols;
     private supply:RoundItems;
+    private objectives:Objectives;
+    private identities:Record<string,{name:string;appearance:string;isBot:boolean}>;
     private instances=new Map<string,ItemRecord>();
     private matchId:string;
     private occupied=new Map<string,string>();
@@ -39,7 +42,8 @@ export class Gameplay {
     private seed:string;
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
-    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string){
+    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
+        this.identities=structuredClone(identities);this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
         this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);
         if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');
         this.supply=new RoundItems(seed,humanIds);
@@ -51,6 +55,8 @@ export class Gameplay {
             this.actors.set(id,{id,health:R.InitialHealth,role:'survivor',epoch:0,enabled:Infinity,cooldown:0,stone:0,protect:0,
                 attack:null,interaction:null,hide:null,hidden:false,hideUntil:0,hideCooldown:new Map(),actionAck:0,inventory:held,lastHit:null});}
     }
+    private objectiveActors(){return [...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,role:a.role,...this.movement.position(a.id),items:a.inventory.items,...this.identities[a.id]}));}
+    private refreshObjectives(now:number){this.objectives.refresh(now,this.objectiveActors());}
     private hash(key:string){return createHash('sha256').update(this.seed+'|'+key).digest('hex');}
     private plan(effective:number):Plan {
         const rule=effective===240000?'R000':['R000','R001','R002','R003'][parseInt(this.hash('rule:'+effective).slice(0,8),16)%4];
@@ -64,6 +70,7 @@ export class Gameplay {
         const chosen=new Set(alive.slice(0,count).map(a=>a.id));
         for(const a of this.actors.values()){a.role=chosen.has(a.id)?'pursuer':'survivor';a.epoch=this.epoch;a.enabled=effective+R.RoleAttackDelayMs;a.attack=null;
             this.emit('role.changed',effective,[a.id],{role_epoch:a.epoch,effective_tick:effective/map.tick_ms,role:a.role,attack_enabled_tick:a.enabled/map.tick_ms});}
+        if(effective===R.SafetyEndsSeconds*1000)this.objectives.assign(effective,this.objectiveActors());
         const plan=this.warning?.effective===effective?this.warning:this.plan(effective);this.rule=plan.rule;this.closed=new Set(plan.closing);this.warning=null;this.footprints=[];
         this.emit('rule.changed',effective,[...this.actors.keys()],{rule_id:this.rule,effective_tick:effective/map.tick_ms});
         for(const a of this.actors.values())if(a.hide&&this.closed.has(a.hide)){this.exitHide(a,effective);a.protect=Math.max(a.protect,effective+R.ForcedExitProtectionMs);}
@@ -94,10 +101,12 @@ export class Gameplay {
         const a=this.actors.get(id);if(!a||a.health<=0||a.stone>now||a.hidden||a.attack)return null;
         const candidates:{id:string;kind:string;priority:number;distance:number}[]=[];
         for(const item of this.drops.values())if(item.expires>now&&(item.owner!==id||now>=item.unlock)&&(item.kind!=='health'||a.health<R.InitialHealth)&&this.hasCapacity(a,item.kind)&&this.reachable(id,item.x,item.y))
-            candidates.push({id:item.id,kind:item.kind,priority:item.kind==='health'?0:item.kind==='story'?5:6,distance:this.distance(id,item.x,item.y)});
+            candidates.push({id:item.id,kind:item.kind,priority:item.kind==='health'?0:this.objectives.matchesItem(id,item)?2:item.kind==='story'?5:6,distance:this.distance(id,item.x,item.y)});
         for(const point of map.hiding)if(!this.closed.has(point.id)&&!this.occupied.has(point.id)&&(a.hideCooldown.get(point.id)??0)<=now&&this.reachable(id,point.x,point.y))
             candidates.push({id:point.id,kind:'hide',priority:3,distance:this.distance(id,point.x,point.y)});
         for(const n of this.supply.nodes)if(this.supply.available(n.id,id,now)&&this.reachable(id,n.x,n.y))candidates.push({id:n.id,kind:'public',priority:4,distance:this.distance(id,n.x,n.y)});
+        for(const p of this.objectives.surveyPoints(id))if(!p.completed&&this.reachable(id,p.x,p.y))candidates.push({id:p.id,kind:'survey',priority:2,distance:this.distance(id,p.x,p.y)});
+        if(this.objectives.view(id,now).objective?.state==='ready')for(const p of this.objectives.submitPoints(now))if(this.reachable(id,p.x,p.y))candidates.push({id:p.id,kind:'submit',priority:1,distance:this.distance(id,p.x,p.y)});
         return candidates.sort((a,b)=>a.priority-b.priority||a.distance-b.distance||compare(a.id,b.id))[0]??null;
     }
     action(id:string,value:any,now:number):string {
@@ -113,7 +122,7 @@ export class Gameplay {
             const p=value.payload;if(!exact(p,['instance_id'])||typeof p.instance_id!=='string'||p.instance_id.length>128)return 'INVALID_ACTION';
             if(a.stone>now||a.hide||a.attack||a.interaction)return 'ACTOR_BUSY';
             const item=a.inventory.items.find(i=>i.id===p.instance_id);if(!item)return 'ITEM_NOT_HELD';
-            this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=a.inventory.items.filter(i=>i.id!==item.id);return 'OK';
+            this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=a.inventory.items.filter(i=>i.id!==item.id);this.refreshObjectives(now);return 'OK';
         }
         if(value.type==='action.attack'){
             const p=value.payload;if(!exact(p,['role_epoch','aim_x','aim_y'])||!Number.isInteger(p.role_epoch)||!Number.isFinite(p.aim_x)||!Number.isFinite(p.aim_y)||Math.abs(p.aim_x)>1000||Math.abs(p.aim_y)>1000||Math.hypot(p.aim_x,p.aim_y)===0)return 'INVALID_ACTION';
@@ -130,7 +139,7 @@ export class Gameplay {
         if(target.kind==='hide'){
             this.occupied.set(target.id,id);a.hide=target.id;a.interaction={target:target.id,due:now+R.HideEnterMs};this.movement.stop(id);return 'OK';
         }
-        if(target.kind==='memory'||target.kind==='public'){a.interaction={target:target.id,due:now+(target.kind==='public'?R.PublicInteractionMs:R.MemoryPickupMs)};this.movement.stop(id);return 'OK';}
+        if(['memory','public','survey','submit'].includes(target.kind)){a.interaction={target:target.id,kind:target.kind,due:now+(target.kind==='public'?R.PublicInteractionMs:target.kind==='survey'?R.ObjectiveSurveyMs:target.kind==='submit'?R.ObjectiveSubmitMs:R.MemoryPickupMs)};this.movement.stop(id);return 'OK';}
         return this.pickup(a,target.id,now)?'OK':'TARGET_CHANGED';
     }
     private pickup(a:Actor,id:string,now:number){
@@ -139,7 +148,7 @@ export class Gameplay {
         else if(item.kind==='memory')a.inventory.memory+=item.amount;
         else a.inventory.items.push({id:item.id,kind:item.kind,variant:item.variant});
         const record=this.instances.get(id)!;record.state=item.kind==='health'||item.kind==='memory'?'consumed':'carried';record.owner=a.id;record.position=null;record.pickup_lock_actor_id='';record.pickup_lock_until_tick=0;
-        this.drops.delete(id);return true;
+        this.drops.delete(id);this.refreshObjectives(now);return true;
     }
     private spawn(a:Actor,kind:Drop['kind'],amount:number,now:number,id?:string,variant?:string){
         const p=this.movement.position(a.id);const key=id??'drop-'+this.hash('drop:'+(++this.serial)).slice(0,24);
@@ -157,6 +166,7 @@ export class Gameplay {
         const selected=[...a.inventory.items].filter(i=>i.kind==='relic'||i.kind==='box').sort((x,y)=>Number(x.kind!=='relic')-Number(y.kind!=='relic')||compare(x.id,y.id))[0];
         if(selected){a.inventory.items=a.inventory.items.filter(i=>i.id!==selected.id);this.spawn(a,selected.kind,1,now,selected.id,selected.variant);}
         if(a.health===0){
+            this.objectives.recordElimination(a.id,attacker);
             this.emit('actor.eliminated',now,[a.id,attacker],{actor_id:a.id,attacker_id:attacker,reason:'player_attack'});
             if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
             for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
@@ -166,6 +176,7 @@ export class Gameplay {
         const a=this.actors.get(id);if(!a||a.health<=0||a.hidden||this.frozen)return;
         const attacker=a.lastHit&&now-a.lastHit.time<=R.IndirectKillMs?a.lastHit.id:'';
         a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);
+        this.objectives.recordElimination(id,attacker);
         this.emit('actor.eliminated',now,attacker?[id,attacker]:[id],{actor_id:id,attacker_id:attacker,source_id:source,reason:'patrol'});
         if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
         for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
@@ -201,15 +212,22 @@ export class Gameplay {
 
         for(const a of [...this.actors.values()].sort((a,b)=>compare(a.id,b.id)))if(a.attack&&a.attack.due<=now)this.resolveAttack(a,now);
         this.patrols.advance(now,[...this.actors.values()].filter(a=>a.health>0&&!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),
-            this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now));
+            this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now),false,this.objectives.aiClues(now));
+        this.objectives.advance(now,this.objectiveActors());
         for(const a of [...this.actors.values()].sort((a,b)=>(a.interaction?.due??Infinity)-(b.interaction?.due??Infinity)||compare(a.id,b.id))){
             if(a.stone>0&&a.stone<=now&&a.health>0){a.stone=0;this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:false});}
             if(a.hidden&&now>=a.hideUntil)this.exitHide(a,now);
             if(a.interaction){
-                const point=a.hide?map.hiding.find(p=>p.id===a.hide):this.supply.nodes.find(n=>n.id===a.interaction!.target)??this.drops.get(a.interaction.target);
+                const point=a.hide?map.hiding.find(p=>p.id===a.hide):a.interaction.kind==='survey'?this.objectives.surveyPoints(a.id).find(p=>p.id===a.interaction!.target&&!p.completed):a.interaction.kind==='submit'?(this.objectives.view(a.id,now).objective?.state==='ready'?this.objectives.submitPoints(now).find(p=>p.id===a.interaction!.target):null):this.supply.nodes.find(n=>n.id===a.interaction!.target)??this.drops.get(a.interaction.target);
                 if(a.health<=0||a.stone>now||!point||!this.reachable(a.id,point.x,point.y)){this.exitHide(a,now);}
                 else if(now>=a.interaction.due){
                     if(a.hide){a.hidden=true;a.hideUntil=a.interaction.due+R.HideMaximumMs;a.interaction=null;this.movement.stop(a.id);}
+                    else if(a.interaction.kind==='survey'){this.objectives.finishSurvey(a.id,a.interaction.target,now);a.interaction=null;}
+                    else if(a.interaction.kind==='submit'){
+                        const consumed=this.objectives.accept(a.id,this.objectiveActors().find(b=>b.id===a.id)!,now);
+                        if(consumed){for(const id of consumed){const record=this.instances.get(id)!;record.state='consumed';record.owner='';record.position=null;}a.inventory.items=a.inventory.items.filter(i=>!consumed.includes(i.id));}
+                        a.interaction=null;
+                    }
                     else if(this.supply.nodes.some(n=>n.id===a.interaction!.target)){
                         const id=a.interaction.target;
                         if(this.supply.complete(id,a.id,now)){a.inventory.memory+=R.PublicMemoryReward;
@@ -222,6 +240,7 @@ export class Gameplay {
             }
             this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
         }
+        this.refreshObjectives(now);
         this.footprints=this.footprints.filter(p=>p.expires>now);
         for(const [id,item] of this.drops)if(item.expires<=now){this.drops.delete(id);this.instances.get(id)!.state='expired';}
     }
@@ -232,13 +251,14 @@ export class Gameplay {
         const visible=new Set(motion.visible.map(p=>p.actor_id));
         const inView=(p:{x:number;y:number})=>Math.hypot(p.x-position.x,p.y-position.y)<=range&&lineOfSight(position.x,position.y,p.x,p.y);
         return {motion,gameplay:{
+            submit_points:this.objectives.submitPoints(now),survey_points:this.objectives.surveyPoints(id),
             npcs:this.patrols.view(position,range),public_progress:this.supply.progress,
             nodes:this.supply.nodes.filter(inView).map(n=>({...n,reserved:!this.supply.allowed(n.id,id,now)})),
-            self:{health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
+            self:{...this.objectives.view(id,now),health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
                 cooldown_remaining_ms:Math.max(0,a.cooldown-now),stone_remaining_ms:Math.max(0,a.stone-now),protection_remaining_ms:Math.max(0,a.protect-now),
                 hide_state:a.hidden?'hidden':a.hide?'entering':'none',hide_id:a.hide,hide_remaining_ms:a.hidden?Math.max(0,a.hideUntil-now):a.interaction?Math.max(0,a.interaction.due-now):0,
                 hide_warning:a.hidden&&a.hideUntil-now<=R.HideWarningMs,action_ack:a.actionAck,context:this.context(id),pending_attack:!!a.attack,
-                interaction_kind:a.interaction?(a.hide?'hide':this.supply.nodes.some(n=>n.id===a.interaction!.target)?'public':'memory'):null,
+                interaction_kind:a.interaction?(a.hide?'hide':a.interaction.kind??'memory'):null,
                 interaction_target:a.interaction?.target??null,interaction_remaining_ms:a.interaction?Math.max(0,a.interaction.due-now):0,
                 memory:a.inventory.memory,items:structuredClone(a.inventory.items)},
             rule_id:this.rule,warning:this.warning?{effective_tick:this.warning.effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:[...this.warning.closing],closing_soon:this.warning.effective-now<=3000}:null,

@@ -12,3 +12,6 @@ gameplay.self新增interaction_kind/interaction_remaining_ms，memory及items（
 
 
 内部实例账本包含match_id、实例ID/种类/变体/数量、state、owner、position、spawn_tick/expire_tick及pickup_lock_actor_id/pickup_lock_until_tick。记忆/生命拾取消耗地面实例并转入随身数值/生命，不保留可重复拾取的实例。账本不向客户端公开；未实现局外settled事务。
+
+
+FD15兼容升级：当前ready版本fd15-objectives-development-1，双方同步更新，旧版本拒绝进入。新增私人目标快照及survey:/submit:交互目标，仍只提交action.interact意图；目标验收后实例状态consumed。详见objectives-v1.md；不改写FD18胜负/持久化结算。

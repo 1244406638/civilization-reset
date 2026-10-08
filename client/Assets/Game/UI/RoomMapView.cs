@@ -67,10 +67,14 @@ namespace CivilizationReset
                 var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));
                 GUI.Label(text,node.id+(node.completed?" 已完成":" 公共任务"),label);
             }
+            if(Gameplay!=null){
+                foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);GUI.Label(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
+                foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);GUI.Label(new Rect(screen.x+8,screen.y-25,150,26),"调查 "+p.room,label);}
+            }
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,40),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
-            GUI.Label(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),FullMap?"仅自己与静态结构 · 绿点藏匿 / 红点检修":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
+            GUI.Label(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
             if(!FullMap){
                 var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);Fill(pad,new Color(.14f,.22f,.31f,.9f));

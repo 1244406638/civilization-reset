@@ -20,7 +20,7 @@ test('50 actual connections: role rotation -> legal attack -> stone -> owned hea
         for(let i=0;i<50;i++){
             const auth=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1'});const token=auth.token;
             const context=await call('/character/context',token,{server_id:'local-1'});
-            await call('/characters',token,{server_id:'local-1',session_handle:context.session_handle,mutation_id:crypto.randomUUID(),appearance_id:'appearance_male_01',normalized_name:'鑱旀満楠岃瘉'+i});
+            await call('/characters',token,{server_id:'local-1',session_handle:context.session_handle,mutation_id:crypto.randomUUID(),appearance_id:'appearance_male_01',normalized_name:'联机验证'+i});
             await call('/v1/tutorial/skip',token,{tutorial_version:'fd07-v1'});tokens.push(token);
         }
         const versions={map_id:'M001',content_version:'local-bundled-v1',protocol_version:'local-test-v0'};
@@ -33,7 +33,7 @@ test('50 actual connections: role rotation -> legal attack -> stone -> owned hea
             const socket=new WebSocket(origin.replace('http:','ws:')+'/room');const client={token:tokens[i],socket,state:null as any,results:[] as any[],moveSeq:0};clients.push(client);
             socket.on('message',raw=>{const m=JSON.parse(raw.toString());if(m.type==='snapshot')client.state=m;else client.results.push(m);});
             await once(socket,'open',{signal:t.signal});const initial=Promise.race([once(socket,'message',{signal:t.signal}),once(socket,'close',{signal:t.signal}).then(()=>{throw Error('room authentication closed');})]);socket.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));await initial;
-            await call('/v1/matches/'+ticket.match_id+'/ready',tokens[i],{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd16-items-development-1'});
+            await call('/v1/matches/'+ticket.match_id+'/ready',tokens[i],{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd15-objectives-development-1'});
         }
         const deadline=Date.now()+26000;
         while(Date.now()<deadline&&!clients.every(c=>c.state?.gameplay?.self?.role_epoch===1&&c.state.timeline?.elapsed_ms>=22500))await delay(100);

@@ -54,6 +54,25 @@ export const StorySpawnCount = 2;
 export const RelicCapacity = 1;
 export const BoxCapacity = 3;
 export const StoryCapacity = 1;
+export const ObjectiveHuntPercent = 8;
+export const ObjectiveCollectPercent = 32;
+export const ObjectiveSurveyRooms = 2;
+export const ObjectiveSurveyDistance = 2;
+export const ObjectiveSurveyMs = 2000;
+export const ObjectiveSubmitSeconds = 180;
+export const ObjectiveSubmitDistance = 3;
+export const ObjectiveSubmitMs = 3000;
+export const HuntConvertSeconds = 160;
+export const HuntHintFirstSeconds = 50;
+export const HuntHintLastSeconds = 140;
+export const HuntHintIntervalSeconds = 30;
+export const HuntWarningMs = 5000;
+export const HuntHintMs = 4000;
+export const IdleFirstClueMs = 35000;
+export const IdleWarningMs = 5000;
+export const IdleRepeatMs = 15000;
+export const IdleClueMs = 4000;
+export const IdleRoomResetMs = 3000;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),

@@ -55,7 +55,26 @@
     "StorySpawnCount": 2,
     "RelicCapacity": 1,
     "BoxCapacity": 3,
-    "StoryCapacity": 1
+    "StoryCapacity": 1,
+    "ObjectiveHuntPercent": 8,
+    "ObjectiveCollectPercent": 32,
+    "ObjectiveSurveyRooms": 2,
+    "ObjectiveSurveyDistance": 2,
+    "ObjectiveSurveyMs": 2000,
+    "ObjectiveSubmitSeconds": 180,
+    "ObjectiveSubmitDistance": 3,
+    "ObjectiveSubmitMs": 3000,
+    "HuntConvertSeconds": 160,
+    "HuntHintFirstSeconds": 50,
+    "HuntHintLastSeconds": 140,
+    "HuntHintIntervalSeconds": 30,
+    "HuntWarningMs": 5000,
+    "HuntHintMs": 4000,
+    "IdleFirstClueMs": 35000,
+    "IdleWarningMs": 5000,
+    "IdleRepeatMs": 15000,
+    "IdleClueMs": 4000,
+    "IdleRoomResetMs": 3000
   },
   "events": [
     {

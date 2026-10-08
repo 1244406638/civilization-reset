@@ -58,6 +58,25 @@ namespace CivilizationReset.Protocol
         public const int RelicCapacity = 1;
         public const int BoxCapacity = 3;
         public const int StoryCapacity = 1;
+        public const int ObjectiveHuntPercent = 8;
+        public const int ObjectiveCollectPercent = 32;
+        public const int ObjectiveSurveyRooms = 2;
+        public const int ObjectiveSurveyDistance = 2;
+        public const int ObjectiveSurveyMs = 2000;
+        public const int ObjectiveSubmitSeconds = 180;
+        public const int ObjectiveSubmitDistance = 3;
+        public const int ObjectiveSubmitMs = 3000;
+        public const int HuntConvertSeconds = 160;
+        public const int HuntHintFirstSeconds = 50;
+        public const int HuntHintLastSeconds = 140;
+        public const int HuntHintIntervalSeconds = 30;
+        public const int HuntWarningMs = 5000;
+        public const int HuntHintMs = 4000;
+        public const int IdleFirstClueMs = 35000;
+        public const int IdleWarningMs = 5000;
+        public const int IdleRepeatMs = 15000;
+        public const int IdleClueMs = 4000;
+        public const int IdleRoomResetMs = 3000;
         public struct ScheduledEvent
         {
             public readonly int Second;

@@ -24,3 +24,6 @@ FD14更新：当前gameplay_version为fd14-patrol-development-1，新增npcs及N
 
 
 FD16增量以round-items-v1.md为准：gameplay_version=fd16-items-development-1，新增公共节点/物资/本人库存/主动丢弃；FD14以来实际顺序为冻结→身份边界→物资生成与权威移动→玩家攻击→NPC命中→仍有效交互完成，公共完成按due及actor_id排序。个人目标优先级待FD15接入。
+
+
+FD15兼容升级：当前ready版本fd15-objectives-development-1，双方同步更新，旧版本拒绝进入。新增私人目标快照及survey:/submit:交互目标，仍只提交action.interact意图；目标验收后实例状态consumed。详见objectives-v1.md；不改写FD18胜负/持久化结算。
