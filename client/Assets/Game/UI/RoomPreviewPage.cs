@@ -28,6 +28,8 @@ namespace CivilizationReset
         [Serializable] private sealed class InteractAction {public string type="action.interact";public long seq;public InteractPayload payload;}
         [Serializable] private sealed class AttackPayload {public int role_epoch;public float aim_x,aim_y;}
         [Serializable] private sealed class AttackAction {public string type="action.attack";public long seq;public AttackPayload payload;}
+        [Serializable] private sealed class DropPayload {public string instance_id;}
+        [Serializable] private sealed class DropAction {public string type="action.drop";public long seq;public DropPayload payload;}
         private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近绿色藏匿点或掉落物后交互。";private bool awaitingAction;
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private long inputSeq;private float nextInput;private bool sending;
@@ -154,8 +156,12 @@ namespace CivilizationReset
         private bool CanAct(){return connected&&!busy&&!awaitingAction&&queuedAction==null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen;}
         private void QueueInteract(){
             if(!CanAct())return;var self=mapView.Gameplay.self;
-            bool cancel=self.hide_state!="none";string target=cancel?self.hide_id:self.context==null?null:self.context.id;if(string.IsNullOrEmpty(target))return;
+            bool cancel=self.hide_state!="none"||self.interaction_remaining_ms>0;string target=cancel?(string.IsNullOrEmpty(self.hide_id)?self.interaction_target:self.hide_id):self.context==null?null:self.context.id;if(string.IsNullOrEmpty(target))return;
             queuedAction=JsonUtility.ToJson(new InteractAction{seq=++actionSeq,payload=new InteractPayload{target_id=target,phase=cancel?"cancel":"begin"}});awaitingAction=true;
+        }
+        private void QueueDrop(string id){
+            if(!CanAct())return;
+            queuedAction=JsonUtility.ToJson(new DropAction{seq=++actionSeq,payload=new DropPayload{instance_id=id}});awaitingAction=true;
         }
         private void QueueAttack(){
             if(!CanAct())return;var self=mapView.Gameplay.self;if(self.role!="pursuer")return;
@@ -201,8 +207,8 @@ namespace CivilizationReset
             float width=showMap?Mathf.Max(220,Screen.width*.28f):Mathf.Min(800,Screen.width-40);
             if(showMap)mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);
             GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
-            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("巡逻者与战斗联调",style);GUILayout.Space(12);
-            GUILayout.Label("开发布局 · 不计奖励\nBoss、机器人行为与结算待接。",style);
+            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("公共任务与物品联调",style);GUILayout.Space(12);
+            GUILayout.Label("开发布局 · 不计奖励\n个人目标、Boss与结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);
@@ -217,13 +223,20 @@ namespace CivilizationReset
                 if(self.hide_state!="none")GUILayout.Label((self.hide_state=="hidden"?"正在藏匿：":"进入藏匿：")+(self.hide_remaining_ms/1000).ToString("F1")+" 秒"+(self.hide_warning?" · 即将离开":""),style);
                 if(self.pending_attack)GUILayout.Label("攻击前摇中…",style);
                 GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
-                string target=self.hide_state!="none"?"离开 / 取消藏匿":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近可交互目标":RoomGameplay.Target(self.context.kind);
+                string target=self.hide_state!="none"?"离开 / 取消藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近可交互目标":RoomGameplay.Target(self.context.kind);
                 if(GUILayout.Button(target,button,GUILayout.Height(48)))QueueInteract();
                 if(self.role=="pursuer"){
                     GUI.enabled=CanAct()&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
                     if(GUILayout.Button(self.cooldown_remaining_ms>0?"攻击冷却 "+(self.cooldown_remaining_ms/1000).ToString("F1")+" 秒":"攻击（空格，朝移动方向）",button,GUILayout.Height(48)))QueueAttack();
                 }
                 GUI.enabled=true;GUILayout.Label(actionMessage,style);
+                GUILayout.Label("本局公共进度 "+mapView.Gameplay.public_progress+" / 100 · 随身记忆 "+self.memory,style);
+                if(self.interaction_remaining_ms>0)GUILayout.Label("交互剩余 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒 · 移动会中断",style);
+                foreach(var held in self.items??new RoomGameplay.HeldItem[0]){
+                    GUI.enabled=CanAct()&&self.interaction_remaining_ms<=0;
+                    if(GUILayout.Button(RoomGameplay.ItemName(held.kind,held.variant)+" · 丢弃",button,GUILayout.Height(38)))QueueDrop(held.id);
+                }
+                GUI.enabled=true;
             }
             GUILayout.Space(12);GUI.enabled=!busy;
             if(!connected&&GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}

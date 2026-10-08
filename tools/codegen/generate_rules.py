@@ -44,7 +44,19 @@ def generate(schema):
         ts.append(f'    Object.freeze({{ second: {second}, kind: {kind} }}),')
         cs.append(f'                new ScheduledEvent({second}, {kind}),')
     ts.append(']);')
-    cs += ['            });', '    }', '}']
+    cs += ['            });']
+    content = schema.get('round_content')
+    if content is not None:
+        nodes = content.get('nodes', [])
+        if len(nodes) != 10 or len({n['id'] for n in nodes}) != 10 or len({n['room'] for n in nodes}) != 10 or any(not all(isinstance(n.get(k), str) and n[k] for k in ('id', 'room', 'name')) for n in nodes):
+            raise ValueError('Ten unique public nodes required')
+        variants = content.get('relic_variants', [])
+        if len(variants) != 3 or len(set(variants)) != 3 or not all(isinstance(v, str) and v for v in variants) or not isinstance(content.get('story_variant'), str) or not content['story_variant']:
+            raise ValueError('Relic and story variants required')
+        encoded = json.dumps(content, ensure_ascii=True, separators=(',', ':'))
+        ts.append(f'export const RoundContent = {encoded} as const;')
+        cs.append('        public const string RoundContentJson = ' + json.dumps(encoded) + ';')
+    cs += ['    }', '}']
     return {'server/shared/rules-generated.ts': '\n'.join(ts) + '\n',
             'client/Assets/Game/Network/RulesGenerated.cs': '\n'.join(cs) + '\n'}
 

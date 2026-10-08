@@ -5,18 +5,21 @@ namespace CivilizationReset
 {
     public static class RoomGameplay
     {
-        public const string Version="fd14-patrol-development-1";
+        public const string Version="fd16-items-development-1";
         [Serializable] public sealed class Context {public string id,kind;}
-        [Serializable] public sealed class Self {public int health,role_epoch,attack_enabled_tick;public long action_ack;public bool alive,pending_attack,hide_warning;public string role,hide_state,hide_id;public float cooldown_remaining_ms,stone_remaining_ms,protection_remaining_ms,hide_remaining_ms;public Context context;}
+        [Serializable] public sealed class Self {public int health,role_epoch,attack_enabled_tick,memory;public HeldItem[] items;public string interaction_kind,interaction_target;public float interaction_remaining_ms;public long action_ack;public bool alive,pending_attack,hide_warning;public string role,hide_state,hide_id;public float cooldown_remaining_ms,stone_remaining_ms,protection_remaining_ms,hide_remaining_ms;public Context context;}
+        [Serializable] public sealed class HeldItem {public string id,kind,variant;}
+        [Serializable] public sealed class Node {public string id,room,name;public float x,y;public bool completed,reserved;}
         [Serializable] public sealed class Warning {public int effective_tick;public string rule_id;public string[] closing_hides;public bool closing_soon;}
         [Serializable] public sealed class Visible {public string actor_id;public int health;public bool alive,stone,pending_attack;}
-        [Serializable] public sealed class Point {public string id,kind;public float x,y,remaining_ms;}
+        [Serializable] public sealed class Point {public string id,kind,variant;public int amount;public float x,y,remaining_ms;}
         [Serializable] public sealed class Event {public string type;public long seq;}
         [Serializable] public sealed class Npc {public string id,kind,state;public float x,y,aim_x,aim_y,telegraph_remaining_ms;}
-        [Serializable] public sealed class State {public Self self;public string rule_id;public Warning warning;public string[] closed_hides;public Visible[] visible;public Point[] footprints,items;public Event[] events;public Npc[] npcs;public bool frozen;}
+        [Serializable] public sealed class State {public Self self;public Node[] nodes;public int public_progress;public string rule_id;public Warning warning;public string[] closed_hides;public Visible[] visible;public Point[] footprints,items;public Event[] events;public Npc[] npcs;public bool frozen;}
+        public static string ItemName(string kind,string variant){switch(kind){case "relic":return variant=="RV01"?"碎纹玉扣":variant=="RV02"?"青铜齿片":"星纹陶片";case "box":return "目标盲盒";case "story":return "开天石影";default:return kind;}}
         public static string Rule(string id){switch(id){case "R001":return "足迹残留";case "R002":return "视野收缩";case "R003":return "藏身点检修";default:return "基础规则";}}
-        public static string Target(string kind){switch(kind){case "hide":return "进入藏匿点";case "health":return "拾取生命包";case "memory":return "拾取记忆（0.5秒）";case "story":return "拾取故事收藏物";default:return "拾取物品";}}
+        public static string Target(string kind){switch(kind){case "public":return "完成公共任务（2秒）";case "hide":return "进入藏匿点";case "health":return "拾取生命包";case "memory":return "拾取记忆（0.5秒）";case "story":return "拾取故事收藏物";default:return "拾取物品";}}
         public static string Result(string code){switch(code){case "OK":return "操作已提交，以服务器结果为准。";case "TARGET_CHANGED":return "目标不可用，请靠近有效目标。";case "ATTACK_COOLDOWN":return "攻击冷却中。";case "ACTOR_BUSY":return "当前状态无法操作。";case "ATTACK_NOT_ALLOWED":return "当前身份尚不能攻击。";case "ELIMINATED":return "已淘汰，不能继续操作。";case "ROUND_FROZEN":return "对局已冻结。";case "STATE_PENDING":return "身份正在切换，请重试。";default:return "操作未生效："+code;}}
-        public static string Notice(string kind){switch(kind){case "combat.hit":return "服务器确认有效攻击命中。";case "actor.eliminated":return "服务器确认玩家淘汰。";case "item.spawned":return "受击掉落已生成。";case "role.changed":return "身份已轮换，请查看当前身份。";default:return null;}}
+        public static string Notice(string kind){switch(kind){case "public.completed":return "公共任务已完成，本局进度已更新。";case "public.already_completed":return "其他玩家先完成了该节点。";case "combat.hit":return "服务器确认有效攻击命中。";case "actor.eliminated":return "服务器确认玩家淘汰。";case "item.spawned":return "物品掉落已生成。";case "role.changed":return "身份已轮换，请查看当前身份。";default:return null;}}
     }
 }

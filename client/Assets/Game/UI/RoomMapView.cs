@@ -42,6 +42,8 @@ namespace CivilizationReset
             foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:new Color(.2f,.6f,.45f));}
             if(!FullMap){
                 if(Gameplay!=null){
+                    foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Fill(new Rect(p.x-10,p.y-10,20,20),node.completed?Color.gray:new Color(.2f,.8f,.9f));
+                        }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
                         var p=point(npc.x,npc.y);
                         if(npc.state=="telegraph"){
@@ -56,11 +58,15 @@ namespace CivilizationReset
                         GUI.Label(new Rect(p.x-45,p.y-42,130,28),npc.state=="telegraph"?"危险扇形":npc.state=="recover"?"攻击恢复":"巡逻者",label);
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
-                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Fill(new Rect(p.x-5,p.y-5,10,10),item.kind=="health"?Color.green:Color.magenta);}
+                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Fill(new Rect(p.x-5,p.y-5,10,10),item.kind=="health"?Color.green:item.kind=="memory"?Color.cyan:item.kind=="box"?Color.yellow:Color.magenta);}
                 }
                 foreach(var actor in State.visible??new Actor[0]){RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);DrawActor(point(actor.x,actor.y),scale,false,status!=null&&(!status.alive||status.stone),status!=null&&status.pending_attack,false);}
             }
             var own=Gameplay==null?null:Gameplay.self;DrawActor(point(State.self.x,State.self.y),scale,true,own!=null&&(!own.alive||own.stone_remaining_ms>0),own!=null&&own.pending_attack,own!=null&&own.hide_state=="hidden");
+            if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){
+                var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));
+                GUI.Label(text,node.id+(node.completed?" 已完成":" 公共任务"),label);
+            }
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,40),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;

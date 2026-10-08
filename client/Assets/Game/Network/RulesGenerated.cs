@@ -42,6 +42,22 @@ namespace CivilizationReset.Protocol
         public const int PatrolAttackAngleDegrees = 100;
         public const int PatrolRecoveryMs = 1200;
         public const int IndirectKillMs = 4000;
+        public const int PublicInteractionMs = 2000;
+        public const int PublicMemoryReward = 4;
+        public const int PublicProgressReward = 10;
+        public const int HumanReserveSeconds = 60;
+        public const int InitialMemoryCount = 24;
+        public const int InitialMemoryAmount = 2;
+        public const int RelicSpawnSeconds = 20;
+        public const int RelicSpawnCount = 24;
+        public const int BoxFirstSeconds = 30;
+        public const int BoxSecondSeconds = 105;
+        public const int BoxThirdSeconds = 180;
+        public const int BoxWaveCount = 20;
+        public const int StorySpawnCount = 2;
+        public const int RelicCapacity = 1;
+        public const int BoxCapacity = 3;
+        public const int StoryCapacity = 1;
         public struct ScheduledEvent
         {
             public readonly int Second;
@@ -74,5 +90,6 @@ namespace CivilizationReset.Protocol
                 new ScheduledEvent(240, "boss.enter"),
                 new ScheduledEvent(300, "round.frozen"),
             });
+        public const string RoundContentJson = "{\"nodes\":[{\"id\":\"Q001\",\"room\":\"A\",\"name\":\"\\u6821\\u6b63\\u6765\\u8bbf\\u8bb0\\u5f55\"},{\"id\":\"Q002\",\"room\":\"B\",\"name\":\"\\u70b9\\u4eae\\u5f00\\u5929\\u7eb9\\u8def\"},{\"id\":\"Q003\",\"room\":\"C\",\"name\":\"\\u62fc\\u5408\\u4e94\\u8272\\u77f3\\u5f71\"},{\"id\":\"Q004\",\"room\":\"D\",\"name\":\"\\u8f6c\\u52a8\\u65e5\\u5f71\\u523b\\u76d8\"},{\"id\":\"Q005\",\"room\":\"E\",\"name\":\"\\u63a5\\u7eed\\u65ad\\u88c2\\u58a8\\u7ebf\"},{\"id\":\"Q006\",\"room\":\"F\",\"name\":\"\\u6062\\u590d\\u6587\\u660e\\u8109\\u51b2\"},{\"id\":\"Q007\",\"room\":\"G\",\"name\":\"\\u5f52\\u4f4d\\u5668\\u7269\\u6807\\u7b7e\"},{\"id\":\"Q008\",\"room\":\"H\",\"name\":\"\\u8c03\\u6574\\u62a5\\u65f6\\u949f\"},{\"id\":\"Q009\",\"room\":\"J\",\"name\":\"\\u8bb0\\u5f55\\u672a\\u5b8c\\u5c55\\u54c1\"},{\"id\":\"Q010\",\"room\":\"K\",\"name\":\"\\u5c55\\u5f00\\u957f\\u5377\\u7b2c\\u4e00\\u9875\"}],\"relic_variants\":[\"RV01\",\"RV02\",\"RV03\"],\"story_variant\":\"C001\"}";
     }
 }

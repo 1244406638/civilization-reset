@@ -156,3 +156,6 @@ FD10：python -B tools/codegen/generate_map.py生成，--check只验证。node -
 
 
 FD14巡逻者：部署白名单新增room/patrol.ts；ready的gameplay_version必须为fd14-patrol-development-1。node --test server/tests/patrol.test.ts覆盖NPC与路径/淘汰边界。RoomHttpChecks.Run现18项断言，含实际巡逻淘汰；仍仅在.artifacts隔离图形编辑器和18793内存API运行。部署f255c7cb4f494335a68ef33e30f90c9a由tools/deploy.ps1完成：本地/远端各49项Python API、SQLite备份/既有迁移检查、房间健康和摘要上传通过。增加patrol.ts到明确白名单和不可变release，无新依赖、DDL或公网端口。部署时Git基线e36eba7a261feccefc43f44ff6d28894b040c85a且工作区有修改，以清单哈希标记实际内容；重启后需重新登录，临时房间不保留。远端故障回退注入未执行。
+
+
+FD16：部署白名单增加room/round-items.ts；规则生成器同步RoundContent到TS及C#，不要手改生成文件。node --test server/tests/round-items.test.ts覆盖物资、公共节点与记忆守恒；RoomHttpChecks.Run新增实际记忆拾取/公共任务验证。当前ready需fd16-items-development-1，重启后重新登录。无新依赖、DDL或公网端口。

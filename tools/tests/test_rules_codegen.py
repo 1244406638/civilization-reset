@@ -36,5 +36,13 @@ class RulesGenerationTests(unittest.TestCase):
             schema['constants']['TickRate'] = bad
             with self.assertRaises(ValueError): module.generate(schema)
 
+    def test_round_content_rejects_duplicate_nodes_and_variants(self):
+        schema = copy.deepcopy(self.schema)
+        schema['round_content']['nodes'][1] = schema['round_content']['nodes'][0]
+        with self.assertRaises(ValueError): module.generate(schema)
+        schema = copy.deepcopy(self.schema)
+        schema['round_content']['relic_variants'][1] = 'RV01'
+        with self.assertRaises(ValueError): module.generate(schema)
+
 
 if __name__ == '__main__': unittest.main()

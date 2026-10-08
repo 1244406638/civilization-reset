@@ -21,3 +21,6 @@ gameplay.warning只有effective_tick/rule_id/closing_hides（固定于预警，�
 
 
 FD14更新：当前gameplay_version为fd14-patrol-development-1，新增npcs及NPC淘汰原因/间接归因，参见patrol-v1.md；旧版ready不兼容。
+
+
+FD16增量以round-items-v1.md为准：gameplay_version=fd16-items-development-1，新增公共节点/物资/本人库存/主动丢弃；FD14以来实际顺序为冻结→身份边界→物资生成与权威移动→玩家攻击→NPC命中→仍有效交互完成，公共完成按due及actor_id排序。个人目标优先级待FD15接入。

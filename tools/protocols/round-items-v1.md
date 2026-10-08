@@ -1,0 +1,14 @@
+# FD16 局内物品与公共任务协议
+
+gameplay_version=fd16-items-development-1；ready必须匹配。公共节点和固定参数定义于fd1-rules-v1.json并生成两端。
+
+action.interact复用，target_id可为公共节点Qxxx或可拾取实例；phase=begin/cancel。公共任务2秒，记忆0.5秒，其余立即拾取。新增action.drop：{type:"action.drop",seq:正递增整数,payload:{instance_id:"本人持有实例"}}。客户端不能指定物品种类、数量、坐标或权威结果；只允许丢弃目标/故事实物，受控状态拒绝。实例4秒本人捡回锁，别人可立即拾取。
+
+gameplay.self新增interaction_kind/interaction_remaining_ms，memory及items（id、kind、variant）仅本人。gameplay.nodes含可见节点id/room/name/x/y/completed/reserved；gameplay.public_progress是本局0–100完成度，不是全服进度。items含可见实例id/kind/variant/amount/x/y/remaining_ms，无他人背包。
+
+节点完成服务器写一次并发事务；按due、actor_id排序，后完成者获得public.already_completed事件。public.completed全局事件只有节点ID和完成度；4点记忆只记获胜者，不暴露他人库存。产物instance_id按房间种子和独立命名空间生成，全局不复用。ground/carried/dropped/expired账本为服务器内部数据，客户端不回写。
+
+临时开发地图锚点按房间与生成地图合法位置确定；不引入未审核展示模板。FD15个人目标尚未分配，物品按普通掉落优先级，后续目标模块提高匹配物品/调查节点优先级。结算/图鉴权益未接。
+
+
+内部实例账本包含match_id、实例ID/种类/变体/数量、state、owner、position、spawn_tick/expire_tick及pickup_lock_actor_id/pickup_lock_until_tick。记忆/生命拾取消耗地面实例并转入随身数值/生命，不保留可重复拾取的实例。账本不向客户端公开；未实现局外settled事务。

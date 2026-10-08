@@ -1,13 +1,16 @@
+import { RoundItems } from './round-items.ts';
+import type { GroundItem } from './round-items.ts';
 import { Patrols } from './patrol.ts';
 import { createHash } from 'node:crypto';
 import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd14-patrol-development-1';
-export interface HeldItem {id:string;kind:'relic'|'box'|'story';}
+export const GameplayVersion='fd16-items-development-1';
+export interface HeldItem {id:string;kind:'relic'|'box'|'story';variant?:string;}
 export interface Inventory {memory:number;items:HeldItem[];}
-interface Drop {id:string;kind:'health'|'memory'|'relic'|'box'|'story';amount:number;x:number;y:number;owner:string;unlock:number;expires:number;}
+type Drop=GroundItem;
+interface ItemRecord {id:string;match_id:string;kind:string;variant?:string;amount:number;state:string;owner:string;position:{x:number;y:number}|null;spawn_tick:number;expire_tick:number;pickup_lock_actor_id:string;pickup_lock_until_tick:number;}
 interface Attack {due:number;x:number;y:number;epoch:number;}
 interface Interaction {target:string;due:number;}
 interface Actor {
@@ -25,6 +28,9 @@ export class Gameplay {
     readonly movement:Movement;
     private actors=new Map<string,Actor>();
     private patrols:Patrols;
+    private supply:RoundItems;
+    private instances=new Map<string,ItemRecord>();
+    private matchId:string;
     private occupied=new Map<string,string>();
     private drops=new Map<string,Drop>();
     private footprints:{x:number;y:number;expires:number}[]=[];
@@ -33,12 +39,15 @@ export class Gameplay {
     private seed:string;
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
-    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols()){
+    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string){
+        this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);
+        if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');
+        this.supply=new RoundItems(seed,humanIds);
         this.patrols=patrols;
         this.movement=movement;this.seed=seed;const itemIds=new Set<string>();
         for(const id of ids){const held=structuredClone(inventory[id]??{memory:0,items:[]});
             if(!Number.isSafeInteger(held.memory)||held.memory<0||new Set(held.items.map(i=>i.id)).size!==held.items.length||held.items.some(i=>!i.id||!['relic','box','story'].includes(i.kind)))throw Error('INVALID_INVENTORY');
-            for(const item of held.items){if(itemIds.has(item.id))throw Error('DUPLICATE_ITEM');itemIds.add(item.id);}
+            for(const item of held.items){if(itemIds.has(item.id))throw Error('DUPLICATE_ITEM');itemIds.add(item.id);this.instances.set(item.id,{...item,match_id:this.matchId,amount:1,state:'carried',owner:id,position:null,spawn_tick:0,expire_tick:R.DurationSeconds*1000/map.tick_ms,pickup_lock_actor_id:'',pickup_lock_until_tick:0});}
             this.actors.set(id,{id,health:R.InitialHealth,role:'survivor',epoch:0,enabled:Infinity,cooldown:0,stone:0,protect:0,
                 attack:null,interaction:null,hide:null,hidden:false,hideUntil:0,hideCooldown:new Map(),actionAck:0,inventory:held,lastHit:null});}
     }
@@ -74,24 +83,38 @@ export class Gameplay {
         if(a.health<=0||a.stone>now||a.hidden||a.attack)this.movement.stop(id);
         return true;
     }
+    private hasCapacity(a:Actor,kind:Drop['kind']){
+        const limit=kind==='relic'?R.RelicCapacity:kind==='box'?R.BoxCapacity:kind==='story'?R.StoryCapacity:Infinity;
+        return a.inventory.items.filter(i=>i.kind===kind).length<limit;
+    }
+    // Internal authority audit only; never included in network snapshots.
+    itemAudit(){return {instances:structuredClone([...this.instances.values()]),ground:structuredClone([...this.drops.values()]),
+        carried_memory:[...this.actors.values()].reduce((n,a)=>n+a.inventory.memory,0),public_progress:this.supply.progress};}
     context(id:string,now=this.now){
         const a=this.actors.get(id);if(!a||a.health<=0||a.stone>now||a.hidden||a.attack)return null;
         const candidates:{id:string;kind:string;priority:number;distance:number}[]=[];
-        for(const item of this.drops.values())if(item.expires>now&&(item.owner!==id||now>=item.unlock)&&(item.kind!=='health'||a.health<R.InitialHealth)&&this.reachable(id,item.x,item.y))
+        for(const item of this.drops.values())if(item.expires>now&&(item.owner!==id||now>=item.unlock)&&(item.kind!=='health'||a.health<R.InitialHealth)&&this.hasCapacity(a,item.kind)&&this.reachable(id,item.x,item.y))
             candidates.push({id:item.id,kind:item.kind,priority:item.kind==='health'?0:item.kind==='story'?5:6,distance:this.distance(id,item.x,item.y)});
         for(const point of map.hiding)if(!this.closed.has(point.id)&&!this.occupied.has(point.id)&&(a.hideCooldown.get(point.id)??0)<=now&&this.reachable(id,point.x,point.y))
             candidates.push({id:point.id,kind:'hide',priority:3,distance:this.distance(id,point.x,point.y)});
+        for(const n of this.supply.nodes)if(this.supply.available(n.id,id,now)&&this.reachable(id,n.x,n.y))candidates.push({id:n.id,kind:'public',priority:4,distance:this.distance(id,n.x,n.y)});
         return candidates.sort((a,b)=>a.priority-b.priority||a.distance-b.distance||compare(a.id,b.id))[0]??null;
     }
     action(id:string,value:any,now:number):string {
         const a=this.actors.get(id);
         if(!a||!exact(value,['type','seq','payload'])||!Number.isSafeInteger(value.seq)||value.seq<=0)return 'INVALID_ACTION';
         if(value.seq<=a.actionAck)return 'ACTION_ALREADY_PROCESSED';
-        if(!['action.attack','action.interact'].includes(value.type))return 'INVALID_ACTION';
+        if(!['action.attack','action.interact','action.drop'].includes(value.type))return 'INVALID_ACTION';
         a.actionAck=value.seq;
         if(this.frozen||now>=R.DurationSeconds*1000)return 'ROUND_FROZEN';
         if(a.health<=0)return 'ELIMINATED';
         if(switches.some(t=>t>this.lastBoundary&&t<=now))return 'STATE_PENDING';
+        if(value.type==='action.drop'){
+            const p=value.payload;if(!exact(p,['instance_id'])||typeof p.instance_id!=='string'||p.instance_id.length>128)return 'INVALID_ACTION';
+            if(a.stone>now||a.hide||a.attack||a.interaction)return 'ACTOR_BUSY';
+            const item=a.inventory.items.find(i=>i.id===p.instance_id);if(!item)return 'ITEM_NOT_HELD';
+            this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=a.inventory.items.filter(i=>i.id!==item.id);return 'OK';
+        }
         if(value.type==='action.attack'){
             const p=value.payload;if(!exact(p,['role_epoch','aim_x','aim_y'])||!Number.isInteger(p.role_epoch)||!Number.isFinite(p.aim_x)||!Number.isFinite(p.aim_y)||Math.abs(p.aim_x)>1000||Math.abs(p.aim_y)>1000||Math.hypot(p.aim_x,p.aim_y)===0)return 'INVALID_ACTION';
             if(a.role!=='pursuer'||p.role_epoch!==a.epoch||now<a.enabled)return 'ATTACK_NOT_ALLOWED';
@@ -107,20 +130,22 @@ export class Gameplay {
         if(target.kind==='hide'){
             this.occupied.set(target.id,id);a.hide=target.id;a.interaction={target:target.id,due:now+R.HideEnterMs};this.movement.stop(id);return 'OK';
         }
-        if(target.kind==='memory'){a.interaction={target:target.id,due:now+R.MemoryPickupMs};this.movement.stop(id);return 'OK';}
+        if(target.kind==='memory'||target.kind==='public'){a.interaction={target:target.id,due:now+(target.kind==='public'?R.PublicInteractionMs:R.MemoryPickupMs)};this.movement.stop(id);return 'OK';}
         return this.pickup(a,target.id,now)?'OK':'TARGET_CHANGED';
     }
     private pickup(a:Actor,id:string,now:number){
-        const item=this.drops.get(id);if(!item||item.expires<=now||(item.owner===a.id&&now<item.unlock)||!this.reachable(a.id,item.x,item.y)||a.health<=0||a.stone>now||a.hidden)return false;
+        const item=this.drops.get(id);if(!item||!this.hasCapacity(a,item.kind)||item.expires<=now||(item.owner===a.id&&now<item.unlock)||!this.reachable(a.id,item.x,item.y)||a.health<=0||a.stone>now||a.hidden)return false;
         if(item.kind==='health'){if(a.health>=R.InitialHealth)return false;a.health++;}
         else if(item.kind==='memory')a.inventory.memory+=item.amount;
-        else a.inventory.items.push({id:item.id,kind:item.kind});
+        else a.inventory.items.push({id:item.id,kind:item.kind,variant:item.variant});
+        const record=this.instances.get(id)!;record.state=item.kind==='health'||item.kind==='memory'?'consumed':'carried';record.owner=a.id;record.position=null;record.pickup_lock_actor_id='';record.pickup_lock_until_tick=0;
         this.drops.delete(id);return true;
     }
-    private spawn(a:Actor,kind:Drop['kind'],amount:number,now:number,id?:string){
+    private spawn(a:Actor,kind:Drop['kind'],amount:number,now:number,id?:string,variant?:string){
         const p=this.movement.position(a.id);const key=id??'drop-'+this.hash('drop:'+(++this.serial)).slice(0,24);
         if(this.drops.has(key))throw Error('DUPLICATE_DROP');
-        this.drops.set(key,{id:key,kind,amount,x:p.x,y:p.y,owner:a.id,unlock:now+R.OwnerPickupDelayMs,expires:kind==='health'?now+R.HealthDropLifetimeMs:R.DurationSeconds*1000});
+        this.drops.set(key,{id:key,kind,variant,amount,x:p.x,y:p.y,owner:a.id,unlock:now+R.OwnerPickupDelayMs,expires:kind==='health'?now+R.HealthDropLifetimeMs:R.DurationSeconds*1000});
+        this.instances.set(key,{id:key,match_id:this.matchId,kind,variant,amount,state:'dropped',owner:'',position:{x:p.x,y:p.y},spawn_tick:this.instances.get(key)?.spawn_tick??Math.floor(now/map.tick_ms),expire_tick:Math.ceil(this.drops.get(key)!.expires/map.tick_ms),pickup_lock_actor_id:a.id,pickup_lock_until_tick:Math.ceil((now+R.OwnerPickupDelayMs)/map.tick_ms)});
         this.emit('item.spawned',now,[a.id],{instance_id:key,kind,amount});
     }
     private hit(a:Actor,now:number,attacker:string){
@@ -130,11 +155,11 @@ export class Gameplay {
         this.spawn(a,'health',1,now);
         const memory=Math.ceil(a.inventory.memory*.2);if(memory){a.inventory.memory-=memory;this.spawn(a,'memory',memory,now);}
         const selected=[...a.inventory.items].filter(i=>i.kind==='relic'||i.kind==='box').sort((x,y)=>Number(x.kind!=='relic')-Number(y.kind!=='relic')||compare(x.id,y.id))[0];
-        if(selected){a.inventory.items=a.inventory.items.filter(i=>i.id!==selected.id);this.spawn(a,selected.kind,1,now,selected.id);}
+        if(selected){a.inventory.items=a.inventory.items.filter(i=>i.id!==selected.id);this.spawn(a,selected.kind,1,now,selected.id,selected.variant);}
         if(a.health===0){
             this.emit('actor.eliminated',now,[a.id,attacker],{actor_id:a.id,attacker_id:attacker,reason:'player_attack'});
             if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
-            for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id);a.inventory.items=[];
+            for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
         }
     }
     private npcEliminate(id:string,source:string,now:number){
@@ -143,7 +168,7 @@ export class Gameplay {
         a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);
         this.emit('actor.eliminated',now,attacker?[id,attacker]:[id],{actor_id:id,attacker_id:attacker,source_id:source,reason:'patrol'});
         if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
-        for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id);a.inventory.items=[];
+        for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
     }
     private resolveAttack(a:Actor,now:number){
         const attack=a.attack!;a.attack=null;if(a.health<=0||a.stone>now||a.hidden||a.epoch!==attack.epoch||a.role!=='pursuer')return;
@@ -165,6 +190,8 @@ export class Gameplay {
             if(effective>this.lastBoundary&&effective<=now)this.rotate(effective);
         }
         this.lastBoundary=now;
+        this.supply.advance(now,item=>{if(this.instances.has(item.id))throw Error('DUPLICATE_SUPPLY');this.drops.set(item.id,item);
+            this.instances.set(item.id,{id:item.id,match_id:this.matchId,kind:item.kind,variant:item.variant,amount:item.amount,state:'ground',owner:'',position:{x:item.x,y:item.y},spawn_tick:Math.floor(now/map.tick_ms),expire_tick:Math.ceil(item.expires/map.tick_ms),pickup_lock_actor_id:'',pickup_lock_until_tick:0});});
         // Apply current input before locked attacks resolve, so moving out at the deadline can evade.
         for(const a of this.actors.values())this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
         const before=this.rule==='R001'?[...this.actors.keys()].map(id=>this.movement.position(id)):[];
@@ -175,21 +202,28 @@ export class Gameplay {
         for(const a of [...this.actors.values()].sort((a,b)=>compare(a.id,b.id)))if(a.attack&&a.attack.due<=now)this.resolveAttack(a,now);
         this.patrols.advance(now,[...this.actors.values()].filter(a=>a.health>0&&!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),
             this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now));
-        for(const a of this.actors.values()){
+        for(const a of [...this.actors.values()].sort((a,b)=>(a.interaction?.due??Infinity)-(b.interaction?.due??Infinity)||compare(a.id,b.id))){
             if(a.stone>0&&a.stone<=now&&a.health>0){a.stone=0;this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:false});}
             if(a.hidden&&now>=a.hideUntil)this.exitHide(a,now);
             if(a.interaction){
-                const point=a.hide?map.hiding.find(p=>p.id===a.hide):this.drops.get(a.interaction.target);
+                const point=a.hide?map.hiding.find(p=>p.id===a.hide):this.supply.nodes.find(n=>n.id===a.interaction!.target)??this.drops.get(a.interaction.target);
                 if(a.health<=0||a.stone>now||!point||!this.reachable(a.id,point.x,point.y)){this.exitHide(a,now);}
                 else if(now>=a.interaction.due){
                     if(a.hide){a.hidden=true;a.hideUntil=a.interaction.due+R.HideMaximumMs;a.interaction=null;this.movement.stop(a.id);}
-                    else{this.pickup(a,a.interaction.target,now);a.interaction=null;}
+                    else if(this.supply.nodes.some(n=>n.id===a.interaction!.target)){
+                        const id=a.interaction.target;
+                        if(this.supply.complete(id,a.id,now)){a.inventory.memory+=R.PublicMemoryReward;
+                            this.emit('public.completed',now,[...this.actors.keys()],{node_id:id,progress:this.supply.progress});
+                            for(const other of this.actors.values())if(other!==a&&other.interaction?.target===id){other.interaction=null;this.emit('public.already_completed',now,[other.id],{node_id:id});}}
+                        else this.emit('public.already_completed',now,[a.id],{node_id:id});
+                        a.interaction=null;
+                    }else{this.pickup(a,a.interaction.target,now);a.interaction=null;}
                 }
             }
             this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
         }
         this.footprints=this.footprints.filter(p=>p.expires>now);
-        for(const [id,item] of this.drops)if(item.expires<=now)this.drops.delete(id);
+        for(const [id,item] of this.drops)if(item.expires<=now){this.drops.delete(id);this.instances.get(id)!.state='expired';}
     }
     view(id:string){
         const a=this.actors.get(id);if(!a)throw Error('ACTOR_NOT_FOUND');const now=this.now;
@@ -198,16 +232,19 @@ export class Gameplay {
         const visible=new Set(motion.visible.map(p=>p.actor_id));
         const inView=(p:{x:number;y:number})=>Math.hypot(p.x-position.x,p.y-position.y)<=range&&lineOfSight(position.x,position.y,p.x,p.y);
         return {motion,gameplay:{
-            npcs:this.patrols.view(position,range),
+            npcs:this.patrols.view(position,range),public_progress:this.supply.progress,
+            nodes:this.supply.nodes.filter(inView).map(n=>({...n,reserved:!this.supply.allowed(n.id,id,now)})),
             self:{health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
                 cooldown_remaining_ms:Math.max(0,a.cooldown-now),stone_remaining_ms:Math.max(0,a.stone-now),protection_remaining_ms:Math.max(0,a.protect-now),
                 hide_state:a.hidden?'hidden':a.hide?'entering':'none',hide_id:a.hide,hide_remaining_ms:a.hidden?Math.max(0,a.hideUntil-now):a.interaction?Math.max(0,a.interaction.due-now):0,
                 hide_warning:a.hidden&&a.hideUntil-now<=R.HideWarningMs,action_ack:a.actionAck,context:this.context(id),pending_attack:!!a.attack,
+                interaction_kind:a.interaction?(a.hide?'hide':this.supply.nodes.some(n=>n.id===a.interaction!.target)?'public':'memory'):null,
+                interaction_target:a.interaction?.target??null,interaction_remaining_ms:a.interaction?Math.max(0,a.interaction.due-now):0,
                 memory:a.inventory.memory,items:structuredClone(a.inventory.items)},
             rule_id:this.rule,warning:this.warning?{effective_tick:this.warning.effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:[...this.warning.closing],closing_soon:this.warning.effective-now<=3000}:null,
             closed_hides:[...this.closed],visible:[...this.actors.values()].filter(b=>visible.has(b.id)).map(b=>({actor_id:b.id,health:b.health,alive:b.health>0,stone:b.stone>now,pending_attack:!!b.attack})),
             footprints:this.footprints.filter(p=>this.reachable(id,p.x,p.y,map.visibility)).map(p=>({x:p.x,y:p.y,remaining_ms:p.expires-now})),
-            items:[...this.drops.values()].filter(inView).map(p=>({id:p.id,kind:p.kind,x:p.x,y:p.y,remaining_ms:p.expires-now})),
+            items:[...this.drops.values()].filter(inView).map(p=>({id:p.id,kind:p.kind,variant:p.variant,amount:p.amount,x:p.x,y:p.y,remaining_ms:p.expires-now})),
             events:this.events.filter(e=>e.audience.includes(id)).map(({audience,...event})=>structuredClone(event)),frozen:this.frozen
         }};
     }

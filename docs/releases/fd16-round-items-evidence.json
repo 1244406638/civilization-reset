@@ -1,0 +1,77 @@
+{
+  "task": "FD16 round items and public nodes as FD15 prerequisites",
+  "input_summary": "用户要求下一步；依据FD15/16依赖先接真实物资和节点，不伪造个人目标已完成",
+  "git_baseline": "dcf2606cb05057a8dd06e03e6dc76ca52da7ad0f",
+  "files_sha256": {
+    "README.md": "1a26f784c48ff04ad84741125be9e9c4fed7dc20071940d1d56da62e402fb3ab",
+    "client/Assets/Game/Network/RulesGenerated.cs": "eae7132c5e0668bad9bb03e431d262157badc501f12bdeeb6dcc088537deaba6",
+    "client/Assets/Game/UI/RoomGameplay.cs": "632d9933de9efebcb5d298977ef9728237a3280562464f319e5ad7361c5596f1",
+    "client/Assets/Game/UI/RoomMapView.cs": "792559d146bca2f7d55f49e52f698b499edaa5bb05cbe9e8037357b1dc6dee57",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "17e013bbd9b2d98c1377a8efeb0c8985294aae21388f109cfa01357914227fbe",
+    "docs/AI_USAGE.md": "e0bb6b9430d8181dd35d602c89b8aeb2fd435b5de3e2b503f3cc4ac79e73205f",
+    "docs/THIRD_PARTY_NOTICES.md": "c92fac28efe0d3f0f16296ed1a6a56963e8a3f1a7cb56e2f54d3900c9db2562e",
+    "docs/releases/BuildManifest.md": "a54dcb8f5173d8d08b2bcbb6c5bda4e8929ef6c26a6fa53ac9b0043892cce5c4",
+    "docs/tasks/FD16-round-items.md": "154f19aed84d56fc4e2beb4c11147ab70ae1fd9b29e8862ec688034de7c7e0dd",
+    "docs/tasks/deployment-tools.md": "12a6bed8aca6a2820a292b1ec1b8a98127bd677f58b0ff7d85b6a9d0e3dfcf0e",
+    "docs/tasks/fd1-development-plan.md": "6a382b3ce7e48f15fe7cb1ec54f820e56df8c0e58613771a2ac4fa565871e62a",
+    "docs/tasks/remaining-work.md": "a03f7a9597a1998c5efb77903f9e5094fb2e873ff8403c13d3117387cb3f4375",
+    "server/room/gameplay.ts": "5b88edfe96762d8d08d709449c673329e32851d44ab088edfaba1987771e3d8a",
+    "server/room/host.ts": "8e5e9ed5563960fec1a25e84f54a7aac753b0602d0781ae5656f3037cfbb73c9",
+    "server/room/round-items.ts": "661329a63737d9c9eaea8305ed27255ee858d9ff34362cd871b2bef09c7b44d2",
+    "server/shared/rules-generated.ts": "8d6f4b70da7cb6d4abc5110f906981b2c8d07681a4d3cc90f755ddd4791f4a2b",
+    "server/tests/gameplay.test.ts": "55068e1c193e8946715bf32e6c5047cdcfe704fbe0d7e2082d635d4efbdc4a5e",
+    "server/tests/round-items.test.ts": "f0f04a3773c099e2ad3fb7bd73b3365db8f7095933c6c3ab2b07431e3ea9f68b",
+    "server/tests/room-combat-http.test.ts": "a820415c9e8128e7ae3bf9186b55b63ab0106ae3eb25da0851837f113a9c81e8",
+    "server/tests/room-http.test.ts": "8703360095d5c207eb0e657c3a609cd22f224690baa555c375e83f8077ea040c",
+    "tools/README.md": "d7f84f1987d9a9ba1beccb04a4722c31bfb7fe851f77b43e19bb6132d6fa8d56",
+    "tools/RoomHttpChecks.cs": "273a4e6f098c2f06a6fd9adf3ebaa51f66a289a7252c9aa99224ccdbaffac722",
+    "tools/codegen/generate_rules.py": "bcecbb8f679b90cb90ac864323b28eb333b43700f5e10a0fd7240a57230caf3e",
+    "tools/deploy.py": "1460541bcc5c26b058fb0226720342cdb1828c7002fe24d08457bebce383bee8",
+    "tools/protocols/fd1-rules-v1.json": "9a4b213e68bb2347c6c89967510db76288449ef9f2d08ca654ed336ad9093abc",
+    "tools/protocols/round-items-v1.md": "934a07c9b1e5130b8580f02d5f0ce2d8cd2c0b9ecd43b9d2a26ababf8ecaee47",
+    "tools/protocols/room-actions-v1.md": "be8221135b147a5a4dcd8be598b8180764edc5358c2103972eba0c7c0858834f",
+    "tools/tests/test_rules_codegen.py": "41ce3f91ce9fbd886fbf9b37d7fd725517facba78bda8cfef4d3958ab2ffee4d"
+  },
+  "tests": {
+    "node_passed": 63,
+    "tuanjie_actual_assertions_passed": 22,
+    "python_api_local_and_remote_each_passed": 49,
+    "rules_codegen_tests": 4,
+    "generation_check": "passed",
+    "deployment_tests": 5
+  },
+  "logs_sha256": {
+    "fd16-node-final.log": "0611c1d75765d1220dd81e73caa2fc452e6296b88ab962e5b88e5ea3e83fbdf1",
+    "fd16-room-engine-final.log": "86b0d7324ffb2f3e355e442f7df265dca181c433e025005ed375f8d9460d9540"
+  },
+  "screenshot_sha256": "45aa7fa7f138ebf418fa9d12778f78c5fa9788d113e6b3e96d4bf7a424e3c97c",
+  "visual_review": "AI checked final public node label after correcting player occlusion",
+  "deployment": {
+    "run_id": "5dc9d3be911a4af5a6b3ac50548d3338",
+    "status": "passed",
+    "remote_items_gameplay_rules_hash_match": true,
+    "summary_sha256": "327021eb8bf05dc890b9eb037a740a008ffd07e0f54fbab338b30f8553749c77"
+  },
+  "pending": [
+    "FD15 objective allocation and acceptance",
+    "final level anchors and box display templates",
+    "M002",
+    "victory collection unlocks",
+    "Boss",
+    "bot actions",
+    "persistent settlement"
+  ],
+  "not_run": [
+    "full real-time 300-second match",
+    "client build",
+    "WeChat",
+    "remote rollback fault injection",
+    "human acceptance"
+  ],
+  "failures_corrected": [
+    "old lethal drop assertion counted new map supplies; now verifies original victim instance IDs",
+    "public label hidden behind player; draw label below feet after actor layer"
+  ],
+  "human_modification": "none",
+  "human_review": "pending"
+}

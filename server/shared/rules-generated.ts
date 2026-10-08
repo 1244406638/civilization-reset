@@ -38,6 +38,22 @@ export const PatrolAttackRange = 1200;
 export const PatrolAttackAngleDegrees = 100;
 export const PatrolRecoveryMs = 1200;
 export const IndirectKillMs = 4000;
+export const PublicInteractionMs = 2000;
+export const PublicMemoryReward = 4;
+export const PublicProgressReward = 10;
+export const HumanReserveSeconds = 60;
+export const InitialMemoryCount = 24;
+export const InitialMemoryAmount = 2;
+export const RelicSpawnSeconds = 20;
+export const RelicSpawnCount = 24;
+export const BoxFirstSeconds = 30;
+export const BoxSecondSeconds = 105;
+export const BoxThirdSeconds = 180;
+export const BoxWaveCount = 20;
+export const StorySpawnCount = 2;
+export const RelicCapacity = 1;
+export const BoxCapacity = 3;
+export const StoryCapacity = 1;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),
@@ -64,3 +80,4 @@ export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 240, kind: "boss.enter" }),
     Object.freeze({ second: 300, kind: "round.frozen" }),
 ]);
+export const RoundContent = {"nodes":[{"id":"Q001","room":"A","name":"\u6821\u6b63\u6765\u8bbf\u8bb0\u5f55"},{"id":"Q002","room":"B","name":"\u70b9\u4eae\u5f00\u5929\u7eb9\u8def"},{"id":"Q003","room":"C","name":"\u62fc\u5408\u4e94\u8272\u77f3\u5f71"},{"id":"Q004","room":"D","name":"\u8f6c\u52a8\u65e5\u5f71\u523b\u76d8"},{"id":"Q005","room":"E","name":"\u63a5\u7eed\u65ad\u88c2\u58a8\u7ebf"},{"id":"Q006","room":"F","name":"\u6062\u590d\u6587\u660e\u8109\u51b2"},{"id":"Q007","room":"G","name":"\u5f52\u4f4d\u5668\u7269\u6807\u7b7e"},{"id":"Q008","room":"H","name":"\u8c03\u6574\u62a5\u65f6\u949f"},{"id":"Q009","room":"J","name":"\u8bb0\u5f55\u672a\u5b8c\u5c55\u54c1"},{"id":"Q010","room":"K","name":"\u5c55\u5f00\u957f\u5377\u7b2c\u4e00\u9875"}],"relic_variants":["RV01","RV02","RV03"],"story_variant":"C001"} as const;

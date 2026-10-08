@@ -103,7 +103,7 @@ test('lethal drop preserves all amounts and instances exactly once, dead actors 
     const inventory={a:{memory:10,items:[{id:'relic-a',kind:'relic' as const},{id:'box-a',kind:'box' as const},{id:'story-a',kind:'story' as const}]},b:{memory:10,items:[{id:'relic-b',kind:'relic' as const},{id:'box-b',kind:'box' as const},{id:'story-b',kind:'story' as const}]}};
     const g=game('seed',undefined,inventory);const v=hit(g,1,22000);assert.equal(g.view(v).gameplay.self.memory,8);assert.ok(g.view(v).gameplay.self.items.some(i=>i.kind==='story'));
     hit(g,2,30000);hit(g,3,38000);assert.equal(g.view(v).gameplay.self.alive,false);assert.equal(g.view(v).gameplay.self.memory,0);assert.equal(g.view(v).gameplay.self.items.length,0);
-    const items=g.view(v).gameplay.items;assert.equal(new Set(items.map(i=>i.id)).size,items.length);for(const kind of ['relic','box','story'])assert.equal(items.filter(i=>i.kind===kind).length,1);
+    const items=g.view(v).gameplay.items;assert.equal(new Set(items.map(i=>i.id)).size,items.length);for(const kind of ['relic','box','story'])assert.equal(items.filter(i=>i.id===kind+'-'+v).length,1);
     g.advance(50000);assert.equal(g.view(v).gameplay.self.alive,false);assert.equal(interact(g,v,'any',1,50000),'ELIMINATED');
 });
 test('freeze precedes overdue attacks; public state cannot mutate authority',()=>{

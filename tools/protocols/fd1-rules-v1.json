@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14 and 26",
+  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -39,7 +39,23 @@
     "PatrolAttackRange": 1200,
     "PatrolAttackAngleDegrees": 100,
     "PatrolRecoveryMs": 1200,
-    "IndirectKillMs": 4000
+    "IndirectKillMs": 4000,
+    "PublicInteractionMs": 2000,
+    "PublicMemoryReward": 4,
+    "PublicProgressReward": 10,
+    "HumanReserveSeconds": 60,
+    "InitialMemoryCount": 24,
+    "InitialMemoryAmount": 2,
+    "RelicSpawnSeconds": 20,
+    "RelicSpawnCount": 24,
+    "BoxFirstSeconds": 30,
+    "BoxSecondSeconds": 105,
+    "BoxThirdSeconds": 180,
+    "BoxWaveCount": 20,
+    "StorySpawnCount": 2,
+    "RelicCapacity": 1,
+    "BoxCapacity": 3,
+    "StoryCapacity": 1
   },
   "events": [
     {
@@ -134,5 +150,65 @@
       "second": 300,
       "kind": "round.frozen"
     }
-  ]
+  ],
+  "round_content": {
+    "nodes": [
+      {
+        "id": "Q001",
+        "room": "A",
+        "name": "校正来访记录"
+      },
+      {
+        "id": "Q002",
+        "room": "B",
+        "name": "点亮开天纹路"
+      },
+      {
+        "id": "Q003",
+        "room": "C",
+        "name": "拼合五色石影"
+      },
+      {
+        "id": "Q004",
+        "room": "D",
+        "name": "转动日影刻盘"
+      },
+      {
+        "id": "Q005",
+        "room": "E",
+        "name": "接续断裂墨线"
+      },
+      {
+        "id": "Q006",
+        "room": "F",
+        "name": "恢复文明脉冲"
+      },
+      {
+        "id": "Q007",
+        "room": "G",
+        "name": "归位器物标签"
+      },
+      {
+        "id": "Q008",
+        "room": "H",
+        "name": "调整报时钟"
+      },
+      {
+        "id": "Q009",
+        "room": "J",
+        "name": "记录未完展品"
+      },
+      {
+        "id": "Q010",
+        "room": "K",
+        "name": "展开长卷第一页"
+      }
+    ],
+    "relic_variants": [
+      "RV01",
+      "RV02",
+      "RV03"
+    ],
+    "story_variant": "C001"
+  }
 }

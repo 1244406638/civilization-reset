@@ -17,7 +17,7 @@ FILES = {'app.py': 'server/local/app.py', 'test_api.py': 'server/local/test_api.
          'room/host.ts':'server/room/host.ts','room/match-coordinator.ts':'server/room/match-coordinator.ts',
          'room/round-timeline.ts':'server/room/round-timeline.ts','shared/rules-generated.ts':'server/shared/rules-generated.ts',
          'room/movement.ts':'server/room/movement.ts','shared/map-generated.ts':'server/shared/map-generated.ts',
-         'room/gameplay.ts':'server/room/gameplay.ts', 'room/patrol.ts':'server/room/patrol.ts',
+         'room/gameplay.ts':'server/room/gameplay.ts', 'room/patrol.ts':'server/room/patrol.ts', 'room/round-items.ts':'server/room/round-items.ts',
          'package.json':'server/package.json','pnpm-lock.yaml':'server/pnpm-lock.yaml'}
 
 

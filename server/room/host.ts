@@ -21,7 +21,7 @@ function room(player:string,id:string){
         // Anchor to the coordinator's start, not the first network snapshot.
         let initial=true;const start=value.startedAt!;
         timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
-        games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed));
+        games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id));
     }
     return safe;
 }

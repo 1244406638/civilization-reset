@@ -21,6 +21,16 @@ public sealed class RoomHttpRunner:MonoBehaviour
     IEnumerator Call(string path,string token,string payload){using(var r=new UnityWebRequest("http://127.0.0.1:18793"+path,"POST")){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");if(token!=null)r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=5;yield return r.SendWebRequest();status=r.responseCode;body=r.downloadHandler.text;}}
     void Check(bool value,string label){if(!value){Debug.LogError("FD09 FAIL: "+label);EditorApplication.Exit(1);throw new Exception(label);}checks++;}
     object Field(object obj,string key){return obj.GetType().GetField(key,F).GetValue(obj);}
+    IEnumerator MoveTo(RoomPreviewPage page,RoomMapView map,Vector2 destination){
+        typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+20);
+        for(int step=0;step<150&&Vector2.Distance(new Vector2(map.State.self.x,map.State.self.y),destination)>700;step++){
+            while((bool)Field(page,"sending"))yield return null;
+            var direction=(destination-new Vector2(map.State.self.x,map.State.self.y)).normalized;
+            typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{direction,(int)Field(page,"socketGeneration")});yield return new WaitForSecondsRealtime(.05f);
+        }
+        while((bool)Field(page,"sending"))yield return null;
+        typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{Vector2.zero,(int)Field(page,"socketGeneration")});yield return new WaitForSecondsRealtime(.3f);
+    }
     IEnumerator Start()
     {
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,true);
@@ -62,6 +72,16 @@ public sealed class RoomHttpRunner:MonoBehaviour
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd11-hidden.png");yield return new WaitForEndOfFrame();yield return null;
         typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.3f);
         Check(map.Gameplay.self.hide_state=="none"&&map.Gameplay.self.action_ack>=2,"actual client exits hiding with acknowledged intent");
+        yield return MoveTo(page,map,new Vector2(4500,9000));
+        Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.kind=="memory","actual contextual ground memory");
+        typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.8f);
+        Check(map.Gameplay.self.memory==2,"actual memory pickup adds exactly two");
+        yield return MoveTo(page,map,new Vector2(9000,9000));
+        Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.id=="Q001","actual public task target");
+        typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(2.3f);
+        Check(map.Gameplay.public_progress==10&&map.Gameplay.self.memory==6,"actual task completes once and grants four memory");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd16-public.png");yield return new WaitForEndOfFrame();yield return null;
+        yield return MoveTo(page,map,new Vector2(3000,3000));
         deadline=Time.realtimeSinceStartup+25;
         while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.role_epoch<1)yield return null;
         Check(map.Gameplay.self.role_epoch==1&&(map.Gameplay.self.role=="pursuer"||map.Gameplay.self.role=="survivor"),"actual client receives first private identity rotation");
@@ -86,6 +106,6 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check(sawNpc,"actual client receives visible patrols");
         Check(!map.Gameplay.self.alive&&map.Gameplay.self.health==0,"actual server patrol eliminates stationary client");
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD14 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD16 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }
