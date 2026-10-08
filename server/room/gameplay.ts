@@ -7,7 +7,7 @@ import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd15-objectives-development-1';
+export const GameplayVersion='fd17-connection-development-1';
 export interface HeldItem {id:string;kind:'relic'|'box'|'story';variant?:string;}
 export interface Inventory {memory:number;items:HeldItem[];}
 type Drop=GroundItem;
@@ -28,6 +28,8 @@ const exact=(value:any,keys:string[])=>value&&typeof value==='object'&&!Array.is
 export class Gameplay {
     readonly movement:Movement;
     private actors=new Map<string,Actor>();
+    private disconnected=new Map<string,number>();
+    private eliminated=new Map<string,string>();
     private patrols:Patrols;
     private supply:RoundItems;
     private objectives:Objectives;
@@ -81,9 +83,24 @@ export class Gameplay {
         if(a.hide){if(a.hidden)a.hideCooldown.set(a.hide,now+R.HideCooldownMs);if(this.occupied.get(a.hide)===a.id)this.occupied.delete(a.hide);}
         a.hide=null;a.hidden=false;a.hideUntil=0;a.interaction=null;
     }
-    disconnect(id:string,now:number){const a=this.actors.get(id);if(!a)return;this.exitHide(a,now);a.attack=null;a.interaction=null;this.movement.stop(id);}
+    disconnect(id:string,now:number){if(this.frozen)return;if(!this.disconnected.has(id))this.disconnected.set(id,now);const a=this.actors.get(id);if(!a)return;this.exitHide(a,now);a.attack=null;a.interaction=null;this.movement.stop(id);}
+    reconnect(id:string,now:number){
+        if(!this.frozen&&now>=R.DurationSeconds*1000)this.advance(now,true);
+        const since=this.disconnected.get(id);
+        if(!this.frozen&&since!==undefined&&now-since>=R.ReconnectGraceMs)this.eliminate(id,'disconnect_timeout',now);
+        if(!this.frozen)this.disconnected.delete(id);
+    }
+    isAlive(id:string){return (this.actors.get(id)?.health??0)>0;}
+    eliminate(id:string,reason:'abandoned'|'disconnect_timeout'|'offline_at_freeze',now:number){
+        const a=this.actors.get(id);if(!a||a.health<=0||this.frozen)return;
+        a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);this.eliminated.set(id,reason);
+        this.emit('actor.eliminated',now,[id],{actor_id:id,attacker_id:'',reason});
+        if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
+        for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
+        this.refreshObjectives(now);
+    }
     input(id:string,value:any,now:number):boolean {
-        if(this.frozen||now>=R.DurationSeconds*1000)return true;
+        if(this.frozen||this.disconnected.has(id)||now>=R.DurationSeconds*1000)return true;
         if(!this.movement.input(id,value,now))return false;
         const a=this.actors.get(id)!;
         if((value.x!==0||value.y!==0)&&a.interaction&&!a.hidden)this.exitHide(a,now);
@@ -116,6 +133,7 @@ export class Gameplay {
         if(!['action.attack','action.interact','action.drop'].includes(value.type))return 'INVALID_ACTION';
         a.actionAck=value.seq;
         if(this.frozen||now>=R.DurationSeconds*1000)return 'ROUND_FROZEN';
+        if(this.disconnected.has(id))return 'DISCONNECTED';
         if(a.health<=0)return 'ELIMINATED';
         if(switches.some(t=>t>this.lastBoundary&&t<=now))return 'STATE_PENDING';
         if(value.type==='action.drop'){
@@ -166,6 +184,7 @@ export class Gameplay {
         const selected=[...a.inventory.items].filter(i=>i.kind==='relic'||i.kind==='box').sort((x,y)=>Number(x.kind!=='relic')-Number(y.kind!=='relic')||compare(x.id,y.id))[0];
         if(selected){a.inventory.items=a.inventory.items.filter(i=>i.id!==selected.id);this.spawn(a,selected.kind,1,now,selected.id,selected.variant);}
         if(a.health===0){
+            this.eliminated.set(a.id,'player_attack');
             this.objectives.recordElimination(a.id,attacker);
             this.emit('actor.eliminated',now,[a.id,attacker],{actor_id:a.id,attacker_id:attacker,reason:'player_attack'});
             if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
@@ -174,6 +193,7 @@ export class Gameplay {
     }
     private npcEliminate(id:string,source:string,now:number){
         const a=this.actors.get(id);if(!a||a.health<=0||a.hidden||this.frozen)return;
+        this.eliminated.set(id,'patrol');
         const attacker=a.lastHit&&now-a.lastHit.time<=R.IndirectKillMs?a.lastHit.id:'';
         a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);
         this.objectives.recordElimination(id,attacker);
@@ -193,6 +213,10 @@ export class Gameplay {
     }
     advance(now:number,freeze=false){
         if(now<this.now)throw Error('BACKWARDS_GAME_CLOCK');this.now=now;
+        if(!this.frozen)for(const [id,since] of this.disconnected){
+            if(freeze||now>=R.DurationSeconds*1000)this.eliminate(id,'offline_at_freeze',R.DurationSeconds*1000);
+            else if(now-since>=R.ReconnectGraceMs)this.eliminate(id,'disconnect_timeout',now);
+        }
         if(freeze||now>=R.DurationSeconds*1000)this.frozen=true;
         if(this.frozen){this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
         for(const effective of switches){
@@ -260,6 +284,7 @@ export class Gameplay {
                 hide_warning:a.hidden&&a.hideUntil-now<=R.HideWarningMs,action_ack:a.actionAck,context:this.context(id),pending_attack:!!a.attack,
                 interaction_kind:a.interaction?(a.hide?'hide':a.interaction.kind??'memory'):null,
                 interaction_target:a.interaction?.target??null,interaction_remaining_ms:a.interaction?Math.max(0,a.interaction.due-now):0,
+                connection_state:this.disconnected.has(id)?'disconnected':'online',reconnect_remaining_ms:this.disconnected.has(id)?Math.max(0,R.ReconnectGraceMs-(this.now-this.disconnected.get(id)!)):0,elimination_reason:this.eliminated.get(id)??'',
                 memory:a.inventory.memory,items:structuredClone(a.inventory.items)},
             rule_id:this.rule,warning:this.warning?{effective_tick:this.warning.effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:[...this.warning.closing],closing_soon:this.warning.effective-now<=3000}:null,
             closed_hides:[...this.closed],visible:[...this.actors.values()].filter(b=>visible.has(b.id)).map(b=>({actor_id:b.id,health:b.health,alive:b.health>0,stone:b.stone>now,pending_attack:!!b.attack})),

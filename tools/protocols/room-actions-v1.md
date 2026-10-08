@@ -27,3 +27,6 @@ FD16增量以round-items-v1.md为准：gameplay_version=fd16-items-development-1
 
 
 FD15兼容升级：当前ready版本fd15-objectives-development-1，双方同步更新，旧版本拒绝进入。新增私人目标快照及survey:/submit:交互目标，仍只提交action.interact意图；目标验收后实例状态consumed。详见objectives-v1.md；不改写FD18胜负/持久化结算。
+
+
+FD17升级：当前ready为fd17-connection-development-1；新增断线/主动退出淘汰与认证重连，详见connection-lifecycle-v1.md。每帧先处理失联宽限超时，再处理移动/战斗；冻结先判离线淘汰再冻结所有操作。断线动作返回DISCONNECTED，不接收权威结果。

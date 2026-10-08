@@ -25,7 +25,8 @@ test('movement, cancellation and disconnect abort entry without completing it',(
     const g=game('seed',[{x:3000,y:3000},{x:3100,y:3000}]);g.advance(0);
     interact(g,'a','A-1',1,0);g.input('a',{type:'move',seq:1,x:1,y:0},100);g.advance(400);assert.equal(g.view('a').gameplay.self.hide_state,'none');
     assert.equal(interact(g,'a','A-1',2,450),'OK');g.disconnect('a',500);g.advance(900);assert.equal(g.view('a').gameplay.self.hide_state,'none');
-    assert.equal(interact(g,'a','A-1',3,950),'OK');assert.equal(interact(g,'a','A-1',4,960,'cancel'),'OK');assert.equal(g.view('a').gameplay.self.hide_state,'none');
+    assert.equal(interact(g,'a','A-1',3,925),'DISCONNECTED');g.reconnect('a',930);
+    assert.equal(interact(g,'a','A-1',4,950),'OK');assert.equal(interact(g,'a','A-1',5,960,'cancel'),'OK');assert.equal(g.view('a').gameplay.self.hide_state,'none');
 });
 test('out-of-range interaction and stale/forged actions cannot complete interactions',()=>{
     const g=game();g.advance(0);assert.equal(interact(g,'a','A-1',1,0),'TARGET_CHANGED');

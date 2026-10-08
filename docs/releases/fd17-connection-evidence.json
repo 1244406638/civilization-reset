@@ -1,0 +1,74 @@
+{
+  "task": "FD17 connection lifecycle core",
+  "input_summary": "继续下一步；依据FD1.0第17/18/26章接断线宽限、权威淘汰、原actor重连与退出确认",
+  "git_baseline": "be05c8a2ff7ccc08d6e969049a36b7cb4a039dae",
+  "files_sha256": {
+    "README.md": "1cff79fdea51c2a534f90ffebb0ae89f1d2c5b3ee285823d145f0822f534c799",
+    "docs/AI_USAGE.md": "986a9306eccf950c4bb2b9527d7eff82fc578b995164b265edc19409ffe08e64",
+    "docs/THIRD_PARTY_NOTICES.md": "443c49c82eeaf38ca5ab276467f1fff2ff540f6be1f981c80f248c55d1f4be3f",
+    "docs/releases/BuildManifest.md": "fe5dad48ab6f96a05494d7e1311d9ac939d8df53f58e245e526be4b7093cf3b6",
+    "docs/tasks/FD17-connection-lifecycle.md": "83592cb7a3627dd282f0c818bce150ac70e983bdb7892b02b59b417b9e4f68ea",
+    "docs/tasks/deployment-tools.md": "28f29a8fbfd3a772ec81bd7409ccfbe0257f50544c5d09294ad72b70201bec20",
+    "docs/tasks/fd1-development-plan.md": "f13c491946f89c9828fe1ab3118610713506fb2881be189665859747d081aeae",
+    "docs/tasks/remaining-work.md": "52a534c5a1e6d5136722e60fcf44c6de1c2fb46cf9ac49c123ea37b27f0475d9",
+    "client/Assets/Game/Network/RulesGenerated.cs": "01a84b50e8bcbe8cfcbea5cada0ed2f123cd21628f234ad217b895c77b264aa9",
+    "client/Assets/Game/UI/RoomGameplay.cs": "bad7801b7fb6e60c248db668fbcf8d683db73b861f011a33acc4086d71a07bed",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "27a8727930d57d4da5c101071f1014e8ffbd0c0171afc81c1d02f1e9f1826ec3",
+    "server/local/app.py": "235af04d0949be33c99b9ceec756fb463002b208738565c2df32411f7f23d846",
+    "server/room/gameplay.ts": "5bb0ec52deb3969a103a53de1c683e8f9e3b9925fe5115f9b22ac3243851c22c",
+    "server/room/host.ts": "0965c6de459b828c8e8c25de9da5e4a51991a0af4652b27039c53694bd8e5d78",
+    "server/room/match-coordinator.ts": "c0a6e820c86f707d2f8ae6701b84572458292741142c353fc32321bae8d4cc44",
+    "server/shared/rules-generated.ts": "f519d2639f4c96d79567f08f5bdce5dd69ded0ca38b94a3b25f56de38f6c36b9",
+    "server/tests/room-http.test.ts": "18e453cf9ba4e95b6f8cf17ef5fe74f5baf530a95dbefb81457b1d07be02f6d3",
+    "server/tests/room-combat-http.test.ts": "c79b9af2afdaf7918ccf406a53db9819d61bff16ac36cb7a18235b821bab2de4",
+    "server/tests/gameplay.test.ts": "10c61941e1f2f8e00498da9bc058bafb266e36f245227a3f8a487d6e55ec8b26",
+    "server/tests/match-coordinator.test.ts": "a338ee88bc963cbe415fc5c20f4ed2a4fb5a11dba656cfab092af99583f2371d",
+    "server/tests/connection-lifecycle.test.ts": "b45ccc9c43df3fe8b7ef3b70520bc5db42221fc3242016bb558e905a109f0230",
+    "tools/RoomHttpChecks.cs": "27cd5a8214a955a62f17419d7def22517898e39dfe3a6edc73d594d5570288f8",
+    "tools/README.md": "e1f82cb0a7ef7317a3616780f51d4b2dcf500914774ba1d507b06fcaa497dfe7",
+    "tools/protocols/fd1-rules-v1.json": "34ae88af5b5fcee655d0976795b0f439f4e6bfa09b9f720bc750c9fd03101956",
+    "tools/protocols/connection-lifecycle-v1.md": "f50da9b42dd813d23f370622ef8a3a46e9e9d3b6b32d87b54e3229ca91666b9d",
+    "tools/protocols/room-actions-v1.md": "0dcd7209c4bbdb867bf8be88c5138a1cd89f36bf5eb9d30ca98034be7b723dcf"
+  },
+  "tests": {
+    "node_suite_passed": 79,
+    "post_review_affected_retests_passed": 15,
+    "tuanjie_actual_assertions_passed": 26,
+    "python_api_local_and_remote_each_passed": 49,
+    "rules_codegen_tests": 4,
+    "generation_check": "passed",
+    "deployment_tests": 5
+  },
+  "logs_sha256": {
+    "fd17-first-tests.log": "f764d96fd42d6e5dcc026c7342eee4e1dea4d94f0633284da91d805e17d0f283",
+    "fd17-all-tests.log": "e73f95a5e08974361f9f74ac675110169a9a9e519807ff7b72e7b939684602d2",
+    "fd17-all-final.log": "f64c5f6b3e5fa514a9a1029d154c6c46f97d1ca9e3004ebf03c9d4b3da2feb09",
+    "fd17-credential-final.log": "5aded80af1e84a98ab7babcc71a741664173be8fdaa10bdac3507cbd2d3c60dd",
+    "fd17-credential-retry.log": "717d2deab467a4ce52bdd8075658526570c80c729203f4614d2670cc49ff2059",
+    "fd17-room-engine.log": "ba0868b0bfebe0908676f9b59add4b9ff5957d4178ddf0db84f550a186ec110d"
+  },
+  "initial_failures": [
+    "旧回归缺少重连步骤",
+    "新增测试autoPong变量作用域错误",
+    "凭证状态检查优先级覆盖abandoned；调整终态优先"
+  ],
+  "screenshot_sha256": "387bd4aaff78a963dc18f9f4a3b7767e845720ea63970947ef220fa9d66abf90",
+  "visual_review": "AI检查服务器淘汰原因显示及交互禁用；人工验收未发生",
+  "deployment": {
+    "run_id": "6f364739f5514deda5fb46816d464346",
+    "status": "passed",
+    "remote_host_gameplay_rules_hash_match": true,
+    "summary_sha256": "727ebc53a1761bc68dfa311c902fa8187f0826863a15ff6c13fa687d631b005b"
+  },
+  "pending": [
+    "有限观战",
+    "FD18事务/奖励/故障恢复",
+    "Boss和机器人行为",
+    "完整300秒构建版本",
+    "微信真机",
+    "人工审核"
+  ],
+  "client_build": "not-run",
+  "human_review": "待审核",
+  "human_modification": "未发生"
+}

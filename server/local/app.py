@@ -408,16 +408,19 @@ class Handler(BaseHTTPRequestHandler):
                 result=bridge.call('create',player=player,pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
             elif re.fullmatch(r'/v1/match/tickets/[a-f0-9-]{36}',path) and method in ('GET','DELETE'):
                 result=bridge.call('read' if method=='GET' else 'cancel',player=player,ticket=path.rsplit('/',1)[1])
-            elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/(ready|leave)',path) and method=='POST':
+            elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/(ready|leave|reconnect)',path) and method=='POST':
                 match,action=path.split('/')[-2:]
                 if action=='ready':
                     fields={'map_id','protocol_version','rules_version','content_version','map_version','gameplay_version'}
                     if not isinstance(data,dict) or set(data)!=fields or any(not isinstance(data[k],str) or len(data[k])>128 for k in fields):return self.auth_reply(400,code='INVALID_ARGUMENT')
                     versions={camel:data[snake] for camel,snake in [('mapId','map_id'),('protocolVersion','protocol_version'),('rulesVersion','rules_version'),('contentVersion','content_version')]}
                     result=bridge.call('ready',player=player,match=match,versions=versions,map_version=data['map_version'],gameplay_version=data['gameplay_version'])
+                elif action=='reconnect':
+                    if data!={}:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                    result=bridge.call('reconnect',player=player,match=match)
                 else:
-                    if not isinstance(data,dict) or set(data)!={'reason'} or not isinstance(data['reason'],str) or not 1<=len(data['reason'])<=128:return self.auth_reply(400,code='INVALID_ARGUMENT')
-                    result=bridge.call('leave',player=player,match=match)
+                    if not isinstance(data,dict) or not {'reason'}<=set(data)<={'reason','confirm_abandon'} or ('confirm_abandon' in data and not isinstance(data['confirm_abandon'],bool)) or not isinstance(data['reason'],str) or not 1<=len(data['reason'])<=128:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                    result=bridge.call('leave',player=player,match=match,confirm_abandon=data.get('confirm_abandon',False))
             else:return self.auth_reply(404,code='NOT_FOUND')
             return self.auth_reply(200,result)
         except RoomError as error:

@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
-test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{timeout:25000},async()=>{
+test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{timeout:40000},async()=>{
     const root=fileURLToPath(new URL('../local/',import.meta.url));
     const python=process.env.CR_TEST_PYTHON||'python3';
     const child=spawn(python,['-u','-B','-c',"from app import LocalServer; s=LocalServer(('127.0.0.1',0)); print(s.server_port,flush=True); s.serve_forever()"],
@@ -41,10 +41,10 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
         assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
         assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
-        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd15-objectives-development-1'};
+        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd17-connection-development-1'};
         assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
-        async function connect(grant:string){
-            const ws=new WebSocket(origin.replace('http:','ws:')+'/room');
+        async function connect(grant:string,autoPong=true){
+            const ws=new WebSocket(origin.replace('http:','ws:')+'/room',{autoPong});
             await once(ws,'open');const message=once(ws,'message');ws.send(JSON.stringify({type:'authenticate',room_ticket:grant}));
             const [raw]=await message;return {ws,data:JSON.parse(raw.toString())};
         }
@@ -54,7 +54,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         assert.equal((await call(ready,a,{...versions,gameplay_version:'old'})).code,'GAMEPLAY_VERSION_MISMATCH');
         assert.equal((await call(ready,a,versions)).data.status,'started');
         const [raw]=await once(socket,'message');const snapshot=JSON.parse(raw.toString());
-        assert.equal(snapshot.room.seed,undefined);assert.equal(snapshot.gameplay_version,'fd15-objectives-development-1');
+        assert.equal(snapshot.room.seed,undefined);assert.equal(snapshot.gameplay_version,'fd17-connection-development-1');
         assert.equal(snapshot.room.seats.length,50);assert.equal(snapshot.room.seats.filter((s:any)=>s.isBot).length,49);
         const seat=snapshot.room.seats.find((s:any)=>!s.isBot).actorId;
         const originalX=snapshot.motion.self.x;
@@ -91,7 +91,23 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         other.send(JSON.stringify({type:'action.interact',seq:2,payload:{target_id:'A-1',phase:'cancel'}}));
         await new Promise(r=>setTimeout(r,250));
         state=messages.filter(m=>m.type==='snapshot').at(-1);assert.equal(state.gameplay.self.hide_state,'none');
-        assert.equal((await call('/v1/matches/'+ticket.match_id+'/leave',a,{reason:'exit'})).data.status,'abandoned');
-        assert.equal((await call('/v1/match/current',a)).data.status,'abandoned');
+        const reconnect='/v1/matches/'+ticket.match_id+'/reconnect';
+        assert.equal((await call(reconnect,b,{})).status,404);
+        assert.equal((await call(reconnect,a,{actor_id:'other'})).status,400);
+        other.terminate();await new Promise(r=>setTimeout(r,100));
+        const recovery=(await call(reconnect,a,{})).data;assert.equal(recovery.actor_id,seat);
+        const silent=await connect(recovery.room_ticket,false);other=silent.ws;
+        assert.equal(silent.data.self_id,seat);assert.ok(silent.data.gameplay.self.alive);
+        await once(other,'close'); // No pong: the real six-second server heartbeat deadline closes it.
+        const again=(await call(reconnect,a,{})).data;const recovered=await connect(again.room_ticket);other=recovered.ws;
+        assert.ok(recovered.data.gameplay.self.alive);assert.equal(recovered.data.self_id,seat);
+        const stale=(await call(reconnect,a,{})).data.room_ticket;
+        assert.equal((await call('/v1/matches/'+ticket.match_id+'/leave',a,{reason:'exit'})).code,'ABANDON_CONFIRMATION_REQUIRED');
+        assert.equal((await call('/v1/matches/'+ticket.match_id+'/leave',a,{reason:'exit',confirm_abandon:true})).data.status,'abandoned');
+        assert.equal((await call('/v1/match/current',a)).data,null);
+        const next=(await call('/v1/match/tickets',a,fields)).data;assert.notEqual(next.ticket_id,ticket.ticket_id);
+        assert.equal((await call(reconnect,a,{})).code,'MATCH_NOT_ACTIVE');
+        const oldSocket=new WebSocket(origin.replace('http:','ws:')+'/room');await once(oldSocket,'open');const oldClosed=once(oldSocket,'close');oldSocket.send(JSON.stringify({type:'authenticate',room_ticket:stale}));assert.equal((await oldClosed)[0],1008);
+        assert.equal((await call('/v1/match/current',a)).data.ticket_id,next.ticket_id);
     }finally{socket?.terminate();other?.terminate();child.kill();}
 });

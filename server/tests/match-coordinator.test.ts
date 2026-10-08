@@ -49,10 +49,10 @@ test('wrong loaded versions and foreign ownership never ready a seat',()=>{
  assert.throws(()=>x.service.read('other',a.id),/TICKET_NOT_FOUND/);assert.throws(()=>x.service.cancel('other',a.id),/TICKET_NOT_FOUND/);
  assert.throws(()=>x.service.room('other',x.service.read('a',a.id).matchId!),/ROOM_NOT_FOUND/);assert.equal(x.service.read('a',a.id).status,'assigned');
 });
-test('disconnect/abandon keep frozen seats; finish alone releases active match',()=>{
+test('disconnect/abandon keep frozen seats; abandon releases only its active ticket',()=>{
  const x=setup(),a=x.create('a');x.at(5000);x.service.ready('a',a.id,pool);const id=x.service.read('a',a.id).matchId!;const frozen=x.service.room('a',id);
- x.service.disconnect('a',a.id);x.service.leave('a',a.id);x.service.leave('a',a.id);assert.deepEqual(x.service.room('a',id).seats,frozen.seats);assert.deepEqual(x.service.room('a',id).abandoned,['a']);assert.equal(x.create('a').id,a.id);
- const b=x.create('b');assert.equal(b.matchId,null);x.service.finish(id);x.service.finish(id);assert.notEqual(x.create('a').id,a.id);
+ x.service.disconnect('a',a.id);x.service.leave('a',a.id);x.service.leave('a',a.id);assert.deepEqual(x.service.room('a',id).seats,frozen.seats);assert.deepEqual(x.service.room('a',id).abandoned,['a']);const next=x.create('a');assert.notEqual(next.id,a.id);
+ const b=x.create('b');assert.equal(b.matchId,null);x.service.finish(id);x.service.finish(id);assert.equal(x.create('a').id,next.id);
 });
 test('returned tickets, input appearance and room snapshots cannot mutate authority',()=>{
  const x=setup();const input={playerId:'a',pool:{...pool},appearance:{outfit_id:'original'}};const ticket=x.service.create(input);input.appearance.outfit_id='changed';ticket.appearance.outfit_id='forged';ticket.pool.mapId='wrong';

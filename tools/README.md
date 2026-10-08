@@ -162,3 +162,6 @@ FD16：部署白名单增加room/round-items.ts；规则生成器同步RoundCont
 
 
 FD15：部署白名单增加room/objectives.ts；ready升级fd15-objectives-development-1。规则来自fd1-rules-v1.json并生成双端，旧客户端拒绝ready，重启后重新登录。新增objectives.test.ts及objective-http.test.ts，后者仅在.artifacts副本注入快进时钟，线上无时间控制接口。RoomHttpChecks.Run在18793内存API/隔离团结工程验证24项；首次固定等待超时记录保留，最终复跑通过。无新DDL、依赖或公网端口。
+
+
+FD17：既有host/gameplay/coordinator部署清单内更新，无新模块依赖或DDL。ready需fd17-connection-development-1，旧版拒绝；客户端及服务端同步升级，重启后重新登录。心跳使用WebSocket ping/pong；反向代理需保持控制帧通道。RoomHttpChecks.Run在隔离工程/18793内存API验证同席重连及淘汰后不复活；不在用户主工程运行QA。

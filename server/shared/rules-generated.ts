@@ -73,6 +73,9 @@ export const IdleWarningMs = 5000;
 export const IdleRepeatMs = 15000;
 export const IdleClueMs = 4000;
 export const IdleRoomResetMs = 3000;
+export const HeartbeatIntervalMs = 2000;
+export const HeartbeatTimeoutMs = 6000;
+export const ReconnectGraceMs = 15000;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),

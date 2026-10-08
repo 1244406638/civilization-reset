@@ -5,12 +5,13 @@ import { MatchCoordinator } from './match-coordinator.ts';
 import type { Ticket } from './match-coordinator.ts';
 import { RoundTimeline } from './round-timeline.ts';
 import { Gameplay,GameplayVersion } from './gameplay.ts';
+import { HeartbeatIntervalMs,HeartbeatTimeoutMs } from '../shared/rules-generated.ts';
 import { RoomMap } from '../shared/map-generated.ts';
 
 const clock=()=>performance.now(), epoch=Date.now()-clock();
 const coordinator=new MatchCoordinator(clock);
 const grants=new Map<string,{player:string,ticket:string,expires:number}>();
-const connections=new Map<string,{socket:WebSocket,ticket:string}>();
+const connections=new Map<string,{socket:WebSocket,ticket:string,lastPong:number,nextPing:number,challenge:string}>();
 const timelines=new Map<string,RoundTimeline>();
 const snapshots=new Map<string,unknown>();
 const games=new Map<string,Gameplay>();
@@ -22,11 +23,12 @@ function room(player:string,id:string){
         let initial=true;const start=value.startedAt!;
         timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
         games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id,Object.fromEntries(value.seats.map((s,i)=>[s.actorId,{name:s.appearance.display_name??(s.isBot?'机器人 '+(i+1):s.actorId),appearance:s.appearance.base_avatar_id??'',isBot:s.isBot}]))));
+        for(const seat of value.seats)if(!seat.isBot&&!connections.has(seat.actorId))games.get(id)!.disconnect(seat.actorId,clock()-start);
     }
     return safe;
 }
 function wire(player:string,id:string){const state=room(player,id);const {seed,...publicRoom}=state;const game=games.get(id)?.view(player);return {type:'snapshot',room:{...publicRoom,seats:publicRoom.seats.map(s=>{const {display_name,...appearance}=s.appearance;return {...s,appearance};})},timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,gameplay_version:GameplayVersion,self_id:player,motion:game?.motion??null,gameplay:game?.gameplay??null};}
-function stop(player:string){const ticket=coordinator.current(player);if(ticket?.matchId){const state=coordinator.room(player,ticket.matchId);games.get(ticket.matchId)?.disconnect(player,clock()-(state.startedAt??clock()));}}
+function stop(player:string){const c=connections.get(player);const ticket=c?coordinator.read(player,c.ticket):coordinator.current(player);if(ticket?.matchId){const state=coordinator.room(player,ticket.matchId);games.get(ticket.matchId)?.disconnect(player,clock()-(state.startedAt??clock()));}}
 function receipt(ticket:Ticket|null){
     if(!ticket)return null;
     const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,
@@ -34,6 +36,7 @@ function receipt(ticket:Ticket|null){
     if(ticket.matchId&&['assigned','loading','ready','started'].includes(ticket.status)){
         const state=room(ticket.playerId,ticket.matchId);
         if(state.status==='finished'||state.abandoned.includes(ticket.playerId)){value.status=state.status==='finished'?'finished':'abandoned';return value;}
+        if(coordinator.current(ticket.playerId)?.id!==ticket.id){value.status='inactive';return value;}
         for(const [key,g] of grants)if(g.player===ticket.playerId)grants.delete(key);
         const token=randomBytes(32).toString('base64url');
         grants.set(token,{player:ticket.playerId,ticket:ticket.id,expires:clock()+30000});
@@ -45,10 +48,22 @@ function dispatch(command:any){
     if(command.op==='health')return {port:(wss.address() as any).port};
     const player=command.player;
     if(typeof player!=='string'||!player.length||player.length>128)throw Error('INVALID_PLAYER');
-    if(command.op==='create')return receipt(coordinator.create({playerId:player,pool:command.pool,appearance:command.appearance}));
+    if(command.op==='create'){
+        const old=coordinator.current(player);if(old?.matchId&&games.get(old.matchId)&&!games.get(old.matchId)!.isAlive(player)){
+            coordinator.releaseEliminated(player,old.id);connections.get(player)?.socket.close(1000,'new match');
+        }
+        return receipt(coordinator.create({playerId:player,pool:command.pool,appearance:command.appearance}));
+    }
     if(command.op==='current')return receipt(coordinator.current(player));
     if(command.op==='read')return receipt(coordinator.read(player,command.ticket));
     if(command.op==='cancel')return receipt(coordinator.cancel(player,command.ticket));
+    if(command.op==='reconnect'){
+        const own=coordinator.forMatch(player,command.match),active=coordinator.current(player);
+        if(active?.id!==own.id)throw Error('MATCH_NOT_ACTIVE');
+        const state=room(player,command.match),value=receipt(own);
+        if(state.status!=='started'||!value?.room_ticket)throw Error('MATCH_NOT_ACTIVE');
+        return {...value,actor_id:player,match_state:state.status,protocol_version:state.pool.protocolVersion,content_version:state.pool.contentVersion,wss_endpoint:'/room'};
+    }
     const ticket=coordinator.current(player);
     if(!ticket||ticket.matchId!==command.match)throw Error('TICKET_NOT_FOUND');
     if(command.op==='ready'){
@@ -58,6 +73,11 @@ function dispatch(command:any){
         return receipt(coordinator.ready(player,ticket.id,command.versions));
     }
     if(command.op==='leave'){
+        const state=room(player,ticket.matchId!),game=games.get(ticket.matchId!);
+        if(state.status==='started'&&game?.isAlive(player)){
+            if(command.confirm_abandon!==true)throw Error('ABANDON_CONFIRMATION_REQUIRED');
+            game.eliminate(player,'abandoned',clock()-state.startedAt!);
+        }
         stop(player);
         const result=coordinator.leave(player,ticket.id);connections.get(player)?.socket.close(1000,'left');
         return receipt(result);
@@ -72,7 +92,7 @@ wss.on('connection',socket=>{
         try{
             if(player){
                 if(connections.get(player)?.socket!==socket)throw Error('connection replaced');
-                const ticket=coordinator.current(player);
+                const ticket=coordinator.read(player,connections.get(player)!.ticket);
                 // A final in-flight input can arrive after the authoritative freeze.
                 if(!ticket?.matchId||ticket.status!=='started')return;
                 const state=room(player,ticket.matchId),message=JSON.parse(raw.toString()),elapsed=clock()-state.startedAt!;
@@ -87,22 +107,30 @@ wss.on('connection',socket=>{
             const message=JSON.parse(raw.toString());const grant=grants.get(message.room_ticket);
             if(message.type!=='authenticate'||!grant||grant.expires<=clock())throw Error('invalid credential');
             grants.delete(message.room_ticket);
+            if(coordinator.current(grant.player)?.id!==grant.ticket)throw Error('stale room credential');
             const ticket=coordinator.markLoading(grant.player,grant.ticket);
             const state=room(grant.player,ticket.matchId!);
             if(state.status==='finished'||state.abandoned.includes(grant.player))throw Error('room ended');
             player=grant.player;clearTimeout(timeout);
             stop(player);
             connections.get(player)?.socket.close(1008,'connection replaced');
-            connections.set(player,{socket,ticket:ticket.id});
+            connections.set(player,{socket,ticket:ticket.id,lastPong:performance.now(),nextPing:performance.now(),challenge:''});
+            games.get(state.id)?.reconnect(player,clock()-state.startedAt!);
             socket.send(JSON.stringify(wire(player,state.id)));
         }catch{socket.close(1008,player?'invalid room input':'authentication failed');}
     });
+    socket.on('pong',raw=>{if(!player)return;const c=connections.get(player);if(c?.socket===socket&&c.challenge&&raw.toString()===c.challenge){c.lastPong=performance.now();c.challenge='';}});
     socket.on('close',()=>{clearTimeout(timeout);if(player&&connections.get(player)?.socket===socket){stop(player);connections.delete(player);}});
 });
 let step=0;
 const timer=setInterval(()=>{
     try{
         coordinator.tick();
+        for(const [player,c] of connections){
+            const now=performance.now();
+            if(now-c.lastPong>=HeartbeatTimeoutMs){stop(player);connections.delete(player);c.socket.terminate();continue;}
+            if(now>=c.nextPing){c.nextPing=now+HeartbeatIntervalMs;if(!c.challenge)c.challenge=randomBytes(8).toString('hex');c.socket.ping(c.challenge);}
+        }
         for(const [id,timeline] of timelines){
             const snapshot=timeline.advance();snapshots.set(id,snapshot);
             games.get(id)?.advance(snapshot.elapsed_ms,snapshot.phase==='frozen');

@@ -77,6 +77,9 @@ namespace CivilizationReset.Protocol
         public const int IdleRepeatMs = 15000;
         public const int IdleClueMs = 4000;
         public const int IdleRoomResetMs = 3000;
+        public const int HeartbeatIntervalMs = 2000;
+        public const int HeartbeatTimeoutMs = 6000;
+        public const int ReconnectGraceMs = 15000;
         public struct ScheduledEvent
         {
             public readonly int Second;

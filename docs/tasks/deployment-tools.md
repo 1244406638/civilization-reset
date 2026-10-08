@@ -78,3 +78,11 @@ FD15：部署白名单增加room/objectives.ts；ready升级fd15-objectives-deve
 
 
 FD15部署0a0f9b3d19244a5485f4a71f90217e5e经tools/deploy.ps1完成：本地/远端各49项Python API通过，SQLite备份/既有迁移检查、房间健康与摘要上传通过；远端objectives.ts/gameplay.ts/生成规则哈希匹配。部署基线0853325641429603d84009b5bc99d6cf34cc3066，工作区有修改，实际内容以打包哈希记录；最终文档状态与哈希见fd15-objectives-evidence.json。未执行客户端构建或远端故障回退注入。重启后需要重新登录，临时房间不保留。
+
+
+FD17：既有host/gameplay/coordinator部署清单内更新，无新模块依赖或DDL。ready需fd17-connection-development-1，旧版拒绝；客户端及服务端同步升级，重启后重新登录。心跳使用WebSocket ping/pong；反向代理需保持控制帧通道。RoomHttpChecks.Run在隔离工程/18793内存API验证同席重连及淘汰后不复活；不在用户主工程运行QA。
+
+
+FD17验证结果：79项Node回归通过；随后凭证/终态顺序修改相关15项HTTP与匹配复测通过。5项新增生命周期用例覆盖15秒边界、石化/保护/冷却保留、冻结离线及掉落一次；真实HTTP/socket验证6秒无pong断线、重连原actor、退出确认及旧凭证失效。团结隔离工程26项实际客户端断言通过，含重连淘汰角色不复活，淘汰原因截图经AI检查。生成一致性、4项生成器和5项部署工具测试通过。
+
+部署6f364739f5514deda5fb46816d464346由tools/deploy.ps1完成，本地/远端各49项Python API、SQLite备份/既有迁移检查、房间健康及摘要上传通过。远端host/gameplay/生成规则哈希一致；无新DDL/依赖/公网端口。部署Git基线be05c8a2ff7ccc08d6e969049a36b7cb4a039dae且有工作区修改，实际产物按清单哈希记录。没有远端故障回退注入、完整300秒实时比赛、客户端构建或微信验收。人工审核待审核。

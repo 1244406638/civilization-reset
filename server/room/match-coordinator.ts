@@ -85,12 +85,15 @@ export class MatchCoordinator {
         if(ticket.status==='started'){
             const room=this.rooms.get(ticket.matchId!)!;
             if(room.status==='started'&&!room.abandoned.includes(playerId))room.abandoned.push(playerId);
+            this.release(ticket);
         }else{
             ticket.status='cancelled';this.release(ticket);
             if(ticket.matchId)this.resolve(this.rooms.get(ticket.matchId)!,this.last);
         }
         return structuredClone(ticket);
     }
+    releaseEliminated(playerId:string,id:string):void {this.release(this.own(playerId,id));}
+    forMatch(playerId:string,matchId:string):Ticket {const room=this.room(playerId,matchId);return structuredClone(this.own(playerId,room.tickets.find(id=>this.tickets.get(id)!.playerId===playerId)!));}
     disconnect(playerId: string,id: string): Ticket { return this.read(playerId,id); }
     room(playerId: string,id: string): Room {
         this.tick();const room=this.rooms.get(id);

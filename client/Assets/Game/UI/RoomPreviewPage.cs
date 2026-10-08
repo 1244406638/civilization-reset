@@ -30,7 +30,7 @@ namespace CivilizationReset
         [Serializable] private sealed class AttackAction {public string type="action.attack";public long seq;public AttackPayload payload;}
         [Serializable] private sealed class DropPayload {public string instance_id;}
         [Serializable] private sealed class DropAction {public string type="action.drop";public long seq;public DropPayload payload;}
-        private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近绿色藏匿点或掉落物后交互。";private bool awaitingAction;
+        private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近绿色藏匿点或掉落物后交互。";private bool awaitingAction,confirmLeave;
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
@@ -86,6 +86,11 @@ namespace CivilizationReset
             if(ticket.status=="abandoned"||ticket.status=="finished"||ticket.status=="expired"||ticket.status=="cancelled"){
                 message="房间状态："+ticket.status+"。可返回大厅。";yield break;
             }
+            if(ticket.status=="started"){
+                yield return Request("/v1/matches/"+ticket.match_id+"/reconnect","POST","{}",(s,r)=>{status=s;reply=r;});
+                if(status!=200||reply==null||reply.data==null){message="原对局无法重连，请返回大厅。";yield break;}
+                ticket=reply.data;
+            }
             string endpoint;
             if(ticket.room_endpoint!="/room"||string.IsNullOrEmpty(ticket.room_ticket)||!ServiceEndpoint.TryUrl("/room",out endpoint)){
                 message="房间连接资料不完整，请重试查询。";yield break;
@@ -120,7 +125,7 @@ namespace CivilizationReset
         {
             Incoming receivedMessage;while(incoming.TryDequeue(out receivedMessage)){
                 if(receivedMessage.generation!=socketGeneration)continue;string raw=receivedMessage.text;
-                if(raw=="disconnected"){connected=false;message="房间连接已断开，显示已停止。重试连接将查询原席位。";continue;}
+                if(raw=="disconnected"){connected=false;message="连接已断开，操作已停止。服务器保留15秒重连机会，角色仍可能受攻击。";continue;}
                 WireResult response=null;try{response=JsonUtility.FromJson<WireResult>(raw);}catch{}
                 if(response!=null&&response.type=="action.result"){awaitingAction=false;actionMessage=RoomGameplay.Result(response.code);continue;}
                 Snapshot next=null;try{next=JsonUtility.FromJson<Snapshot>(raw);}catch{}
@@ -192,7 +197,7 @@ namespace CivilizationReset
                     }
                 }
                 if(!string.IsNullOrEmpty(ticket.match_id)&&ticket.status!="finished"&&ticket.status!="abandoned")
-                    yield return Request("/v1/matches/"+ticket.match_id+"/leave","POST","{\"reason\":\"editor_exit\"}",(s,r)=>status=s);
+                    yield return Request("/v1/matches/"+ticket.match_id+"/leave","POST","{\"reason\":\"editor_exit\",\"confirm_abandon\":"+(confirmLeave?"true":"false")+"}",(s,r)=>status=s);
             }
             busy=false;
             if(status!=200&&status!=404){message="退出结果未确认，请重试。";yield break;}
@@ -228,6 +233,7 @@ namespace CivilizationReset
                 if(self.hunt_hint!=null&&!string.IsNullOrEmpty(self.hunt_hint.room))GUILayout.Label("目标房间线索："+self.hunt_hint.room,style);
                 if(self.hunt_warning>0)GUILayout.Label("注意：即将暴露你的房间线索",style);
                 if(self.idle_warning>0)GUILayout.Label("停留过久：即将向守关者提供房间线索",style);
+                if(!self.alive)GUILayout.Label("已淘汰："+RoomGameplay.Elimination(self.elimination_reason)+"。可返回大厅开始新局。",style);
                 GUILayout.Label("规则："+RoomGameplay.Rule(game.rule_id),style);
                 if(game.warning!=null&&game.warning.effective_tick>0){GUILayout.Label("身份将在第 "+(game.warning.effective_tick/20)+" 秒轮换",style);if(game.warning.closing_soon)GUILayout.Label("检修点即将关闭，请离开藏匿点。",style);}
                 if(self.stone_remaining_ms>0)GUILayout.Label("石化："+(self.stone_remaining_ms/1000).ToString("F1")+" 秒",style);
@@ -251,7 +257,14 @@ namespace CivilizationReset
             }
             GUILayout.Space(12);GUI.enabled=!busy;
             if(!connected&&GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}
-            if(GUILayout.Button("取消 / 离开并返回大厅",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Leave());}
+            if(confirmLeave){
+                GUILayout.Label("确认放弃本局？角色将立即淘汰并掉落随身物品，不能重连复活。",style);
+                if(GUILayout.Button("确认放弃并返回大厅",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Leave());}
+                if(GUILayout.Button("继续本局",button,GUILayout.Height(45)))confirmLeave=false;
+            }else if(GUILayout.Button("取消 / 离开并返回大厅",button,GUILayout.Height(55))){
+                if(snapshot!=null&&snapshot.room.status=="started"&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen)confirmLeave=true;
+                else{StopAllCoroutines();StartCoroutine(Leave());}
+            }
             GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
         }
         private void CloseSocket(){socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}

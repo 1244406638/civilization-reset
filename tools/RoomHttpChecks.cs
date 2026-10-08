@@ -109,7 +109,13 @@ public sealed class RoomHttpRunner:MonoBehaviour
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd14-eliminated.png");yield return new WaitForEndOfFrame();yield return null;
         Check(sawNpc,"actual client receives visible patrols");
         Check(!map.Gameplay.self.alive&&map.Gameplay.self.health==0,"actual server patrol eliminates stationary client");
+        Check(!string.IsNullOrEmpty(map.Gameplay.self.elimination_reason),"actual client displays server elimination reason");
+        typeof(RoomPreviewPage).GetMethod("CloseSocket",F).Invoke(page,null);
+        page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Enter",F).Invoke(page,null));deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&!(bool)Field(page,"connected"))yield return null;
+        Check((bool)Field(page,"connected")&&!map.Gameplay.self.alive,"actual reconnect endpoint cannot revive eliminated actor");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd17-eliminated.png");yield return new WaitForEndOfFrame();yield return null;
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD15 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD17 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }
