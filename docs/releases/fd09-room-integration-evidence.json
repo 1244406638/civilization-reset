@@ -1,0 +1,122 @@
+{
+  "task": "FD09 authenticated room integration",
+  "git_baseline": "20e51936206aae3ddace29fe6030a2e704307d2b",
+  "requirements": [
+    "FD1.0 chapter09",
+    "FD00 rules"
+  ],
+  "input_summary": "继续接入，遇到缺失实现同步补齐；先编辑器，后微信。",
+  "generated_files_sha256": {
+    "server/local/app.py": "77f248084d739a4340b22459880e307703b4cf6f6b61aef5f526dbb64021070e",
+    "server/local/room_bridge.py": "9c9257c6f99775251fb84dfe08add8b9994829bec3a3241c8e42238158f1740c",
+    "server/local/test_room_bridge.py": "b5664222d469427d25c87d145df74a6d2dda95734b0cfec680f8c3243345ccd7",
+    "server/room/host.ts": "b6738a9e4b9cb691d88c0f128e8cbe3367445f29e8ea30dafce17a1c119210a1",
+    "server/room/match-coordinator.ts": "efaff6d5d7ebb7a672bdfc0a23b25cbc74db7d32ada1826e89b1613b168b4f83",
+    "server/tests/room-http.test.ts": "412e424b0b866e9a179ae87f31f661f0ebe0372f7a6093840c491738e9c8b781",
+    "server/package.json": "4b2062d098b8f735ba1adb5c9753010600704151120c78c4af011600b9efb71f",
+    "server/pnpm-lock.yaml": "0ef98a20a96a178394931f8f8085eac2072a26d79b924e43b04f1a785cc8f0c5",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "339586098031ece70810ed8c64309ca5e6f7201494dc5e8946b436cea146d39b",
+    "client/Assets/Game/UI/RoomPreviewPage.cs.meta": "29e4fe434bf234c2358bf4aef60fe70bb3b78c04ff9c798cce8728ced16d562a",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "5e590e4b97e25a44296fb5119aeeef63809f83787b38a8c4cf1bc6373676818f",
+    "tools/RoomHttpChecks.cs": "50c351abf5761cf8b07c4784c75f175cdf44010703ced29429a7483558002d2a",
+    "tools/deploy.py": "3b01534e55294077c73970acbf4dfa3565027d17b25cb7f60b8ead8bd4a3daeb",
+    "tools/install-room-runtime.py": "4f8e54d622764c9ad9fc1810e4e3fbf2a5f77262eac0b1dc44b38aca5c34bbb1",
+    "tools/tests/test_deploy.py": "f5585cdbc6a18dcd2bf60d137c34067512f51910e747cabb2a7bdb2623e444df",
+    "tools/protocols/match-v1.md": "812bb36aa77583677c8571fd77a4f89a6903b207d7b8c99bf5e6eb398d51292c",
+    "tools/protocols/lobby-v1.md": "8a18952ffff76dfde18e1d0116ab2afab8ba621848af4f6ec2f338f780e84a1e"
+  },
+  "tests": {
+    "node": {
+      "passed": 22,
+      "actual_http_websocket": true
+    },
+    "python_api": {
+      "passed": 49,
+      "remote_passed": 49
+    },
+    "room_bridge": {
+      "passed": 2,
+      "crash_restart": true
+    },
+    "deploy_tools": {
+      "passed": 5
+    },
+    "engine": {
+      "passed": 9,
+      "log_sha256": "8eb7476047039208bac01f6b142d723c6909d6a85a9add5e09a88c6b4dc06b23",
+      "engine_version": "2022.3.62t16 / Tuanjie 1.10.4"
+    },
+    "generation_check": "passed",
+    "cloud_tunnel_websocket_invalid_grant": "1008 rejected"
+  },
+  "initial_failure": "Unity JsonUtility null ticket parsed as empty object; fixed and actual editor test passed",
+  "deployment": {
+    "run_id": "fcbf924392e442f7bfe7551e2d22f41d",
+    "status": "passed",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:00:50.664936+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:00:50.693498+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:01:15.788343+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:01:16.439005+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:01:17.069985+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:01:54.903213+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-08T09:01:55.512921+00:00"
+      }
+    ],
+    "files": {
+      "app.py": "77f248084d739a4340b22459880e307703b4cf6f6b61aef5f526dbb64021070e",
+      "test_api.py": "1165b7c90b65cb6ef36417861161f0ec908dea17b40caae1c36f0f4c61859c6a",
+      "room_bridge.py": "9c9257c6f99775251fb84dfe08add8b9994829bec3a3241c8e42238158f1740c",
+      "install-room-runtime.py": "4f8e54d622764c9ad9fc1810e4e3fbf2a5f77262eac0b1dc44b38aca5c34bbb1",
+      "room/host.ts": "b6738a9e4b9cb691d88c0f128e8cbe3367445f29e8ea30dafce17a1c119210a1",
+      "room/match-coordinator.ts": "efaff6d5d7ebb7a672bdfc0a23b25cbc74db7d32ada1826e89b1613b168b4f83",
+      "room/round-timeline.ts": "4b6698dc4da688b0c0d8361a470c96dbf47d26aeb09480eb7afb3c4db67e791e",
+      "shared/rules-generated.ts": "a6b99b63dc08440b16fd005e6a839cec185f63d526d048cbce2bede6137430cf",
+      "package.json": "4b2062d098b8f735ba1adb5c9753010600704151120c78c4af011600b9efb71f",
+      "pnpm-lock.yaml": "0ef98a20a96a178394931f8f8085eac2072a26d79b924e43b04f1a785cc8f0c5"
+    },
+    "archive_sha256": "6b5b042f070ac531a227ab58b3117ef97d2b315f3073c0790b0a7baa9191db7c"
+  },
+  "not_run": [
+    "full real-time 300-second round",
+    "client build",
+    "WeChat adapter/build/device",
+    "cloud rollback fault injection",
+    "manual acceptance"
+  ],
+  "remaining": [
+    "FD10 map/movement",
+    "combat/goals/bot behavior",
+    "contribution eligibility and results/rewards",
+    "persistent match recovery"
+  ],
+  "human_changes": "none",
+  "human_review": "pending"
+}

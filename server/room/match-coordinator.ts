@@ -57,6 +57,7 @@ export class MatchCoordinator {
         const ticket=this.tickets.get(id);if(!ticket||ticket.playerId!==playerId)fail('TICKET_NOT_FOUND');return ticket;
     }
     read(playerId: string,id: string): Ticket { this.tick();return structuredClone(this.own(playerId,id)); }
+    current(playerId: string): Ticket|null { this.tick();const id=this.active.get(playerId);return id?structuredClone(this.own(playerId,id)):null; }
     cancel(playerId: string,id: string): Ticket {
         this.tick();const ticket=this.own(playerId,id);
         if(ticket.status==='cancelled'||ticket.status==='expired'||ticket.status==='failed')return structuredClone(ticket);

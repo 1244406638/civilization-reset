@@ -12,7 +12,11 @@ import uuid
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {'app.py': 'server/local/app.py', 'test_api.py': 'server/local/test_api.py'}
+FILES = {'app.py': 'server/local/app.py', 'test_api.py': 'server/local/test_api.py',
+         'room_bridge.py':'server/local/room_bridge.py','install-room-runtime.py':'tools/install-room-runtime.py',
+         'room/host.ts':'server/room/host.ts','room/match-coordinator.ts':'server/room/match-coordinator.ts',
+         'room/round-timeline.ts':'server/room/round-timeline.ts','shared/rules-generated.ts':'server/shared/rules-generated.ts',
+         'package.json':'server/package.json','pnpm-lock.yaml':'server/pnpm-lock.yaml'}
 
 
 def digest(data):
@@ -44,10 +48,24 @@ printf '%s  %s\\n' 'HASH' "$archive" | sha256sum -c -
 tar -xzf "$archive" -C "$run/stage" --no-same-owner --no-same-permissions
 cd "$run/stage"
 python3 -B test_api.py
+python3 -B install-room-runtime.py "$run/stage"
+node="$base/runtime/node-v24.16.0-linux-x64/bin/node"
+test "$("$node" --version)" = v24.16.0
+CR_ROOM_NODE="$node" CR_ROOM_SCRIPT="$run/stage/room/host.ts" python3 -B - <<'PY'
+from room_bridge import configured_bridge
+bridge=configured_bridge()
+assert bridge.call('health')['port']>0
+bridge.close()
+PY
+release="$base/room-releases/ID"
+mkdir -p "$release"
+cp -r room shared node_modules package.json pnpm-lock.yaml "$release/"
 test -f "$base/app.py"
 test ! -L "$base/app.py"
 sudo -n systemctl is-active --quiet civilization-reset-test
 cp "$base/app.py" "$run/previous-app.py"
+if test -f "$base/room-config.json"; then cp "$base/room-config.json" "$run/previous-room-config.json"; fi
+if test -f "$base/room_bridge.py"; then cp "$base/room_bridge.py" "$run/previous-room_bridge.py"; fi
 cp app.py "$base/app.py.next"
 sudo -n systemctl stop civilization-reset-test
 if ! python3 - "$run" <<'PY'
@@ -78,13 +96,19 @@ then
     exit 1
 fi
 mv "$base/app.py.next" "$base/app.py"
+cp room_bridge.py "$base/room_bridge.py"
+python3 - "$base" "$release" "$node" <<'PY'
+import json,sys
+from pathlib import Path
+Path(sys.argv[1],'room-config.json').write_text(json.dumps({'node':sys.argv[3],'script':str(Path(sys.argv[2],'room/host.ts'))}))
+PY
 if sudo -n systemctl restart civilization-reset-test && python3 - <<'PY'
 import json, time, urllib.request
 for attempt in range(20):
     try:
         with urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=2) as r:
             data=json.load(r)
-        if data.get('mode') == 'local-test' and data.get('protocol') == 0:
+        if data.get('mode') == 'local-test' and data.get('protocol') == 0 and data.get('room_available') is True:
             break
     except Exception:
         pass
@@ -105,6 +129,8 @@ with closing(sqlite3.connect(backup.as_uri()+'?mode=ro',uri=True)) as source, cl
     source.backup(destination)
 PY
     cp "$run/previous-app.py" "$base/app.py.next"
+    if test -f "$run/previous-room-config.json"; then cp "$run/previous-room-config.json" "$base/room-config.json"; else rm -f "$base/room-config.json"; fi
+    if test -f "$run/previous-room_bridge.py"; then cp "$run/previous-room_bridge.py" "$base/room_bridge.py"; fi
     mv "$base/app.py.next" "$base/app.py"
     sudo -n systemctl restart civilization-reset-test
     echo 'Deployment failed; previous app restored' >&2
@@ -122,7 +148,8 @@ class Pipeline:
                        'started_utc': datetime.now(timezone.utc).isoformat(),
                        'status': 'running', 'steps': [], 'protocol': 'local-test-v0',
                        'client_build': 'not-run', 'human_review': 'pending',
-                       'rules_version': 'not-applicable', 'database_migration': 'fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes'}
+                       'rules_version': 'fd1-baseline-1', 'room_runtime': {'node':'24.16.0','ws':'8.22.0'},
+                       'database_migration': 'fd05-world-profiles-v1; backup required; rollback must restore pre-deploy SQLite before old writes'}
         self.save()
 
     def save(self):
@@ -154,6 +181,7 @@ class Pipeline:
         stage.mkdir()
         payload = {name: (ROOT / path).read_bytes() for name, path in FILES.items()}
         for name, data in payload.items():
+            (stage / name).parent.mkdir(parents=True,exist_ok=True)
             (stage / name).write_bytes(data)
         self.run('api-tests', [sys.executable, '-B', 'test_api.py'], cwd=stage)
         archive = self.out / 'package.tar.gz'

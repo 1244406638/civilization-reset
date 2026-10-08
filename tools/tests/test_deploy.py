@@ -25,13 +25,16 @@ class DeployTests(unittest.TestCase):
             folder.mkdir(parents=True)
             (folder / 'app.py').write_text('print(1)')
             (folder / 'test_api.py').write_text('print(2)')
+            for name,relative in d.FILES.items():
+                source=Path(tmp)/relative;source.parent.mkdir(parents=True,exist_ok=True)
+                if not source.exists():source.write_text('')
             (folder / '.env').write_text('SECRET')
             p = d.Pipeline('package')
             with patch.object(p, 'run') as run:
                 archive = p.package()
             run.assert_called_once()
             with tarfile.open(archive) as tar:
-                self.assertEqual(set(tar.getnames()), {'app.py', 'test_api.py'})
+                self.assertEqual(set(tar.getnames()), set(d.FILES))
                 self.assertEqual(d.digest(tar.extractfile('app.py').read()), p.report['files']['app.py'])
             self.assertEqual(d.digest(archive.read_bytes()), p.report['archive_sha256'])
 
@@ -39,8 +42,8 @@ class DeployTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):
             folder = Path(tmp) / 'server/local'
             folder.mkdir(parents=True)
-            for name in d.FILES:
-                (folder / name).write_text('')
+            for relative in d.FILES.values():
+                source=Path(tmp)/relative;source.parent.mkdir(parents=True,exist_ok=True);source.write_text('')
             p = d.Pipeline('package')
             with patch.object(p, 'run', side_effect=RuntimeError('test failed')):
                 with self.assertRaises(RuntimeError):

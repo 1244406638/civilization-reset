@@ -1,6 +1,14 @@
 # FD09 匹配契约与内部调度
 
-依据FD1.0第09章。预定HTTP：POST /v1/match/tickets {map_id,content_version,protocol_version}；GET/DELETE /v1/match/tickets/{ticket_id}；POST /v1/matches/{match_id}/ready {实际加载版本}；POST /v1/matches/{match_id}/leave {reason}。本轮不实现这些公网路由，不返回假的wss_endpoint/room_ticket。凭证短期且禁止日志，后续接真实通道时定义。
+## 开发房间接入扩展（2026-10-08）
+
+认证方式沿用 Bearer 会话，身份只从世界角色获得。GET /v1/match/current 返回当前票或 null；POST /v1/match/tickets 接受 map_id=M001、content_version=local-bundled-v1、protocol_version=local-test-v0。GET/DELETE /v1/match/tickets/{id} 查询/取消；POST /v1/matches/{id}/ready 接受 map_id/protocol_version/content_version/rules_version=fd1-baseline-1；POST 同路径 /leave 接受 reason 字符串。未知/越权票不泄漏信息。
+
+返回 ticket_id/status/match_id、UTC毫秒created_at/deadline_at；已分配时有 room_ticket（30秒、单次消费，每次查询轮换）、room_endpoint=/room。客户端只能将配置的API同源http/https改为ws/wss；明文仅限编辑器loopback。WebSocket首包 {type:authenticate,room_ticket}，服务端返回 {type:snapshot,room,timeline}，之后200ms一次快照，服务器50ms推进。未鉴权5秒断开；就绪须已连接；重连凭证通过认证API重新获取。禁止客户端时间和权威状态写入。room字段沿用内部只读快照但不公开ticket列表；timeline未开始为null。300秒frozen仅代表时间冻结，不包含尚未实现的胜负/奖励。
+
+Python认证API通过私有stdin/stdout RPC连接Node子进程，不开放控制端口。/room仅转发到子进程loopback监听；没有可用子进程时503。重启丢失临时票据时明确TICKET_NOT_FOUND，不恢复本地分数。大厅增加room_preview_available；正式matching_available保持false，不把开发房间称为完整可玩比赛。既有旧客户端忽略新增字段。
+
+核心阶段记录（20e5193）：依据FD1.0第09章预定HTTP创建/查询/取消票据、就绪与离开；该阶段仅内部调度，不返回假的连接地址或凭证。后续实现的开发房间接口和限制以上方“开发房间接入扩展”为准；正式资源加载与完整比赛仍未验收。
 
 内部MatchCoordinator仅接受已认证/准入的服务器输入：playerId、worldId、mapId、clientCompatibility、protocolVersion、rulesVersion、contentVersion、appearance（服务端外观快照）。pool键覆盖全部6个兼容维度，playerId不允许双占。幂等相同池重复create回原票；不同池已有活动票ACTIVE_MATCH_EXISTS。新申请不信任客户端提供玩家身份或资格；接口适配层须先完成鉴权和资源准入。
 

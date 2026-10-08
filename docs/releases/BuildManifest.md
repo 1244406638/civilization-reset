@@ -235,3 +235,10 @@ Git 基线 `a67aa9d2a9a781fe00db4550197d127c8f43ad7c`，工作区有未提交修
 
 
 2026-10-08 FD09匹配调度核心：新增TypeScript MatchCoordinator，服务器可信输入按世界/地图/客户端兼容组/协议/规则/内容六维分池；同玩家同池重复create复用活动票，跨池拒绝。5秒收集、50真人上限和后续批次，assigned/loading/ready状态，20秒加载期限；全部剩余真人ready提前启动，期限移除未就绪者，至少1真人时机器人席位补50，否则取消。waiting取消幂等，已分配取消返回MATCH_ALREADY_ASSIGNED；开局前leave移除，开局后abandoned独立记录且冻结名单不变，disconnect保留席位；只有权威finish释放活动占用。快照拷贝隔离外部修改，服务器生成种子、冻结外观/版本，机器人席位明确isBot。tools/protocols唯一规则源增加5/20秒常量并重新生成C#/TS，未手改生成文件。Node v24.16.0执行14项匹配测试加7项时间轴回归共21项通过；规则生成一致性及3项生成器测试通过；隔离团结RulesBaselineChecks编译/规则断言通过。没有新增依赖或升级引擎。此为单实例内存内部组件，不含认证HTTP、真实WSS/短期凭证、客户端加载、机器人行为、资格冻结或崩溃持久化；未部署到既有Python开发服，未构建客户端或进行正式/微信/人工验收。人工修改未发生，AI实现自检，人工审核待审核。
+
+
+2026-10-08 FD09房间接入：新增认证HTTP创建/查询/取消/当前票据/就绪/离开，身份与外观从服务端世界档案派生，拒绝客户端指定玩家。Python经私有stdio RPC启动Node房间子进程，/room只代理loopback WebSocket；30秒一次性凭证、5秒未认证关闭、重连同席位、20Hz权威时间轴与5Hz网络快照。大厅附加room_preview_available，编辑器开始匹配进入明确标注“不计奖励”的房间联调页；正式matching_available仍false。断线/5秒无快照停止显示推进；旧连接代次隔离，退出先确认服务端结果。首次团结真实测试发现JsonUtility的null对象兼容问题，修正后9项实际客户端HTTP/WebSocket断言通过，后续生命周期修正另有最终复验。22项Node测试（含真实HTTP/WebSocket）、49项Python API回归、2项子进程崩溃/重启测试、5项部署工具测试及规则生成一致性通过。未运行完整300秒真实对局、客户端构建、微信传输、人工验收；时间冻结边界为服务器单元测试。地图、战斗、机器人行为、贡献资格、胜负/奖励及跨重启恢复尚未接入，不宣称完整比赛可玩。AI实现/自检，人工修改未发生、人工审核待审核。
+
+开发服部署fcbf924392e442f7bfe7551e2d22f41d通过tools/deploy.ps1完成：固定Node24.16.0（与本机一致）及ws8.22.0按官方SHA-256/SHA-512安装到应用私有目录，未升级引擎或系统Node。本地/远端49项API、房间子进程健康检查、停服SQLite备份/既有迁移、双服务health与证据上传通过。保留不可变房间release、旧app/bridge/config和数据库备份；失败回退流程更新但未做远端故障注入。既有8787 SSH隧道真实WebSocket握手及非法凭证1008拒绝复验通过，未改公网端口/域名/DNS，未新建云端QA角色。服务重启会清除开发登录与临时票据，需要重新登录。
+
+最终客户端生命周期修正后，团结RoomHttpChecks 9项真实网络断言再次通过（fd09-room-http-final.log），未发现C#编译错误。结构化证据：docs/releases/fd09-room-integration-evidence.json。

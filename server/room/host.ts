@@ -1,0 +1,108 @@
+import { createInterface } from 'node:readline';
+import { randomBytes } from 'node:crypto';
+import { WebSocketServer, WebSocket } from 'ws';
+import { MatchCoordinator } from './match-coordinator.ts';
+import type { Ticket } from './match-coordinator.ts';
+import { RoundTimeline } from './round-timeline.ts';
+
+const clock=()=>performance.now(), epoch=Date.now()-clock();
+const coordinator=new MatchCoordinator(clock);
+const grants=new Map<string,{player:string,ticket:string,expires:number}>();
+const connections=new Map<string,{socket:WebSocket,ticket:string}>();
+const timelines=new Map<string,RoundTimeline>();
+const snapshots=new Map<string,unknown>();
+const wss=new WebSocketServer({host:'127.0.0.1',port:0,maxPayload:2048,perMessageDeflate:false});
+function room(player:string,id:string){
+    const value=coordinator.room(player,id);const {tickets,...safe}=value;
+    if(value.status==='started'&&!timelines.has(id)){
+        // Anchor to the coordinator's start, not the first network snapshot.
+        let initial=true;const start=value.startedAt!;
+        timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
+    }
+    return safe;
+}
+function receipt(ticket:Ticket|null){
+    if(!ticket)return null;
+    const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,
+        created_at:Math.floor(epoch+ticket.createdAt),deadline_at:Math.floor(epoch+ticket.deadlineAt)};
+    if(ticket.matchId&&['assigned','loading','ready','started'].includes(ticket.status)){
+        const state=room(ticket.playerId,ticket.matchId);
+        if(state.status==='finished'||state.abandoned.includes(ticket.playerId)){value.status=state.status==='finished'?'finished':'abandoned';return value;}
+        for(const [key,g] of grants)if(g.player===ticket.playerId)grants.delete(key);
+        const token=randomBytes(32).toString('base64url');
+        grants.set(token,{player:ticket.playerId,ticket:ticket.id,expires:clock()+30000});
+        Object.assign(value,{room_ticket:token,room_endpoint:'/room'});
+    }
+    return value;
+}
+function dispatch(command:any){
+    if(command.op==='health')return {port:(wss.address() as any).port};
+    const player=command.player;
+    if(typeof player!=='string'||!player.length||player.length>128)throw Error('INVALID_PLAYER');
+    if(command.op==='create')return receipt(coordinator.create({playerId:player,pool:command.pool,appearance:command.appearance}));
+    if(command.op==='current')return receipt(coordinator.current(player));
+    if(command.op==='read')return receipt(coordinator.read(player,command.ticket));
+    if(command.op==='cancel')return receipt(coordinator.cancel(player,command.ticket));
+    const ticket=coordinator.current(player);
+    if(!ticket||ticket.matchId!==command.match)throw Error('TICKET_NOT_FOUND');
+    if(command.op==='ready'){
+        if(connections.get(player)?.ticket!==ticket.id)throw Error('ROOM_NOT_CONNECTED');
+        return receipt(coordinator.ready(player,ticket.id,command.versions));
+    }
+    if(command.op==='leave'){
+        const result=coordinator.leave(player,ticket.id);connections.get(player)?.socket.close(1000,'left');
+        return receipt(result);
+    }
+    throw Error('INVALID_COMMAND');
+}
+wss.on('connection',socket=>{
+    let player:string|null=null;
+    const timeout=setTimeout(()=>socket.close(1008,'authentication required'),5000);
+    socket.on('error',()=>{});
+    socket.on('message',raw=>{
+        try{
+            if(player)throw Error('unsupported message');
+            const message=JSON.parse(raw.toString());const grant=grants.get(message.room_ticket);
+            if(message.type!=='authenticate'||!grant||grant.expires<=clock())throw Error('invalid credential');
+            grants.delete(message.room_ticket);
+            const ticket=coordinator.markLoading(grant.player,grant.ticket);
+            const state=room(grant.player,ticket.matchId!);
+            if(state.status==='finished'||state.abandoned.includes(grant.player))throw Error('room ended');
+            player=grant.player;clearTimeout(timeout);
+            connections.get(player)?.socket.close(1008,'connection replaced');
+            connections.set(player,{socket,ticket:ticket.id});
+            socket.send(JSON.stringify({type:'snapshot',room:state,timeline:snapshots.get(state.id)??null}));
+        }catch{socket.close(1008,'authentication failed');}
+    });
+    socket.on('close',()=>{clearTimeout(timeout);if(player&&connections.get(player)?.socket===socket)connections.delete(player);});
+});
+let step=0;
+const timer=setInterval(()=>{
+    try{
+        coordinator.tick();
+        for(const [id,timeline] of timelines){
+            const snapshot=timeline.advance();snapshots.set(id,snapshot);
+            if(snapshot.phase==='frozen'){coordinator.finish(id);timelines.delete(id);}
+        }
+        for(const [key,g] of grants)if(g.expires<=clock())grants.delete(key);
+        if(++step%4!==0)return;
+        for(const [player,{socket,ticket:id}] of connections){
+            const ticket=coordinator.read(player,id);
+            if(!ticket.matchId||!['loading','ready','started'].includes(ticket.status)){socket.close(1008,'ticket ended');continue;}
+            const state=room(player,ticket.matchId);
+            if(socket.bufferedAmount>262144){socket.terminate();continue;}
+            socket.send(JSON.stringify({type:'snapshot',room:state,timeline:snapshots.get(state.id)??null}));
+        }
+    }catch{process.exitCode=1;wss.close();clearInterval(timer);process.exit(1);}
+},50);
+wss.on('listening',()=>{
+    const input=createInterface({input:process.stdin,crlfDelay:Infinity});
+    input.on('line',line=>{
+        let id=null;
+        try{if(line.length>16384)throw Error('INVALID_COMMAND');const command=JSON.parse(line);id=command.id;
+            process.stdout.write(JSON.stringify({id,data:dispatch(command)})+'\n');
+        }catch(error){const message=error instanceof Error?error.message:'';
+            process.stdout.write(JSON.stringify({id,error:/^[A-Z_]+$/.test(message)?message:'ROOM_SERVICE_ERROR'})+'\n');}
+    });
+    input.on('close',()=>process.exit(0));
+});

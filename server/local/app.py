@@ -14,6 +14,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import RLock
 from urllib.parse import urlsplit, parse_qs
 from datetime import datetime, timezone
+from room_bridge import configured_bridge, RoomError
+import socket
+import select
 
 def server_catalog():
     value={'status':'normal','min_client_build':1,'recommended':True}
@@ -272,9 +275,11 @@ class LocalServer(ThreadingHTTPServer):
             self.agreements=saved.get('agreements',{})
             self.server_selections=saved.get('server_selections',{})
         self.lock = RLock()
+        self.room_bridge=None
         try:
             self.profiles={(account,world):json.loads(body) for account,world,body in self.db.execute('SELECT account_id,world_id,body FROM world_profiles')} if self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='world_profiles'").fetchone() else {}
             self.persist()
+            self.room_bridge=configured_bridge()
         except Exception:
             self.db.close();super().server_close();raise
 
@@ -340,6 +345,7 @@ class LocalServer(ThreadingHTTPServer):
         self.profiles=profiles
 
     def server_close(self):
+        if self.room_bridge:self.room_bridge.close()
         super().server_close();self.db.close()
 
 def lobby_features():
@@ -360,6 +366,64 @@ def lobby_summary(kind,role_id):
     return {'kind':'ready','ranking' if ranking else 'campaign':value} if value is not None else {'kind':'unavailable','message':'排行数据暂不可用，请稍后重试。' if ranking else '全服活动数据尚未配置或暂不可用。'}
 
 class Handler(BaseHTTPRequestHandler):
+    def room_socket(self):
+        bridge=self.server.room_bridge
+        if not bridge or bridge.process.poll() is not None:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
+        if self.headers.get('Upgrade','').lower()!='websocket' or self.headers.get('Sec-WebSocket-Version')!='13':return self.auth_reply(400,code='WEBSOCKET_REQUIRED')
+        # Node validates the WebSocket handshake and the short-lived grant. Forward only
+        # standard handshake headers; never forward cookies or API authorization.
+        names=('Upgrade','Connection','Sec-WebSocket-Key','Sec-WebSocket-Version')
+        try:
+            with socket.create_connection(('127.0.0.1',bridge.port),timeout=5) as upstream:
+                headers='\r\n'.join(name+': '+self.headers.get(name,'') for name in names)
+                upstream.sendall(('GET /room HTTP/1.1\r\nHost: 127.0.0.1\r\n'+headers+'\r\n\r\n').encode('ascii'))
+                upstream.settimeout(10);self.connection.settimeout(10)
+                while bridge.process.poll() is None:
+                    ready,_,_=select.select([upstream,self.connection],[],[],10)
+                    for source in ready:
+                        chunk=source.recv(65536)
+                        if not chunk:return
+                        (self.connection if source is upstream else upstream).sendall(chunk)
+        except (OSError,ValueError):pass
+        finally:self.close_connection=True
+
+    def match_request(self,method,data):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
+        if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+        if len(roles)!=1 or not profile or profile.get('player_id')!=roles[0].get('player_id') or profile.get('role_id')!=roles[0]['role_id']:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+        role=roles[0];bridge=self.server.room_bridge
+        if not bridge:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
+        player=role['player_id'];path=urlsplit(self.path).path
+        try:
+            if path=='/v1/match/current' and method=='GET':result=bridge.call('current',player=player)
+            elif path=='/v1/match/tickets' and method=='POST':
+                if not isinstance(data,dict) or set(data)!={'map_id','content_version','protocol_version'}:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                if not tutorial_complete(role):return self.auth_reply(409,code='TUTORIAL_REQUIRED')
+                config=bootstrap_config();catalog=server_catalog()
+                if catalog['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
+                if data!={'map_id':'M001','content_version':config['manifest_version'],'protocol_version':'local-test-v0'} or config['manifest_version']!='local-bundled-v1':return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
+                result=bridge.call('create',player=player,pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance']})
+            elif re.fullmatch(r'/v1/match/tickets/[a-f0-9-]{36}',path) and method in ('GET','DELETE'):
+                result=bridge.call('read' if method=='GET' else 'cancel',player=player,ticket=path.rsplit('/',1)[1])
+            elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/(ready|leave)',path) and method=='POST':
+                match,action=path.split('/')[-2:]
+                if action=='ready':
+                    fields={'map_id','protocol_version','rules_version','content_version'}
+                    if not isinstance(data,dict) or set(data)!=fields or any(not isinstance(data[k],str) or len(data[k])>128 for k in fields):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                    versions={camel:data[snake] for camel,snake in [('mapId','map_id'),('protocolVersion','protocol_version'),('rulesVersion','rules_version'),('contentVersion','content_version')]}
+                    result=bridge.call('ready',player=player,match=match,versions=versions)
+                else:
+                    if not isinstance(data,dict) or set(data)!={'reason'} or not isinstance(data['reason'],str) or not 1<=len(data['reason'])<=128:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                    result=bridge.call('leave',player=player,match=match)
+            else:return self.auth_reply(404,code='NOT_FOUND')
+            return self.auth_reply(200,result)
+        except RoomError as error:
+            code=str(error);return self.auth_reply(503 if code=='MATCH_SERVICE_UNAVAILABLE' else 404 if code in ('TICKET_NOT_FOUND','ROOM_NOT_FOUND') else 409,code=code)
+        except (ValueError,OSError,TypeError):return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
+
     def log_message(self, *args):
         pass  # Do not log authorization headers or credentials.
 
@@ -373,6 +437,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path=='/room':return self.room_socket()
+        if urlsplit(self.path).path.startswith('/v1/match/'):
+            with self.server.lock:return self.match_request('GET',None)
         if urlsplit(self.path).path=='/v1/lobby':
             with self.server.lock:
                 account=self.session_token()
@@ -391,7 +458,8 @@ class Handler(BaseHTTPRequestHandler):
                     'pending_results':[],'results_available':False,'match_status_available':False,
                     'match_access':{'allowed':False,'world_eligible_remaining':None,'block_reason':'MATCH_SERVICE_UNAVAILABLE'},
                     'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),
-                    'features':lobby_features(),'matching_available':False})
+                    'features':lobby_features(),'matching_available':False,
+                    'room_preview_available':bool(self.server.room_bridge and self.server.room_bridge.process.poll() is None)})
 
         if urlsplit(self.path).path=='/v1/tutorial':
             with self.server.lock:
@@ -464,7 +532,8 @@ class Handler(BaseHTTPRequestHandler):
             data.update(feature_flags={'supported_environment':supported,'development_environment':True,'bundled_resources_allowed':config['bundled_resources_allowed'],'matching_available':False},required_agreements=[{'id':'terms','version':'local-test-v1'},{'id':'privacy','version':'local-test-v1'}],server_time=now)
             return self.reply(200,{'request_id':request_id,'server_time':now,'data':data})
         if self.path == '/health':
-            return self.reply(200, {'mode': 'local-test', 'protocol': 0})
+            return self.reply(200, {'mode': 'local-test', 'protocol': 0,
+                'room_available':bool(self.server.room_bridge and self.server.room_bridge.process.poll() is None)})
         if self.path == '/policies':
             return self.reply(200, {'is_production_document': False, 'allow_publish': False, 'version': 'local-test-v1', 'terms': '本地测试用户协议：仅用于验证勾选、登录和选服流程；不创建正式账号，不发放奖励。', 'privacy': '本地测试隐私说明：不读取微信身份；测试凭证仅存于本机服务内存，重启即失效。'})
         if self.path == '/servers':
@@ -517,6 +586,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(status,value)
 
     def do_DELETE(self):
+        if urlsplit(self.path).path.startswith('/v1/match/'):
+            with self.server.lock:return self.match_request('DELETE',None)
         if self.path!='/v1/auth/session':return self.reply(404,{'error':'not_found'})
         token=self.headers.get('Authorization','').removeprefix('Bearer ')
         with self.server.lock:
@@ -576,6 +647,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):return self.match_request('POST',data)
         if self.path in ('/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip'):return self.tutorial_progress(data)
 
         if self.path=='/v1/sessions/enter':

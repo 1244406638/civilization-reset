@@ -12,7 +12,7 @@ namespace CivilizationReset
     public sealed class TutorialEntryPage : MonoBehaviour
     {
         [Serializable] private sealed class Role { public string role_id,player_id,world_id,display_name,appearance_id,onboarding_completion_kind;public int level,revision; }
-        [Serializable] private sealed class Snapshot { public LobbyView.Feature[] features;public Role role,profile;public string server_id;public MatchAccess match_access;public LobbyReply world_summary,leaderboard_summary;public bool wallet_available;public bool can_skip,training_available,matching_available;public int progress_revision; }
+        [Serializable] private sealed class Snapshot { public LobbyView.Feature[] features;public Role role,profile;public string server_id;public MatchAccess match_access;public LobbyReply world_summary,leaderboard_summary;public bool wallet_available,room_preview_available;public bool can_skip,training_available,matching_available;public int progress_revision; }
         [Serializable] private sealed class MatchAccess {public bool allowed;public string block_reason;}
         [Serializable] private sealed class LobbyEnvelope {public Snapshot data;}
         [Serializable] private sealed class RequestData { public string server_id,role_id,mutation_id;public int expected_revision; }
@@ -49,7 +49,7 @@ namespace CivilizationReset
             if(content){content.gameObject.SetActive(false);Destroy(content.gameObject);}content=Rect("Reference canvas",0,0,1920,1080,transform);
             if(destination=="lobby"){
                 lobbyView=new LobbyView(content,font,LobbyEvent);lobbyView.ConfigureNotices(server+"/"+roleId,key=>PlayerPrefs.GetInt(key,0)==1,key=>{PlayerPrefs.SetInt(key,1);PlayerPrefs.Save();});lobbyView.Render(snapshot!=null?snapshot.role.display_name:null,snapshot!=null?snapshot.role.level:0,server,snapshot!=null?snapshot.role.appearance_id:null,snapshot!=null?snapshot.role.onboarding_completion_kind:null,snapshot==null);
-                lobbyView.SetFeatures(snapshot!=null?snapshot.features:null);if(snapshot!=null)lobbyView.SetProfileIdentity(snapshot.role.player_id);if(snapshot!=null)lobbyView.SetConnection(connected,lastSync,false);if(campaigns.Current!=null)lobbyView.SetCampaign(campaigns.Current,null,progressStale);lobbyView.SetRanking(rankings.Current,rankingState);hint=Label("",500,920,950,80,26,Color.white);Resize();return;
+                lobbyView.SetFeatures(snapshot!=null?snapshot.features:null);if(snapshot!=null)lobbyView.SetProfileIdentity(snapshot.role.player_id);if(snapshot!=null)lobbyView.SetConnection(connected,lastSync,false);if(campaigns.Current!=null)lobbyView.SetCampaign(campaigns.Current,null,progressStale);lobbyView.SetRanking(rankings.Current,rankingState);hint=Label(Application.isEditor&&snapshot!=null&&snapshot.room_preview_available?"开发提示：开始匹配将进入房间联调（玩法未接齐，不计奖励）。":"",500,920,950,80,26,Color.white);Resize();return;
             }
             Art("UI05/bg_tutorial_museum",0,0,1920,1080);Art("UI04/panel_celestial",455,203,1010,667,true);Label("欢迎来到训练场",570,280,780,90,42);
             Label("私人训练将介绍移动、交互、身份与生存。\n可暂停、保存退出，或确认跳过后进入大厅。",565,400,790,155,30);
@@ -113,6 +113,9 @@ namespace CivilizationReset
         }
         private IEnumerator CheckMatch()
         {
+#if UNITY_EDITOR
+            if(snapshot!=null&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token);yield break;}
+#endif
             if(admissionBusy||snapshot==null||lobbyView==null||!connected||!foreground)yield break;
             admissionBusy=true;int generation=++admissionGeneration;int pageGeneration=requestGeneration;var scope=LobbyScope();
             string url;if(!ServiceEndpoint.TryUrl("/lobby/prepare",out url)){admissionBusy=false;lobbyView.AdmissionFailed(ServiceEndpoint.ConfigurationError);yield break;}

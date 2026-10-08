@@ -7,3 +7,6 @@ data：server_id、profile（开发角色展示快照含role_id/player_id/world_
 兼容客户端训练/导航附加can_skip、training_available、progress_revision、features、matching_available=false。profile中onboarding_completion_kind投影新版进度状态，不修改存档。世界/排行使用CR_CAMPAIGN_SNAPSHOT和CR_RANKING_SNAPSHOT既有只读配置/验证与大小限制；各自失败仅kind=unavailable，排行self由认证角色计算，不能由查询指定。旧/lobby/*保留。
 
 客户端校验profile.role_id/world_id、server_id、profile.revision以及当前开发版matching_available/match_access.allowed=false，未知新能力不自动开放。初次聚合后30秒分别刷新世界与排行，前台恢复重读聚合；该轮不实现未提供的结算事件源。
+
+
+FD09兼容扩展：room_preview_available为房间子进程存活标志，编辑器可进入非计奖房间联调；正式matching_available和match_access.allowed仍false。此标志不代表正式资源、玩法或胜负服务就绪。

@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import WebSocket from 'ws';
+
+test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{timeout:25000},async()=>{
+    const root=fileURLToPath(new URL('../local/',import.meta.url));
+    const python=process.env.CR_TEST_PYTHON||'python3';
+    const child=spawn(python,['-u','-B','-c',"from app import LocalServer; s=LocalServer(('127.0.0.1',0)); print(s.server_port,flush=True); s.serve_forever()"],
+        {cwd:root,env:{...process.env,CR_ROOM_NODE:process.execPath}});
+    let socket:WebSocket|undefined,other:WebSocket|undefined;
+    try{
+        const lines=createInterface({input:child.stdout});
+        const [port]=await once(lines,'line');const origin='http://127.0.0.1:'+port;
+        async function call(path:string,token?:string,body?:any,method?:string){
+            const response=await fetch(origin+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+            return {status:response.status,...await response.json() as any};
+        }
+        async function login(){
+            const auth=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1'});const token=auth.token;
+            const context=await call('/character/context',token,{server_id:'local-1'});
+            const created=await call('/characters',token,{server_id:'local-1',session_handle:context.session_handle,mutation_id:crypto.randomUUID(),appearance_id:'appearance_male_01',normalized_name:'房间验证'});
+            assert.equal(created.status,200);
+            assert.equal((await call('/v1/tutorial/skip',token,{tutorial_version:'fd07-v1'})).status,200);
+            return token;
+        }
+        const a=await login(),b=await login();
+        const fields={map_id:'M001',content_version:'local-bundled-v1',protocol_version:'local-test-v0'};
+        assert.equal((await call('/v1/match/current')).status,401);
+        assert.equal((await call('/v1/match/tickets',a,{...fields,player_id:'other'})).status,400);
+        assert.equal((await call('/v1/match/tickets',a,{...fields,map_id:'bad'})).status,409);
+        const first=(await call('/v1/match/tickets',a,fields)).data;
+        assert.equal((await call('/v1/match/tickets',a,fields)).data.ticket_id,first.ticket_id);
+        assert.equal((await call('/v1/match/tickets/'+first.ticket_id,b)).status,404);
+        const cancelled=(await call('/v1/match/tickets',b,fields)).data;
+        assert.equal((await call('/v1/match/tickets/'+cancelled.ticket_id,b,undefined,'DELETE')).data.status,'cancelled');
+        await new Promise(r=>setTimeout(r,5200));
+        let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
+        assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
+        assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
+        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1'};
+        assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
+        async function connect(grant:string){
+            const ws=new WebSocket(origin.replace('http:','ws:')+'/room');
+            await once(ws,'open');const message=once(ws,'message');ws.send(JSON.stringify({type:'authenticate',room_ticket:grant}));
+            const [raw]=await message;return {ws,data:JSON.parse(raw.toString())};
+        }
+        const opened=await connect(ticket.room_ticket);socket=opened.ws;assert.equal(opened.data.room.status,'loading');
+        assert.equal((await call(ready,a,{...versions,rules_version:'wrong'})).code,'LOADED_VERSION_MISMATCH');
+        assert.equal((await call(ready,a,versions)).data.status,'started');
+        const [raw]=await once(socket,'message');const snapshot=JSON.parse(raw.toString());
+        assert.equal(snapshot.room.seats.length,50);assert.equal(snapshot.room.seats.filter((s:any)=>s.isBot).length,49);
+        const seat=snapshot.room.seats.find((s:any)=>!s.isBot).actorId;
+        socket.terminate();
+        ticket=(await call('/v1/match/current',a)).data;
+        const reconnected=await connect(ticket.room_ticket);other=reconnected.ws;
+        assert.equal(reconnected.data.room.seats.find((s:any)=>!s.isBot).actorId,seat);
+        const replay=new WebSocket(origin.replace('http:','ws:')+'/room');await once(replay,'open');
+        const closed=once(replay,'close');replay.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));
+        assert.equal((await closed)[0],1008);
+        assert.equal((await call('/v1/matches/'+ticket.match_id+'/leave',a,{reason:'exit'})).data.status,'abandoned');
+        assert.equal((await call('/v1/match/current',a)).data.status,'abandoned');
+    }finally{socket?.terminate();other?.terminate();child.kill();}
+});

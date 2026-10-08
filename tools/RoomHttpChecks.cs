@@ -1,0 +1,46 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using System.Text;
+using CivilizationReset;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Networking;
+
+[InitializeOnLoad] public static class RoomHttpChecks
+{
+    static RoomHttpChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("RoomHttpChecks",false)){SessionState.SetBool("RoomHttpChecks",false);new GameObject("Room QA").AddComponent<RoomHttpRunner>();}};}
+    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");SessionState.SetBool("RoomHttpChecks",true);EditorApplication.isPlaying=true;}
+}
+public sealed class RoomHttpRunner:MonoBehaviour
+{
+    const BindingFlags F=BindingFlags.Instance|BindingFlags.NonPublic;
+    string body;long status;int checks;
+    [Serializable] sealed class Login{public string token;}
+    [Serializable] sealed class Context{public string session_handle;}
+    IEnumerator Call(string path,string token,string payload){using(var r=new UnityWebRequest("http://127.0.0.1:18793"+path,"POST")){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");if(token!=null)r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=5;yield return r.SendWebRequest();status=r.responseCode;body=r.downloadHandler.text;}}
+    void Check(bool value,string label){if(!value){Debug.LogError("FD09 FAIL: "+label);EditorApplication.Exit(1);throw new Exception(label);}checks++;}
+    object Field(object obj,string key){return obj.GetType().GetField(key,F).GetValue(obj);}
+    IEnumerator Start()
+    {
+        typeof(ServiceEndpoint).GetField("loaded",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,true);
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"http://127.0.0.1:18793");
+        yield return Call("/dev/login",null,"{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\"}");Check(status==200,"login");var token=JsonUtility.FromJson<Login>(body).token;
+        yield return Call("/character/context",token,"{\"server_id\":\"local-1\"}");var context=JsonUtility.FromJson<Context>(body);
+        yield return Call("/characters",token,"{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\""+Guid.NewGuid().ToString("N")+"\",\"appearance_id\":\"appearance_male_01\",\"normalized_name\":\"房间验证\"}");Check(status==200,"create role");
+        yield return Call("/v1/tutorial/skip",token,"{\"tutorial_version\":\"fd07-v1\"}");Check(status==200,"tutorial skip");
+        var owner=new GameObject("QA lobby",typeof(RectTransform)).AddComponent<TutorialEntryPage>();RoomPreviewPage.Open(owner,token);var page=FindObjectOfType<RoomPreviewPage>();
+        float deadline=Time.realtimeSinceStartup+15;string first=null;
+        while(Time.realtimeSinceStartup<deadline){yield return null;var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}
+        Check(first!=null&&first.Contains("\"status\":\"started\""),"actual page reaches server started: "+Field(page,"message"));Check((bool)Field(page,"connected"),"actual ClientWebSocket connected");Check(first.Contains("\"isBot\":true"),"server supplies explicit bot seats");
+        var ticket=JsonUtility.ToJson(Field(page,"ticket"));
+        typeof(RoomPreviewPage).GetMethod("CloseSocket",F).Invoke(page,null);Check(!(bool)Field(page,"connected"),"disconnect stops rendering progression");
+        page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Enter",F).Invoke(page,null));deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&!(bool)Field(page,"connected"))yield return null;
+        Check((bool)Field(page,"connected"),"reconnect actual page");
+        string before=ticket.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0];
+        Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(before),"reconnect same ticket");
+        Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
+        Debug.Log("FD09 ROOM HTTP PASS: "+checks+" assertions; actual editor socket, no game build");EditorApplication.Exit(0);
+    }
+}

@@ -185,3 +185,6 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 
 
 2026-10-08 FD09：仅使用既有Node标准库node:crypto、node:test与assert，未引入依赖或素材。调度器与测试由AI基于FD1.0第09章编写；外部参考源码无新增，人工审核待审核。
+
+
+2026-10-08 FD09房间：新增ws8.22.0（MIT，https://github.com/websockets/ws），通过pnpm锁定版本/完整性，禁用可选原生扩展与安装脚本；许可证留存docs/licenses/ws-8.22.0-LICENSE.txt。Node24.16.0官方Linux x64归档来源https://nodejs.org/dist/v24.16.0/，SHA256=d804845d34eddc21dc1092b519d643ef40b1f58ec5dec5c22b1f4bd8fabde6c9；随归档保留Node及所含组件LICENSE。用途为新增房间子进程运行时，与本机既有版本一致；无新美术素材、无引擎升级。其余接入代码AI生成并自检，人工审核待审核。
