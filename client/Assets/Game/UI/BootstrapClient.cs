@@ -105,7 +105,8 @@ namespace CivilizationReset
         private void Handle(string action)
         {
             if(!isActiveAndEnabled||!Foreground||busy||routed)return;
-            if(action=="RetryRequested"||action=="AnnouncementsRequested"){Begin();return;}
+            if(action=="RetryRequested"){Begin();return;}
+            if(action=="AnnouncementsRequested"){page.ShowMaintenanceNotice();return;}
             if(action=="PlatformUpdateRequested"){Show(BootStatusPage.Stage.UpgradeRequired,"当前开发环境没有平台更新适配，请安装新构建后重新打开。");return;}
             if(action=="EnterRequested"&&canEnter){routed=true;canEnter=false;GetComponent<BootPage>().ShowLogin();}
         }

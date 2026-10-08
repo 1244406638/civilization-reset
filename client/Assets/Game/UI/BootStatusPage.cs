@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace CivilizationReset
 {
-    public sealed class BootStatusPage : MonoBehaviour
+    public sealed partial class BootStatusPage : MonoBehaviour
     {
         public enum Stage {Ready,Checking,Downloading,Verifying,Activating,Offline,Maintenance,UpgradeRequired,Unsupported,ContentRequired}
         public sealed class Snapshot {
@@ -21,6 +21,7 @@ namespace CivilizationReset
         private Text version;
         private CanvasGroup pageFade,panelFade;private float age,modalAge=1,shownProgress,fromProgress,progressAge=1,targetProgress,layoutUnit=1;private bool modalVisible;
         public bool ReduceMotion {get;set;}
+        private bool noticeOpen;
         private bool helpOpen;private Vector2 lastSize;private bool lastSmall;
         public Stage Current=>state.State;
         public float? Progress=>state.State==Stage.Verifying||state.State==Stage.Activating?1f:state.State==Stage.Downloading&&state.Total.HasValue&&state.Total.Value>0?(float?)Math.Min(1d,(double)state.Downloaded/state.Total.Value):null;
@@ -36,10 +37,11 @@ namespace CivilizationReset
             track.gameObject.AddComponent<RectMask2D>();
             indeterminate=ServerListView.Rect("Indeterminate light",track,0,0,1,12);var light=indeterminate.gameObject.AddComponent<Image>();light.color=new Color(.6f,.9f,1,1);light.raycastTarget=false;
             primary=Button("Primary",panel,()=>Handle("Primary"),out buttonLabel);help=Button("Help",panel,()=>Handle("Help"),out helpLabel);
-            Text close;closeHelp=Button("Close help",panel,()=>{helpOpen=false;hint="";Render();},out close);close.text="返回";
+            Text close;closeHelp=Button("Close help",panel,()=>{helpOpen=false;noticeOpen=false;issued=false;hint="";Render();},out close);close.text="返回";
             Skin(primary,"btn_compact",Color.white);Skin(help,"btn_secondary",new Color(.07f,.23f,.39f));Skin(closeHelp,"btn_secondary",new Color(.07f,.23f,.39f));
             var trackImage=track.GetComponent<Image>();trackImage.sprite=Art("progress_track");trackImage.color=Color.white;trackImage.raycastTarget=false;
             var fillImage=fill.GetComponent<Image>();fillImage.sprite=Art("progress_fill");fillImage.color=Color.white;fillImage.type=Image.Type.Filled;fillImage.fillMethod=Image.FillMethod.Horizontal;fillImage.fillOrigin=0;fillImage.raycastTarget=false;
+            PrepareReferenceArt();
             Render();
         }
         private Sprite Art(string key,float border=0){var t=Resources.Load<Texture2D>("UI01/"+key);if(!t)throw new InvalidOperationException("Missing boot art: "+key);var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,Vector4.one*border);art.Add(s);return s;}
@@ -69,24 +71,26 @@ namespace CivilizationReset
             if(!prepared)return;
             version.text=string.IsNullOrWhiteSpace(state.Version)?"":"版本 "+state.Version;
             string[] names={"资源准备就绪","正在检查资源版本","正在下载更新资源","正在校验资源","正在准备游戏","连接暂时中断","服务器维护中","发现必要更新","当前环境不支持","资源或协议需要更新"};
-            title.text=helpOpen?"启动帮助":names[(int)state.State];var p=Progress;progress.text=p.HasValue?Mathf.FloorToInt(p.Value*100)+"%":"—";
-            if(helpOpen)detail.text="检查网络连接后重试。维护时请查看公告，必要更新需要平台更新服务。若检查持续失败，请确认网络和服务状态。";
+            title.text=helpOpen?(noticeOpen?"维护公告":"启动帮助"):names[(int)state.State];var p=Progress;progress.text=p.HasValue?Mathf.FloorToInt(p.Value*100)+"%":"—";
+            if(noticeOpen)detail.text=!string.IsNullOrWhiteSpace(state.MaintenanceMessage)?state.MaintenanceMessage:!string.IsNullOrWhiteSpace(state.Message)?state.Message:"当前服务器正在维护，暂未提供更多公告。";
+            else if(helpOpen)detail.text="检查网络连接后重试。维护时请查看公告，必要更新需要平台更新服务。若检查持续失败，请确认网络和服务状态。";
             else if(hint!="")detail.text=hint;
             else if(!string.IsNullOrWhiteSpace(state.Message))detail.text=state.Message;
             else switch(state.State){
                 case Stage.Ready:detail.text="资源已就绪，进入后完成登录。";break;
                 case Stage.Checking:detail.text="正在连接更新服务，请稍候。";break;
-                case Stage.Downloading:detail.text=FormatBytes(state.Downloaded)+" / "+(state.Total.HasValue&&state.Total>0?FormatBytes(state.Total.Value):"—")+"\n下载完成后将校验资源，请保持网络连接。";break;
-                case Stage.Verifying:detail.text="下载已完成，正在检查资源完整性。100%表示下载进度。";break;
-                case Stage.Activating:detail.text="资源校验完成，正在准备游戏。100%表示下载进度。";break;
-                case Stage.Offline:detail.text="请检查网络连接后重试。重试不会主动清除已下载资源。";break;
+                case Stage.Downloading:detail.text=FormatBytes(state.Downloaded)+" / "+(state.Total.HasValue&&state.Total>0?FormatBytes(state.Total.Value):"—");break;
+                case Stage.Verifying:detail.text="下载已完成";break;
+                case Stage.Activating:detail.text="资源校验完成";break;
+                case Stage.Offline:detail.text="请检查网络连接后重试。";break;
                 case Stage.Maintenance:detail.text=string.IsNullOrWhiteSpace(state.MaintenanceMessage)?"当前服务器正在维护，请稍后再来。":state.MaintenanceMessage;break;
                 case Stage.Unsupported:detail.text="当前平台、渠道或协议版本暂不受支持。";break;
                 case Stage.ContentRequired:detail.text="资源或协议版本需要更新，请更新游戏后重新打开。";break;
                 default:detail.text="请更新小游戏后继续进入。";break;
             }
+            BindReferenceHint();
             content.anchoredPosition=Vector2.zero;viewport.GetComponent<ScrollRect>().StopMovement();
-            buttonLabel.text=state.State==Stage.Ready?"点击进入":state.State==Stage.Offline?"重新连接":state.State==Stage.Maintenance?"重新检查":state.State==Stage.UpgradeRequired?"立即更新":state.State==Stage.Unsupported||state.State==Stage.ContentRequired?"暂不可进入":"请稍候";helpLabel.text="查看帮助";
+            buttonLabel.text=state.State==Stage.Ready?"点击进入":state.State==Stage.Offline?"重新连接":state.State==Stage.Maintenance?"查看公告":state.State==Stage.UpgradeRequired?"立即更新":state.State==Stage.Unsupported||state.State==Stage.ContentRequired?"暂不可进入":"请稍候";helpLabel.text="查看帮助";
             primary.gameObject.SetActive(!helpOpen);help.gameObject.SetActive(!helpOpen);closeHelp.gameObject.SetActive(helpOpen);primary.interactable=Enabled();
             bool showProgress=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);track.gameObject.SetActive(showProgress);progress.gameObject.SetActive(showProgress);fill.gameObject.SetActive(p.HasValue);RefreshLayout();
         }
@@ -97,9 +101,9 @@ namespace CivilizationReset
             pageFade.alpha=ReduceMotion?1:Mathf.Clamp01(age/.25f);
             panelFade.alpha=ReduceMotion?1:Mathf.Clamp01(modalAge/.18f);
             panel.localScale=Vector3.one*layoutUnit*(ReduceMotion?1:Mathf.Lerp(.97f,1,Mathf.Clamp01(modalAge/.18f)));
-            root.GetComponent<Image>().color=new Color(0,.025f,.065f,modalVisible?.38f*(ReduceMotion?1:Mathf.Clamp01(modalAge/.15f)):0);
+            root.GetComponent<Image>().color=new Color(.025f,.12f,.21f,dimming?.48f*(ReduceMotion?1:Mathf.Clamp01(modalAge/.15f)):0);
             shownProgress=ReduceMotion?targetProgress:Mathf.Min(targetProgress,Mathf.Lerp(fromProgress,targetProgress,Mathf.Clamp01(progressAge/.15f)));
-            fill.GetComponent<Image>().fillAmount=shownProgress;
+            fill.GetComponent<Image>().fillAmount=shownProgress;UpdateMarker();
         }
         private void AnimateProgress(float now){
             if(!indeterminate)return;
@@ -114,11 +118,12 @@ namespace CivilizationReset
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
             if(!prepared||!isActiveAndEnabled)return;bool visible=small||state.State!=Stage.Ready||helpOpen||!string.IsNullOrWhiteSpace(state.Version);root.gameObject.SetActive(visible);
             bool showPanel=small||state.State!=Stage.Ready||helpOpen;if(showPanel&&!modalVisible)modalAge=0;modalVisible=showPanel;layoutUnit=unit;panel.gameObject.SetActive(showPanel);root.GetComponent<Image>().color=new Color(0,.025f,.065f,showPanel?.38f:0);root.GetComponent<Image>().raycastTarget=showPanel;
-            foreach(Transform child in transform){if(child==root||child.name=="Background"||child.name=="BrandLogo"||child.name=="FooterShade"||child.name=="Modal")continue;if(showPanel){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!showPanel)scales.Clear();
+            foreach(Transform child in transform){if(child==root||child.name=="Background"||child.name=="BrandLogo"||child.name=="FooterShade"||child.name=="Modal")continue;bool hide=showPanel&&(small||child.name=="ReadyBadge"||child.name=="ReadyCheck"||child.name=="ReadyLabel"||child.name=="EnterButton"||child.name=="EnterLabel"||child.name=="Decoration_1310_966");if(hide){if(!scales.ContainsKey(child))scales[child]=child.localScale;child.localScale=Vector3.zero;}else if(scales.ContainsKey(child))child.localScale=scales[child];}if(!showPanel)scales.Clear();
             root.sizeDelta=((RectTransform)transform).rect.size;root.SetAsLastSibling();var policyModal=transform.Find("Modal");if(policyModal&&policyModal.gameObject.activeInHierarchy)policyModal.SetAsLastSibling();float pw=small?w-16:Mathf.Min(810,w-32),ph=small?h-48:Mathf.Min(420,h-32);panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(small?8:(h-ph)/2)*unit,pw,ph);
             primary.gameObject.SetActive(!helpOpen);
             bool updating=!helpOpen&&(state.State==Stage.Checking||state.State==Stage.Downloading||state.State==Stage.Verifying||state.State==Stage.Activating);
             panel.GetComponent<Image>().sprite=updating?updateArt:dialogArt;
+            dimming=showPanel&&(!updating||small);root.GetComponent<Image>().color=new Color(.025f,.12f,.21f,dimming?.48f:0);root.GetComponent<Image>().raycastTarget=dimming;
             version.rectTransform.localScale=Vector3.one*unit;Place(version.rectTransform,origin.x+16*unit,-origin.y+(h-30)*unit,w-32,24);
             if(updating&&!small){pw=710;ph=205;Place(panel,origin.x+((w-1920)/2+885)*unit,-origin.y+((h-1080)/2+731)*unit,pw,ph);}
             title.fontSize=small?24:36;detail.fontSize=small?16:24;progress.fontSize=small?18:22;
@@ -126,6 +131,7 @@ namespace CivilizationReset
             Place(title.rectTransform,20,16,pw-40,44);Place(viewport,20,72,pw-40,Mathf.Max(44,ph-208));Place(progress.rectTransform,20,ph-128,pw-40,28);Place(track,20,ph-94,pw-40,12);fill.sizeDelta=new Vector2(pw-40,12);fill.GetComponent<Image>().fillAmount=shownProgress;AnimateProgress(Time.unscaledTime);
             float bw=(pw-48)/2,bh=small?48:64,by=ph-bh-16;Place(primary.GetComponent<RectTransform>(),20,by,bw,bh);Place(help.GetComponent<RectTransform>(),28+bw,by,bw,bh);Place(closeHelp.GetComponent<RectTransform>(),20,by,pw-40,bh);
             if(updating&&!small){title.fontSize=28;detail.fontSize=18;Place(title.rectTransform,40,18,500,40);Place(viewport,40,58,634,44);Place(progress.rectTransform,550,18,120,40);progress.alignment=TextAnchor.MiddleRight;Place(track,40,104,634,22);fill.sizeDelta=new Vector2(634,22);primary.gameObject.SetActive(false);Place(help.GetComponent<RectTransform>(),450,140,220,48);}else progress.alignment=TextAnchor.MiddleLeft;
+            LayoutReference(small,updating,pw,ph);
             detail.rectTransform.sizeDelta=new Vector2(viewport.rect.width,1);float ch=Mathf.Max(viewport.rect.height,detail.preferredHeight+12);content.sizeDelta=new Vector2(viewport.rect.width,ch);detail.rectTransform.sizeDelta=content.sizeDelta;
             if(lastSize!=new Vector2(w,h)||lastSmall!=small){content.anchoredPosition=Vector2.zero;lastSize=new Vector2(w,h);lastSmall=small;}
         }

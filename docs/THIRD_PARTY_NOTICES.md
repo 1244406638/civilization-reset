@@ -239,3 +239,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-09 UI01文字校准复用原包SVG基线及项目既有LobbyChineseRegular/Bold字体，未引入外部素材、字体或依赖。
+
+
+2026-10-09 UI01新增运行引用divider_gold、icon_download、icon_network、progress_marker四张PNG，均与用户原包逐字节一致。图标圆底为原生UI几何，无外部素材/字体/依赖新增。

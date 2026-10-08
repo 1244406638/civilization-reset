@@ -421,3 +421,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 根据用户“边校准边开发、质量优先”，完成UI01就绪页文字基线第一轮；范围、输入、历史失败和真实测试见docs/tasks/UI01-typography-calibration.md，内容哈希与日志摘要见docs/releases/ui01-typography-evidence.json。预制体/动态×两尺寸检查通过；最终10状态×5尺寸回归通过。其他状态视觉未完成，未构建/联网/真机。人工审核待审核。
+
+
+2026-10-09 继续UI01更新/异常校准：原稿坐标/文字分区/图标/光标/按钮恢复，修正维护公告误触发启动重试。最终八态预制体、文字缩放、10×5回归及15真实本地HTTP场景通过；截图发现并修正小屏枢轴、圆底渲染组件问题。详见docs/tasks/UI01-update-dialog-calibration.md和docs/releases/ui01-update-dialog-evidence.json。无构建/部署/真机，人工修改未发生、人工审核待审核。

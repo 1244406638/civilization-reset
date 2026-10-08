@@ -396,3 +396,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 UI01文字校准：隔离团结2022.3.62t16字体/基线渲染检查与最终BootStateChecks通过；详见ui01-typography-evidence.json。没有生成客户端/微信构建，没有部署；视觉全状态与人工验收未通过，待继续。
+
+
+2026-10-09 UI01更新/弹窗：隔离团结八态参考、文字两路径两尺寸、十状态五尺寸及15个本地HTTP场景通过；日志ui01-calibration-verified.log，摘要ui01-update-dialog-evidence.json。未执行客户端/微信构建或部署，人工验收待执行。

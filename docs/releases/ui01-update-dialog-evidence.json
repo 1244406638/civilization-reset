@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-09",
+  "baseline": "dbf8334decaf14dc4ffddd7427cd61ccf3f9024c",
+  "human_review": "待审核",
+  "input": "继续UI01逐图校准并同步开发功能，质量优先",
+  "engine": "Tuanjie 2022.3.62t16 isolated editor",
+  "checks": [
+    "8 prefab reference states",
+    "prior typography 2 paths x 2 scales",
+    "10 states x 5 sizes regression",
+    "15 actual local HTTP scenarios including cached maintenance notice without retry"
+  ],
+  "log": {
+    ".artifacts/ui01-calibration-verified.log": "2d6ac50194f0a5fcb5ecef76251d605bc2b90562f8d943cac2be10c7c5b8fcec"
+  },
+  "source_hashes": {
+    "client/Assets/Game/UI/BootStatusPage.cs": "8c4c45404710f2c06256adeec57498ee03b3c5907b705c84f53e7dbb0f5619bb",
+    "client/Assets/Game/UI/BootStatusPage.Reference.cs": "efb3e7ecd11a9665d022680be5bed44d5ffbd60b71383b8cd27d681f36c57056",
+    "client/Assets/Game/UI/BootStatusPage.Reference.cs.meta": "25149526fad69aedfbe0f2f20a5a276c222972917534b4cbe31663ebb7a4d69f",
+    "client/Assets/Game/UI/BootstrapClient.cs": "e105cb645c500a064e003d79c3dc0087af3915f917794b2fbcb76ef1edac6bb2",
+    "tools/BootReferenceChecks.cs": "8c6d664a8fd08696b27042115f264fcb52fa9e6930cc472f0cf10944a6347a31",
+    "tools/BootstrapHttpChecks.cs": "f6f17592560882bbd7838deb4ef3e5bdf74eac8602cd2610ab60e2c13d39253f"
+  },
+  "imported_original_assets": {
+    "client/Assets/Resources/UI01/divider_gold.png": "0ba314f9d78190bca8fa043f4256d0628a0705f45c636c38e3a9f6179a212020",
+    "client/Assets/Resources/UI01/icon_download.png": "a02940c0f18b77dbfc5fc798b0ea5bff4224767bbe6f44df897fba8b27d1a03f",
+    "client/Assets/Resources/UI01/icon_network.png": "12c7898d692b6ae368b470b38433f4b911be06a25c4af48f29b97278d53ae87a",
+    "client/Assets/Resources/UI01/progress_marker.png": "eb65eaf0e6b0dbc986255763d41a666ed489b733d8d1155ca8d9fb5ab5fb4789"
+  },
+  "screenshots": {
+    ".artifacts/ui01-reference-0.png": "290adbef265fc1a8e055cd9988f5eb9cebeae5e1f625313f8902fd10e3ca76da",
+    ".artifacts/ui01-reference-1.png": "34ea47e97d5fcbe0572ac2948e9cada3d1a1a2a76be60dad54773bcf8f861ff6",
+    ".artifacts/ui01-reference-2.png": "138b6cd63cd0225e7a09ca629905152827a9287c54d05f9abb34b42e36eeb428",
+    ".artifacts/ui01-reference-3.png": "7a9e71870af3ab231d72b88adea8dee5ac2836cf0ae4140dd9e8c9894ed554ca",
+    ".artifacts/ui01-reference-4.png": "a12cd553335c50b85d24b6e16bbb5cb674bdfaea6dcbcc711538ea46414bb8c9",
+    ".artifacts/ui01-reference-5.png": "dd9bb23da186df9d54b238f5cf4883e4e95520944fee340549ebb35797fbb07d",
+    ".artifacts/ui01-reference-6.png": "5c5e7d54dd3da896ae2a5bab202f1cfefe20055c89003f22605032693ed3d3cf",
+    ".artifacts/ui01-reference-7.png": "42b55f79d56df6848939f60f694f557870a6406f6e10d8a41d737e0ed66e8f28"
+  },
+  "earlier_findings": [
+    "First isolated import compiled before new partial was imported; subsequent final run clean",
+    "visual inspection found compact artwork pivot mismatch; fixed and rerun",
+    "disc lacked CanvasRenderer; added dependency and actual mesh assertion"
+  ],
+  "not_run": [
+    "mobile device",
+    "platform build",
+    "production updates",
+    "human visual acceptance"
+  ],
+  "remaining": [
+    "tagline weight and gradient",
+    "full compact visual polish",
+    "production announcement backend/platform updater"
+  ]
+}
