@@ -1,0 +1,73 @@
+{
+  "task": "FD11–13 connected development room actions",
+  "input_summary": "按流程多接入几个模块，依据既有FD1.0第11–13章",
+  "git_baseline": "230f162e7c4d136201d622317ba9af62d4cf2359",
+  "files_sha256": {
+    "README.md": "b60b2f4fe4d527f9bab511c4b7a9777baa7efe072ef1260830427009afb01b84",
+    "client/Assets/Game/Network/RulesGenerated.cs": "5923025c76ebdeff529729079d5b996a664a9b02fa33434c18e9f3b563ef2333",
+    "client/Assets/Game/UI/RoomMapView.cs": "800490a3a5740b7443f3f769d1bdfb84fe07e650d6df9827ac31365d9eaa477e",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "7fd0054b42e041dd3a4f5968b38501ddb9ebc14eecd59ba2da66a134c120bca3",
+    "client/Assets/Game/UI/RoomGameplay.cs": "27036db842b45c22b84c026b7ec3adb310916bbd9a060e164285dec97a9e742f",
+    "client/Assets/Game/UI/RoomGameplay.cs.meta": "40047173df97e0575d391445fbc4b6c6e0bbcfd42d84ae3e39b3eeb5bf26ac82",
+    "docs/AI_USAGE.md": "23720aff95886918d74d98ee3faa380aa8034901d87ef600c1c3b0ae869f0ed1",
+    "docs/THIRD_PARTY_NOTICES.md": "1933cdf54fb951d4bef0d5b46ad79878f05af9c812f824348c0a21bccea37a02",
+    "docs/releases/BuildManifest.md": "7c50e2078c700a43a6074a5767688b7b43ca7dca98e6c9c0f2aa796480500466",
+    "docs/tasks/deployment-tools.md": "1ebf84a8d7a071cc5c680f9bcb7ee4d15297a20492c0ba90c933e360aec2a785",
+    "docs/tasks/fd1-development-plan.md": "6a8a852ff8be03f6f01554f9572cd2766abcc58849a641edeb226eebe276de06",
+    "docs/tasks/remaining-work.md": "af93493080f0ae0ebe685250eb6b6a326a55f7665e6d07835ca7d14ab8ccbaaf",
+    "docs/tasks/FD11-13-room-actions.md": "f594d350040cc81b74972438a50e8c344d08874b941d53890601c600f0dc707a",
+    "server/local/app.py": "61e38245e143765bcce5c470d5c20999118e47180ebf1ef2733baf43545c7617",
+    "server/room/host.ts": "22a316fc4a6d2110733f829da33a2c1ba69989e10bc21f8ef050a35e1b55e701",
+    "server/room/movement.ts": "c7a3a27f88f0395aba62ea3365dd23fd5e676466acb80df858f91beff94bbb5d",
+    "server/room/gameplay.ts": "01ccccd4cc38f49f4b644584f60a3c16fb3bf847c79bbc88e7aa626546ba2288",
+    "server/shared/rules-generated.ts": "a73985ab0d109d23bca52106fb9eec603a1aafc8e747fb313acc56d6ee6b2380",
+    "server/tests/room-http.test.ts": "74994b04205faabf57685602624e1bdbc5ede402ef06008a2bfbc71193427a35",
+    "server/tests/gameplay.test.ts": "54349335eb9df4d702e713325320229dfc3c728f488d5bd6ae98db0d1ddf07bd",
+    "server/tests/room-combat-http.test.ts": "d0c6fab6395693f344f2a52a3a9796110f9c89d0625905fb084c9c215a69a195",
+    "tools/README.md": "c7a08e19b3bc2a052eb9a263f8b0a858b79013fa6f5e5de0911a58f854cf3110",
+    "tools/RoomHttpChecks.cs": "80246dd2ca0f4f1ebdf12a87516c3c608da70854bb557b70fa6d936978a85a84",
+    "tools/deploy.py": "0319133fad8b7d83fd8c31faf1f6346870c14512ecfcd5739a275d136a99726c",
+    "tools/protocols/fd1-rules-v1.json": "5a7326aedb6eb66f57ff17fecbbfc395be8936d508660833b7ec8fb08a99223f",
+    "tools/protocols/map-movement-v1.md": "f20ad954af29bb7420e768bcd801d5ab6ebbca22d116a37192c2f1495a8053e3",
+    "tools/protocols/match-v1.md": "f4c8ef2a05bed216bba82619bc0781c2f2c2a202655f582e6da2edffb9724675",
+    "tools/protocols/room-actions-v1.md": "c7dd7af011d9a718168ec69767b52f31eb91e98d82fa3c4182ae4a5d1c666a5b"
+  },
+  "tests": {
+    "node_passed": 44,
+    "engine_actual_assertions_passed": 16,
+    "python_api_local_and_remote_each_passed": 49,
+    "deployment_tool_passed": 5,
+    "rules_codegen_tests_passed": 3,
+    "rules_generation_check": "passed",
+    "engine_rules_compile": "passed"
+  },
+  "engine_log_sha256": "df4e09f356efd67d032613c101632495620730c567f95136c83f756ac06c1c3d",
+  "screenshots": {
+    "fd11-hidden.png": "b0612d8766ed1708588aa4a57855743d8542f01a9f44ed17a5f8ec2eeb51119a",
+    "fd10-room.png": "449698c5633be20f339a0ce075b9e683f8c0d66257a50ba2127ac2675f0b22ef",
+    "fd10-full-map.png": "3b3c75570ebf3b2657d7ae36a3540fbcc13073a3abaa0d7e562943b54b4065e1"
+  },
+  "visual_review": "AI reviewed actual hidden/local map; server state shown; no manual review",
+  "deployment": {
+    "run_id": "c44c14e0749a4ea2b21f72656c8a05e2",
+    "status": "passed",
+    "remote_gameplay_and_rules_hash_match": true,
+    "summary_sha256": "112564052be205bf23513d3ff60d44fda77c6bb11d0f5e457efbaaf8882ad113"
+  },
+  "limitations": [
+    "FD14 patrol/Boss not integrated",
+    "FD15 objectives not integrated",
+    "FD16 initial inventory production not integrated; non-health drops use trusted fixtures",
+    "R004 excluded pending Boss dependency",
+    "bots lack AI",
+    "development status visuals, no final petrification animation",
+    "50 connection functional check is not performance certification",
+    "no full real-time 300s game, client build, WeChat, remote rollback fault injection or human acceptance"
+  ],
+  "failures_corrected": [
+    "hide test now picks higher priority health first",
+    "50 connection test no longer rotates one-use grant by redundant query; close/timeout cleanup added"
+  ],
+  "human_modification": "none",
+  "human_review": "pending"
+}

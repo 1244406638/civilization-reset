@@ -48,10 +48,27 @@ public sealed class RoomHttpRunner:MonoBehaviour
         yield return new WaitForSecondsRealtime(.7f);
         Check(map.State.self.x>x,"editor sends direction and receives server movement");
         float stopped=map.State.self.x;yield return new WaitForSecondsRealtime(.4f);Check(map.State.self.x==stopped,"server input timeout stops movement");
+        typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+20);
+        for(int step=0;step<50&&Vector2.Distance(new Vector2(map.State.self.x,map.State.self.y),new Vector2(3000,3000))>850;step++){
+            while((bool)Field(page,"sending"))yield return null;
+            Vector2 direction=(new Vector2(3000,3000)-new Vector2(map.State.self.x,map.State.self.y)).normalized;
+            typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{direction,(int)Field(page,"socketGeneration")});yield return new WaitForSecondsRealtime(.05f);
+        }
+        while((bool)Field(page,"sending"))yield return null;
+        typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{Vector2.zero,(int)Field(page,"socketGeneration")});yield return new WaitForSecondsRealtime(.3f);
+        Check(map.Gameplay!=null&&map.Gameplay.self.context!=null&&map.Gameplay.self.context.id=="A-1","server supplies contextual hiding target");
+        typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.7f);
+        Check(map.Gameplay.self.hide_state=="hidden","actual client interaction completes hiding");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd11-hidden.png");yield return new WaitForEndOfFrame();yield return null;
+        typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.3f);
+        Check(map.Gameplay.self.hide_state=="none"&&map.Gameplay.self.action_ack>=2,"actual client exits hiding with acknowledged intent");
+        deadline=Time.realtimeSinceStartup+25;
+        while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.role_epoch<1)yield return null;
+        Check(map.Gameplay.self.role_epoch==1&&(map.Gameplay.self.role=="pursuer"||map.Gameplay.self.role=="survivor"),"actual client receives first private identity rotation");
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-room.png");yield return new WaitForEndOfFrame();yield return null;
         typeof(RoomMapView).GetProperty("FullMap").SetValue(map,true,null);yield return null;
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-full-map.png");yield return new WaitForEndOfFrame();yield return null;
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD10 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD11-13 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }

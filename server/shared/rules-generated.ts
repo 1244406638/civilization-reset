@@ -10,6 +10,24 @@ export const FinalStartsSeconds = 240;
 export const IdentityWarningSeconds = 15;
 export const MatchCollectionSeconds = 5;
 export const HumanLoadSeconds = 20;
+export const InteractRange = 1200;
+export const HideEnterMs = 400;
+export const HideMaximumMs = 12000;
+export const HideWarningMs = 3000;
+export const HideCooldownMs = 5000;
+export const RoleAttackDelayMs = 2000;
+export const AttackRange = 1250;
+export const AttackAngleDegrees = 100;
+export const AttackWindupMs = 300;
+export const AttackCooldownMs = 8000;
+export const AttackDamage = 1;
+export const StoneMs = 2500;
+export const PlayerProtectionMs = 3000;
+export const ForcedExitProtectionMs = 500;
+export const HealthDropLifetimeMs = 12000;
+export const OwnerPickupDelayMs = 4000;
+export const MemoryPickupMs = 500;
+export const FootprintLifetimeMs = 3000;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),

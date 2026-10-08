@@ -41,7 +41,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
         assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
         assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
-        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1'};
+        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd11-13-development-1'};
         assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
         async function connect(grant:string){
             const ws=new WebSocket(origin.replace('http:','ws:')+'/room');
@@ -51,8 +51,10 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         const opened=await connect(ticket.room_ticket);socket=opened.ws;assert.equal(opened.data.room.status,'loading');
         assert.equal((await call(ready,a,{...versions,rules_version:'wrong'})).code,'LOADED_VERSION_MISMATCH');
         assert.equal((await call(ready,a,{...versions,map_version:'wrong'})).code,'LOADED_MAP_MISMATCH');
+        assert.equal((await call(ready,a,{...versions,gameplay_version:'old'})).code,'GAMEPLAY_VERSION_MISMATCH');
         assert.equal((await call(ready,a,versions)).data.status,'started');
         const [raw]=await once(socket,'message');const snapshot=JSON.parse(raw.toString());
+        assert.equal(snapshot.room.seed,undefined);assert.equal(snapshot.gameplay_version,'fd11-13-development-1');
         assert.equal(snapshot.room.seats.length,50);assert.equal(snapshot.room.seats.filter((s:any)=>s.isBot).length,49);
         const seat=snapshot.room.seats.find((s:any)=>!s.isBot).actorId;
         const originalX=snapshot.motion.self.x;
@@ -69,6 +71,26 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         const replay=new WebSocket(origin.replace('http:','ws:')+'/room');await once(replay,'open');
         const closed=once(replay,'close');replay.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));
         assert.equal((await closed)[0],1008);
+        let state=reconnected.data;let moveSeq=state.motion.self.ack;
+        const messages:any[]=[];other.on('message',raw=>messages.push(JSON.parse(raw.toString())));
+        for(let step=0;step<48;step++){
+            const p=state.motion.self;
+            if(Math.hypot(p.x-3000,p.y-3000)<850)break;
+            const dx=3000-p.x,dy=3000-p.y,length=Math.hypot(dx,dy);
+            other.send(JSON.stringify({type:'move',seq:++moveSeq,x:dx/length,y:dy/length}));
+            await new Promise(r=>setTimeout(r,50));
+            const updates=messages.filter(m=>m.type==='snapshot');if(updates.length)state=updates.at(-1);
+        }
+        other.send(JSON.stringify({type:'move',seq:++moveSeq,x:0,y:0}));await new Promise(r=>setTimeout(r,250));
+        state=messages.filter(m=>m.type==='snapshot').at(-1);
+        assert.equal(state.gameplay.self.context.id,'A-1');
+        other.send(JSON.stringify({type:'action.interact',seq:1,payload:{target_id:'A-1',phase:'begin'}}));
+        await new Promise(r=>setTimeout(r,650));
+        assert.ok(messages.some(m=>m.type==='action.result'&&m.code==='OK'));
+        state=messages.filter(m=>m.type==='snapshot').at(-1);assert.equal(state.gameplay.self.hide_state,'hidden');
+        other.send(JSON.stringify({type:'action.interact',seq:2,payload:{target_id:'A-1',phase:'cancel'}}));
+        await new Promise(r=>setTimeout(r,250));
+        state=messages.filter(m=>m.type==='snapshot').at(-1);assert.equal(state.gameplay.self.hide_state,'none');
         assert.equal((await call('/v1/matches/'+ticket.match_id+'/leave',a,{reason:'exit'})).data.status,'abandoned');
         assert.equal((await call('/v1/match/current',a)).data.status,'abandoned');
     }finally{socket?.terminate();other?.terminate();child.kill();}

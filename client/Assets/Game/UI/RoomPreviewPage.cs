@@ -21,8 +21,15 @@ namespace CivilizationReset
         [Serializable] private sealed class Seat {public string actorId;public bool isBot;}
         [Serializable] private sealed class Room {public string id,status;public Seat[] seats;}
         [Serializable] private sealed class Timeline {public float remaining_ms;public string phase;}
-        [Serializable] private sealed class Snapshot {public string type,map_version,self_id;public Room room;public Timeline timeline;public RoomMapView.Motion motion;}
+        [Serializable] private sealed class Snapshot {public string type,map_version,gameplay_version,self_id;public RoomGameplay.State gameplay;public Room room;public Timeline timeline;public RoomMapView.Motion motion;}
         private TutorialEntryPage owner;private string token,message="正在查询匹配…";private Ticket ticket;
+        [Serializable] private sealed class WireResult {public string type,code;public long seq;}
+        [Serializable] private sealed class InteractPayload {public string target_id,phase;}
+        [Serializable] private sealed class InteractAction {public string type="action.interact";public long seq;public InteractPayload payload;}
+        [Serializable] private sealed class AttackPayload {public int role_epoch;public float aim_x,aim_y;}
+        [Serializable] private sealed class AttackAction {public string type="action.attack";public long seq;public AttackPayload payload;}
+        private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近绿色藏匿点或掉落物后交互。";private bool awaitingAction;
+        private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
@@ -58,7 +65,7 @@ namespace CivilizationReset
         private const string Versions="\"map_id\":\"M001\",\"protocol_version\":\"local-test-v0\",\"content_version\":\"local-bundled-v1\"";
         private IEnumerator Enter()
         {
-            if(busy)yield break;busy=true;CloseSocket();ticket=null;snapshot=null;mapView.State=null;readySent=false;
+            if(busy)yield break;busy=true;CloseSocket();ticket=null;snapshot=null;mapView.State=null;mapView.Gameplay=null;readySent=false;
             long status=0;Envelope reply=null;
             yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;reply=r;});
             if(status==200&&reply!=null&&(reply.data==null||string.IsNullOrEmpty(reply.data.ticket_id)))
@@ -111,19 +118,27 @@ namespace CivilizationReset
             Incoming receivedMessage;while(incoming.TryDequeue(out receivedMessage)){
                 if(receivedMessage.generation!=socketGeneration)continue;string raw=receivedMessage.text;
                 if(raw=="disconnected"){connected=false;message="房间连接已断开，显示已停止。重试连接将查询原席位。";continue;}
+                WireResult response=null;try{response=JsonUtility.FromJson<WireResult>(raw);}catch{}
+                if(response!=null&&response.type=="action.result"){awaitingAction=false;actionMessage=RoomGameplay.Result(response.code);continue;}
                 Snapshot next=null;try{next=JsonUtility.FromJson<Snapshot>(raw);}catch{}
                 if(next==null||next.type!="snapshot"||next.room==null||ticket==null||next.room.id!=ticket.match_id){CloseSocket();message="房间数据校验失败。";return;}
-                if(!mapView.Valid(next.map_version)){CloseSocket();message="地图版本不匹配，请更新客户端。";return;}
+                if(!mapView.Valid(next.map_version)||next.gameplay_version!=RoomGameplay.Version){CloseSocket();message="地图版本不匹配，请更新客户端。";return;}
                 if(next.motion!=null&&next.motion.self!=null&&!string.IsNullOrEmpty(next.motion.self.actor_id)){if(next.motion.self.actor_id!=next.self_id){CloseSocket();message="玩家位置归属不匹配。";return;}mapView.State=next.motion;inputSeq=Math.Max(inputSeq,next.motion.self.ack);}
+                if(next.gameplay!=null&&next.gameplay.self!=null&&!string.IsNullOrEmpty(next.gameplay.self.role)){
+                    mapView.Gameplay=next.gameplay;actionSeq=Math.Max(actionSeq,next.gameplay.self.action_ack);
+                    foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
+                }
                 snapshot=next;connected=true;received=Time.realtimeSinceStartup;
                 message=next.room.status=="finished"?"服务端300秒已冻结；本轮联调无胜负、奖励结算。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
 #if UNITY_EDITOR
+            if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
             if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&!sending&&Time.realtimeSinceStartup>=nextInput){
-                nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused);_ = SendMove(direction,socketGeneration);
+                nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused);if(direction.sqrMagnitude>.01f)aim=direction.normalized;_ = SendMove(direction,socketGeneration);
             }
 #endif
+            if(Application.isFocused&&connected){if(Input.GetKeyDown(KeyCode.E))QueueInteract();if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
             if(connected&&Time.realtimeSinceStartup-received>5){CloseSocket();message="5秒未收到服务器快照，已停止显示推进。请重试连接。";}
         }
 #if UNITY_EDITOR
@@ -133,12 +148,28 @@ namespace CivilizationReset
             try{var bytes=Encoding.UTF8.GetBytes(JsonUtility.ToJson(new MoveInput{seq=++inputSeq,x=direction.x,y=direction.y}));
                 await socket.SendAsync(new ArraySegment<byte>(bytes),WebSocketMessageType.Text,true,cancellation.Token);
             }catch{incoming.Enqueue(new Incoming{generation=generation,text="disconnected"});}
-            finally{sending=false;}
+            finally{if(generation==socketGeneration)sending=false;}
+        }
+#endif
+        private bool CanAct(){return connected&&!busy&&!awaitingAction&&queuedAction==null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen;}
+        private void QueueInteract(){
+            if(!CanAct())return;var self=mapView.Gameplay.self;
+            bool cancel=self.hide_state!="none";string target=cancel?self.hide_id:self.context==null?null:self.context.id;if(string.IsNullOrEmpty(target))return;
+            queuedAction=JsonUtility.ToJson(new InteractAction{seq=++actionSeq,payload=new InteractPayload{target_id=target,phase=cancel?"cancel":"begin"}});awaitingAction=true;
+        }
+        private void QueueAttack(){
+            if(!CanAct())return;var self=mapView.Gameplay.self;if(self.role!="pursuer")return;
+            queuedAction=JsonUtility.ToJson(new AttackAction{seq=++actionSeq,payload=new AttackPayload{role_epoch=self.role_epoch,aim_x=aim.x*1000,aim_y=aim.y*1000}});awaitingAction=true;
+        }
+#if UNITY_EDITOR
+        private async Task SendAction(string command,int generation){
+            sending=true;try{var bytes=Encoding.UTF8.GetBytes(command);await socket.SendAsync(new ArraySegment<byte>(bytes),WebSocketMessageType.Text,true,cancellation.Token);}
+            catch{incoming.Enqueue(new Incoming{generation=generation,text="disconnected"});}finally{if(generation==socketGeneration)sending=false;}
         }
 #endif
         private IEnumerator Ready()
         {
-            yield return Request("/v1/matches/"+ticket.match_id+"/ready","POST","{"+Versions+",\"rules_version\":\"fd1-baseline-1\",\"map_version\":\""+mapView.Map.map_version+"\"}",(status,reply)=>{
+            yield return Request("/v1/matches/"+ticket.match_id+"/ready","POST","{"+Versions+",\"rules_version\":\"fd1-baseline-1\",\"map_version\":\""+mapView.Map.map_version+"\",\"gameplay_version\":\""+RoomGameplay.Version+"\"}",(status,reply)=>{
                 if(status!=200){CloseSocket();message="就绪失败："+(reply==null?"连接不可用":reply.code)+"。请重新查询。";}
             });
         }
@@ -170,19 +201,36 @@ namespace CivilizationReset
             float width=showMap?Mathf.Max(220,Screen.width*.28f):Mathf.Min(800,Screen.width-40);
             if(showMap)mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);
             GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
-            GUILayout.Label("FD10 地图移动联调",style);GUILayout.Space(12);
-            GUILayout.Label("开发布局 · 不计奖励\n战斗、机器人行为与结算待接。",style);
+            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("藏匿与攻击联调",style);GUILayout.Space(12);
+            GUILayout.Label("开发布局 · 不计奖励\n巡逻者、机器人行为与结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);
                 if(snapshot.timeline!=null)GUILayout.Label("服务器剩余 "+Mathf.CeilToInt(snapshot.timeline.remaining_ms/1000)+" 秒 · "+snapshot.timeline.phase,style);
             }
-            GUILayout.Space(20);GUI.enabled=!busy;
+            if(mapView!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null){
+                var game=mapView.Gameplay;var self=game.self;
+                GUILayout.Label("生命 "+self.health+" / 3 · "+(self.alive?(self.role=="pursuer"?"追击者":"求生者"):"已淘汰"),style);
+                GUILayout.Label("规则："+RoomGameplay.Rule(game.rule_id),style);
+                if(game.warning!=null&&game.warning.effective_tick>0){GUILayout.Label("身份将在第 "+(game.warning.effective_tick/20)+" 秒轮换",style);if(game.warning.closing_soon)GUILayout.Label("检修点即将关闭，请离开藏匿点。",style);}
+                if(self.stone_remaining_ms>0)GUILayout.Label("石化："+(self.stone_remaining_ms/1000).ToString("F1")+" 秒",style);
+                if(self.hide_state!="none")GUILayout.Label((self.hide_state=="hidden"?"正在藏匿：":"进入藏匿：")+(self.hide_remaining_ms/1000).ToString("F1")+" 秒"+(self.hide_warning?" · 即将离开":""),style);
+                if(self.pending_attack)GUILayout.Label("攻击前摇中…",style);
+                GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
+                string target=self.hide_state!="none"?"离开 / 取消藏匿":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近可交互目标":RoomGameplay.Target(self.context.kind);
+                if(GUILayout.Button(target,button,GUILayout.Height(48)))QueueInteract();
+                if(self.role=="pursuer"){
+                    GUI.enabled=CanAct()&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
+                    if(GUILayout.Button(self.cooldown_remaining_ms>0?"攻击冷却 "+(self.cooldown_remaining_ms/1000).ToString("F1")+" 秒":"攻击（空格，朝移动方向）",button,GUILayout.Height(48)))QueueAttack();
+                }
+                GUI.enabled=true;GUILayout.Label(actionMessage,style);
+            }
+            GUILayout.Space(12);GUI.enabled=!busy;
             if(!connected&&GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}
             if(GUILayout.Button("取消 / 离开并返回大厅",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Leave());}
-            GUI.enabled=true;GUILayout.EndArea();
+            GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
         }
-        private void CloseSocket(){socketGeneration++;connected=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
+        private void CloseSocket(){socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
 #if UNITY_EDITOR
             if(socket!=null){socket.Abort();socket.Dispose();socket=null;}
 #endif

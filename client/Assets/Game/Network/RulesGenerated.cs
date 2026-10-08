@@ -14,6 +14,24 @@ namespace CivilizationReset.Protocol
         public const int IdentityWarningSeconds = 15;
         public const int MatchCollectionSeconds = 5;
         public const int HumanLoadSeconds = 20;
+        public const int InteractRange = 1200;
+        public const int HideEnterMs = 400;
+        public const int HideMaximumMs = 12000;
+        public const int HideWarningMs = 3000;
+        public const int HideCooldownMs = 5000;
+        public const int RoleAttackDelayMs = 2000;
+        public const int AttackRange = 1250;
+        public const int AttackAngleDegrees = 100;
+        public const int AttackWindupMs = 300;
+        public const int AttackCooldownMs = 8000;
+        public const int AttackDamage = 1;
+        public const int StoneMs = 2500;
+        public const int PlayerProtectionMs = 3000;
+        public const int ForcedExitProtectionMs = 500;
+        public const int HealthDropLifetimeMs = 12000;
+        public const int OwnerPickupDelayMs = 4000;
+        public const int MemoryPickupMs = 500;
+        public const int FootprintLifetimeMs = 3000;
         public struct ScheduledEvent
         {
             public readonly int Second;

@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00, 09 and 26",
+  "source": "FD1.0 modules 00, 09, 11, 12, 13 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -11,31 +11,118 @@
     "FinalStartsSeconds": 240,
     "IdentityWarningSeconds": 15,
     "MatchCollectionSeconds": 5,
-    "HumanLoadSeconds": 20
+    "HumanLoadSeconds": 20,
+    "InteractRange": 1200,
+    "HideEnterMs": 400,
+    "HideMaximumMs": 12000,
+    "HideWarningMs": 3000,
+    "HideCooldownMs": 5000,
+    "RoleAttackDelayMs": 2000,
+    "AttackRange": 1250,
+    "AttackAngleDegrees": 100,
+    "AttackWindupMs": 300,
+    "AttackCooldownMs": 8000,
+    "AttackDamage": 1,
+    "StoneMs": 2500,
+    "PlayerProtectionMs": 3000,
+    "ForcedExitProtectionMs": 500,
+    "HealthDropLifetimeMs": 12000,
+    "OwnerPickupDelayMs": 4000,
+    "MemoryPickupMs": 500,
+    "FootprintLifetimeMs": 3000
   },
   "events": [
-    {"second": 0, "kind": "round.started"},
-    {"second": 5, "kind": "role.warning"},
-    {"second": 20, "kind": "role.changed"},
-    {"second": 20, "kind": "objective.assign"},
-    {"second": 20, "kind": "patrol.enter"},
-    {"second": 20, "kind": "relic.spawn"},
-    {"second": 30, "kind": "box.spawn"},
-    {"second": 65, "kind": "role.warning"},
-    {"second": 80, "kind": "role.changed"},
-    {"second": 105, "kind": "box.spawn"},
-    {"second": 125, "kind": "role.warning"},
-    {"second": 140, "kind": "role.changed"},
-    {"second": 160, "kind": "hunt.convert"},
-    {"second": 180, "kind": "box.spawn"},
-    {"second": 180, "kind": "submission.open"},
-    {"second": 185, "kind": "role.warning"},
-    {"second": 200, "kind": "role.changed"},
-    {"second": 225, "kind": "role.warning"},
-    {"second": 225, "kind": "boss.warning"},
-    {"second": 240, "kind": "role.changed"},
-    {"second": 240, "kind": "patrol.leave"},
-    {"second": 240, "kind": "boss.enter"},
-    {"second": 300, "kind": "round.frozen"}
+    {
+      "second": 0,
+      "kind": "round.started"
+    },
+    {
+      "second": 5,
+      "kind": "role.warning"
+    },
+    {
+      "second": 20,
+      "kind": "role.changed"
+    },
+    {
+      "second": 20,
+      "kind": "objective.assign"
+    },
+    {
+      "second": 20,
+      "kind": "patrol.enter"
+    },
+    {
+      "second": 20,
+      "kind": "relic.spawn"
+    },
+    {
+      "second": 30,
+      "kind": "box.spawn"
+    },
+    {
+      "second": 65,
+      "kind": "role.warning"
+    },
+    {
+      "second": 80,
+      "kind": "role.changed"
+    },
+    {
+      "second": 105,
+      "kind": "box.spawn"
+    },
+    {
+      "second": 125,
+      "kind": "role.warning"
+    },
+    {
+      "second": 140,
+      "kind": "role.changed"
+    },
+    {
+      "second": 160,
+      "kind": "hunt.convert"
+    },
+    {
+      "second": 180,
+      "kind": "box.spawn"
+    },
+    {
+      "second": 180,
+      "kind": "submission.open"
+    },
+    {
+      "second": 185,
+      "kind": "role.warning"
+    },
+    {
+      "second": 200,
+      "kind": "role.changed"
+    },
+    {
+      "second": 225,
+      "kind": "role.warning"
+    },
+    {
+      "second": 225,
+      "kind": "boss.warning"
+    },
+    {
+      "second": 240,
+      "kind": "role.changed"
+    },
+    {
+      "second": 240,
+      "kind": "patrol.leave"
+    },
+    {
+      "second": 240,
+      "kind": "boss.enter"
+    },
+    {
+      "second": 300,
+      "kind": "round.frozen"
+    }
   ]
 }

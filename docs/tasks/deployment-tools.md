@@ -63,3 +63,6 @@
 
 
 部署d1ef267024d04a1584e8cb742bacb077经tools/deploy.ps1完成，本地/远端49项Python API、固定房间运行时健康、SQLite备份/迁移检查、重启和证据上传通过。没有DDL或公网端口变动，云端地图产物哈希与本机一致，room_available=true。复用Node24.16.0/ws8.22.0，无依赖升级。需要停止播放并重新登录；旧房间临时状态不保留。远端回退故障注入未执行。
+
+
+2026-10-08 FD11–13：部署白名单增加server/room/gameplay.ts，连同生成规则进入不可变房间release。升级后客户端须支持gameplay_version=fd11-13-development-1并重新登录；临时房间不跨重启保存。无新增数据库DDL、依赖或公网端口。

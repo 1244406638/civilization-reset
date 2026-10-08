@@ -411,10 +411,10 @@ class Handler(BaseHTTPRequestHandler):
             elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/(ready|leave)',path) and method=='POST':
                 match,action=path.split('/')[-2:]
                 if action=='ready':
-                    fields={'map_id','protocol_version','rules_version','content_version','map_version'}
+                    fields={'map_id','protocol_version','rules_version','content_version','map_version','gameplay_version'}
                     if not isinstance(data,dict) or set(data)!=fields or any(not isinstance(data[k],str) or len(data[k])>128 for k in fields):return self.auth_reply(400,code='INVALID_ARGUMENT')
                     versions={camel:data[snake] for camel,snake in [('mapId','map_id'),('protocolVersion','protocol_version'),('rulesVersion','rules_version'),('contentVersion','content_version')]}
-                    result=bridge.call('ready',player=player,match=match,versions=versions,map_version=data['map_version'])
+                    result=bridge.call('ready',player=player,match=match,versions=versions,map_version=data['map_version'],gameplay_version=data['gameplay_version'])
                 else:
                     if not isinstance(data,dict) or set(data)!={'reason'} or not isinstance(data['reason'],str) or not 1<=len(data['reason'])<=128:return self.auth_reply(400,code='INVALID_ARGUMENT')
                     result=bridge.call('leave',player=player,match=match)

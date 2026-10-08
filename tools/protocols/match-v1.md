@@ -18,3 +18,6 @@ waiting取消为cancelled；已分配cancel返回MATCH_ALREADY_ASSIGNED，leave�
 
 
 FD10增量：ready新增必填map_version=fd10-development-1，缺字段400、不匹配409 LOADED_MAP_MISMATCH。WebSocket方向输入与过滤位置快照见map-movement-v1.md。旧客户端不能在未加载地图时就绪。
+
+
+FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；快照seed不再公开，gameplay及动作协议见room-actions-v1.md。移动受藏匿/石化/前摇/淘汰约束，可见角色同时按规则及藏匿裁剪。

@@ -1,0 +1,21 @@
+using System;
+using UnityEngine;
+
+namespace CivilizationReset
+{
+    public static class RoomGameplay
+    {
+        public const string Version="fd11-13-development-1";
+        [Serializable] public sealed class Context {public string id,kind;}
+        [Serializable] public sealed class Self {public int health,role_epoch,attack_enabled_tick;public long action_ack;public bool alive,pending_attack,hide_warning;public string role,hide_state,hide_id;public float cooldown_remaining_ms,stone_remaining_ms,protection_remaining_ms,hide_remaining_ms;public Context context;}
+        [Serializable] public sealed class Warning {public int effective_tick;public string rule_id;public string[] closing_hides;public bool closing_soon;}
+        [Serializable] public sealed class Visible {public string actor_id;public int health;public bool alive,stone,pending_attack;}
+        [Serializable] public sealed class Point {public string id,kind;public float x,y,remaining_ms;}
+        [Serializable] public sealed class Event {public string type;public long seq;}
+        [Serializable] public sealed class State {public Self self;public string rule_id;public Warning warning;public string[] closed_hides;public Visible[] visible;public Point[] footprints,items;public Event[] events;public bool frozen;}
+        public static string Rule(string id){switch(id){case "R001":return "足迹残留";case "R002":return "视野收缩";case "R003":return "藏身点检修";default:return "基础规则";}}
+        public static string Target(string kind){switch(kind){case "hide":return "进入藏匿点";case "health":return "拾取生命包";case "memory":return "拾取记忆（0.5秒）";case "story":return "拾取故事收藏物";default:return "拾取物品";}}
+        public static string Result(string code){switch(code){case "OK":return "操作已提交，以服务器结果为准。";case "TARGET_CHANGED":return "目标不可用，请靠近有效目标。";case "ATTACK_COOLDOWN":return "攻击冷却中。";case "ACTOR_BUSY":return "当前状态无法操作。";case "ATTACK_NOT_ALLOWED":return "当前身份尚不能攻击。";case "ELIMINATED":return "已淘汰，不能继续操作。";case "ROUND_FROZEN":return "对局已冻结。";case "STATE_PENDING":return "身份正在切换，请重试。";default:return "操作未生效："+code;}}
+        public static string Notice(string kind){switch(kind){case "combat.hit":return "服务器确认有效攻击命中。";case "actor.eliminated":return "服务器确认玩家淘汰。";case "item.spawned":return "受击掉落已生成。";case "role.changed":return "身份已轮换，请查看当前身份。";default:return null;}}
+    }
+}

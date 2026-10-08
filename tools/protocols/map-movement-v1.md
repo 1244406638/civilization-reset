@@ -7,3 +7,6 @@ WebSocket认证后先收到snapshot附带map_version和self_id；客户端加载
 输入 {type:move,seq:<正整数>,x:<-1..1>,y:<-1..1>}，只接受这四字段；seq严格递增且不超过安全整数。y向上，客户端不提交坐标、时间或速度。每50ms至多按3600/20单位推进；超过300ms未收到新输入停止，断线/替换/离开清空输入；冻结不再移动。客户端20Hz发送当前方向，含零方向。输入不保存为战斗/奖励结果。
 
 snapshot扩展motion:{self:{actor_id,x,y,ack},visible:[{actor_id,x,y,ack}]}。visible仅8格以内且墙体/障碍视线可达者；self始终可见。机器人只有静态席位位置，尚无AI行为。地图全图仅自身和静态点位；不使用visible作为地图雷达。新客户端拒绝未知map_version，不在不匹配地图上移动。服务器名单保留现有只读信息，不含未授权角色位置。
+
+
+FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；快照seed不再公开，gameplay及动作协议见room-actions-v1.md。移动受藏匿/石化/前摇/淘汰约束，可见角色同时按规则及藏匿裁剪。

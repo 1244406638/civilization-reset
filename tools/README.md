@@ -150,3 +150,6 @@ FD09内部调度验证：node --test server/tests/match-coordinator.test.ts serv
 
 
 FD10：python -B tools/codegen/generate_map.py生成，--check只验证。node --test server/tests/movement.test.ts验证地图/移动；room-http.test.ts扩展真实方向输入与重连位置。部署清单增加movement.ts和map-generated.ts。团结RoomHttpChecks现12项断言并截图，需要独立图形编辑器（隐藏窗口、不加-batchmode），帧末截图在batchmode会等待，不标失败为通过。QA API仍为18793内存库；同步RoomMapView.cs/RoomPreviewPage.cs及Resources/RoomMap.json，禁止在用户主工程跑QA。
+
+
+2026-10-08 FD11–13：部署白名单增加server/room/gameplay.ts，连同生成规则进入不可变房间release。升级后客户端须支持gameplay_version=fd11-13-development-1并重新登录；临时房间不跨重启保存。无新增数据库DDL、依赖或公网端口。
