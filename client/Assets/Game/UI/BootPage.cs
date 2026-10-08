@@ -70,13 +70,17 @@ namespace CivilizationReset
         private void CalibrateBootText(Layout layout)
         {
             if(ResourceFolder!="UI01")return;
+            // Existing serialized prefabs need the same source geometry as dynamic builds.
+            var gradient=GetComponentInChildren<BootReadableGradient>(true);
+            if(gradient){gradient.rectTransform.anchoredPosition=new Vector2(850,-596);gradient.rectTransform.sizeDelta=new Vector2(780,101);}
             var regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");
             var bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
             foreach(var node in layout.nodes){
                 if(node.baseline_y<=0)continue;
                 var group=transform.Find(node.id);if(!group)continue;
                 var label=group.GetComponentInChildren<Text>(true);if(!label)continue;
-                label.font=node.font_weight>=700?bold:regular;
+                // The delivered PNG renders this caption in regular weight, despite SVG 700.
+                label.font=node.id=="BrandTagline"?regular:node.font_weight>=700?bold:regular;
                 label.fontStyle=FontStyle.Normal;
                 var effect=label.GetComponent<BootTextSpacing>();
                 if(!effect)effect=label.gameObject.AddComponent<BootTextSpacing>();
@@ -86,6 +90,9 @@ namespace CivilizationReset
                 effect.Centered=node.align!="left";
                 label.SetVerticesDirty();
             }
+            var enter=transform.Find("EnterButton").GetComponentInChildren<Button>(true);
+            var feedback=enter.GetComponent<BootPressFeedback>();if(!feedback)feedback=enter.gameObject.AddComponent<BootPressFeedback>();
+            feedback.Bind(transform.Find("EnterLabel").GetComponentsInChildren<Text>(true));
         }
         public void ShowLogin()
         {
@@ -150,7 +157,7 @@ namespace CivilizationReset
             if(n.id=="FooterShade")resize.Add(()=>{group.anchoredPosition=Vector2.zero;visual.rectTransform.anchoredPosition=new Vector2(0,-canvas.rect.height+210);visual.rectTransform.sizeDelta=new Vector2(canvas.rect.width,210);});
             if(n.id=="BrandTagline" && ResourceFolder=="UI01")
             {
-                var shade=Rect("Readable gradient",group,830,586,820,121).gameObject.AddComponent<BootReadableGradient>();
+                var shade=Rect("Readable gradient",group,850,596,780,101).gameObject.AddComponent<BootReadableGradient>();
                 shade.raycastTarget=false;
             }
             if(n.type=="text")

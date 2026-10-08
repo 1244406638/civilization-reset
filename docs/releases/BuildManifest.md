@@ -399,3 +399,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 UI01更新/弹窗：隔离团结八态参考、文字两路径两尺寸、十状态五尺寸及15个本地HTTP场景通过；日志ui01-calibration-verified.log，摘要ui01-update-dialog-evidence.json。未执行客户端/微信构建或部署，人工验收待执行。
+
+
+2026-10-09 UI01品牌/入口反馈：隔离团结八态参考、两路径两尺寸文字与反馈、十状态五尺寸、15本地HTTP场景通过，日志ui01-brand-suite.log，摘要ui01-brand-evidence.json。AI已对照查看原PNG和实际1920截图。未执行客户端/微信构建、部署或人工验收，人工审核待审核。

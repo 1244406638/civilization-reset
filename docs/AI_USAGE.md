@@ -424,3 +424,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 继续UI01更新/异常校准：原稿坐标/文字分区/图标/光标/按钮恢复，修正维护公告误触发启动重试。最终八态预制体、文字缩放、10×5回归及15真实本地HTTP场景通过；截图发现并修正小屏枢轴、圆底渲染组件问题。详见docs/tasks/UI01-update-dialog-calibration.md和docs/releases/ui01-update-dialog-evidence.json。无构建/部署/真机，人工修改未发生、人工审核待审核。
+
+
+2026-10-09 UI01品牌校准：用户要求继续按两份规格与原资源边校准边开发。AI修改BootPage、BootReadableGradient及BootTypographyChecks，补齐独立入口文字按压反馈；Git基线a0cbe75193606448dbef0b4473856316277f4ab6。实际测试和内容哈希见ui01-brand-evidence.json；原始日志/截图保留.artifacts，不提交。人工修改未发生，人工审核待审核。

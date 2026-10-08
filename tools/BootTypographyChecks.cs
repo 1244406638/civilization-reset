@@ -8,7 +8,7 @@ public static class BootTypographyChecks
     static void Require(bool value,string message){if(!value)throw new Exception(message);}
     public static void Run(){
         foreach(bool prefab in new[]{false,true})foreach(int width in new[]{1920,1280})Render(prefab,width);
-        Debug.Log("UI01 TYPOGRAPHY PASS: dynamic/prefab x 2 scales; rendered baseline, original skew, upright body, hit regions");
+        Debug.Log("UI01 TYPOGRAPHY PASS: dynamic/prefab x 2 scales; rendered baseline, original skew, upright body, hit regions, reference gradient/weight and separate entry press feedback");
     }
     static void Render(bool prefab,int width){
         int height=width*9/16;
@@ -38,6 +38,18 @@ public static class BootTypographyChecks
         }
         Require(checkedLabels>=17,"Expected ready page label coverage");
         var hit=go.transform.Find("EnterButton").GetComponentInChildren<Button>().GetComponent<RectTransform>();Require(hit.rect.width==650&&hit.rect.height==164,"Entry hit changed");
+        var gradient=go.GetComponentInChildren<BootReadableGradient>(true);
+        Require(gradient.rectTransform.anchoredPosition==new Vector2(850,-596)&&gradient.rectTransform.sizeDelta==new Vector2(780,101),"Source gradient geometry");
+        var gradientMesh=gradient.canvasRenderer.GetMesh();Require(gradientMesh.vertexCount==8,"Gradient stops");
+        Require(Mathf.Abs(gradientMesh.colors32[2].a/255f-.76f)<.005f,"Gradient alpha");
+        var caption=go.transform.Find("BrandTagline").GetComponentInChildren<Text>();Require(caption.font==Resources.Load<Font>("GameUI/LobbyChineseRegular"),"Preview caption weight");
+        var button=go.transform.Find("EnterButton").GetComponentInChildren<Button>();var feedback=button.GetComponent<BootPressFeedback>();
+        var entryText=go.transform.Find("EnterLabel").GetComponentInChildren<Text>().rectTransform;var origin=entryText.anchoredPosition;
+        var pointer=new UnityEngine.EventSystems.PointerEventData(null);
+        feedback.OnPointerDown(pointer);Require(entryText.anchoredPosition==origin+new Vector2(0,-2),"Separate entry label missed press");
+        feedback.OnPointerUp(pointer);Require(entryText.anchoredPosition==origin,"Entry release moved label");
+        feedback.OnPointerDown(pointer);feedback.OnPointerExit(pointer);Require(entryText.anchoredPosition==origin,"Entry exit moved label");
+        button.interactable=false;feedback.OnPointerDown(pointer);Require(entryText.anchoredPosition==origin,"Disabled entry pressed");button.interactable=true;
         var prior=RenderTexture.active;RenderTexture.active=target;var image=new Texture2D(width,height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
         File.WriteAllBytes(Path.GetFullPath("../ui01-typography-"+(prefab?"prefab":"dynamic")+"-"+width+".png"),image.EncodeToPNG());RenderTexture.active=prior;
         UnityEngine.Object.DestroyImmediate(image);UnityEngine.Object.DestroyImmediate(root);camera.targetTexture=null;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(cameraObject);

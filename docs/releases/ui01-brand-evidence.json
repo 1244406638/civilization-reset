@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-09",
+  "baseline": "a0cbe75193606448dbef0b4473856316277f4ab6",
+  "input": "继续按两份规格及原始UI资源校准开发，质量优先",
+  "human_review": "待审核",
+  "human_edits": "未发生",
+  "checks": [
+    "8 prefab reference states PASS",
+    "dynamic/prefab x 2 sizes typography and entry feedback PASS",
+    "10 states x 5 sizes PASS",
+    "15 localhost HTTP scenarios PASS"
+  ],
+  "source_hashes": {
+    "client/Assets/Game/UI/BootPage.cs": "b756dbf7e485a8b4a07827dd5933d879101390d2fa12eefa459756d0394cec69",
+    "client/Assets/Game/UI/BootReadableGradient.cs": "81c5f317e909a9427d7df64acaeaca597ef34a0a6a5c2ea8d8b630e49a45d714",
+    "tools/BootTypographyChecks.cs": "3e4ed796ac44c10a086d73e9b5b02cca17d19a6470bb89c34fc14d66c0976481"
+  },
+  "reference_hashes": {
+    "client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/source/UI01_layout.svg": "60f76e107d8d55d374bc918cd9c493cf0c1fa390bb519cbfbbd7138200835dde",
+    "client/Assets/UIReference/UI资源/UI01_Boot_Update_v1/preview/UI01_01_点击进入.png": "0f5e89b9eac38579f783a0ec23650c098b1c9cd918b8d7310962bd496f68b239"
+  },
+  "log": {
+    ".artifacts/ui01-brand-suite.log": "6b49cd5e41f29441ab3412fde3e03ebf1b962038bc84b07135c72a96be1485b5"
+  },
+  "screenshots": {
+    ".artifacts/ui01-typography-dynamic-1280.png": "f47234c73bed8314aec82b12b20103922301cb2f1b7dccd8977913b98f0c0a2e",
+    ".artifacts/ui01-typography-dynamic-1920.png": "b3de58c3f21f58565852502d6d945afddc59d175566be177e1e12d0c3f55a278",
+    ".artifacts/ui01-typography-prefab-1280.png": "f47234c73bed8314aec82b12b20103922301cb2f1b7dccd8977913b98f0c0a2e",
+    ".artifacts/ui01-typography-prefab-1920.png": "b3de58c3f21f58565852502d6d945afddc59d175566be177e1e12d0c3f55a278"
+  },
+  "visual_review": "AI inspected actual prefab 1920 screenshot against original PNG; no pixel-perfect or human acceptance claim",
+  "not_run": [
+    "client build",
+    "WeChat build/device",
+    "deployment",
+    "human acceptance"
+  ],
+  "remaining": [
+    "compact layout full visual polish",
+    "production platform updater and announcement service"
+  ]
+}
