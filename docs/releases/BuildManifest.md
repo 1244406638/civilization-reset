@@ -387,3 +387,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 验证：隔离团结真实HTTP/WebSocket46项断言通过：实际UI07等待票据可取消且人数未知、帮助/确认、服务确认取消并回大厅、再次申请、有效started交接、迟到取消恢复同一已开局票据且角色存活，原移动/重连/观战/结算回归继续通过。UI07原桌面9态×2尺寸及紧凑9态×3尺寸回归通过，新增未知人数取消、取消去重、失败重查、终态返回和锁定关闭取消的展示行为断言。AI查看真实排队截图确认使用原人物/星盘/席位布局。
 
 首轮新partial文件在导入前产生编译错误，导入后同一轮继续运行45项通过；随后重跑沿用已快进的测试服务，冻结断言失败。清零时钟并重启本轮隔离API，使用最终源码完成46项通过。保留原始日志ui07-runtime-http.log、ui07-runtime-http-retry.log和最终ui07-runtime-http-final.log、ui07-runtime-views.log，位于.artifacts；截图ui07-runtime-waiting.png。未执行真实手机触控、网络丢包/断电恢复、客户端或微信构建、人工验收。人工审核待审核。
+
+
+2026-10-09 UI资源目录盘点（文档变更）：760个非.meta文件、322张assets PNG；753条原包SHA核对一致，结构与图片可解码检查通过，详细证据ui-resource-inventory-evidence.json。未执行客户端/微信构建、部署或运行时验收。人工审核待审核。

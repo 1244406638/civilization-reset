@@ -1,0 +1,194 @@
+{
+  "date": "2026-10-09",
+  "baseline": "983129bef538f31137a6f6c7044f9d595ce412d0",
+  "input": "用户要求逐个整理UI资源目录内全部文件及用途",
+  "human_review": "待审核",
+  "packages": [
+    {
+      "package": "UI01_Boot_Update_v1",
+      "files": 91,
+      "meta_files": 97,
+      "assets": 32,
+      "previews": 10,
+      "states": 8,
+      "types": {
+        ".csv": 1,
+        ".json": 7,
+        ".png": 46,
+        ".md": 4,
+        ".txt": 1,
+        ".svg": 31,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 90,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "855faca1ff79986b31f93b75a991eeedb61923a6986095113aaed7eabf1e8e8f"
+    },
+    {
+      "package": "UI02_Login_Consent_v1",
+      "files": 77,
+      "meta_files": 83,
+      "assets": 33,
+      "previews": 11,
+      "states": 10,
+      "types": {
+        ".csv": 1,
+        ".json": 7,
+        ".png": 45,
+        ".md": 3,
+        ".txt": 1,
+        ".svg": 19,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 76,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "172c815f8c9fcc33298ab0b66a542bf748f3dc6a2e75069167c9779433bbb529"
+    },
+    {
+      "package": "UI03_Server_Select_v1",
+      "files": 106,
+      "meta_files": 112,
+      "assets": 48,
+      "previews": 13,
+      "states": 20,
+      "types": {
+        ".csv": 1,
+        ".json": 9,
+        ".png": 62,
+        ".ts": 1,
+        ".md": 3,
+        ".txt": 1,
+        ".svg": 28,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 105,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "4251771571e76cd67d1cf99962bcbdc338ab0f5df9a27bf91d34e5bd2fe35cd8"
+    },
+    {
+      "package": "UI04_Character_v1",
+      "files": 106,
+      "meta_files": 112,
+      "assets": 45,
+      "previews": 15,
+      "states": 28,
+      "types": {
+        ".csv": 1,
+        ".json": 9,
+        ".png": 63,
+        ".js": 1,
+        ".ts": 1,
+        ".cjs": 1,
+        ".md": 3,
+        ".txt": 1,
+        ".svg": 25,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 105,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "1eacbee0ffcb114a4d99b8833204c46c41af5a6922c10671996c803b7bee0469"
+    },
+    {
+      "package": "UI05_Tutorial_v1",
+      "files": 145,
+      "meta_files": 151,
+      "assets": 60,
+      "previews": 16,
+      "states": 24,
+      "types": {
+        ".csv": 1,
+        ".json": 9,
+        ".png": 81,
+        ".js": 1,
+        ".ts": 1,
+        ".cjs": 1,
+        ".md": 3,
+        ".txt": 1,
+        ".svg": 46,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 144,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "6966cb4b8a2fbd05afdf835cc7ec6cf8795389faa64fd4af26c3fc7e4a51e735"
+    },
+    {
+      "package": "UI06_Lobby_v1",
+      "files": 125,
+      "meta_files": 131,
+      "assets": 56,
+      "previews": 16,
+      "states": 26,
+      "types": {
+        ".csv": 1,
+        ".json": 8,
+        ".png": 74,
+        ".js": 1,
+        ".ts": 1,
+        ".cjs": 1,
+        ".md": 2,
+        ".txt": 1,
+        ".svg": 35,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 124,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "c31d6b6259331aab566b182e5efa7c94a113c558e1f577f4580a07cb8d14c69c"
+    },
+    {
+      "package": "UI07_Match_v1",
+      "files": 110,
+      "meta_files": 116,
+      "assets": 48,
+      "previews": 17,
+      "states": 28,
+      "types": {
+        ".csv": 1,
+        ".json": 8,
+        ".png": 66,
+        ".js": 1,
+        ".ts": 1,
+        ".cjs": 1,
+        ".md": 2,
+        ".txt": 1,
+        ".svg": 28,
+        ".html": 1
+      },
+      "sha256_check": {
+        "matched": 109,
+        "missing": [],
+        "mismatched": []
+      },
+      "content_digest": "609b6b82167c00428662b2982709d172fd14e12e2c0b07e483ea83f2226bbbc7"
+    }
+  ],
+  "validation_errors": [],
+  "not_run": [
+    "engine build",
+    "runtime state acceptance",
+    "device input",
+    "performance"
+  ],
+  "report_sha256": "16558564277cb5bfb8b4116057210daf81e7144ff056ab7ff8c203a6dbccbb09",
+  "visual_inspection": [
+    "UI04 source/raster/approved_motion_reference.png"
+  ],
+  "report_file_links_checked": 760
+}
