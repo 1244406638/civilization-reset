@@ -36,7 +36,7 @@ class RoomBridge:
             for line in self.process.stdout:
                 if len(line)>1048576:break
                 reply = json.loads(line)
-                if reply.get('event') == 'results.frozen':
+                if reply.get('event') in ('results.frozen','match.started'):
                     try:self.events.put_nowait(reply)
                     except queue.Full:pass  # Sender retries until durable acknowledgement.
                 else:self.responses.put(reply)
@@ -51,7 +51,7 @@ class RoomBridge:
             if self.result_handler:
                 try:
                     self.result_handler(event)
-                    if not self.closed.is_set():self.call('results_saved', match=event['match_id'])
+                    if not self.closed.is_set():self.call('start_saved' if event['event']=='match.started' else 'results_saved', match=event['match_id'])
                 except (ValueError, OSError, RoomError):pass  # No acknowledgement on failed handoff.
                 except Exception:pass  # Database failures also remain retryable; never acknowledge.
 

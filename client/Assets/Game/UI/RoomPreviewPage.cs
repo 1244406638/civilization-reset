@@ -34,7 +34,7 @@ namespace CivilizationReset
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private RoomMapView spectatorMap;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
-        private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;
+        private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;private bool developmentCommitted;private float nextResultPoll;private string settledCoins;
         private Texture2D huntPortrait;private string huntAppearance;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
         private struct Incoming {public int generation;public string text;}
@@ -125,6 +125,7 @@ namespace CivilizationReset
 #endif
         private void Update()
         {
+            if(resultPreview!=null&&!developmentCommitted&&!queryingResult&&Time.realtimeSinceStartup>=nextResultPoll){nextResultPoll=Time.realtimeSinceStartup+3;StartCoroutine(QueryResult());}
             Incoming receivedMessage;while(incoming.TryDequeue(out receivedMessage)){
                 if(receivedMessage.generation!=socketGeneration)continue;string raw=receivedMessage.text;
                 if(raw=="disconnected"){connected=false;message="连接已断开，操作已停止。服务器保留15秒重连机会，角色仍可能受攻击。";continue;}
@@ -146,7 +147,7 @@ namespace CivilizationReset
                     var world=watch.world;spectatorMap.State=watch.motion;
                     spectatorMap.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{alive=world.target.alive,stone_remaining_ms=world.target.stone?1:0,pending_attack=world.target.pending_attack},visible=world.visible,items=world.items,nodes=world.nodes,npcs=world.npcs,submit_points=world.submit_points,public_progress=world.public_progress,rule_id=world.rule_id,closed_hides=world.closed_hides,frozen=world.frozen};
                 }connected=true;received=Time.realtimeSinceStartup;
-                message=next.room.status=="finished"?"服务端300秒已冻结；本轮联调无胜负、奖励结算。":"房间已连接，状态："+next.room.status;
+                message=next.room.status=="finished"?"服务端300秒已冻结，请查看下方权威结算结果。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
 #if UNITY_EDITOR
@@ -203,7 +204,8 @@ namespace CivilizationReset
                 if(status!=200){CloseSocket();message="就绪失败："+(reply==null?"连接不可用":reply.code)+"。请重新查询。";}
             });
         }
-        [Serializable] private sealed class ResultStatus {public string state,phase;public RoomGameplay.ResultPreview preview;}
+        [Serializable] private sealed class SettledResult {public string match_id,digest,collection_coin_delta;}
+        [Serializable] private sealed class ResultStatus {public string state,phase,scope;public RoomGameplay.ResultPreview preview;public SettledResult result;}
         [Serializable] private sealed class ResultEnvelope {public ResultStatus data;public string code;}
         private IEnumerator QueryResult(){
             if(queryingResult||ticket==null||string.IsNullOrEmpty(ticket.match_id))yield break;
@@ -211,7 +213,7 @@ namespace CivilizationReset
             using(var r=UnityWebRequest.Get(url)){r.timeout=8;try{
                 yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
                 ResultEnvelope reply=null;try{reply=JsonUtility.FromJson<ResultEnvelope>(r.downloadHandler.text);}catch{}
-                if(r.responseCode==200&&reply!=null&&reply.data!=null){resultPreview=reply.data.preview!=null&&!string.IsNullOrEmpty(reply.data.preview.digest)&&reply.data.preview.match_id==ticket.match_id?reply.data.preview:null;message=resultPreview==null?"对局尚未结束。":"权威结果已计算，奖励事务尚未接入。";}
+                if(r.responseCode==200&&reply!=null&&reply.data!=null){resultPreview=reply.data.preview!=null&&!string.IsNullOrEmpty(reply.data.preview.digest)&&reply.data.preview.match_id==ticket.match_id?reply.data.preview:null;developmentCommitted=resultPreview!=null&&reply.data.state=="committed"&&reply.data.scope=="development"&&reply.data.result!=null&&reply.data.result.match_id==ticket.match_id&&reply.data.result.digest==resultPreview.digest;settledCoins=developmentCommitted?reply.data.result.collection_coin_delta:null;message=resultPreview==null?"对局尚未结束。":developmentCommitted?"开发对局结算完成，测试奖励已到账。":"结算处理中，奖励尚未到账。";}
                 else message="结果暂不可用，可重试查询；不会本地补算奖励。";
             }finally{queryingResult=false;}}
         }
@@ -246,7 +248,7 @@ namespace CivilizationReset
                 else mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);}
             GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
             scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("对局与有限观战联调",style);GUILayout.Space(12);
-            GUILayout.Label("开发布局 · 不计奖励\nBoss与正式结算待接。",style);
+            GUILayout.Label("开发对局 · 测试账本\nBoss与正式结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);
@@ -291,8 +293,8 @@ namespace CivilizationReset
                 GUILayout.Label(RoomGameplay.Outcome(resultPreview.outcome)+" · "+resultPreview.score+" 分",style);
                 var score=resultPreview.score_breakdown;
                 if(score!=null)GUILayout.Label("胜利 "+score.victory+" / 目标 "+score.objective+" / 公共任务 "+score.public_task+" / 记忆 "+score.memory+" / 巧妙操作 "+score.trick,style);
-                GUILayout.Label("结算处理中 · 奖励未到账",style);
-                GUILayout.Label("待事务处理收藏币："+resultPreview.proposed_collection_coin_delta,style);
+                GUILayout.Label(developmentCommitted?"开发结算完成 · 测试奖励已到账":"结算处理中 · 奖励未到账",style);
+                GUILayout.Label(developmentCommitted?"本局测试收藏币："+settledCoins:"待事务处理收藏币："+resultPreview.proposed_collection_coin_delta,style);
             }
             if(ticket!=null&&!string.IsNullOrEmpty(ticket.match_id)&&(resultPreview!=null||ticket.status=="finished"||(mapView.Gameplay!=null&&mapView.Gameplay.frozen))){
                 GUI.enabled=!queryingResult&&!busy;if(GUILayout.Button("重新查询权威结果",button,GUILayout.Height(42)))StartCoroutine(QueryResult());GUI.enabled=true;

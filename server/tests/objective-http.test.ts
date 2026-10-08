@@ -63,17 +63,20 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         await delay(500);assert.equal(chosen.state.gameplay.self.objective.state,'ready');await until(()=>chosen.state.gameplay.self.objective.state==='accepted',5000);assert.ok(!chosen.state.gameplay.self.items.some((i:any)=>i.id===item.id));
         const accepted=chosen.state.gameplay.self.objective.accepted_tick;chosen.socket.terminate();chosen.state=null;
         const ticket=(await call('/v1/match/current',chosen.token)).data;await connect(chosen,ticket);assert.equal(chosen.state.gameplay.self.objective.state,'accepted');assert.equal(chosen.state.gameplay.self.objective.accepted_tick,accepted);
+        const node=chosen.state.gameplay.nodes.find((n:any)=>!n.completed);assert.ok(node);await moveTo(node);
+        assert.equal(chosen.state.gameplay.self.context.id,node.id);chosen.socket.send(JSON.stringify({type:'action.interact',seq:++chosen.seq,payload:{target_id:node.id,phase:'begin'}}));
+        await until(()=>chosen.state.gameplay.nodes.some((n:any)=>n.id===node.id&&n.completed),5000);assert.ok(chosen.state.gameplay.self.memory>=4);
         const resultPath='/v1/matches/'+chosen.ticket.match_id+'/result';assert.equal((await call(resultPath,chosen.token)).data.preview,null);
         writeFileSync(clock,'300000');await until(()=>!!chosen.state.gameplay.result_preview);
         let result=(await call(resultPath,chosen.token)).data;
-        for(let i=0;!result.durable&&i<40;i++){await delay(100);result=(await call(resultPath,chosen.token)).data;}assert.equal(result.durable,true);
-        assert.equal(result.state,'pending');assert.equal(result.phase,'awaiting_transaction');assert.equal(result.preview.outcome,'victory');assert.ok(result.preview.score>=60);
+        for(let i=0;result.state!=='committed'&&i<40;i++){await delay(100);result=(await call(resultPath,chosen.token)).data;}assert.equal(result.durable,true);
+        assert.equal(result.state,'committed');assert.equal(result.scope,'development');assert.equal(result.result.digest,result.preview.digest);assert.ok(BigInt(result.result.collection_coin_delta)>=4n);assert.equal(result.preview.outcome,'victory');assert.ok(result.preview.score>=60);
         assert.deepEqual(result.preview,chosen.state.gameplay.result_preview);for(let i=0;i<10;i++)assert.deepEqual((await call(resultPath,chosen.token)).data,result);
         const other=clients.find(c=>c!==chosen);assert.equal((await call(resultPath,other.token)).data.preview.actor_id,other.state.self_id);
         // Querying is not what persists the batch: all 50 player records were delivered automatically.
         for(const c of clients){const saved=(await call(resultPath,c.token)).data;assert.equal(saved.durable,true);assert.equal(saved.preview.actor_id,c.state.self_id);c.socket.terminate();}
         const exited=once(child,'exit');child.kill();await exited;
-        const audit=spawnSync(process.env.CR_TEST_PYTHON||'python3',['-B','-c',"import sqlite3,json,sys; c=sqlite3.connect(sys.argv[1]); row=c.execute('SELECT body FROM contribution_inbox WHERE match_id=?',(sys.argv[2],)).fetchone(); assert row; e=json.loads(row[0]); assert len(e['facts'])==50; assert e['calculation']['total']==0; f=next(f for f in e['facts'] if f['actor_id']==sys.argv[3]); assert f['active_ms']>=3000; assert c.execute('SELECT count(*) FROM contribution_eligibility').fetchone()[0]==0; c.close()",join(temp,'state.db'),chosen.ticket.match_id,chosen.state.self_id],{encoding:'utf8'});
+        const audit=spawnSync(process.env.CR_TEST_PYTHON||'python3',['-B','-c',"import sqlite3,json,sys; c=sqlite3.connect(sys.argv[1]); row=c.execute('SELECT body FROM contribution_inbox WHERE match_id=?',(sys.argv[2],)).fetchone(); assert row; e=json.loads(row[0]); assert len(e['facts'])==50; assert e['calculation']['total']==0; f=next(f for f in e['facts'] if f['actor_id']==sys.argv[3]); assert f['active_ms']>=3000; assert c.execute('SELECT count(*) FROM contribution_eligibility').fetchone()[0]==0; assert c.execute('SELECT count(*) FROM development_results').fetchone()[0]==50; assert c.execute('SELECT count(*) FROM development_wallet_entries').fetchone()[0]==50; assert c.execute('SELECT count(*) FROM development_outbox').fetchone()[0]==50; c.close()",join(temp,'state.db'),chosen.ticket.match_id,chosen.state.self_id],{encoding:'utf8'});
         assert.equal(audit.status,0,audit.stderr);
 
         child=startApi();const [newPort]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});origin='http://127.0.0.1:'+newPort;

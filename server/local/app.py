@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from room_bridge import configured_bridge, RoomError
 from result_inbox import ResultInbox
 from contribution_eligibility import ContributionEligibility
+from development_settlement import DevelopmentSettlement
 import socket
 import select
 
@@ -283,6 +284,8 @@ class LocalServer(ThreadingHTTPServer):
             self.persist()
             self.result_inbox=ResultInbox(self.db)
             self.contribution_eligibility=ContributionEligibility(self.db)
+            self.development_settlement=DevelopmentSettlement(self.db)
+            self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
         except Exception:
             self.db.close();super().server_close();raise
@@ -349,7 +352,10 @@ class LocalServer(ThreadingHTTPServer):
         self.profiles=profiles
 
     def receive_results(self,event):
-        with self.lock:self.result_inbox.receive(event)
+        with self.lock:
+            if event['event']=='match.started':self.development_settlement.started(event)
+            else:self.result_inbox.receive(event)
+            self.development_settlement.commit(event['match_id'])
 
     def server_close(self):
         if self.room_bridge:self.room_bridge.close()
@@ -404,9 +410,13 @@ class Handler(BaseHTTPRequestHandler):
         role=roles[0];bridge=self.server.room_bridge
         player=role['player_id'];path=urlsplit(self.path).path
         if re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/result',path) and method=='GET':
-            try:saved=self.server.result_inbox.read(path.split('/')[-2],player)
+            try:
+                saved=self.server.result_inbox.read(path.split('/')[-2],player)
+                settled=self.server.development_settlement.read(path.split('/')[-2],player) if saved else None
             except sqlite3.Error:return self.auth_reply(503,code='RESULT_STORE_UNAVAILABLE')
-            if saved:return self.auth_reply(200,saved)
+            if saved:
+                if settled:saved.update(state='committed',scope='development',phase='committed',result=settled)
+                return self.auth_reply(200,saved)
         if not bridge:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
         try:
             if path=='/v1/match/current' and method=='GET':result=bridge.call('current',player=player)

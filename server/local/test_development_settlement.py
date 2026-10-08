@@ -1,0 +1,66 @@
+import hashlib,json,sqlite3,tempfile,unittest
+from pathlib import Path
+from result_inbox import ResultInbox
+from development_settlement import DevelopmentSettlement
+from test_result_inbox import preview,MATCH
+
+OTHER='22222222-2222-4222-8222-222222222222'
+def sample(player='p',match=MATCH,coin='9',victory=True):
+    p=preview(player);p['match_id']=match;p['proposed_collection_coin_delta']=coin if victory else '0';p['proposed_codex_unlocks']=['C001'] if victory else [];p['outcome']='victory' if victory else 'eliminated'
+    p['digest']=hashlib.sha256(json.dumps({k:v for k,v in p.items() if k!='digest'},ensure_ascii=False,separators=(',',':')).encode()).hexdigest();return p
+
+def handoff(*rows):
+    rows=list(rows or [sample()]);return {'event':'results.frozen','match_id':rows[0]['match_id'],'world_id':'development-main','previews':rows,'contribution':{'scope':'development','facts':[{'actor_id':p['actor_id']} for p in rows],'calculation':{'total':0,'allocations':{p['actor_id']:0 for p in rows}}}}
+
+def start(rows):return {'event':'match.started','match_id':rows['match_id'],'world_id':'development-main','started_ms':0,'players':[p['actor_id'] for p in rows['previews']]}
+
+class SettlementTests(unittest.TestCase):
+    def setUp(self):self.db=self.open();self.inbox=ResultInbox(self.db);self.s=DevelopmentSettlement(self.db)
+    def tearDown(self):self.db.close()
+    def open(self,path=':memory:'):
+        db=sqlite3.connect(path);db.execute('CREATE TABLE IF NOT EXISTS world_profiles(player_id TEXT,world_id TEXT)')
+        db.executemany('INSERT INTO world_profiles VALUES(?,?)',[('p','development-main'),('q','development-main')]);db.commit();return db
+    def prepare(self,rows=None):
+        rows=rows or handoff();self.s.started(start(rows));self.inbox.receive(rows);return rows
+    def count(self,table):return self.db.execute('SELECT count(*) FROM '+table).fetchone()[0]
+    def test_ten_retries_credit_once_and_all_six_records_exist(self):
+        rows=self.prepare()
+        for _ in range(10):self.inbox.receive(rows);self.s.commit(MATCH)
+        self.assertEqual(self.db.execute('SELECT balance FROM development_wallets').fetchone()[0],'9')
+        for table in ('development_results','development_wallet_entries','development_codex','development_scores','development_contributions','development_outbox'):self.assertEqual(self.count(table),1)
+        self.assertEqual(self.s.read(MATCH,'p')['collection_coin_delta'],'9');self.assertIsNone(self.s.read(MATCH,'q'))
+    def test_outbox_failure_rolls_back_every_reward_then_retries(self):
+        self.prepare(handoff(sample(),sample('q')))
+        self.db.execute("CREATE TRIGGER fail_outbox BEFORE INSERT ON development_outbox WHEN NEW.player_id='q' BEGIN SELECT RAISE(ABORT,'injected'); END")
+        with self.assertRaises(sqlite3.Error):self.s.commit(MATCH)
+        for table in ('development_results','development_wallets','development_wallet_entries','development_codex','development_scores','development_contributions','development_outbox'):self.assertEqual(self.count(table),0)
+        self.db.execute('DROP TRIGGER fail_outbox');self.assertTrue(self.s.commit(MATCH));self.assertEqual(self.count('development_results'),2)
+    def test_old_results_without_start_never_backfilled(self):
+        self.inbox.receive(handoff());self.s.recover();self.assertFalse(self.s.commit(MATCH));self.assertEqual(self.count('development_wallets'),0)
+    def test_digest_conflict_preserves_already_committed_reward(self):
+        self.prepare();self.s.commit(MATCH)
+        with self.assertRaises(ValueError):self.inbox.receive(handoff(sample(coin='18')))
+        self.assertEqual(self.db.execute('SELECT balance FROM development_wallets').fetchone()[0],'9');self.assertEqual(self.s.read(MATCH,'p')['collection_coin_delta'],'9')
+    def test_failed_player_no_reward_and_repeat_codex_is_not_new_unlock(self):
+        self.prepare(handoff(sample(),sample('q',victory=False)));self.s.commit(MATCH)
+        self.assertEqual(self.s.read(MATCH,'q')['collection_coin_delta'],'0');self.assertEqual(self.s.read(MATCH,'q')['codex_unlocked'],[])
+        self.prepare(handoff(sample(match=OTHER)));self.s.commit(OTHER)
+        self.assertEqual(self.s.read(OTHER,'p')['codex_unlocked'],[]);self.assertEqual(self.count('development_codex'),1)
+        self.assertEqual(self.db.execute("SELECT balance FROM development_wallets WHERE player_id='p'").fetchone()[0],'18')
+    def test_start_conflict_and_formal_world_rejected(self):
+        event=start(handoff());self.s.started(event)
+        with self.assertRaises(ValueError):self.s.started({**event,'players':['q']})
+        with self.assertRaises(ValueError):self.s.started({**event,'world_id':'formal'})
+    def test_missing_batch_member_cannot_commit(self):
+        self.s.started(start(handoff(sample(),sample('q'))));self.inbox.receive(handoff());self.assertFalse(self.s.commit(MATCH));self.assertEqual(self.count('development_results'),0)
+    def test_restart_recovers_pending_then_preserves_committed(self):
+        with tempfile.TemporaryDirectory() as root:
+            path=str(Path(root)/'state.db');db=self.open(path);inbox=ResultInbox(db);s=DevelopmentSettlement(db);rows=handoff();s.started(start(rows));inbox.receive(rows);db.close()
+            for _ in range(2):
+                db=sqlite3.connect(path);s=DevelopmentSettlement(db);s.recover();self.assertEqual(s.read(MATCH,'p')['collection_coin_delta'],'9');self.assertEqual(db.execute('SELECT balance FROM development_wallets').fetchone()[0],'9');db.close()
+    def test_invalid_reward_rolls_back_valid_peer(self):
+        self.prepare(handoff(sample(),sample('q',coin='-1')))
+        with self.assertRaises(ValueError):self.s.commit(MATCH)
+        self.assertEqual(self.count('development_results'),0);self.assertEqual(self.count('development_wallet_entries'),0)
+
+if __name__=='__main__':unittest.main()

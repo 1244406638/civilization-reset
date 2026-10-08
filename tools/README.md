@@ -177,3 +177,6 @@ FD18持久化交接部署：增加result_inbox.py与test_result_inbox.py到明�
 
 
 FD19部署新增room/contribution.ts、contribution_eligibility.py、rules_generated.py和test_contribution.py白名单；打包与远端均先执行贡献测试。现有SQLite新增contribution_inbox/contribution_eligibility，沿用停服备份和候选迁移；回退同时恢复新模块旧副本与数据库。生成器新增server/local/rules_generated.py，与TS/C#从相同规则源生成。内部冻结交接新增可选contribution，旧结果无证据仍可读；公开API与ready版本不变。正式开局预留hook未启用，开发世界不消耗资格/推进贡献。
+
+
+FD18开发事务部署新增development_settlement.py/test_development_settlement.py白名单，本地和远端执行结算测试。现有SQLite新增development_starts/results/wallets/wallet_entries/codex/scores/contributions/outbox表；沿用停服备份、候选迁移及失败还原，模块旧副本同步保留/恢复。仅开发账本，不向正式世界写奖励。启动recover只处理有持久开局记录且完整结果的批次，历史缺开局结果保持pending。内部管道增加match.started/start_saved，旧公开preview保留，客户端新增committed开发范围识别。无新依赖/端口/引擎升级。

@@ -138,6 +138,10 @@ public sealed class RoomHttpRunner:MonoBehaviour
             string digest=map.Gameplay.result_preview.digest;
             yield return (IEnumerator)typeof(RoomPreviewPage).GetMethod("QueryResult",F).Invoke(page,null);
             var result=(RoomGameplay.ResultPreview)Field(page,"resultPreview");Check(result!=null&&result.digest==digest,"actual authenticated result query matches frozen socket digest");
+            deadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<deadline&&!(bool)Field(page,"developmentCommitted"))yield return null;
+            Check((bool)Field(page,"developmentCommitted"),"actual client observes atomic development settlement");
+            Check((string)Field(page,"settledCoins")=="0","eliminated player receives no test coins");
+            typeof(RoomPreviewPage).GetField("scroll",F).SetValue(page,new Vector2(0,10000));yield return null;
             ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd18-result.png");yield return new WaitForEndOfFrame();yield return null;
         }
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;

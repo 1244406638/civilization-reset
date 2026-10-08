@@ -216,3 +216,5 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 FD18持久化交接仅使用现有Python标准库sqlite3/threading/queue和既有Node/ws，无新增第三方代码、素材或依赖；按归档FD1.0第18章实现。
 
 FD19使用现有Node/Python标准库及既有SQLite，无新增第三方依赖、素材或模型决策。需求来源为用户提供并归档的FD1.0第19章。
+
+FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无新增第三方代码、依赖、素材；依据用户提供FD1.0第18/19章。

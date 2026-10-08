@@ -1,0 +1,79 @@
+"""Development-only atomic settlement. Never writes the formal economy or ranking."""
+import re
+import json
+
+
+def encoded(value):
+    return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+
+
+class DevelopmentSettlement:
+    def __init__(self, db):
+        self.db=db
+        with db:
+            db.execute('CREATE TABLE IF NOT EXISTS development_starts (match_id TEXT PRIMARY KEY, body TEXT NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS development_results (match_id TEXT NOT NULL, player_id TEXT NOT NULL, digest TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(match_id,player_id))')
+            db.execute('CREATE TABLE IF NOT EXISTS development_wallets (player_id TEXT PRIMARY KEY, balance TEXT NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS development_wallet_entries (match_id TEXT NOT NULL, player_id TEXT NOT NULL, delta TEXT NOT NULL, PRIMARY KEY(match_id,player_id))')
+            db.execute('CREATE TABLE IF NOT EXISTS development_codex (player_id TEXT NOT NULL, codex_id TEXT NOT NULL, match_id TEXT NOT NULL, PRIMARY KEY(player_id,codex_id))')
+            db.execute('CREATE TABLE IF NOT EXISTS development_scores (match_id TEXT NOT NULL, player_id TEXT NOT NULL, score INTEGER NOT NULL, PRIMARY KEY(match_id,player_id))')
+            db.execute('CREATE TABLE IF NOT EXISTS development_contributions (match_id TEXT NOT NULL, world_id TEXT NOT NULL, points INTEGER NOT NULL CHECK(points=0), PRIMARY KEY(match_id,world_id))')
+            db.execute('CREATE TABLE IF NOT EXISTS development_outbox (match_id TEXT NOT NULL, player_id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(match_id,player_id))')
+
+    def started(self,event):
+        if set(event)!={'event','match_id','world_id','started_ms','players'} or event['event']!='match.started' or event['world_id']!='development-main':raise ValueError('INVALID_START')
+        if not isinstance(event['match_id'],str) or not re.fullmatch(r'[a-f0-9-]{36}',event['match_id']):raise ValueError('INVALID_START')
+        players=event['players']
+        if type(event['started_ms']) is not int or event['started_ms']<0 or not isinstance(players,list) or not 1<=len(players)<=50 or any(not isinstance(p,str) for p in players) or len(set(players))!=len(players):raise ValueError('INVALID_START')
+        event={**event,'players':sorted(players)};body=encoded(event)
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            for player in players:
+                if not self.db.execute("SELECT 1 FROM world_profiles WHERE player_id=? AND world_id='development-main'",(player,)).fetchone():raise ValueError('RESULT_PROFILE_NOT_FOUND')
+            old=self.db.execute('SELECT body FROM development_starts WHERE match_id=?',(event['match_id'],)).fetchone()
+            if old and old[0]!=body:raise ValueError('START_CONFLICT')
+            self.db.execute('INSERT OR IGNORE INTO development_starts VALUES(?,?)',(event['match_id'],body))
+
+    def commit(self,match):
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            start=self.db.execute('SELECT body FROM development_starts WHERE match_id=?',(match,)).fetchone()
+            evidence=self.db.execute('SELECT body FROM contribution_inbox WHERE match_id=?',(match,)).fetchone()
+            if not start or not evidence:return False
+            start=json.loads(start[0]);evidence=json.loads(evidence[0])
+            rows=self.db.execute('SELECT player_id,world_id,digest,body FROM result_inbox WHERE match_id=? ORDER BY player_id',(match,)).fetchall()
+            if {r[0] for r in rows}!=set(start['players']):return False
+            if evidence['scope']!='development' or evidence['calculation']!={'total':0,'allocations':{p:0 for p in start['players']}}:raise ValueError('INVALID_DEVELOPMENT_CONTRIBUTION')
+            for player,world,digest,body in rows:
+                if world!='development-main':raise ValueError('FORMAL_SETTLEMENT_NOT_SUPPORTED')
+                old=self.db.execute('SELECT digest FROM development_results WHERE match_id=? AND player_id=?',(match,player)).fetchone()
+                if old:
+                    if old[0]!=digest:raise ValueError('RESULT_DIGEST_CONFLICT')
+                    continue
+                preview=json.loads(body);victory=preview['outcome']=='victory'
+                delta=preview['proposed_collection_coin_delta'];codex=preview['proposed_codex_unlocks']
+                if not isinstance(delta,str) or not delta.isascii() or not delta.isdigit() or str(int(delta))!=delta or int(delta)>9007199254740991:raise ValueError('INVALID_REWARD')
+                if not isinstance(codex,list) or any(not isinstance(c,str) or not c for c in codex):raise ValueError('INVALID_REWARD')
+                if not victory and (delta!='0' or codex):raise ValueError('INVALID_REWARD')
+                if preview['outcome'] not in ('victory','survived_unqualified','eliminated') or type(preview['score']) is not int or not 0<=preview['score']<=100:raise ValueError('INVALID_RESULT')
+                unlocked=[]
+                for entry in sorted(set(codex)):
+                    if self.db.execute('INSERT OR IGNORE INTO development_codex VALUES(?,?,?)',(player,entry,match)).rowcount:unlocked.append(entry)
+                balance=self.db.execute('SELECT balance FROM development_wallets WHERE player_id=?',(player,)).fetchone()
+                amount=int(balance[0]) if balance else 0
+                self.db.execute('INSERT INTO development_wallet_entries VALUES(?,?,?)',(match,player,delta))
+                self.db.execute('INSERT INTO development_wallets VALUES(?,?) ON CONFLICT(player_id) DO UPDATE SET balance=excluded.balance',(player,str(amount+int(delta))))
+                result={k:preview[k] for k in ('match_id','outcome','objective_completed','score','score_breakdown')}
+                result.update(collection_coin_delta=delta,codex_unlocked=unlocked,world_contribution=0,digest=digest)
+                self.db.execute('INSERT INTO development_scores VALUES(?,?,?)',(match,player,preview['score']))
+                self.db.execute('INSERT INTO development_results VALUES(?,?,?,?)',(match,player,digest,encoded(result)))
+                self.db.execute('INSERT INTO development_outbox VALUES(?,?,?)',(match,player,encoded({'type':'development.result_committed','result':result})))
+            self.db.execute('INSERT OR IGNORE INTO development_contributions VALUES(?,?,0)',(match,'development-main'))
+        return True
+
+    def recover(self):
+        for (match,) in self.db.execute('SELECT match_id FROM development_starts').fetchall():self.commit(match)
+
+    def read(self,match,player):
+        row=self.db.execute('SELECT body FROM development_results WHERE match_id=? AND player_id=?',(match,player)).fetchone()
+        return json.loads(row[0]) if row else None

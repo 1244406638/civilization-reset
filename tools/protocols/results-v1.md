@@ -12,3 +12,8 @@ gameplay.result_preview仅本人冻结后相同摘要。digest=SHA256固定字�
 FD18持久化交接兼容扩展：服务端内部stdin/stdout通道发送results.frozen事件，包含match_id、world_id与全体真人previews；API进程事务保存result_inbox后通过results_saved确认，未确认每秒重试。world_id仅支持当前development-main。客户端无写入入口。唯一键(match_id,player_id)，相同摘要幂等、冲突记录至result_inbox_conflicts并拒绝整批修改。
 
 GET结果优先查询认证player_id的持久记录，新增durable:true；房间内存结果durable:false（旧客户端忽略该可选字段）。保持pending/awaiting_transaction及preview，不宣称奖励到账。持久记录在API/房间重启后仍可按原match_id查询；运行中状态和交接尚未落盘时的崩溃仍不能恢复，不伪造aborted。对局列表/客户端重启入口和正式奖励事务待后续接入。
+
+
+开发结算兼容扩展：内部match.started={event,match_id,world_id,started_ms,players}保存名单和开始时间，重复载荷必须相同；冻结结果与贡献证据存在且名单一致才允许提交开发事务。match.started可重试，确认op=start_saved。仅development-main，正式资格hook未启用。
+
+GET结果新增state=committed、scope=development、result={match_id,outcome,objective_completed,score,score_breakdown,collection_coin_delta:string,codex_unlocked:string[],world_contribution:0,digest}，保留preview/durable:true。pending旧形态不变。旧客户端忽略新增字段继续显示未到账，不会误改钱包；新客户端仅在scope=development且committed时显示测试奖励到账。开发余额/流水/成绩不代表正式钱包/排行。六类账本在同一个SQLite事务提交，match+player唯一；出错重试不重复到账。历史没有match.started的结果不补奖励。
