@@ -1,0 +1,76 @@
+{
+  "task": "FD14 patrol core integration",
+  "input_summary": "继续按FD1.0开发，接巡逻者及间接击杀，未确认内容保留待补",
+  "git_baseline": "e36eba7a261feccefc43f44ff6d28894b040c85a",
+  "files_sha256": {
+    "README.md": "26d72d75039cba1588d0176fa76c0dc8b3787760e4a62224a9774418e5a0ba84",
+    "client/Assets/Game/Network/RulesGenerated.cs": "e0cd0e0d599adc1578124a361df20fe4a37a23d32fa4b98b1787f4301c77a650",
+    "client/Assets/Game/UI/RoomGameplay.cs": "fbc52084bcc791e91bd05244771f867e4e5b8c36c9fc6e34f785d2ee8c21de9e",
+    "client/Assets/Game/UI/RoomMapView.cs": "e13393a3c6f5bf6678da9544d9aab8a04f37e3d99016b65c55ad80ed13a838ec",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "6f5e59655c5b791206010d2fbaeb3f2dfb4a1b2ff39eb72dea1f379a81b91177",
+    "docs/AI_USAGE.md": "18d79708b433cbaf16309fb23ce024a4c0a43adc780fb3ebdcc5e749fed4b031",
+    "docs/THIRD_PARTY_NOTICES.md": "5d2eac954a8dcbd1d0417eab98b12bbd4df1e09e995748644ad5d6ed3d70c068",
+    "docs/releases/BuildManifest.md": "9ad9e32aa877d76bdd3d4861ef55588ffdbcd53dd0d20071d67da65bf6bfe1d9",
+    "docs/tasks/FD14-patrol.md": "9771765037ff98b78f77ed4bc6738bc3994c70691f45dfe1e7cc4cdec03a578e",
+    "docs/tasks/deployment-tools.md": "eba9109e5ee72948c526a6bb50e6078b68c2e630314752913ea3728d6d61b4f4",
+    "docs/tasks/fd1-development-plan.md": "fbe6b14f019cee390cb81098fc828c6b53d4694cc465fbdeda76631f9f184fb6",
+    "docs/tasks/remaining-work.md": "1d1343b2ae628a2ebc0d56bf7ed91f09ecc27d5552207698c79a864320483e9c",
+    "server/room/gameplay.ts": "f635cc322d6117b7c2e7ad23eb9af434fda064622f10546c98184c5097cb7aeb",
+    "server/room/patrol.ts": "273683645ea5e26b587069fca58ca50015469588327cb856140b200742b32c03",
+    "server/shared/rules-generated.ts": "c1dee1036fd16a675ac9d6efcd37c183058661e5b65f098c57adebe36bda2307",
+    "server/tests/patrol.test.ts": "90f28e24168b4a85ea306fea4b9c57a8ed4453fc23962a1d8ec3d1aa24b12696",
+    "server/tests/room-combat-http.test.ts": "2c1623c54701e5e9d37dba1e57ac612bba909dacad2e7c7057a6dcb1d104213e",
+    "server/tests/room-http.test.ts": "0ec8297edf0bffaca9bcfc4a7a4c2c1c645e2d8fc49017ef94977ed88efa176c",
+    "tools/README.md": "fca4052373079b8073e3282e7ecf7a312137685d464f09832421a6bc839f9fce",
+    "tools/RoomHttpChecks.cs": "3b3dd5fc8448c5bd70078597106748c57a8b304b7a3dec248a3a53472869a2fe",
+    "tools/deploy.py": "5bf533f36de7bb47d601547873d2dc5d62c673cc0d936dc83cde14a91ed10996",
+    "tools/protocols/fd1-rules-v1.json": "ba1ca72e2ae417d8db8dfad7f19af1374482169b56f1f73ec8c78b9c5ed91744",
+    "tools/protocols/patrol-v1.md": "5ec315fe7ec55cbb27c3143b69d62e4dbe61bb689a042bfcde9fe7a87558e124",
+    "tools/protocols/room-actions-v1.md": "2d8492e4e8c77de9dc5b018c7d8b5b0b7ef0a79e03ca2116e35cbf363da7ce02"
+  },
+  "tests": {
+    "full_node_suite_passed": 51,
+    "patrol_suite_after_two_additional_cases_passed": 9,
+    "unique_node_cases_passed": 53,
+    "actual_tuanjie_assertions": 18,
+    "python_api_local_and_remote_each": 49,
+    "rules_codegen": 3,
+    "deployment_tools": 5,
+    "generated_rules_check": "passed"
+  },
+  "logs_sha256": {
+    "fd14-node-final.log": "00b4cf562d36d6bbada7f30c054b8b705211bfc2c4eb0167a37a4e26974c1deb",
+    "fd14-patrol-final.log": "094fcbfad57053ec7e10853e6144f265fdc2be7e559e4cf6d203154200462c0f",
+    "fd14-room-engine-final.log": "fa5284980b34ce0dd7071c8502caba5b8e4c869e20023f25a5212907ad46f97d"
+  },
+  "screenshots_sha256": {
+    "fd14-patrol.png": "ded4e9905615ff8d358aadad2631924c9cc99567146547d495d4e1aff1005c33",
+    "fd14-eliminated.png": "2f46aad2bc14911224fa47339a8c14f7b6b2354a8e7b24c8d11d86c600542bff"
+  },
+  "visual_review": "AI inspected final actual telegraph screenshot; old pending-patrol message corrected",
+  "deployment": {
+    "run_id": "f255c7cb4f494335a68ef33e30f90c9a",
+    "status": "passed",
+    "remote_patrol_gameplay_hashes_match": true,
+    "summary_sha256": "2c92c2a0915d87b056f35ce1ade227828a2683f8b90e8b2872d77d09d65e6f0d"
+  },
+  "pending": [
+    "final patrol level route/spawns",
+    "attack sound perception radius",
+    "Boss complete combinations, normal attack parameters and decorative door whitelist",
+    "objectives, initial loot, bot AI, settlement"
+  ],
+  "not_run": [
+    "full 300-second real-time game",
+    "client build",
+    "WeChat",
+    "remote rollback fault injection",
+    "manual acceptance"
+  ],
+  "failures_corrected": [
+    "PvP health regression victim killed by new patrol; choose eastern room for independent PvP regression",
+    "test nickname mojibake from implicit encoding fixed via UTF-8; unique test nickname for reruns"
+  ],
+  "human_modification": "none",
+  "human_review": "pending"
+}

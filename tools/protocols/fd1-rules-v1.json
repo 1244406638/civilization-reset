@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00, 09, 11, 12, 13 and 26",
+  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -29,7 +29,17 @@
     "HealthDropLifetimeMs": 12000,
     "OwnerPickupDelayMs": 4000,
     "MemoryPickupMs": 500,
-    "FootprintLifetimeMs": 3000
+    "FootprintLifetimeMs": 3000,
+    "PatrolCount": 3,
+    "PatrolSpeed": 2500,
+    "PatrolChaseSpeed": 4100,
+    "PatrolSight": 7000,
+    "PatrolForgetMs": 4000,
+    "PatrolWindupMs": 800,
+    "PatrolAttackRange": 1200,
+    "PatrolAttackAngleDegrees": 100,
+    "PatrolRecoveryMs": 1200,
+    "IndirectKillMs": 4000
   },
   "events": [
     {

@@ -27,7 +27,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"http://127.0.0.1:18793");
         yield return Call("/dev/login",null,"{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\"}");Check(status==200,"login");var token=JsonUtility.FromJson<Login>(body).token;
         yield return Call("/character/context",token,"{\"server_id\":\"local-1\"}");var context=JsonUtility.FromJson<Context>(body);
-        yield return Call("/characters",token,"{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\""+Guid.NewGuid().ToString("N")+"\",\"appearance_id\":\"appearance_male_01\",\"normalized_name\":\"房间验证\"}");Check(status==200,"create role");
+        yield return Call("/characters",token,"{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\""+Guid.NewGuid().ToString("N")+"\",\"appearance_id\":\"appearance_male_01\",\"normalized_name\":\"房间"+(DateTime.UtcNow.Ticks%1000000)+"\"}");Check(status==200,"create role");
         yield return Call("/v1/tutorial/skip",token,"{\"tutorial_version\":\"fd07-v1\"}");Check(status==200,"tutorial skip");
         var owner=new GameObject("QA lobby",typeof(RectTransform)).AddComponent<TutorialEntryPage>();RoomPreviewPage.Open(owner,token);var page=FindObjectOfType<RoomPreviewPage>();
         float deadline=Time.realtimeSinceStartup+15;string first=null;
@@ -68,7 +68,24 @@ public sealed class RoomHttpRunner:MonoBehaviour
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-room.png");yield return new WaitForEndOfFrame();yield return null;
         typeof(RoomMapView).GetProperty("FullMap").SetValue(map,true,null);yield return null;
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd10-full-map.png");yield return new WaitForEndOfFrame();yield return null;
+        typeof(RoomMapView).GetProperty("FullMap").SetValue(map,false,null);
+        typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+30);
+        for(int step=0;step<100&&map.Gameplay.self.alive&&Vector2.Distance(new Vector2(map.State.self.x,map.State.self.y),new Vector2(9000,9000))>500;step++){
+            while((bool)Field(page,"sending"))yield return null;
+            var direction=(new Vector2(9000,9000)-new Vector2(map.State.self.x,map.State.self.y)).normalized;
+            typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{direction,(int)Field(page,"socketGeneration")});yield return new WaitForSecondsRealtime(.05f);
+        }
+        bool sawNpc=map.Gameplay.npcs!=null&&map.Gameplay.npcs.Length>0,captured=false;
+        deadline=Time.realtimeSinceStartup+15;
+        while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.alive){
+            sawNpc|=map.Gameplay.npcs!=null&&map.Gameplay.npcs.Length>0;
+            if(!captured&&Array.Exists(map.Gameplay.npcs??new RoomGameplay.Npc[0],n=>n.state=="telegraph")){captured=true;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd14-patrol.png");yield return new WaitForEndOfFrame();}
+            yield return null;
+        }
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd14-eliminated.png");yield return new WaitForEndOfFrame();yield return null;
+        Check(sawNpc,"actual client receives visible patrols");
+        Check(!map.Gameplay.self.alive&&map.Gameplay.self.health==0,"actual server patrol eliminates stationary client");
         Destroy(page.gameObject);Destroy(owner.gameObject);yield return null;
-        Debug.Log("FD11-13 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
+        Debug.Log("FD14 ROOM HTTP PASS: "+checks+" assertions; actual editor socket/movement, no game build");EditorApplication.Exit(0);
     }
 }

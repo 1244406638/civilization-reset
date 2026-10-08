@@ -28,6 +28,16 @@ export const HealthDropLifetimeMs = 12000;
 export const OwnerPickupDelayMs = 4000;
 export const MemoryPickupMs = 500;
 export const FootprintLifetimeMs = 3000;
+export const PatrolCount = 3;
+export const PatrolSpeed = 2500;
+export const PatrolChaseSpeed = 4100;
+export const PatrolSight = 7000;
+export const PatrolForgetMs = 4000;
+export const PatrolWindupMs = 800;
+export const PatrolAttackRange = 1200;
+export const PatrolAttackAngleDegrees = 100;
+export const PatrolRecoveryMs = 1200;
+export const IndirectKillMs = 4000;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),

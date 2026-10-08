@@ -1,9 +1,10 @@
+import { Patrols } from './patrol.ts';
 import { createHash } from 'node:crypto';
 import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd11-13-development-1';
+export const GameplayVersion='fd14-patrol-development-1';
 export interface HeldItem {id:string;kind:'relic'|'box'|'story';}
 export interface Inventory {memory:number;items:HeldItem[];}
 interface Drop {id:string;kind:'health'|'memory'|'relic'|'box'|'story';amount:number;x:number;y:number;owner:string;unlock:number;expires:number;}
@@ -12,7 +13,7 @@ interface Interaction {target:string;due:number;}
 interface Actor {
     id:string;health:number;role:'pursuer'|'survivor';epoch:number;enabled:number;cooldown:number;stone:number;protect:number;
     attack:Attack|null;interaction:Interaction|null;hide:string|null;hidden:boolean;hideUntil:number;hideCooldown:Map<string,number>;
-    actionAck:number;inventory:Inventory;
+    actionAck:number;inventory:Inventory;lastHit:{id:string;time:number}|null;
 }
 interface Plan {effective:number;rule:string;closing:string[];}
 const switches=R.Events.filter(e=>e.kind==='role.changed').map(e=>e.second*1000);
@@ -23,6 +24,7 @@ const exact=(value:any,keys:string[])=>value&&typeof value==='object'&&!Array.is
 export class Gameplay {
     readonly movement:Movement;
     private actors=new Map<string,Actor>();
+    private patrols:Patrols;
     private occupied=new Map<string,string>();
     private drops=new Map<string,Drop>();
     private footprints:{x:number;y:number;expires:number}[]=[];
@@ -31,13 +33,14 @@ export class Gameplay {
     private seed:string;
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
-    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={}){
+    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols()){
+        this.patrols=patrols;
         this.movement=movement;this.seed=seed;const itemIds=new Set<string>();
         for(const id of ids){const held=structuredClone(inventory[id]??{memory:0,items:[]});
             if(!Number.isSafeInteger(held.memory)||held.memory<0||new Set(held.items.map(i=>i.id)).size!==held.items.length||held.items.some(i=>!i.id||!['relic','box','story'].includes(i.kind)))throw Error('INVALID_INVENTORY');
             for(const item of held.items){if(itemIds.has(item.id))throw Error('DUPLICATE_ITEM');itemIds.add(item.id);}
             this.actors.set(id,{id,health:R.InitialHealth,role:'survivor',epoch:0,enabled:Infinity,cooldown:0,stone:0,protect:0,
-                attack:null,interaction:null,hide:null,hidden:false,hideUntil:0,hideCooldown:new Map(),actionAck:0,inventory:held});}
+                attack:null,interaction:null,hide:null,hidden:false,hideUntil:0,hideCooldown:new Map(),actionAck:0,inventory:held,lastHit:null});}
     }
     private hash(key:string){return createHash('sha256').update(this.seed+'|'+key).digest('hex');}
     private plan(effective:number):Plan {
@@ -121,7 +124,7 @@ export class Gameplay {
         this.emit('item.spawned',now,[a.id],{instance_id:key,kind,amount});
     }
     private hit(a:Actor,now:number,attacker:string){
-        a.health=Math.max(0,a.health-R.AttackDamage);a.stone=now+R.StoneMs;a.protect=now+R.PlayerProtectionMs;a.attack=null;this.exitHide(a,now);this.movement.stop(a.id);
+        a.lastHit={id:attacker,time:now};a.health=Math.max(0,a.health-R.AttackDamage);a.stone=now+R.StoneMs;a.protect=now+R.PlayerProtectionMs;a.attack=null;this.exitHide(a,now);this.movement.stop(a.id);
         this.emit('combat.hit',now,[a.id,attacker],{attacker_id:attacker,target_id:a.id,health:a.health,damage:R.AttackDamage});
         this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:true});
         this.spawn(a,'health',1,now);
@@ -133,6 +136,14 @@ export class Gameplay {
             if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
             for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id);a.inventory.items=[];
         }
+    }
+    private npcEliminate(id:string,source:string,now:number){
+        const a=this.actors.get(id);if(!a||a.health<=0||a.hidden||this.frozen)return;
+        const attacker=a.lastHit&&now-a.lastHit.time<=R.IndirectKillMs?a.lastHit.id:'';
+        a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);
+        this.emit('actor.eliminated',now,attacker?[id,attacker]:[id],{actor_id:id,attacker_id:attacker,source_id:source,reason:'patrol'});
+        if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
+        for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id);a.inventory.items=[];
     }
     private resolveAttack(a:Actor,now:number){
         const attack=a.attack!;a.attack=null;if(a.health<=0||a.stone>now||a.hidden||a.epoch!==attack.epoch||a.role!=='pursuer')return;
@@ -147,14 +158,23 @@ export class Gameplay {
     advance(now:number,freeze=false){
         if(now<this.now)throw Error('BACKWARDS_GAME_CLOCK');this.now=now;
         if(freeze||now>=R.DurationSeconds*1000)this.frozen=true;
-        if(this.frozen){for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
+        if(this.frozen){this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
         for(const effective of switches){
             const warning=effective-R.IdentityWarningSeconds*1000;
             if(warning>this.lastBoundary&&warning<=now){this.warning=this.plan(effective);this.emit('role.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms});this.emit('rule.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:this.warning.closing});}
             if(effective>this.lastBoundary&&effective<=now)this.rotate(effective);
         }
         this.lastBoundary=now;
+        // Apply current input before locked attacks resolve, so moving out at the deadline can evade.
+        for(const a of this.actors.values())this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
+        const before=this.rule==='R001'?[...this.actors.keys()].map(id=>this.movement.position(id)):[];
+        this.movement.advance(now);
+        // One footprint per actor per 200ms, independent of snapshot recipients.
+        if(this.rule==='R001'&&Math.floor(now/200)!==Math.floor((now-map.tick_ms)/200))for(const p of before){const after=this.movement.position(p.actor_id);if(p.x!==after.x||p.y!==after.y)this.footprints.push({x:p.x,y:p.y,expires:now+R.FootprintLifetimeMs});}
+
         for(const a of [...this.actors.values()].sort((a,b)=>compare(a.id,b.id)))if(a.attack&&a.attack.due<=now)this.resolveAttack(a,now);
+        this.patrols.advance(now,[...this.actors.values()].filter(a=>a.health>0&&!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),
+            this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now));
         for(const a of this.actors.values()){
             if(a.stone>0&&a.stone<=now&&a.health>0){a.stone=0;this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:false});}
             if(a.hidden&&now>=a.hideUntil)this.exitHide(a,now);
@@ -168,10 +188,6 @@ export class Gameplay {
             }
             this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
         }
-        const before=this.rule==='R001'?[...this.actors.keys()].map(id=>this.movement.position(id)):[];
-        this.movement.advance(now);
-        // One footprint per actor per 200ms, independent of snapshot recipients.
-        if(this.rule==='R001'&&Math.floor(now/200)!==Math.floor((now-map.tick_ms)/200))for(const p of before){const after=this.movement.position(p.actor_id);if(p.x!==after.x||p.y!==after.y)this.footprints.push({x:p.x,y:p.y,expires:now+R.FootprintLifetimeMs});}
         this.footprints=this.footprints.filter(p=>p.expires>now);
         for(const [id,item] of this.drops)if(item.expires<=now)this.drops.delete(id);
     }
@@ -182,6 +198,7 @@ export class Gameplay {
         const visible=new Set(motion.visible.map(p=>p.actor_id));
         const inView=(p:{x:number;y:number})=>Math.hypot(p.x-position.x,p.y-position.y)<=range&&lineOfSight(position.x,position.y,p.x,p.y);
         return {motion,gameplay:{
+            npcs:this.patrols.view(position,range),
             self:{health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
                 cooldown_remaining_ms:Math.max(0,a.cooldown-now),stone_remaining_ms:Math.max(0,a.stone-now),protection_remaining_ms:Math.max(0,a.protect-now),
                 hide_state:a.hidden?'hidden':a.hide?'entering':'none',hide_id:a.hide,hide_remaining_ms:a.hidden?Math.max(0,a.hideUntil-now):a.interaction?Math.max(0,a.interaction.due-now):0,

@@ -201,8 +201,8 @@ namespace CivilizationReset
             float width=showMap?Mathf.Max(220,Screen.width*.28f):Mathf.Min(800,Screen.width-40);
             if(showMap)mapView.Draw(new Rect(0,0,Screen.width-width,Screen.height),font,connected);
             GUILayout.BeginArea(new Rect(showMap?Screen.width-width:(Screen.width-width)/2,showMap?0:40,width,Screen.height-(showMap?0:80)),GUI.skin.box);
-            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("藏匿与攻击联调",style);GUILayout.Space(12);
-            GUILayout.Label("开发布局 · 不计奖励\n巡逻者、机器人行为与结算待接。",style);
+            scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("巡逻者与战斗联调",style);GUILayout.Space(12);
+            GUILayout.Label("开发布局 · 不计奖励\nBoss、机器人行为与结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);

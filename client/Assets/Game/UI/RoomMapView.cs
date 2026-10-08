@@ -17,6 +17,7 @@ namespace CivilizationReset
         public RoomGameplay.State Gameplay {get;set;}
         public bool FullMap {get;private set;}
         private bool dragging;private Vector2 joystick;
+        private static Texture2D patrolCone;
         public RoomMapView(){var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         public Vector2 Direction(bool enabled){
@@ -41,6 +42,19 @@ namespace CivilizationReset
             foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:new Color(.2f,.6f,.45f));}
             if(!FullMap){
                 if(Gameplay!=null){
+                    foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
+                        var p=point(npc.x,npc.y);
+                        if(npc.state=="telegraph"){
+                            if(patrolCone==null){patrolCone=new Texture2D(96,96,TextureFormat.RGBA32,false){hideFlags=HideFlags.HideAndDontSave};
+                                var pixels=new Color[96*96];float cos=Mathf.Cos(Protocol.RulesGenerated.PatrolAttackAngleDegrees*Mathf.Deg2Rad/2);
+                                for(int y=0;y<96;y++)for(int x=0;x<96;x++){float dx=(x-47.5f)/48,dy=(y-47.5f)/48,d=Mathf.Sqrt(dx*dx+dy*dy);pixels[y*96+x]=d<=1&&dx>=d*cos?new Color(1,.2f,.05f,.6f):Color.clear;}
+                                patrolCone.SetPixels(pixels);patrolCone.Apply();}
+                            var matrix=GUI.matrix;GUIUtility.RotateAroundPivot(-Mathf.Atan2(npc.aim_y,npc.aim_x)*Mathf.Rad2Deg,p);
+                            float radius=Protocol.RulesGenerated.PatrolAttackRange*scale;GUI.DrawTexture(new Rect(p.x-radius,p.y-radius,radius*2,radius*2),patrolCone);GUI.matrix=matrix;
+                        }
+                        Fill(new Rect(p.x-7,p.y-14,14,14),new Color(1,.25f,.12f));
+                        GUI.Label(new Rect(p.x-45,p.y-42,130,28),npc.state=="telegraph"?"危险扇形":npc.state=="recover"?"攻击恢复":"巡逻者",label);
+                    }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
                     foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Fill(new Rect(p.x-5,p.y-5,10,10),item.kind=="health"?Color.green:Color.magenta);}
                 }
