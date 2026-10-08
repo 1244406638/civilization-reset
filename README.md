@@ -129,3 +129,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 对局角色与镜头改为已接收权威位置之间的显示插值，修复约5Hz快照直接驱动画面造成的跳动。它不是输入预测或完整性能验收，详见 docs/tasks/room-motion-smoothing.md；正式地图与动作动画仍缺失。
+
+
+2026-10-09 UI07已有匹配界面接入开发大厅真实排队、取消确认、场景同步和开局交接，详见 docs/tasks/UI07-runtime-integration.md。排队人数没有服务端汇总时显示未知；正式操作日志/准入契约与全状态验收仍待补。

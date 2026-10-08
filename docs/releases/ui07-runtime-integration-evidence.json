@@ -1,0 +1,102 @@
+{
+  "date": "2026-10-09",
+  "baseline": "808b95345249c57d784f761f670dc61ed16d0cc4",
+  "input": "用户要求按文档优先功能，将已有UI07接入真实匹配",
+  "human_review": "待审核",
+  "tests": {
+    "real_network_assertions": 46,
+    "desktop_cases": 18,
+    "compact_cases": 27,
+    "transport_state_cases": "passed"
+  },
+  "failed_runs": [
+    "新partial导入前编译错误，导入后通过",
+    "重复使用快进测试时钟导致冻结断言失败；重启隔离API复验通过"
+  ],
+  "not_run": [
+    "平台构建",
+    "真实触屏",
+    "丢包/断电恢复",
+    "人工验收"
+  ],
+  "sources": [
+    {
+      "path": "README.md",
+      "sha256": "42f2b22076ba7dfcd787ea0048e28637ff041a988f611741529dcf5fbd3de1dd"
+    },
+    {
+      "path": "client/Assets/Game/UI/MatchView.cs",
+      "sha256": "65d8b63b88b6644d7b3a87f549e03fd5d4927ec959c3e329368875a076a50d41"
+    },
+    {
+      "path": "client/Assets/Game/UI/MatchView.Compact.cs",
+      "sha256": "3eea050a6f7419c11f66b44091f5496fbf5df61dbfbc10fa67816fc127b02c60"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "e0d9be409dde815831ee511d40f3a62225e03a2a85edcdaed6a2a96ea6b54248"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.Matching.cs",
+      "sha256": "564dba1a83b273a36ae6dac21ece5d05019fd9a3d318eef0f88362048ae65fe9"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.Matching.cs.meta",
+      "sha256": "e4148d5fc5b081faccd719ae22e2ac46be65f007a265f86ee193728b66a72925"
+    },
+    {
+      "path": "client/Assets/Game/UI/TutorialEntryPage.cs",
+      "sha256": "4d7a17a2c64d3845ea0b3654c9a8ca890127fcdce7c52f3a3c7c5562171f69b2"
+    },
+    {
+      "path": "tools/RoomHttpChecks.cs",
+      "sha256": "9068a6aff44157cab5c2a770416945e23c3da707e4826600584163546f5b9d92"
+    },
+    {
+      "path": "tools/MatchRenderChecks.cs",
+      "sha256": "6690b4c4f468fe2f66f7082c8f7e01c3430648a9a82115e8490fea207b5be3c9"
+    },
+    {
+      "path": "docs/tasks/UI07-runtime-integration.md",
+      "sha256": "63297aa4664e3f120e614b3c5bdbf8bd6d7e65ffa4962417a07c7763ab3e4758"
+    },
+    {
+      "path": "docs/tasks/UI07-view-foundation.md",
+      "sha256": "dcd71c431991f8001da7ce2e4d9e70b571ccf251082f6f3097e4d6082b6e6261"
+    },
+    {
+      "path": "docs/AI_USAGE.md",
+      "sha256": "28884b0d467871ccc726108b578df754c2c13c20718aa279a8aae81fe31a482b"
+    },
+    {
+      "path": "docs/THIRD_PARTY_NOTICES.md",
+      "sha256": "91644ba7bb822f1bcfcbf01bc333cc1f8d8e72d39171287794eb9244b70b6712"
+    },
+    {
+      "path": "docs/releases/BuildManifest.md",
+      "sha256": "14bc3679af3fc98e25242a7e04db5b957762bfababee2e3b6eb04d21a4151730"
+    }
+  ],
+  "local_evidence": [
+    {
+      "path": ".artifacts/ui07-runtime-http.log",
+      "sha256": "e1d2cd6870d3cadd1d298b4c11007b5e4d6e1ff93b20864f0d34f18c91b8b8ba"
+    },
+    {
+      "path": ".artifacts/ui07-runtime-http-retry.log",
+      "sha256": "b44a00af59819a7521f7e3edfb46060be1124965bb90d4bdf2e4e5c12621e055"
+    },
+    {
+      "path": ".artifacts/ui07-runtime-http-final.log",
+      "sha256": "70ec0957494185ef5603e2f2a1a9b375fa90ac344e20ef580dee4c0d66df91b8"
+    },
+    {
+      "path": ".artifacts/ui07-runtime-views.log",
+      "sha256": "479b87e0e4d1b5131b114b5e146b595eda8d707b674288316a443bb952cc88ce"
+    },
+    {
+      "path": ".artifacts/ui07-runtime-waiting.png",
+      "sha256": "747c5c85492976daf63abe41a40001a65b7b89ebc6a7e31228e0fcb5db7c5ef9"
+    }
+  ]
+}

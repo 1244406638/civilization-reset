@@ -19,6 +19,8 @@ public sealed class RoomHttpRunner:MonoBehaviour
     string body;long status;int checks;
     [Serializable] sealed class Login{public string token;}
     [Serializable] sealed class Context{public string session_handle;}
+    [Serializable] sealed class Role{public string role_id;}
+    [Serializable] sealed class Created{public Role role;}
     IEnumerator Call(string path,string token,string payload){using(var r=new UnityWebRequest("http://127.0.0.1:18793"+path,"POST")){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");if(token!=null)r.SetRequestHeader("Authorization","Bearer "+token);r.timeout=5;yield return r.SendWebRequest();status=r.responseCode;body=r.downloadHandler.text;}}
     void Check(bool value,string label){if(!value){Debug.LogError("FD09 FAIL: "+label);EditorApplication.Exit(1);throw new Exception(label);}checks++;}
     object Field(object obj,string key){return obj.GetType().GetField(key,F).GetValue(obj);}
@@ -40,12 +42,32 @@ public sealed class RoomHttpRunner:MonoBehaviour
         yield return Call("/dev/login",null,"{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\"}");Check(status==200,"login");var token=JsonUtility.FromJson<Login>(body).token;
         yield return Call("/character/context",token,"{\"server_id\":\"local-1\"}");var context=JsonUtility.FromJson<Context>(body);
         yield return Call("/characters",token,"{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\""+Guid.NewGuid().ToString("N")+"\",\"appearance_id\":\"appearance_male_01\",\"normalized_name\":\"房间"+(DateTime.UtcNow.Ticks%1000000)+"\"}");Check(status==200,"create role");
+        string roleId=JsonUtility.FromJson<Created>(body).role.role_id;
         yield return Call("/v1/tutorial/skip",token,"{\"tutorial_version\":\"fd07-v1\"}");Check(status==200,"tutorial skip");
-        var owner=new GameObject("QA lobby",typeof(RectTransform)).AddComponent<TutorialEntryPage>();RoomPreviewPage.Open(owner,token);var page=FindObjectOfType<RoomPreviewPage>();
+        var owner=new GameObject("QA lobby",typeof(RectTransform)).AddComponent<TutorialEntryPage>();
+        foreach(var pair in new[]{new[]{"token",token},new[]{"server","local-1"},new[]{"roleId",roleId}})typeof(TutorialEntryPage).GetField(pair[0],F).SetValue(owner,pair[1]);
+        typeof(TutorialEntryPage).GetField("font",F).SetValue(owner,Resources.Load<Font>("GameUI/PrototypeChinese"));
+        RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");var page=FindObjectOfType<RoomPreviewPage>();
+        float queueDeadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<queueDeadline&&!((MatchView)Field(page,"matchingView")).CanCancel)yield return null;
+        var matchView=(MatchView)Field(page,"matchingView");Check(matchView.CanCancel&&matchView.Current==null,"UI07 actual waiting ticket enables cancellation without inventing seats");
+        ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../ui07-runtime-waiting.png");yield return new WaitForEndOfFrame();yield return null;
+        matchView.Handle("HelpRequested");Check(matchView.HasModal,"runtime help opens");matchView.Handle("ModalClosed");matchView.Handle("CancelRequested");Check(matchView.HasModal,"runtime cancellation requires confirmation");matchView.Handle("CancelConfirmed");
+        queueDeadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<queueDeadline&&page!=null)yield return null;
+        Check(page==null&&owner.gameObject.activeSelf,"server-confirmed cancellation returns to lobby and destroys UI07");
+        RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");page=FindObjectOfType<RoomPreviewPage>();
         float deadline=Time.realtimeSinceStartup+15;string first=null;
         while(Time.realtimeSinceStartup<deadline){yield return null;var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}
         Check(first!=null&&first.Contains("\"status\":\"started\""),"actual page reaches server started: "+Field(page,"message"));Check((bool)Field(page,"connected"),"actual ClientWebSocket connected");Check(first.Contains("\"isBot\":true"),"server supplies explicit bot seats");
         Check(Field(page,"resultPreview")==null,"active round has no premature computed result");
+        yield return null;Check(Field(page,"matchingView")==null,"authoritative started snapshot hands off UI07 to actual room");
+        string lockedTicket=JsonUtility.ToJson(Field(page,"ticket"));
+        typeof(RoomPreviewPage).GetMethod("MatchingEvent",F).Invoke(page,new object[]{"CancelConfirmed"});
+        deadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<deadline&&((bool)Field(page,"cancelMatchBusy")||(bool)Field(page,"enteringMatch")||!(bool)Field(page,"connected")))yield return null;
+        var raceMap=(RoomMapView)Field(page,"mapView");
+        string lockedId=lockedTicket.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0];
+        Check((bool)Field(page,"connected")&&raceMap.Gameplay.self.alive&&JsonUtility.ToJson(Field(page,"ticket")).Contains(lockedId),"late cancellation restores same started match without abandoning actor");
         var ticket=JsonUtility.ToJson(Field(page,"ticket"));
         typeof(RoomPreviewPage).GetMethod("CloseSocket",F).Invoke(page,null);Check(!(bool)Field(page,"connected"),"disconnect stops rendering progression");
         page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Enter",F).Invoke(page,null));deadline=Time.realtimeSinceStartup+10;

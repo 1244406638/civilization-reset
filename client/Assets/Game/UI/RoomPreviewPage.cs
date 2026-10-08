@@ -14,7 +14,7 @@ using System.Net.WebSockets;
 namespace CivilizationReset
 {
     // Development room presentation; all gameplay outcomes remain server-authoritative.
-    public sealed class RoomPreviewPage : MonoBehaviour
+    public sealed partial class RoomPreviewPage : MonoBehaviour
     {
         [Serializable] private sealed class Ticket { public string ticket_id,status,match_id,room_ticket,room_endpoint; }
         [Serializable] private sealed class Envelope { public Ticket data;public string code; }
@@ -45,14 +45,14 @@ namespace CivilizationReset
 #if UNITY_EDITOR
         private ClientWebSocket socket;
 #endif
-        public static void Open(TutorialEntryPage owner,string token)
+        public static void Open(TutorialEntryPage owner,string token,string roleName="",string appearance="")
         {
             var root=new GameObject("Development room connection",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster),typeof(Image));
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=30000;
             root.GetComponent<Image>().color=Color.clear;
             var page=root.AddComponent<RoomPreviewPage>();
             page.mapView=new RoomMapView();page.spectatorMap=new RoomMapView{Spectating=true};page.owner=owner;page.token=token;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
-            owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
+            page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
         }
         private IEnumerator Request(string path,string method,string body,Action<long,Envelope> done)
         {
@@ -69,7 +69,8 @@ namespace CivilizationReset
             }
         }
         private const string Versions="\"map_id\":\"M001\",\"protocol_version\":\"local-test-v0\",\"content_version\":\"local-bundled-v1\"";
-        private IEnumerator Enter()
+        private IEnumerator Enter(){enteringMatch=true;try{yield return EnterCore();}finally{enteringMatch=false;}}
+        private IEnumerator EnterCore()
         {
             if(resultPreview!=null&&ticket!=null){yield return QueryResult();yield break;}
             if(busy)yield break;busy=true;CloseSocket();ticket=null;snapshot=null;mapView.State=null;mapView.Gameplay=null;readySent=false;
@@ -81,7 +82,7 @@ namespace CivilizationReset
             if(status!=200||reply==null||reply.data==null){message="匹配查询失败："+(reply==null?"连接不可用":reply.code)+"。可重试查询原申请。";yield break;}
             ticket=reply.data;
             while(ticket.status=="waiting"){
-                message="正在收集匹配玩家（服务端5秒窗口）…";yield return new WaitForSecondsRealtime(.5f);
+                message="正在寻找玩家，请稍候…";yield return new WaitForSecondsRealtime(.5f);
                 if(busy)yield break;
                 yield return Request("/v1/match/tickets/"+ticket.ticket_id,"GET",null,(s,r)=>{status=s;reply=r;});
                 if(status!=200||reply==null||reply.data==null){message="匹配状态未知，请重试查询。";yield break;}
@@ -100,7 +101,7 @@ namespace CivilizationReset
                 message="房间连接资料不完整，请重试查询。";yield break;
             }
             var uri=new UriBuilder(endpoint);uri.Scheme=uri.Scheme=="https"?"wss":"ws";
-            message="正在建立房间连接…";cancellation=new CancellationTokenSource();
+            message="正在建立房间连接…";connectingMatch=true;matchConnectAt=Time.realtimeSinceStartup;cancellation=new CancellationTokenSource();
 #if UNITY_EDITOR
             socket=new ClientWebSocket();_ = Receive(socket,uri.Uri,ticket.room_ticket,cancellation.Token,socketGeneration);
 #else
@@ -240,12 +241,14 @@ namespace CivilizationReset
         }
         private void LateUpdate()
         {
+            UpdateMatchingView();
             bool active=connected&&Time.realtimeSinceStartup-received<=.35f&&Application.isFocused;
             if(mapView!=null)mapView.SetPresentationActive(active&&mapView.Gameplay!=null&&!mapView.Gameplay.frozen);
             if(spectatorMap!=null)spectatorMap.SetPresentationActive(active&&spectatorMap.Gameplay!=null&&!spectatorMap.Gameplay.frozen);
         }
         private void OnGUI()
         {
+            if(matchOverlay!=null&&matchOverlay.activeSelf)return;
             var matrix=GUI.matrix;
             float scale=Mathf.Max(1,Mathf.Min(Screen.width/1280f,Screen.height/720f));
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
@@ -372,12 +375,12 @@ namespace CivilizationReset
             if(GUI.Button(new Rect(width-actionWidth*2-24,viewHeight-80,actionWidth,62),self.role!="pursuer"?"求生者不可攻击":self.cooldown_remaining_ms>0?"冷却 "+(self.cooldown_remaining_ms/1000).ToString("0.0"):"攻击 · 空格",button))QueueAttack();
             GUI.enabled=wasEnabled;
         }
-        private void CloseSocket(){socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
+        private void CloseSocket(){connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
 #if UNITY_EDITOR
             if(socket!=null){socket.Abort();socket.Dispose();socket=null;}
 #endif
             Incoming ignored;while(incoming.TryDequeue(out ignored)){}
         }
-        private void OnDestroy(){if(active!=null)active.Abort();CloseSocket();}
+        private void OnDestroy(){DisposeMatchingView();if(active!=null)active.Abort();CloseSocket();}
     }
 }

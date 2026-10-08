@@ -7,7 +7,17 @@ using UnityEngine.UI;
 public static class MatchRenderChecks
 {
     private static void Require(bool ok,string message){if(!ok)throw new Exception(message);}
-    public static void Run(){Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (9 cases x 2 sizes)");}
+    public static void Run(){Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 9 cases x 2 sizes)");}
+    private static void Transport(){
+        var parent=new GameObject("Runtime adapter QA",typeof(RectTransform));int cancels=0,retries=0,returns=0;
+        var view=new MatchView(parent.transform,"","",action=>{if(action=="CancelConfirmed")cancels++;if(action=="RetryRequested")retries++;if(action=="LobbyRequested")returns++;});
+        view.SetTransport("等待","人数未知","cancel");Require(view.Current==null&&view.CanCancel,"waiting requires no fictional seat count");
+        view.Handle("CancelRequested");view.Handle("CancelConfirmed");view.Handle("CancelConfirmed");Require(cancels==1&&!view.CanCancel,"runtime cancel intent deduplicated");
+        view.SetTransport("结果未知","查询原票据","retry");view.Handle("CancelRequested");Require(retries==1&&cancels==1,"unknown result action dispatches retry, not new cancellation");
+        view.SetTransport("匹配结束","已确认","return");view.Handle("CancelRequested");Require(returns==1,"confirmed terminal returns");
+        view.SetTransport("等待","","cancel");view.Handle("CancelRequested");view.Apply(Seats(1,1,49,"allocated",false));Require(!view.CanCancel&&!view.HasModal,"allocation closes cancellation even with stale transport action");
+        view.Dispose();UnityEngine.Object.DestroyImmediate(parent);
+    }
     private static MatchSeats Seats(long revision,int humans,int bots,string phase="queued",bool cancel=true,string ticket="fixture")=>new MatchSeats(ticket,"candidate",revision,phase,50,humans,bots,cancel);
     private static void Render(float scale)
     {

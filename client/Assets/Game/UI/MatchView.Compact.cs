@@ -34,12 +34,12 @@ namespace CivilizationReset
             CompactButton("Help",root,"帮助","HelpRequested",w-96,8,88,modal==null);
             var body=ScrollContent("Compact scroll",root,12,64,w-24,Mathf.Max(60,h-136),278);
             string status=rejection!=null?"匹配不可用":cancelPending?"取消结果待确认":phase=="joining"?"等待入队确认":phase=="locked"?"阵容已锁定":phase=="filling"?"正在补齐席位":"等待集结";
-            CompactText("Phase",body,status,0,0,w-24,32,22);
+            CompactText("Phase",body,transportTitle??status,0,0,w-24,32,22);
             var role=CompactText("Role",body,roleName,0,34,w-24,28,16);var full=role.text;while(role.preferredWidth>w-24&&full.Length>0){full=full.Substring(0,full.Length-1);role.text=full+"…";}
             CompactText("Population",body,copy["PopulationValue"],0,66,w-24,42,30);
             CompactText("Humans",body,copy["HumanCount"],0,110,w-24,28,16);CompactText("Bots",body,copy["BotCount"],0,140,w-24,28,16);
             CompactText("Wait",body,copy["WaitTimer"],0,170,w-24,28,16);CompactText("Status",body,copy["StatusHint"],0,204,w-24,64,16);
-            CompactButton("Cancel",root,copy["MainActionLabel"],"CancelRequested",12,h-60,w-24,CanCancel&&modal==null);
+            CompactButton("Cancel",root,copy["MainActionLabel"],"CancelRequested",12,h-60,w-24,MainEnabled&&modal==null);
             if(modal==null)return;
             var scrim=ServerListView.Rect("Compact modal",root,0,0,w,h);scrim.gameObject.AddComponent<Image>().color=new Color(.015f,.045f,.09f,.98f);
             string heading=modal=="help"?"匹配帮助":modal=="cancel_confirm"?"取消匹配？":"暂时无法匹配";

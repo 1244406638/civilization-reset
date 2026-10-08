@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace CivilizationReset
 {
-    // Presentation data only. A future protocol adapter must authenticate scope before supplying it.
+    // Presentation data only. Runtime adapters must authenticate scope before supplying it.
     public sealed class MatchSeats
     {
         public readonly string Ticket, Candidate, Phase;
@@ -31,7 +31,10 @@ namespace CivilizationReset
         private MatchSeats seats;
         private string modal, rejection;
         private bool cancelPending, disposed;
-        public bool CanCancel => seats!=null && seats.CanCancel && (seats.Phase=="queued" || seats.Phase=="filling") && !cancelPending;
+        private string transportTitle,transportHint,transportAction;
+        private bool MainEnabled => CanCancel||transportAction=="retry"||transportAction=="return";
+        public bool CanCancel => !cancelPending&&(transportAction==null?seats!=null&&seats.CanCancel&&(seats.Phase=="queued"||seats.Phase=="filling"):transportAction=="cancel"&&(seats==null||seats.Phase!="allocated"));
+        public void SetTransport(string title,string hint,string action){if(disposed||(transportTitle==title&&transportHint==hint&&transportAction==action))return;transportTitle=title;transportHint=hint;transportAction=action;if(action!="cancel"&&modal=="cancel_confirm")modal=null;if(action=="cancel")cancelPending=false;Redraw();}
         public bool HasModal => modal!=null;
         public MatchSeats Current => seats;
 
@@ -66,6 +69,7 @@ namespace CivilizationReset
         public void Handle(string evt)
         {
             if(disposed)return;
+            if(modal==null&&evt=="CancelRequested"&&(transportAction=="retry"||transportAction=="return")){dispatch(transportAction=="retry"?"RetryRequested":"LobbyRequested");return;}
             if(evt=="ModalClosed" && modal!="unavailable"){modal=null;Redraw();return;}
             if(modal!=null && evt!="CancelConfirmed" && evt!="LobbyRequested")return;
             if(evt=="HelpRequested"){modal="help";Redraw();return;}
@@ -77,7 +81,7 @@ namespace CivilizationReset
         private void Redraw()
         {
             for(int i=root.childCount-1;i>=0;i--){var child=root.GetChild(i).gameObject;child.SetActive(false);DestroyOwned(child);}
-            string state=seats==null?"joining":seats.Phase=="allocated"?"locked":seats.Phase=="filling"?"filling":"queued";
+            string state=seats==null?(transportAction=="cancel"?"queued":"joining"):seats.Phase=="allocated"?"locked":seats.Phase=="filling"?"filling":"queued";
             var copy=new Dictionary<string,string>{
                 {"RoleCaption",roleName},{"MapTitle","等待地图信息"},{"ModeSubtitle","50 席位集结"},{"RuleCaption","私人任务与身份将在对局中揭晓"},
                 {"PopulationLabel","本场已集结"},{"PopulationValue",seats==null?"— / 50":(seats.Humans+seats.Bots)+" / 50"},
@@ -89,6 +93,7 @@ namespace CivilizationReset
             if(cancelPending){copy["StatusTitle"]="取消结果待确认";copy["StatusHint"]="正在确认取消结果，请稍候。";}
             if(seats!=null && seats.Phase=="allocated"){copy["StatusTitle"]="阵容已锁定";copy["StatusHint"]="等待原对局入场许可。";copy["MainActionLabel"]="准备入场…";}
             if(rejection!=null){copy["StatusTitle"]="暂时无法加入匹配";copy["PhaseLabel"]="匹配不可用";copy["WaitTimer"]="本次没有加入队列";copy["StatusHint"]="返回大厅后可重新检查。";copy["MainActionLabel"]="匹配暂不可用";copy["ModalBody1"]=rejection;}
+            if(transportTitle!=null){copy["StatusTitle"]=transportTitle;copy["PhaseLabel"]=transportTitle;copy["StatusHint"]=transportHint;copy["WaitTimer"]="开发匹配 · 以服务器确认为准";copy["MainActionLabel"]=transportAction=="retry"?"重试查询":transportAction=="return"?"返回大厅":CanCancel?"取消匹配":"请稍候…";}
             if(compact){DrawCompact(state,copy);return;}
             Draw(state,false,copy);
             if(modal!=null)Draw(modal,true,copy);
@@ -130,6 +135,7 @@ namespace CivilizationReset
                     var button=hit.gameObject.AddComponent<Button>();button.targetGraphic=image;
                     string evt=n.@event;
                     button.interactable=evt=="HelpRequested" || evt=="ModalClosed" || (evt=="LobbyRequested" && rejection!=null)
+                        || (evt=="CancelRequested"&&MainEnabled)
                         || ((evt=="BackRequested" || evt=="CancelRequested" || evt=="CancelConfirmed") && CanCancel);
                     if(!button.interactable)image.color=new Color(.55f,.55f,.55f,1);
                     button.onClick.AddListener(()=>Handle(evt));
