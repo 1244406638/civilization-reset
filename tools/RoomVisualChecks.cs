@@ -27,6 +27,23 @@ public sealed class RoomVisualRunner:MonoBehaviour
         view.GetType().GetProperty("selectedSizeIndex",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).SetValue(view,count-1,null);view.Show();
     }
     IEnumerator Start(){
+        float now=0;var motion=new RoomMapView(()=>now);
+        Func<float,float,RoomMapView.Motion> pose=(x,y)=>new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="smooth",x=x,y=y}};
+        motion.State=pose(9000,8000);now=.2f;motion.State=pose(9720,8000);now=.3f;
+        Check(Mathf.Abs(motion.DisplayPosition(motion.State.self).x-9360)<1,"intermediate render frame is between received positions");
+        Check(motion.State.self.x==9720,"presentation does not overwrite authority");
+        now=1;Check(motion.DisplayPosition(motion.State.self).x==9720,"missing packets never extrapolate");
+        motion.State=pose(10440,8000);Check(motion.DisplayPosition(motion.State.self).x==10440,"long packet gap snaps safely");
+        now=1.2f;motion.State=pose(11160,8000);motion.SetPresentationActive(false);now=1.3f;Check(motion.DisplayPosition(motion.State.self).x==11160,"pause/freeze finishes correction and holds authoritative pose");
+        motion.State=null;Check(((System.Collections.IDictionary)typeof(RoomMapView).GetField("display",Flags).GetValue(motion)).Count==0,"reset clears presentation history");
+        foreach(int fps in new[]{30,60,120}){
+            now=0;var stream=new RoomMapView(()=>now);stream.State=pose(9000,8000);float prior=9000,maxStep=0;bool monotonic=true;
+            for(int frame=1;frame<=fps;frame++){now=frame/(float)fps;if(frame%(fps/5)==0)stream.State=pose(9000+frame/(fps/5)*720,8000);float current=stream.DisplayPosition(stream.State.self).x;maxStep=Mathf.Max(maxStep,current-prior);monotonic&=current>=prior&&current<=stream.State.self.x;prior=current;}
+            Check(monotonic&&maxStep<=3600f/fps+2,"bounded smooth movement at "+fps+" render fps");
+        }
+        now=0;var blocked=new RoomMapView(()=>now);var wall=Array.Find(blocked.Map.walls,w=>w.x>1000&&w.w<w.h&&w.w<900);float wallY=wall.y+wall.h/2;
+        blocked.State=pose(wall.x-400,wallY);now=.2f;blocked.State=pose(wall.x+wall.w+400,wallY);now=.3f;
+        Check(blocked.DisplayPosition(blocked.State.self).x==blocked.State.self.x,"wall-crossing interpolation snaps rather than drawing through wall");
         page=new GameObject("Synthetic room").AddComponent<RoomPreviewPage>();page.enabled=false;
         map=new RoomMapView();map.Appearances["self"]="appearance_female_01";map.Appearances["other"]="appearance_male_01";
         map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=9000,y=8000},visible=new[]{new RoomMapView.Actor{actor_id="other",x=11000,y=8000}}};

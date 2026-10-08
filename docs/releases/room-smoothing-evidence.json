@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-09",
+  "baseline": "a2d17fc1837a0bfd3ef4542086659193c975fdb8",
+  "input": "用户反馈画面仍简陋且走路很卡",
+  "human_review": "待审核",
+  "tests": {
+    "editor_assertions": 27,
+    "interpolation_cases_included": 10,
+    "network_regression_assertions": 40
+  },
+  "not_run": [
+    "实际帧耗时/GC基准",
+    "真人手感",
+    "弱网设备",
+    "平台构建"
+  ],
+  "remaining": [
+    "输入预测",
+    "正式地图美术",
+    "动作动画"
+  ],
+  "sources": [
+    {
+      "path": "README.md",
+      "sha256": "8b20814611991d521646c1f7326aa71badf82ada4cbe02d45335cd1603e34bed"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "973529325ebe815142fb28d924d6046bf934e1efc2a27208c71f61aaabc7da30"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "2caa821b563c2ad0f7053ef15bbcdc81f9c40c3a4b0d916a9c959c29a4a5c563"
+    },
+    {
+      "path": "tools/RoomVisualChecks.cs",
+      "sha256": "4b71f5aa7aa40f296371f4f9fbd72a462f2c2d6f0b94e45a65a5dfc753cca3bd"
+    },
+    {
+      "path": "docs/tasks/room-motion-smoothing.md",
+      "sha256": "8084bfe64a9f7b84e65c19dc45cf4ca221d6052cde6a1f1b2616566a3487fe64"
+    },
+    {
+      "path": "docs/AI_USAGE.md",
+      "sha256": "debac796ce4055ee4c020cffc9cff5b255c9c9891a708f75813af0940e68cbb4"
+    },
+    {
+      "path": "docs/THIRD_PARTY_NOTICES.md",
+      "sha256": "f64347e906b8d3a4d881f4ff06c4b8a345a652b85903b99ad4e822358e8ff451"
+    },
+    {
+      "path": "docs/releases/BuildManifest.md",
+      "sha256": "87d9bca0f1e9cba7bf1090a6ea5eb91c82e4fbc2ce432569d82fdfbd10128d29"
+    }
+  ],
+  "local_evidence": [
+    {
+      "path": ".artifacts/room-smoothing-render.log",
+      "sha256": "2945b06133dc60f77c8ba191948acb624ddf905b70a81bee2d0d0c9e9fe29218"
+    },
+    {
+      "path": ".artifacts/room-smoothing-http.log",
+      "sha256": "70cb1397f242004b883c94ded35f9c4a3f14efbb432f789be715525fa50e59f8"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-attack.png",
+      "sha256": "88988e66bf80d0098379967d20ebcc2dbc50b6562ed1454de00aba42d931e503"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-details.png",
+      "sha256": "5e97f67e29c1604f035822c0bb9912b8cefe1d139fd5fa3233c15e8400dd22e7"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-hidden.png",
+      "sha256": "beb7e3ef9a62ae0e0fa8deb8a92eadb9a42cbe0bb13cb65edd37677f7b29f4f7"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-left.png",
+      "sha256": "8001b31bb578b4164d237ef62f7a052fe4b80d3a7f2c89b2524caefb0ec39ad8"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-map.png",
+      "sha256": "43b617b58f0e488d08f93dbfdf866c70118549a5b937dbf16828c28f14689122"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-normal.png",
+      "sha256": "a74332e4ed2c35186d8002c12dd0bd32b11e09c0673f4fbc6c9ba09275dfcf88"
+    },
+    {
+      "path": ".artifacts/room-smoothing-1280-stone.png",
+      "sha256": "b0bdefdf6891eb98b33d5fadfc31e62ac946cb8ccdbcb4f08c9985eeb039dba3"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-attack.png",
+      "sha256": "99e1fd3a469010e3de297c08e08984519f537167475992f8043746f984a8e26e"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-details.png",
+      "sha256": "607fe4c2a39ce4d9ffea92caf2de7c40ef6a8284b6081028f4a924212b1e2af5"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-hidden.png",
+      "sha256": "fb3d142705b520fdb55b08fc1feb9e4af9d0023688ad0786f4fbdc67b868fd82"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-left.png",
+      "sha256": "1db25fe00c5d1859174408a761660521ffae4aff71586e81d53cf60ea7495ba1"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-map.png",
+      "sha256": "06ef565128c5385c05368ff75b74d2402d2a3f801131bfdedd5cbbbab2d6b2cc"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-normal.png",
+      "sha256": "32bef9cfff152a595186aa9aa9f327abd56dc9db1280401e6cb4c8b419bccf92"
+    },
+    {
+      "path": ".artifacts/room-smoothing-640-stone.png",
+      "sha256": "9cbc09fd2c4a97a78f8e97c21f45647eff28bfc43c7aed5b7ba80aa399713dee"
+    },
+    {
+      "path": ".artifacts/room-smoothing-live.png",
+      "sha256": "0dc5253a1167f920bf5a3a4c92d51c0a19427f39a94d6f631f77af6e49e5a5e7"
+    }
+  ]
+}

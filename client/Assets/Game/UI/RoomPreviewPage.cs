@@ -238,6 +238,12 @@ namespace CivilizationReset
             if(status!=200&&status!=404){message="退出结果未确认，请重试。";yield break;}
             CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);
         }
+        private void LateUpdate()
+        {
+            bool active=connected&&Time.realtimeSinceStartup-received<=.35f&&Application.isFocused;
+            if(mapView!=null)mapView.SetPresentationActive(active&&mapView.Gameplay!=null&&!mapView.Gameplay.frozen);
+            if(spectatorMap!=null)spectatorMap.SetPresentationActive(active&&spectatorMap.Gameplay!=null&&!spectatorMap.Gameplay.frozen);
+        }
         private void OnGUI()
         {
             var matrix=GUI.matrix;

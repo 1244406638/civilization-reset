@@ -17,15 +17,35 @@ namespace CivilizationReset
         private Motion state;
         private readonly Dictionary<string,Vector2> lastPositions=new Dictionary<string,Vector2>();
         private readonly Dictionary<string,bool> facingLeft=new Dictionary<string,bool>();
+        private sealed class DisplayTrack {public Vector2 from,to;public float start,duration;}
+        private readonly Dictionary<string,DisplayTrack> display=new Dictionary<string,DisplayTrack>();
+        private readonly Func<float> clock;
+        private float lastSnapshot=-1;
+        private bool smooth=true;
+        public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
+        private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
+        public void SetPresentationActive(bool active){smooth=active;if(!active)foreach(var track in display.Values){track.from=track.to;track.duration=0;}}
+        private bool ClearDisplayPath(Vector2 from,Vector2 to){
+            if(Map==null)return false;
+            // Conservative visual guard around authoritative walls; never a gameplay collision decision.
+            foreach(var wall in Map.walls){float low=0,high=1;var delta=to-from;
+                if(Slab(from.x,delta.x,wall.x-280,wall.x+wall.w+280,ref low,ref high)&&Slab(from.y,delta.y,wall.y-280,wall.y+wall.h+280,ref low,ref high))return false;
+            }return true;
+        }
+        private static bool Slab(float origin,float delta,float min,float max,ref float low,ref float high){if(Mathf.Abs(delta)<.001f)return origin>min&&origin<max;float a=(min-origin)/delta,b=(max-origin)/delta;low=Mathf.Max(low,Mathf.Min(a,b));high=Mathf.Min(high,Mathf.Max(a,b));return low<high;}
         public Motion State {get{return state;}set{
             var current=new HashSet<string>();
+            float now=clock(),interval=lastSnapshot<0?0:now-lastSnapshot;
             if(value!=null&&value.self!=null){var actors=new List<Actor>(value.visible??new Actor[0]);actors.Add(value.self);
                 foreach(var actor in actors){if(actor==null||string.IsNullOrEmpty(actor.actor_id))continue;current.Add(actor.actor_id);Vector2 before;
                     if(lastPositions.TryGetValue(actor.actor_id,out before)&&Mathf.Abs(actor.x-before.x)>.1f)facingLeft[actor.actor_id]=actor.x<before.x;
                     lastPositions[actor.actor_id]=new Vector2(actor.x,actor.y);
+                    var target=new Vector2(actor.x,actor.y);DisplayTrack track;
+                    if(!display.TryGetValue(actor.actor_id,out track)){track=new DisplayTrack{from=target,to=target};display[actor.actor_id]=track;}
+                    else if(track.to!=target){var from=Sample(track,now);bool blend=smooth&&interval>0&&interval<=.35f&&Vector2.Distance(from,target)<=1800&&ClearDisplayPath(from,target);track.from=blend?from:target;track.to=target;track.start=now;track.duration=blend?Mathf.Clamp(interval,.05f,.25f):0;}
                 }}
-            foreach(var id in new List<string>(lastPositions.Keys))if(!current.Contains(id)){lastPositions.Remove(id);facingLeft.Remove(id);}
-            state=value;
+            foreach(var id in new List<string>(lastPositions.Keys))if(!current.Contains(id)){lastPositions.Remove(id);facingLeft.Remove(id);display.Remove(id);}
+            state=value;lastSnapshot=value==null?-1:now;
         }}
         public bool FacesLeft(string id){bool value;return id!=null&&facingLeft.TryGetValue(id,out value)&&value;}
         public RoomGameplay.State Gameplay {get;set;}
@@ -41,7 +61,7 @@ namespace CivilizationReset
         private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
         private static Texture2D patrolCone;
-        public RoomMapView(){var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
+        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         public Vector2 Direction(bool enabled){
             if(!enabled||FullMap){dragging=false;joystick=Vector2.zero;return Vector2.zero;}
@@ -57,7 +77,8 @@ namespace CivilizationReset
             Fill(viewport,new Color(.05f,.09f,.14f));
             float worldW=FullMap?Map.width:18000,worldH=FullMap?Map.height:10000;
             float scale=Mathf.Min(viewport.width/worldW,viewport.height/worldH);
-            float left=FullMap?0:Mathf.Clamp(State.self.x-worldW/2,0,Map.width-worldW),bottom=FullMap?0:Mathf.Clamp(State.self.y-worldH/2,0,Map.height-worldH);
+            var camera=DisplayPosition(State.self);
+            float left=FullMap?0:Mathf.Clamp(camera.x-worldW/2,0,Map.width-worldW),bottom=FullMap?0:Mathf.Clamp(camera.y-worldH/2,0,Map.height-worldH);
             GUI.BeginGroup(viewport);
             Func<float,float,Vector2> point=(x,y)=>new Vector2((x-left)*scale+(viewport.width-worldW*scale)/2,viewport.height-(y-bottom)*scale-(viewport.height-worldH*scale)/2);
             foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);Fill(new Rect(p.x,p.y,room.w*scale,room.h*scale),new Color(.22f,.29f,.34f));var center=point(room.x+room.w/2,room.y+room.h/2);GUI.Label(new Rect(center.x-25,center.y-20,80,40),room.id,label);}
@@ -85,7 +106,7 @@ namespace CivilizationReset
                     foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
                 }
                 var actors=new List<Actor>(State.visible??new Actor[0]);actors.Add(State.self);actors.Sort((a,b)=>b.y.CompareTo(a.y));
-                foreach(var actor in actors){bool ownActor=actor.actor_id==State.self.actor_id;var self=Gameplay==null?null:Gameplay.self;RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);DrawActor(actor.actor_id,point(actor.x,actor.y),scale,ownActor,ownActor?self!=null&&(!self.alive||self.stone_remaining_ms>0):status!=null&&(!status.alive||status.stone),ownActor?self!=null&&self.pending_attack:status!=null&&status.pending_attack,ownActor&&self!=null&&self.hide_state=="hidden");}
+                foreach(var actor in actors){bool ownActor=actor.actor_id==State.self.actor_id;var self=Gameplay==null?null:Gameplay.self;RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);DrawActor(actor.actor_id,point(DisplayPosition(actor).x,DisplayPosition(actor).y),scale,ownActor,ownActor?self!=null&&(!self.alive||self.stone_remaining_ms>0):status!=null&&(!status.alive||status.stone),ownActor?self!=null&&self.pending_attack:status!=null&&status.pending_attack,ownActor&&self!=null&&self.hide_state=="hidden");}
             }
             if(FullMap)DrawActor(State.self.actor_id,point(State.self.x,State.self.y),scale,true,false,false,false);
             if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){

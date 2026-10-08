@@ -126,3 +126,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 对局表现第二步已补权威移动朝向、公开生命条、交互高亮、地面瓷砖及详情输入隔离；观战公开生命同步修正。正式动画和地图美术仍待补，见 docs/tasks/room-visual-integration.md。
+
+
+2026-10-09 对局角色与镜头改为已接收权威位置之间的显示插值，修复约5Hz快照直接驱动画面造成的跳动。它不是输入预测或完整性能验收，详见 docs/tasks/room-motion-smoothing.md；正式地图与动作动画仍缺失。
