@@ -15,6 +15,8 @@ const connections=new Map<string,{socket:WebSocket,ticket:string,lastPong:number
 const timelines=new Map<string,RoundTimeline>();
 const snapshots=new Map<string,unknown>();
 const games=new Map<string,Gameplay>();
+const resultRosters=new Map<string,{world:string,players:string[]}>();
+const resultDeliveries=new Map<string,{event:unknown,next:number}>();
 const wss=new WebSocketServer({host:'127.0.0.1',port:0,maxPayload:2048,perMessageDeflate:false});
 function room(player:string,id:string){
     const value=coordinator.room(player,id);const {tickets,...safe}=value;
@@ -23,6 +25,7 @@ function room(player:string,id:string){
         let initial=true;const start=value.startedAt!;
         timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
         games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id,Object.fromEntries(value.seats.map((s,i)=>[s.actorId,{name:s.appearance.display_name??(s.isBot?'机器人 '+(i+1):s.actorId),appearance:s.appearance.base_avatar_id??'',isBot:s.isBot}]))));
+        resultRosters.set(id,{world:value.pool.worldId,players:value.seats.filter(s=>!s.isBot).map(s=>s.actorId)});
         for(const seat of value.seats)if(!seat.isBot&&!connections.has(seat.actorId))games.get(id)!.disconnect(seat.actorId,clock()-start);
     }
     return safe;
@@ -46,6 +49,7 @@ function receipt(ticket:Ticket|null){
 }
 function dispatch(command:any){
     if(command.op==='health')return {port:(wss.address() as any).port};
+    if(command.op==='results_saved'){resultDeliveries.delete(command.match);return {saved:true};}
     const player=command.player;
     if(typeof player!=='string'||!player.length||player.length>128)throw Error('INVALID_PLAYER');
     if(command.op==='create'){
@@ -57,7 +61,7 @@ function dispatch(command:any){
     if(command.op==='current')return receipt(coordinator.current(player));
     if(command.op==='read')return receipt(coordinator.read(player,command.ticket));
     if(command.op==='cancel')return receipt(coordinator.cancel(player,command.ticket));
-    if(command.op==='result'){coordinator.forMatch(player,command.match);return games.get(command.match)?.result(player)??{state:'pending',phase:'round_active',next_poll_after_ms:1000,preview:null};}
+    if(command.op==='result'){coordinator.forMatch(player,command.match);return games.get(command.match)?.result(player)??{durable:false,state:'pending',phase:'round_active',next_poll_after_ms:1000,preview:null};}
     if(command.op==='reconnect'){
         const own=coordinator.forMatch(player,command.match),active=coordinator.current(player);
         if(active?.id!==own.id)throw Error('MATCH_NOT_ACTIVE');
@@ -136,8 +140,13 @@ const timer=setInterval(()=>{
         for(const [id,timeline] of timelines){
             const snapshot=timeline.advance();snapshots.set(id,snapshot);
             games.get(id)?.advance(snapshot.elapsed_ms,snapshot.phase==='frozen');
-            if(snapshot.phase==='frozen'){coordinator.finish(id);timelines.delete(id);}
+            if(snapshot.phase==='frozen'){
+                const roster=resultRosters.get(id)!;
+                resultDeliveries.set(id,{event:{event:'results.frozen',match_id:id,world_id:roster.world,previews:roster.players.map(p=>games.get(id)!.result(p).preview)},next:0});
+                coordinator.finish(id);timelines.delete(id);resultRosters.delete(id);
+            }
         }
+        for(const delivery of resultDeliveries.values())if(delivery.next<=performance.now()){delivery.next=performance.now()+1000;process.stdout.write(JSON.stringify(delivery.event)+'\n');}
         for(const [key,g] of grants)if(g.expires<=clock())grants.delete(key);
         if(++step%4!==0)return;
         for(const [player,{socket,ticket:id}] of connections){

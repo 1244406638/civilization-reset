@@ -32,7 +32,7 @@ class DeployTests(unittest.TestCase):
             p = d.Pipeline('package')
             with patch.object(p, 'run') as run:
                 archive = p.package()
-            run.assert_called_once()
+            self.assertEqual([call.args[0] for call in run.call_args_list], ['api-tests','result-inbox-tests'])
             with tarfile.open(archive) as tar:
                 self.assertEqual(set(tar.getnames()), set(d.FILES))
                 self.assertEqual(d.digest(tar.extractfile('app.py').read()), p.report['files']['app.py'])
@@ -49,6 +49,11 @@ class DeployTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     p.package()
             self.assertFalse((p.out / 'package.tar.gz').exists())
+            # Use a new pipeline because a failed stage directory is retained for evidence.
+            second=d.Pipeline('package')
+            with patch.object(second,'run',side_effect=[None,RuntimeError('inbox tests failed')]):
+                with self.assertRaises(RuntimeError):second.package()
+            self.assertFalse((second.out / 'package.tar.gz').exists())
 
     def test_failed_command_evidence(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(d, 'ROOT', Path(tmp)):

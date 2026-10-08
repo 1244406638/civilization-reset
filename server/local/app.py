@@ -15,6 +15,7 @@ from threading import RLock
 from urllib.parse import urlsplit, parse_qs
 from datetime import datetime, timezone
 from room_bridge import configured_bridge, RoomError
+from result_inbox import ResultInbox
 import socket
 import select
 
@@ -279,7 +280,8 @@ class LocalServer(ThreadingHTTPServer):
         try:
             self.profiles={(account,world):json.loads(body) for account,world,body in self.db.execute('SELECT account_id,world_id,body FROM world_profiles')} if self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='world_profiles'").fetchone() else {}
             self.persist()
-            self.room_bridge=configured_bridge()
+            self.result_inbox=ResultInbox(self.db)
+            self.room_bridge=configured_bridge(self.receive_results)
         except Exception:
             self.db.close();super().server_close();raise
 
@@ -344,6 +346,9 @@ class LocalServer(ThreadingHTTPServer):
             self.db.execute('INSERT OR REPLACE INTO state VALUES (1,?)',(body,))
         self.profiles=profiles
 
+    def receive_results(self,event):
+        with self.lock:self.result_inbox.receive(event)
+
     def server_close(self):
         if self.room_bridge:self.room_bridge.close()
         super().server_close();self.db.close()
@@ -395,8 +400,12 @@ class Handler(BaseHTTPRequestHandler):
         if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
         if len(roles)!=1 or not profile or profile.get('player_id')!=roles[0].get('player_id') or profile.get('role_id')!=roles[0]['role_id']:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
         role=roles[0];bridge=self.server.room_bridge
-        if not bridge:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
         player=role['player_id'];path=urlsplit(self.path).path
+        if re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/result',path) and method=='GET':
+            try:saved=self.server.result_inbox.read(path.split('/')[-2],player)
+            except sqlite3.Error:return self.auth_reply(503,code='RESULT_STORE_UNAVAILABLE')
+            if saved:return self.auth_reply(200,saved)
+        if not bridge:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
         try:
             if path=='/v1/match/current' and method=='GET':result=bridge.call('current',player=player)
             elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/result',path) and method=='GET':result=bridge.call('result',player=player,match=path.split('/')[-2])

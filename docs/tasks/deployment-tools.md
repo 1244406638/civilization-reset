@@ -102,3 +102,11 @@ FD18结果核心：部署白名单新增room/results.ts；ready为fd18-result-de
 FD18结果核心验证：93项Node测试通过；隔离团结编辑器34项实际HTTP/WebSocket断言通过，包含冻结前空结果、冻结后公共任务4分及重复查询摘要一致。截图经AI检查，五项分数及奖励未到账提示可读；此为开发联调界面，不是正式美术验收。规则生成一致性、4项生成器和5项部署工具测试通过。初次Node参数属性及两次编辑器空预览检查失败已修复，原日志保留；未将失败记录替换为成功。
 
 部署0d3f405af9f84a8381cf6b4e2d8e15de通过tools/deploy.ps1完成，本地和远端各49项Python API测试通过；远端results/gameplay/rules-generated的SHA256与本机一致。Git基线7ff53836a14ad87ab244b5d9ccf54d30bb313ff2，部署源包含本轮未提交修改，以内容哈希标识。无新增依赖或数据库DDL。人工修改未发生，人工审核待审核。钱包/图鉴/排行/贡献事务、重启恢复、aborted补偿未实现；团结构建、微信真机、完整300秒实时及人工验收未执行。证据摘要：docs/releases/fd18-result-core-evidence.json。
+
+
+FD18持久化交接部署：增加result_inbox.py与test_result_inbox.py到明确白名单，本地/远端打包均运行独立持久化测试。现有state.sqlite3新增result_inbox/result_inbox_conflicts，候选LocalServer在停服备份后创建表；失败沿用SQLite备份还原，同时保留/恢复previous-result_inbox.py。回退到旧版本后不得继续写入新结果，须恢复部署前数据库。协议新增可选durable字段，旧客户端兼容，无ready版本变化；SQLite结果和冲突记录含用户数据，不提交Git。正式奖励和运行中恢复仍未实现。
+
+
+验证完成：93项Node回归通过；随后扩展真实HTTP/WebSocket测试并单独复跑通过，验证50名真人自动落库、整个API/房间进程重启、同账号重新登录后相同摘要可查，且不伪造运行中房间。7项持久化测试验证十次重复、冲突整批拒绝/唯一异常、注入数据库失败回滚/重试、未知档案/坏摘要、结果隔离及重启认证查询。3项RoomBridge测试通过，新增前两次处理失败后重试成功、确认后停止投递与RPC不阻塞；5项部署工具测试通过，含持久化测试失败禁止打包。
+
+部署3340b0fe53544b93b52a1a7fc8704444通过，本地与远端各49项API及7项持久化测试通过，健康检查/摘要上传成功。只读核验远端新增两表；result_inbox.py、room_bridge.py、host.ts哈希与本机一致。基线5af5e2cf7d79e64dbb79c6137fc49a12ccba7087，部署工作区有本轮修改，实际内容以清单哈希识别。部署摘要的旧database_migration标签仍只写FD05，本轮实际已执行新增两表；工具后续标签已补FD18，原始部署证据不改写。客户端代码本轮未变，未重跑团结编辑器/构建/真机；未执行完整300秒实时、远端失败回退注入或人工审核，人工审核待审核。详见docs/releases/fd18-result-persistence-evidence.json。

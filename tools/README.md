@@ -171,3 +171,6 @@ FD17有限观战：ready要求fd17-spectating-development-1。服务器仍在既
 
 
 FD18结果核心：部署白名单新增room/results.ts；ready为fd18-result-development-1，旧客户端拒绝。未增加DDL或奖励写入，结果API仅pending/preview。RoomHttpChecks.RunResult只可在.artifacts/ui05-visual-check运行，配合.artifacts/fd18-host.mts隔离时钟副本及18793内存API；普通Run不快进时钟，线上无控制时间接口。固定Node/ws/团结版本不升级。
+
+
+FD18持久化交接部署：增加result_inbox.py与test_result_inbox.py到明确白名单，本地/远端打包均运行独立持久化测试。现有state.sqlite3新增result_inbox/result_inbox_conflicts，候选LocalServer在停服备份后创建表；失败沿用SQLite备份还原，同时保留/恢复previous-result_inbox.py。回退到旧版本后不得继续写入新结果，须恢复部署前数据库。协议新增可选durable字段，旧客户端兼容，无ready版本变化；SQLite结果和冲突记录含用户数据，不提交Git。正式奖励和运行中恢复仍未实现。

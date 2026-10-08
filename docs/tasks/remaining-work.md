@@ -105,3 +105,8 @@
 新增本人GET /v1/matches/{id}/result及冻结快照result_preview，ready为fd18-result-development-1。客户端显示结果与五项分数，同时明确“结算处理中 · 奖励未到账”。详见docs/tasks/FD18-result-core.md与tools/protocols/results-v1.md。
 
 本轮是结果计算阶段，API仍state=pending，不返回committed。钱包流水、图鉴/排行/贡献/发件箱事务、持久化幂等、重启恢复和aborted补偿尚未实现，内存结果不跨服务重启保存；不得把重复查询稳定称为奖励到账幂等通过。Boss、机器人行为、完整300秒构建版本、微信及人工验收仍待补。
+
+
+2026-10-08 FD18冻结结果持久化交接：房间冻结后自动投递全体真人预览，API在现有SQLite的result_inbox事务落库，唯一键match_id+player_id；重复摘要不新增，不同摘要拒绝覆盖并写result_inbox_conflicts。写入失败不确认且每秒重试；认证结果查询优先读持久记录，新增可选durable=true，因此已保存结果跨API/房间重启可查询。无客户端写入入口，不依赖用户发起查询。详见docs/tasks/FD18-result-persistence.md。
+
+本阶段仍pending/awaiting_transaction，未实施奖励到账事务或贡献资格；钱包、图鉴、排行、贡献、发件箱与aborted补偿仍待接。运行中对局以及冻结交接尚未落盘的崩溃不可恢复；客户端重启后的结果列表入口待接，不将API重启查询说成客户端完整恢复。客户端协议兼容，无新增依赖、引擎升级或平台构建；人工审核待审核。

@@ -212,3 +212,5 @@ UI02反馈复用checkbox_attention及既有按下反馈组件，无新增第三�
 
 
 2026-10-08 FD18结果核心：计分规则来自归档FD1.0第18章，沿用Node内置SHA256及既有ws/团结版本；无新增第三方依赖、素材或模型。
+
+FD18持久化交接仅使用现有Python标准库sqlite3/threading/queue和既有Node/ws，无新增第三方代码、素材或依赖；按归档FD1.0第18章实现。

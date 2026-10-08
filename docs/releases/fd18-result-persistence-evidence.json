@@ -1,0 +1,74 @@
+{
+  "task": "FD18 durable frozen-result handoff",
+  "input_summary": "继续进行；先落实奖励事务的持久结果前置，不假造FD19贡献资格",
+  "git_baseline": "5af5e2cf7d79e64dbb79c6137fc49a12ccba7087",
+  "files_sha256": {
+    "README.md": "e92244cc0c09d1c47899fc6a47aff7e2f9350368f37d57404ed30156f693a70f",
+    "docs/AI_USAGE.md": "ed63ad42a2c7a1e5635caccc86c17f62b1ff01ebdfe20b09d29f87cc04fdf596",
+    "docs/THIRD_PARTY_NOTICES.md": "ba2321a9c4083a81386d6b6cbd2fd38fa24d2bdd2c1b1a0235e61859705c6699",
+    "docs/releases/BuildManifest.md": "22e8e742fbd102c0646f5cf15351b41b2a11118bcf95c57cff18dd18fa8e9325",
+    "docs/tasks/FD18-result-persistence.md": "157796803ae3c8473d3b281321bf6cb6e468ef597fe1bf1edaced0db6fc17765",
+    "docs/tasks/deployment-tools.md": "51b18880b01f11b3fe24b6075f07138c4251e2e3df0ae9b61431da391bf94792",
+    "docs/tasks/fd1-development-plan.md": "bab83fa674083ee3f84d4377fa4d390325842b7e9109529f72d75136e209294a",
+    "docs/tasks/remaining-work.md": "59467b720b9937b5ebdc491dc9e7b7c2428eb1646abb3fa7d0371eea50242e90",
+    "server/local/app.py": "65d797b3bd6ef5499fb039756d3eadd3e44ce14a460eef55fe6d8008bc3e32be",
+    "server/local/result_inbox.py": "f6ea3cede655067fcc2b90f20fe2162b1febf06d98d8bc2ba466bed03071ab7d",
+    "server/local/room_bridge.py": "a2fc29b1637a7913d8079ac89e60965bbefabab3d98078b7cf3e9e0d1fa6f635",
+    "server/local/test_result_inbox.py": "8aed6d3df711ef1e6ed9fc304655789b452edd703963736dff8103d41808f6ca",
+    "server/local/test_room_bridge.py": "0ed25e29f018c2c39c926257ba0ed02f9f7ef4704f8ee4bbd78a877cc167d2e7",
+    "server/room/host.ts": "b7ec4ea0a366c9e7f78a78356be53e77539847f812bc44280f2148d01b0eaf9e",
+    "server/room/results.ts": "6746f07b53fe0df95957d78af32b55d4c70efa0bda6b33b6540fdf7954eeab04",
+    "server/tests/objective-http.test.ts": "e454b05d4bc536b21da70a2700a1b906c3187362c1bbfa987836415015a721bd",
+    "tools/README.md": "c52add67697292607ba6c3c3ff0fad1d5d89ceeb31981ee3f383c70abaf3dd9b",
+    "tools/deploy.py": "f15e4ad5a290bd36020a834c354f2def7a23bd3fa8e3b1eb134a794e7d1b5199",
+    "tools/tests/test_deploy.py": "9a05d64cc2522e13c4ad75b18e6a215610a383703c1d1b7acd3f86ad9e3226a1",
+    "tools/protocols/results-v1.md": "346e5b9d967dedfea94ddf4e5711be74eda23d47e6150c88cd9ef9fd93b6e251"
+  },
+  "tests": {
+    "node_regression_passed": 93,
+    "expanded_http_full_restart_test_passed": 1,
+    "inbox_local_and_remote_each_passed": 7,
+    "api_local_and_remote_each_passed": 49,
+    "bridge_passed": 3,
+    "deploy_tools_passed": 5
+  },
+  "logs_sha256": {
+    ".artifacts/fd18-persistence-node.log": "7e3636b80ff4df026ee75de0749b46d1a2753866200c7d53ebdcd84ec93bacb6",
+    ".artifacts/fd18-persistence-restart.log": "ca74d3422d831692c63b60001b2e78ecb469c7c2310a53dda32dc738b131bf18",
+    ".artifacts/fd18-persistence-deploy-tests.log": "a1716c5d0aea224ae3b47832295e5ad666cb6beb3ed77521c136df25e54843b2",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\api-tests.log": "11f1f7e0944b482fd15a7d4824682c088fdf70ccb8ec8cc4cec6209779a4bdba",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\git-head.log": "ad147d115a212b81076cf6744d8b998a1fa87ba4225e1f7f6015203f680bdb79",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\git-status.log": "aecda8943678b7e09a405907bda36e576b02ea42ebd3fabaf56c227aa5ef86cc",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\push-logs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\remote-deploy.log": "835a33961338fd52549ea9c51e6e64db99cf9b32538e78f22377c15a9438fc46",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\remote-prepare.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\result-inbox-tests.log": "8708705b80ad6a5c05ffb99d78612fa7afa5080a38040b6d4243ece555274668",
+    ".artifacts\\3340b0fe53544b93b52a1a7fc8704444\\upload.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "deployment": {
+    "run_id": "3340b0fe53544b93b52a1a7fc8704444",
+    "status": "passed",
+    "evidence_sha256": "d263a93027ebffe765080344d1f772fbda8db133c84114ef87589a4fc95b956e",
+    "schema_readonly_verified": [
+      "result_inbox",
+      "result_inbox_conflicts"
+    ],
+    "remote_source_hash_verified": [
+      "result_inbox.py",
+      "room_bridge.py",
+      "room/host.ts"
+    ],
+    "metadata_note": "原始报告迁移标签为FD05，但候选LocalServer实际创建FD18两表；工具后续标签已修正，原始证据保留"
+  },
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "limitations": [
+    "奖励事务未实现，API仍pending",
+    "运行中及冻结未落库崩溃不恢复",
+    "客户端重启结果列表入口待接",
+    "未运行引擎或客户端构建、微信真机",
+    "快进时钟不等同300秒实时验收",
+    "未远端注入回退故障"
+  ],
+  "runtime_dependencies": "No new dependencies or upgrades"
+}

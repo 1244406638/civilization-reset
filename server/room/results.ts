@@ -22,5 +22,5 @@ export class RoundResults {
     freeze(facts:readonly ResultFact[]){if(this.frozen)return;for(const f of facts)if(!Number.isSafeInteger(f.memory)||f.memory<0)throw Error('INVALID_RESULT_FACT');
         for(const f of facts)this.previews.set(f.id,this.calculate(f));this.frozen=true;}
     preview(id:string){return this.previews.has(id)?structuredClone(this.previews.get(id)!):null;}
-    result(id:string){return {state:'pending',phase:this.frozen?'awaiting_transaction':'round_active',next_poll_after_ms:1000,preview:this.preview(id)};}
+    result(id:string){return {durable:false,state:'pending',phase:this.frozen?'awaiting_transaction':'round_active',next_poll_after_ms:1000,preview:this.preview(id)};}
 }

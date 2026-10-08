@@ -21,20 +21,21 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
     assert.ok(source.includes('const clock=()=>performance.now(), epoch=Date.now()-clock();'));
     source="import { readFileSync } from 'node:fs';\n"+source.replace('const clock=()=>performance.now(), epoch=Date.now()-clock();',`let clockOffset=0;const clock=()=>{try{clockOffset=Math.max(clockOffset,Number(readFileSync(${JSON.stringify(clock)},'utf8'))||0);}catch{}return performance.now()+clockOffset;};const epoch=Date.now()-clock();`);
     writeFileSync(script,source);
-    const child=spawn(process.env.CR_TEST_PYTHON||'python3',['-u','-B','-c',"from app import LocalServer; s=LocalServer(('127.0.0.1',0)); print(s.server_port,flush=True); s.serve_forever()"],
-        {cwd:fileURLToPath(new URL('../local/',import.meta.url)),env:{...process.env,CR_ROOM_NODE:process.execPath,CR_ROOM_SCRIPT:script}});
+    const startApi=()=>spawn(process.env.CR_TEST_PYTHON||'python3',['-u','-B','-c',"import os; from app import LocalServer; s=LocalServer(('127.0.0.1',0),os.environ['CR_RESULT_TEST_DB']); print(s.server_port,flush=True); s.serve_forever()"],
+        {cwd:fileURLToPath(new URL('../local/',import.meta.url)),env:{...process.env,CR_ROOM_NODE:process.execPath,CR_ROOM_SCRIPT:script,CR_RESULT_TEST_DB:join(temp,'state.db')}});
+    let child=startApi();
     const clients:any[]=[];t.after(()=>{for(const c of clients)c.socket?.terminate();child.kill();});
     const delay=(n:number)=>new Promise(r=>setTimeout(r,n));
     async function until(fn:()=>boolean,ms=6000){const deadline=Date.now()+ms;while(!fn()&&Date.now()<deadline)await delay(50);assert.ok(fn(),'condition timed out');}
     try{
-        const [port]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});const origin='http://127.0.0.1:'+port;
+        const [port]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});let origin='http://127.0.0.1:'+port;
         async function call(path:string,token?:string,body?:any){const r=await fetch(origin+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(5000)});const data=await r.json() as any;assert.equal(r.status,200,path+' '+data.code);return data;}
         const versions={map_id:'M001',content_version:'local-bundled-v1',protocol_version:'local-test-v0'};
         for(let i=0;i<50;i++){
-            const login=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1'}),token=login.token;
+            const login=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1',resume_key:i.toString(16).padStart(64,'0')}),token=login.token;
             const context=await call('/character/context',token,{server_id:'local-1'});
             await call('/characters',token,{server_id:'local-1',session_handle:context.session_handle,mutation_id:crypto.randomUUID(),appearance_id:'appearance_male_01',normalized_name:'目标验证'+i});
-            await call('/v1/tutorial/skip',token,{tutorial_version:'fd07-v1'});clients.push({token,move:0,seq:0,state:null,socket:null});
+            await call('/v1/tutorial/skip',token,{tutorial_version:'fd07-v1'});clients.push({token,resume:i.toString(16).padStart(64,'0'),move:0,seq:0,state:null,socket:null});
         }
         for(const c of clients)c.ticket=(await call('/v1/match/tickets',c.token,versions)).data;
         await delay(5200);
@@ -64,9 +65,19 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         const ticket=(await call('/v1/match/current',chosen.token)).data;await connect(chosen,ticket);assert.equal(chosen.state.gameplay.self.objective.state,'accepted');assert.equal(chosen.state.gameplay.self.objective.accepted_tick,accepted);
         const resultPath='/v1/matches/'+chosen.ticket.match_id+'/result';assert.equal((await call(resultPath,chosen.token)).data.preview,null);
         writeFileSync(clock,'300000');await until(()=>!!chosen.state.gameplay.result_preview);
-        const result=(await call(resultPath,chosen.token)).data;assert.equal(result.state,'pending');assert.equal(result.phase,'awaiting_transaction');assert.equal(result.preview.outcome,'victory');assert.ok(result.preview.score>=60);
+        let result=(await call(resultPath,chosen.token)).data;
+        for(let i=0;!result.durable&&i<40;i++){await delay(100);result=(await call(resultPath,chosen.token)).data;}assert.equal(result.durable,true);
+        assert.equal(result.state,'pending');assert.equal(result.phase,'awaiting_transaction');assert.equal(result.preview.outcome,'victory');assert.ok(result.preview.score>=60);
         assert.deepEqual(result.preview,chosen.state.gameplay.result_preview);for(let i=0;i<10;i++)assert.deepEqual((await call(resultPath,chosen.token)).data,result);
         const other=clients.find(c=>c!==chosen);assert.equal((await call(resultPath,other.token)).data.preview.actor_id,other.state.self_id);
+        // Querying is not what persists the batch: all 50 player records were delivered automatically.
+        for(const c of clients){const saved=(await call(resultPath,c.token)).data;assert.equal(saved.durable,true);assert.equal(saved.preview.actor_id,c.state.self_id);c.socket.terminate();}
+        const exited=once(child,'exit');child.kill();await exited;
+        child=startApi();const [newPort]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});origin='http://127.0.0.1:'+newPort;
+        const login=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1',resume_key:chosen.resume});
+        assert.deepEqual((await call(resultPath,login.token)).data,result);
+        assert.equal((await call('/v1/match/current',login.token)).data,null); // No fabricated running-room recovery.
+
 
     }finally{for(const c of clients)c.socket?.terminate();child.kill();/* Raw fixture retained under ignored .artifacts for diagnosis. */}
 });
