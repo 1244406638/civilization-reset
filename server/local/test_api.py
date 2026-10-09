@@ -706,6 +706,29 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.server.profiles[(self.server.accounts[token],'development-main')]['player_id']='wrong'
         self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'PROFILE_UNAVAILABLE')
 
+    def test_appearance_save_owned_versioned_and_recoverable(self):
+        from unittest.mock import patch
+        import sqlite3,copy
+        token=self.login();other=self.login('ce')
+        self.assertEqual(self.request('/v1/profile/appearance',token=token)[0],404)
+        self.request('/v1/profile/roles',self.profile_payload(),token)
+        data=self.request('/v1/profile/appearance',token=token)[1]['data'];self.assertEqual(data['entitlements'],['local-initial'])
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0];before=copy.deepcopy(role)
+        payload={'slots':data['slots'],'expected_revision':data['revision']}
+        self.assertNotIn('appearance_slots',role)
+        self.assertEqual(self.request('/v1/profile/appearance',payload,other,'PUT')[0],404)
+        self.assertEqual(self.request('/v1/profile/appearance',{**payload,'expected_revision':9},token,'PUT')[0],409)
+        self.assertEqual(self.request('/v1/profile/appearance',{**payload,'slots':{**payload['slots'],'head':'unowned'}},token,'PUT')[0],409)
+        self.assertEqual(self.request('/v1/profile/appearance',{**payload,'role_id':'other'},token,'PUT')[0],400)
+        self.assertEqual(self.request('/v1/profile/appearance?owner=other',token=token)[0],400)
+        with patch.object(self.server,'persist',side_effect=sqlite3.OperationalError('injected')):
+            self.assertEqual(self.request('/v1/profile/appearance',payload,token,'PUT')[0],503)
+        self.assertEqual(role,before)
+        for _ in range(2):self.assertEqual(self.request('/v1/profile/appearance',payload,token,'PUT')[1]['data'],data)
+        self.assertEqual(role['appearance_revision'],1);self.assertEqual(role['appearance_slots'],data['slots'])
+        self.stop_server();self.start_server();token=self.login()
+        self.assertEqual(self.request('/v1/profile/appearance',token=token)[1]['data'],data)
+
     def test_fd08_development_map_is_static_and_bridge_scoped(self):
         from unittest.mock import Mock
         from map_summary_generated import MAP_SUMMARY

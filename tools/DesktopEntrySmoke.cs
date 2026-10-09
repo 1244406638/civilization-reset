@@ -147,6 +147,17 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-appearance-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
+   yield return Until("appearance HTTP",()=>!(bool)Field(host,"appearanceBusy")&&Field(host,"ownedAppearance")!=null);
+   var data=(LobbyView.OwnedAppearance)Field(host,"ownedAppearance");if(!data.Valid())throw new Exception("Appearance response invalid");
+   foreach(var b in host.GetComponentsInChildren<Button>())if(b.name=="ModalPrimary touch"){b.onClick.Invoke();break;}
+   yield return Until("appearance saved",()=>!(bool)Field(host,"appearanceBusy")&&Field(view,"appearanceNotice")!=null);
+   if(Field(view,"appearanceError")!=null)throw new Exception("Appearance save failed");view.Handle("ModalClosed");view.Handle("InventoryRequested");
+   yield return Until("owned inventory HTTP",()=>!(bool)Field(host,"appearanceBusy"));
+   if(Field(view,"appearanceError")!=null||((LobbyView.OwnedAppearance)Field(host,"ownedAppearance")).revision!=data.revision)throw new Exception("Appearance changed on repeated save");view.Handle("ModalClosed");
+   Debug.Log("ENTRY APPEARANCE PASS: real HTTP owned outfit, PUT save and inventory reload");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-lobby-map-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");var aggregate=Field(host,"snapshot");var map=(LobbyView.DevelopmentMap)aggregate.GetType().GetField("development_map").GetValue(aggregate);
    if(map==null||!map.Compatible())throw new Exception("Real map summary unavailable or mismatched");view.Handle("MapInfoRequested");yield return new WaitForSeconds(.5f);

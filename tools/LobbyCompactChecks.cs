@@ -7,13 +7,13 @@ using UnityEngine.UI;
 public static class LobbyCompactChecks
 {
     private static void Require(bool value,string message){if(!value)throw new Exception(message);}
-    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 28 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
+    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 33 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
     private static void Render(int width,int height,int inset)
     {
         string folder=Path.GetFullPath("../ui06-compact");Directory.CreateDirectory(folder);
         var cameraObject=new GameObject("Camera",typeof(Camera));var camera=cameraObject.GetComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.015f,.065f,.13f,1);camera.orthographic=true;camera.orthographicSize=height/2f;var rt=new RenderTexture(width,height,24);camera.targetTexture=rt;
         float scale=Mathf.Min((width-inset*2)/1920f,height/1080f);
-        for(int i=0;i<28;i++){
+        for(int i=0;i<33;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var content=new GameObject("Reference",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one*scale;content.anchoredPosition=new Vector2((width-1920*scale)/2,-(height-1080*scale)/2);
             string dispatched=null;var view=new LobbyView(content,Resources.Load<Font>("GameUI/PrototypeChinese"),evt=>dispatched=evt);view.Render("测试角色",1,"本地联调服","appearance_female_01","skipped",false);
@@ -49,11 +49,19 @@ public static class LobbyCompactChecks
                 if(kind==4)view.AnnouncementRequest(false,"公告读取失败，请重试。");
                 if(kind==5){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(a.read)throw new Exception("Announcement read without server");}
             }
-            if(i>=24){
+            if(i>=24&&i<28){
                 int kind=i-24;var map=new LobbyView.DevelopmentMap{scope="development",map_id="M001",map_version="fd10-development-1",width=72000,height=54000,columns=4,rows=3,room_count=12,link_count=17,room_preview_available=kind==0};
                 if(!map.Compatible())throw new Exception("Generated map rejected");if(kind==2){map.map_version="different";if(map.Compatible())throw new Exception("Mismatched map accepted");}
                 view.SetMap(kind==3?null:map);view.Handle("MapInfoRequested");
                 if(kind==3){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="LobbyRetryRequested")throw new Exception("Map refresh missing");view.Handle("MapInfoRequested");}
+            }
+            if(i>=28){
+                int kind=i-28;var a=new LobbyView.OwnedAppearance{scope="development",role_id="qa-role",player_id="qa-player",base_avatar_id="appearance_female_01",revision=1,slots=new LobbyView.AppearanceSlots{outfit="local-initial"},entitlements=new[]{"local-initial"}};
+                if(!a.Valid())throw new Exception("Owned appearance rejected");a.slots.head="unowned";if(a.Valid())throw new Exception("Unowned head accepted");a.slots.head=null;
+                view.SetAppearance(kind==2?null:a);view.Handle(kind==1?"InventoryRequested":"OutfitRequested");
+                if(kind==0){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="AppearanceSave")throw new Exception("Save route missing");}
+                if(kind==3)view.AppearanceRequest(false,"保存结果未确认，请刷新资料核对。");
+                if(kind==4)view.AppearanceRequest(false,null,"当前装扮已由服务器保存。");
             }
             view.ApplyCompact(scale);var compact=content.Find("Compact lobby");Require(compact!=null,"Compact view missing");
             Require(compact.Find("Role").GetComponent<Text>().text.Contains("测试角色"),"Compact inherited desktop nickname truncation");

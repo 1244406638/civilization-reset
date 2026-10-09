@@ -205,3 +205,6 @@ UI06公告：CR_ANNOUNCEMENTS_CONFIG为可选UTF-8 JSON数组文件，字段/限
 
 
 地图生成工具tools/codegen/generate_map.py现在同时生成server/local/map_summary_generated.py；修改协议后运行生成并用--check验证。部署白名单已包含该模块，勿手改生成文件。Windows专项--cr-entry-smoke --cr-lobby-map-smoke验证真实大厅摘要/地图详情及客户端版本不符拦截；使用隔离8790服务和TrainingFlowQA产品，不修改用户存档。
+
+
+初始外观接口沿用现有app.py部署入口，无新运行模块；PUT保存会在已有角色事务写appearance_slots/appearance_revision，升级前备份SQLite，回退遵循档案备份恢复规则。--cr-entry-smoke --cr-appearance-smoke用于独立8790/TrainingFlowQA的真实GET/PUT/权益重读；不表示已实现其他服装或购买。协议见tools/protocols/appearance-v1.md。

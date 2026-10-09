@@ -26,6 +26,21 @@ namespace CivilizationReset
             var body=modal.transform.Find("ModalBody2").GetComponent<Text>();body.text=valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。";
             var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{CloseModal();dispatch("LobbyRetryRequested");});
         }
+        [Serializable] public sealed class AppearanceSlots {public string head,outfit,back;}
+        [Serializable] public sealed class OwnedAppearance {
+            public string scope,role_id,player_id,base_avatar_id;public int revision;public AppearanceSlots slots;public string[] entitlements;
+            public bool Valid(){return scope=="development"&&!string.IsNullOrEmpty(role_id)&&!string.IsNullOrEmpty(player_id)&&(base_avatar_id=="appearance_male_01"||base_avatar_id=="appearance_female_01")&&revision>0&&slots!=null&&string.IsNullOrEmpty(slots.head)&&string.IsNullOrEmpty(slots.back)&&slots.outfit=="local-initial"&&entitlements!=null&&entitlements.Length==1&&entitlements[0]=="local-initial";}
+        }
+        private OwnedAppearance ownedAppearance;private bool appearanceBusy;private string appearanceError,appearanceNotice;
+        public void SetAppearance(OwnedAppearance value){ownedAppearance=value!=null&&value.Valid()?value:null;appearanceError=null;if(modalState=="owned_appearance"||modalState=="owned_inventory")ShowAppearance(modalState=="owned_inventory");}
+        public void AppearanceRequest(bool busy,string error=null,string notice=null){appearanceBusy=busy;appearanceError=error;appearanceNotice=notice;if(modalState=="owned_appearance"||modalState=="owned_inventory")ShowAppearance(modalState=="owned_inventory");}
+        private void ShowAppearance(bool inventory){
+            string detail=ownedAppearance==null?"请读取服务器装扮资料。":inventory?"已拥有 1 项外观；此处不包含对局临时物品。":"头部：未装备 · 服装：初始旅装 · 背部：未装备\n其他服装及动作预览资源待接入。";
+            if(appearanceNotice!=null)detail=appearanceNotice;if(appearanceError!=null)detail=appearanceError;if(appearanceBusy)detail="正在读取或保存装扮…";
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",inventory?"背包 · 外观权益":"角色装扮"},{"ModalBody1",ownedAppearance==null?"装扮资料暂不可用":"初始旅装 · 已拥有 · "+(ownedAppearance.base_avatar_id=="appearance_male_01"?"男角色":"女角色")},{"ModalBody2",detail},{"ModalPrimaryLabel",appearanceError!=null||ownedAppearance==null||inventory?"刷新资料":"保存当前装扮"}});modalState=inventory?"owned_inventory":"owned_appearance";
+            modal.transform.Find("ModalBody2").GetComponent<Text>().text=detail;
+            var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.interactable=!appearanceBusy;button.onClick.AddListener(()=>dispatch(appearanceError!=null||ownedAppearance==null||inventory?"AppearanceRefresh":"AppearanceSave"));
+        }
         [Serializable] public sealed class Feature {public string module,reason;public bool enabled;}
         [Serializable] public sealed class DevelopmentResult {public string match_id,state,outcome,collection_coin_delta;public int score;}
         [Serializable] public sealed class DevelopmentSummary {
@@ -177,6 +192,7 @@ namespace CivilizationReset
         public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
         public void Handle(string evt)
         {
+            if(evt=="OutfitRequested"||evt=="InventoryRequested"){appearanceError=appearanceNotice=null;ShowAppearance(evt=="InventoryRequested");dispatch("AppearanceRefresh");return;}
             if(evt=="MapInfoRequested"){ShowMap();return;}
             if(evt=="NoticeRequested"){ShowMessageMenu();return;}
             if(evt=="AnnouncementsRequested"){announcementIndex=announcementPage=0;ShowAnnouncements();dispatch("AnnouncementsRefresh");return;}

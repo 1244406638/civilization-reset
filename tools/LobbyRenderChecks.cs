@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public static class LobbyRenderChecks
 {
     public static void Run(){
+        var parsed=JsonUtility.FromJson<LobbyView.OwnedAppearance>("{\"scope\":\"development\",\"role_id\":\"qa-role\",\"player_id\":\"qa-player\",\"base_avatar_id\":\"appearance_female_01\",\"revision\":1,\"slots\":{\"head\":null,\"outfit\":\"local-initial\",\"back\":null},\"entitlements\":[\"local-initial\"]}");
+        if(!parsed.Valid())throw new Exception("Wire appearance null slots rejected");
         string endpoint;
         foreach(string query in new[]{"/v1/announcements?client_build=1","/v1/announcements?client_build=1&cursor=abc%3A20","/v1/notifications?cursor=21"})if(!ServiceEndpoint.TryCombine("https://api.example.com",query,out endpoint)||endpoint!="https://api.example.com"+query)throw new Exception("Valid pagination URL blocked");
         foreach(string query in new[]{"/v1/announcements?url=https://other.example.com","/v1/announcements?cursor=%","/v1/notifications?cursor=1&cursor=2","/a?token=x","/v1/notifications?cursor=1#x","//other.example.com"})if(ServiceEndpoint.TryCombine("https://api.example.com",query,out endpoint))throw new Exception("Invalid query accepted");
@@ -47,7 +49,7 @@ public static class LobbyRenderChecks
         var folder=Path.GetFullPath("../ui06-states");Directory.CreateDirectory(folder);
         var camera=new GameObject("QA camera",typeof(Camera)).GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=540*scale;
         var rt=new RenderTexture(Mathf.RoundToInt(1920*scale),Mathf.RoundToInt(1080*scale),24);camera.targetTexture=rt;
-        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older","message_menu","announcement_long","announcement_read","announcement_empty","announcement_error","announcement_page","map_ready","map_unavailable","map_version","map_missing"};
+        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older","message_menu","announcement_long","announcement_read","announcement_empty","announcement_error","announcement_page","map_ready","map_unavailable","map_version","map_missing","appearance_owned","inventory_owned","appearance_missing","appearance_failed","appearance_saved"};
         for(int i=0;i<cases.Length;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;canvas.scaleFactor=scale;
             var content=new GameObject("Content",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one;
@@ -76,11 +78,19 @@ public static class LobbyRenderChecks
                 if(kind==4)view.AnnouncementRequest(false,"公告读取失败，请重试。");
                 if(kind==5){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(a.read)throw new Exception("Announcement read without server");}
             }
-            if(i>=35){
+            if(i>=35&&i<39){
                 int kind=i-35;var map=new LobbyView.DevelopmentMap{scope="development",map_id="M001",map_version="fd10-development-1",width=72000,height=54000,columns=4,rows=3,room_count=12,link_count=17,room_preview_available=kind==0};
                 if(!map.Compatible())throw new Exception("Generated map rejected");if(kind==2){map.map_version="different";if(map.Compatible())throw new Exception("Mismatched map accepted");}
                 view.SetMap(kind==3?null:map);view.Handle("MapInfoRequested");
                 if(kind==3){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="LobbyRetryRequested")throw new Exception("Map refresh missing");view.Handle("MapInfoRequested");}
+            }
+            if(i>=39){
+                int kind=i-39;var a=new LobbyView.OwnedAppearance{scope="development",role_id="qa-role",player_id="qa-player",base_avatar_id="appearance_female_01",revision=1,slots=new LobbyView.AppearanceSlots{outfit="local-initial"},entitlements=new[]{"local-initial"}};
+                if(!a.Valid())throw new Exception("Owned appearance rejected");a.slots.head="unowned";if(a.Valid())throw new Exception("Unowned head accepted");a.slots.head=null;
+                view.SetAppearance(kind==2?null:a);view.Handle(kind==1?"InventoryRequested":"OutfitRequested");
+                if(kind==0){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="AppearanceSave")throw new Exception("Save route missing");}
+                if(kind==3)view.AppearanceRequest(false,"保存结果未确认，请刷新资料核对。");
+                if(kind==4)view.AppearanceRequest(false,null,"当前装扮已由服务器保存。");
             }
             foreach(var text in content.GetComponentsInChildren<Text>(true))if(text.text.Contains("68%")||text.text.Contains("9,860")||text.text=="晴川"||text.text=="Lv.8")throw new Exception("Preview sample leaked: "+text.name);
             if(i>=2&&i<=6||i==8){var scrim=content.Find("Lobby modal/ModalScrim").GetComponent<Image>();if(!scrim.raycastTarget)throw new Exception("Modal input is not blocked");}
@@ -94,12 +104,10 @@ public static class LobbyRenderChecks
                 view.Handle("GrowthRequested");if(content.Find("Lobby modal/EraTitle0").GetComponent<Text>().text!="测试展区")throw new Exception("Campaign modal differs from card");
             }
             if(i==6){
-                view.SetFeatures(new[]{new LobbyView.Feature{module="inventory",enabled=false,reason="库存服务维护中"}});view.Handle("InventoryRequested");
-                if(content.Find("Lobby modal/ModalBody1").GetComponent<Text>().text!="库存服务维护中")throw new Exception("Server module reason missing");
-                view.SetFeatures(null);view.Handle("InventoryRequested");
-                if(!content.Find("Lobby modal/ModalBody1").GetComponent<Text>().text.Contains("开放状态"))throw new Exception("Missing feature was treated as enabled");
-                view.SetFeatures(new[]{new LobbyView.Feature{module="inventory",enabled=true}});view.Handle("InventoryRequested");
-                if(!content.Find("Lobby modal/ModalBody1").GetComponent<Text>().text.Contains("客户端"))throw new Exception("Unsupported route opened");
+                foreach(var features in new[]{null,new[]{new LobbyView.Feature{module="inventory",enabled=false}},new[]{new LobbyView.Feature{module="inventory",enabled=true}}}){
+                    view.SetFeatures(features);view.Handle("InventoryRequested");
+                    if(dispatched!="AppearanceRefresh"||content.Find("Lobby modal/ModalTitle").GetComponent<Text>().text!="背包 · 外观权益"||content.Find("Lobby modal/ModalBody1").GetComponent<Text>().text!="装扮资料暂不可用")throw new Exception("Missing owned data treated as inventory");
+                }
             }
             if(i==10){view.AdmissionFailed("正式匹配服务尚未接入。");content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="MatchPrepareRequested")throw new Exception("Retry missing");view.AdmissionFailed("正式匹配服务尚未接入。");}
             if(i==11){view.SetConnection(false,"12:00:00",true);view.Handle("ModalClosed");if(content.Find("MatchStart touch").GetComponent<Button>().interactable)throw new Exception("Offline dismissal enabled matching");dispatched=null;view.Handle("MatchPrepareRequested");view.Handle("TrainingRequested");if(dispatched!=null)throw new Exception("Offline action allowed");content.Find("Offline reconnect").GetComponent<Button>().onClick.Invoke();if(dispatched!="ReconnectRequested")throw new Exception("Reconnect route missing");view.SetConnection(false,"12:00:00",true);}
@@ -134,6 +142,6 @@ public static class LobbyRenderChecks
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,cases[i]+(scale==1?"":"-scaled")+".png"),png.EncodeToPNG());RenderTexture.active=previous;
             view.Dispose();UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(png);
         }
-        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 39-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
+        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 44-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
     }
 }

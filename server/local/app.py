@@ -464,6 +464,36 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def appearance_request(self,data=None):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
+        if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+        if len(roles)!=1 or not profile or profile.get('role_id')!=roles[0]['role_id'] or profile.get('player_id')!=roles[0].get('player_id'):return self.auth_reply(503,code='APPEARANCE_UNAVAILABLE')
+        role=roles[0];allowed={'head':None,'outfit':'local-initial','back':None}
+        if not isinstance(role.get('appearance'),dict):return self.auth_reply(503,code='APPEARANCE_UNAVAILABLE')
+        slots=role.get('appearance_slots',{'head':None,'outfit':role.get('appearance',{}).get('outfit_id'),'back':None});revision=role.get('appearance_revision',1)
+        owned=profile.get('default_entitlements')
+        if slots!=allowed or owned!=['local-initial'] or type(revision) is not int or not 1<=revision<=2147483647:return self.auth_reply(503,code='APPEARANCE_UNAVAILABLE')
+        if data is not None:
+            if not isinstance(data,dict) or set(data)!={'slots','expected_revision'} or type(data['expected_revision']) is not int or not 1<=data['expected_revision']<=2147483647 or not isinstance(data['slots'],dict) or set(data['slots'])!=set(allowed):return self.auth_reply(400,code='INVALID_ARGUMENT')
+            if data['expected_revision']!=revision:return self.auth_reply(409,code='REVISION_CONFLICT')
+            if data['slots']!=allowed:return self.auth_reply(409,code='APPEARANCE_INCOMPATIBLE')
+            if 'appearance_slots' not in role or 'appearance_revision' not in role:
+                before=copy.deepcopy(role)
+                try:
+                    role['appearance_slots']=dict(allowed);role['appearance_revision']=revision;self.server.persist()
+                except (OSError,sqlite3.Error):
+                    role.clear();role.update(before);return self.auth_reply(503,code='SAVE_FAILED')
+        return self.auth_reply(200,{'scope':'development','role_id':role['role_id'],'player_id':role['player_id'],'base_avatar_id':role['base_avatar_id'],'slots':slots,'revision':revision,'entitlements':owned})
+
+    def do_PUT(self):
+        if urlsplit(self.path).path!='/v1/profile/appearance':return self.auth_reply(404,code='NOT_FOUND')
+        data=self.body()
+        if data is None:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        with self.server.lock:return self.appearance_request(data)
+
     def announcement_request(self,method,data):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
@@ -503,6 +533,8 @@ class Handler(BaseHTTPRequestHandler):
         except (sqlite3.Error,ValueError,TypeError,KeyError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/profile/appearance':
+            with self.server.lock:return self.appearance_request()
         if urlsplit(self.path).path=='/v1/announcements':
             with self.server.lock:return self.announcement_request('GET',None)
         if urlsplit(self.path).path=='/v1/notifications':
