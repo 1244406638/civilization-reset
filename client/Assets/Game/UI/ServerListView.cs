@@ -55,7 +55,7 @@ namespace CivilizationReset
         public void Layout(float w,float h,bool compactMode)
         {
             if(Mathf.Approximately(width,w)&&Mathf.Approximately(height,h)&&compact==compactMode)return;
-            width=w;height=h;compact=compactMode;columns=compact&&w<500?1:2;cardHeight=compact?(columns==1?84:Mathf.Max(60,(h-8)/2)):94;gap=compact?8:10;
+            width=w;height=h;compact=compactMode;columns=compact&&w<500?1:2;cardHeight=compact?(columns==1?84:Mathf.Clamp((h-8)/2,60,84)):94;gap=compact?8:10;
             Root.sizeDelta=new Vector2(w,h);viewport.sizeDelta=new Vector2(w-52,h);
             var track=(RectTransform)scrollbar.transform;track.anchoredPosition=new Vector2(w-44,0);track.sizeDelta=new Vector2(44,h);
             int count=(Mathf.CeilToInt(h/(cardHeight+gap))+2)*columns;while(cells.Count<count)AddCell();ResizeContent();RefreshCells();

@@ -1,0 +1,17 @@
+{
+  "baseline": "06d11902a2307b5388b47de0562f6794c5e65829",
+  "input": "用户报告手工创建测试包选服布局异常",
+  "result": "2026-10-09 用户实际1280×720 Windows截图暴露选服错误切入紧凑布局，卡片按可用高度膨胀。桌面改为窗口宽度小于1000才切紧凑，移动平台保留DPI分支；紧凑双列卡高限制60–84逻辑单位。隔离UI03 8状态×4尺寸回归通过，Windows Development重新构建Succeeded errors=0，已重新打开供用户手工创建验证，未自动点击或删除角色。当前1280实际窗口视觉仍待用户复验，不能用旧静态测试替代。未部署/微信验收；人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerListView.cs": "24a3ff6eb82f8e79798478ee9d96acf160b123f053c56efe280df40ad060791c",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "779a8dcb57b34f0d0d14a2fb5c2d616508c4695e00d35b98e54ab9353c4cad2f",
+    "docs/tasks/UI03-window-layout.md": "695cb4a93eef1e8774d9ebf54b0a2abd8bcd1da361d5e19a9d9d860554d80a7c",
+    "docs/AI_USAGE.md": "824fc865114817aa5fe19890d416bc27f9386d51559a36845bb2212d79e2ef1b",
+    "docs/releases/BuildManifest.md": "7142570d4fe4762e8b679d3334b9245df7a4812d666e699970a9d2fb851423a4",
+    "docs/THIRD_PARTY_NOTICES.md": "33b2fdf9fddd8e77c5efcc6049e34dbdb43fb2896c9e3e9a96c05eafe7749db8",
+    ".artifacts/desktop-window-build.log": "af7597719861002668dd490cbb09f70f00c1be7c0e90053336f5c59c5aa3fe3c",
+    ".artifacts/ui03-window-regression.log": "223bcf7b050dea2333171aef1eb70bfcd0bbd70d3ffa0bceaefd24cc421eb26c",
+    ".artifacts/desktop-entry/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "2b7c6af6c2ba55e839d331f24f9605cbfa33cbc94d61032f6930873e69b9fdf6"
+  }
+}

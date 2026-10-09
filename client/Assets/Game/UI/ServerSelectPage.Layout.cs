@@ -35,7 +35,7 @@ namespace CivilizationReset
             var parent=(RectTransform)transform;var safe=Screen.safeArea;
             float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;
             float canvasScale=Mathf.Min(Screen.width/Mathf.Max(1,parent.rect.width),Screen.height/Mathf.Max(1,parent.rect.height));
-            bool small=23*canvasScale/density<16;
+            bool small=Application.isMobilePlatform?23*canvasScale/density<16:Screen.width<1000;
             float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;
             LayoutForSize(small,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);
         }
