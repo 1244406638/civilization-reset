@@ -211,3 +211,5 @@ UI06公告：CR_ANNOUNCEMENTS_CONFIG为可选UTF-8 JSON数组文件，字段/限
 
 
 FD22元数据唯一来源tools/protocols/codex-catalog-v1.json；运行tools/codegen/generate_codex.py生成，--check检查一致性。生成的codex_catalog_generated.py已纳入部署白名单/回滚，无新存储迁移；不手工改生成文件。--cr-entry-smoke --cr-codex-smoke验证独立8790实包六条目录与C006文化类别，不代表正文/媒体/英灵已完成。
+
+UI06账号注销验收：隔离DesktopDevelopmentBuild.RunTrainingValidation构建后，配套127.0.0.1:8790开发服务，运行Windows程序参数 `--cr-entry-smoke --cr-logout-smoke`；确认返回登录、清空运行期身份及旧令牌401。测试账号/SQLite及原始日志只保留在.artifacts。

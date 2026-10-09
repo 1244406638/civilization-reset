@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -161,7 +161,7 @@ namespace CivilizationReset
         private static RectTransform RectNode(string name,Transform parent,float[] rect){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(rect[0],-rect[1]);r.sizeDelta=new Vector2(rect[2],rect[3]);return r;}
         public void Render(string roleName,int level,string server,string appearance,string completion,bool loading)
         {
-            fullRoleName=roleName;this.appearance=appearance;this.completion=completion;ready=!loading;
+            accountServer=server;fullRoleName=roleName;this.appearance=appearance;this.completion=completion;ready=!loading;
             var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",(server??"")+" · 收藏币 —"},
                 {"NextZone","全服进度暂不可用"},{"GlobalPercentage","—"},{"GlobalContributionCount","尚未接入进度服务"},
                 {"MyRank","正在加载排行…"},{"MyScore",""},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
@@ -169,7 +169,19 @@ namespace CivilizationReset
             for(int i=0;i<3;i++){copy["RankNumber"+i]="";copy["RankName"+i]="";copy["RankScore"+i]="";}
             Draw(parent,loading?"loading":appearance=="appearance_male_01"?"ready_male":"ready",false,copy);
         }
-        private string playerId;
+        private void AddAccountButton(){
+            var r=RectNode("AccountSettings touch",modal.transform,new float[]{1040,564,320,60});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");r.gameObject.AddComponent<Button>().onClick.AddListener(()=>Handle("AccountSettingsRequested"));
+            var label=RectNode("AccountSettingsLabel",modal.transform,new float[]{1040,564,320,60}).gameObject.AddComponent<Text>();label.font=font;label.fontSize=25;label.alignment=TextAnchor.MiddleCenter;label.color=new Color(.07f,.23f,.39f);label.text="账号与退出";label.raycastTarget=false;
+        }
+        private void ShowAccount(bool confirm,string error=null){
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",confirm?"确认退出登录？":"账号信息"},{"ModalBody1",confirm?"退出当前登录会话，保留角色和已保存进度。":"UID："+(playerId??"暂不可用")},{"ModalBody2",error??(confirm?"再次进入时需要重新登录。":"当前服务器："+(accountServer??"暂不可用"))},{"ModalPrimaryLabel",confirm?"确认退出":"退出登录"},{"ModalSecondaryLabel",confirm?"取消":"返回大厅"}});
+            modalState="account_logout";var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{if(logoutBusy)return;if(confirm)dispatch("LogoutConfirmed");else ShowAccount(true);});
+        }
+        public void LogoutState(bool pending,string error=null){
+            logoutBusy=false;ShowAccount(true,error);logoutBusy=pending;
+            if(pending){modal.transform.Find("ModalBody2").GetComponent<Text>().text="正在退出登录…";foreach(var button in modal.GetComponentsInChildren<Button>())button.interactable=false;}
+        }
+        private string playerId,accountServer;private bool logoutBusy;
         public void SetProfileIdentity(string uid){playerId=uid;}
         private void Draw(Transform root,string state,bool overlay,Dictionary<string,string> copy)
         {
@@ -209,6 +221,8 @@ namespace CivilizationReset
         public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
         public void Handle(string evt)
         {
+            if(logoutBusy)return;
+            if(evt=="AccountSettingsRequested"){ShowAccount(false);return;}
             if(evt=="CodexRequested"){catalogIndex=0;codexError=null;ShowCodex();dispatch("CodexRefresh");return;}
             if(evt=="OutfitRequested"||evt=="InventoryRequested"){appearanceError=appearanceNotice=null;ShowAppearance(evt=="InventoryRequested");dispatch("AppearanceRefresh");return;}
             if(evt=="MapInfoRequested"){ShowMap();return;}
@@ -221,7 +235,7 @@ namespace CivilizationReset
             if(!online&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;
             if(evt=="MatchPrepareRequested"){if(checking)return;checking=true;Show("match_check");dispatch(evt);return;}
             if(evt=="SettingsRequested"){
-                Show("help",new Dictionary<string,string>{{"HelpTitle","设置 · 新手训练"},{"HelpRule0","三组私人训练"},{"HelpExplanation0","探索、攻击与危险、目标与生存。"},{"HelpRule1","按组保存进度"},{"HelpExplanation1","中途离开，下次从当前组起点继续。"},{"HelpRule2","再次练习"},{"HelpExplanation2","保留历史完成记录，不发放比赛奖励。"},{"SkippedTutorialHint",!online?"当前离线，重新连接后可开始训练。":completion=="in_progress"?"训练尚未完成，可以继续上次进度。":"可以随时再次练习。"},{"TutorialReplayLabel",completion=="in_progress"?"继续训练":"再次训练"}});return;
+                Show("help",new Dictionary<string,string>{{"HelpTitle","设置"},{"HelpRule0","三组私人训练"},{"HelpExplanation0","探索、攻击与危险、目标与生存。"},{"HelpRule1","按组保存进度"},{"HelpExplanation1","中途离开，下次从当前组起点继续。"},{"HelpRule2","账号与登录"},{"HelpExplanation2","查看 UID、服务器或退出登录。"},{"SkippedTutorialHint",!online?"当前离线，重新连接后可开始训练。":completion=="in_progress"?"训练尚未完成，可以继续上次进度。":"可以随时再次练习。"},{"TutorialReplayLabel",completion=="in_progress"?"继续训练":"再次训练"}});AddAccountButton();return;
             }
             if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
             if(evt=="RoleSwitchRequested"){

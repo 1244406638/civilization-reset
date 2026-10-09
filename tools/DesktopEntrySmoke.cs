@@ -208,6 +208,18 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    CheckLobbyKind("completed");
    Debug.Log("ENTRY STEP PASS persisted completed tutorial in lobby");
   }
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-logout-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");string oldToken=(string)Field(host,"token");
+   view.Handle("AccountSettingsRequested");
+   foreach(var b in host.GetComponentsInChildren<UnityEngine.UI.Button>())if(b.name=="ModalPrimary touch")b.onClick.Invoke();
+   yield return null;
+   foreach(var b in host.GetComponentsInChildren<UnityEngine.UI.Button>())if(b.name=="ModalPrimary touch")b.onClick.Invoke();
+   yield return Until("logout returned login",()=>FindObjectOfType<LoginPage>()&&!FindObjectOfType<TutorialEntryPage>());
+   if(DevelopmentIdentity.AccountId!=null)throw new Exception("Logout retained identity");
+   string url;if(!ServiceEndpoint.TryUrl("/servers",out url))throw new Exception("Missing endpoint");
+   using(var request=UnityEngine.Networking.UnityWebRequest.Get(url)){request.SetRequestHeader("Authorization","Bearer "+oldToken);yield return request.SendWebRequest();if(request.responseCode!=401)throw new Exception("Logged out token accepted");}
+   Debug.Log("ENTRY LOGOUT PASS: Windows confirmation, session revoked, identity cleared, login restored");finished=true;Application.Quit(0);yield break;
+  }
   ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../entry-lobby.png"));yield return new WaitForSeconds(2);Debug.Log("ENTRY SMOKE PASS: actual Windows player, real HTTP, UI intents, authoritative lobby");finished=true;Application.Quit(0);
  }
  IEnumerator NetworkTraining(TrainingPage page){

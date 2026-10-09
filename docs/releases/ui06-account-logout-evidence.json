@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-09",
+  "task": "UI06 account and confirmed logout",
+  "baseline": "ca88e4d9e987e776a46855447db3c45d2a5caa62",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "auth_api": 4,
+    "desktop_states": "52 x 2",
+    "compact_states": "41 x 2",
+    "windows_build": "Succeeded, 0 errors",
+    "windows_http_logout": "PASS, old token 401"
+  },
+  "not_run": [
+    "真实断网注销故障注入",
+    "远端部署",
+    "微信真机",
+    "人工验收"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/LobbyView.cs": "7a0dad022b687da32679b44aec232568bd85247e75c3611edd483310036f135f",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "8a5fa714bceae6fa47c3ec59aa1ba30a1229501ab2913f8c9b67bab39b438b5d",
+    "tools/LobbyRenderChecks.cs": "1dadbd3e576b935777fd323c48467439e734a76bd1e4a1859984f04583af5c2d",
+    "tools/LobbyCompactChecks.cs": "f58364a35a35b7c7cfa0dc5139a11face7cb3593a5308f041c875c1beda7eafa",
+    "tools/DesktopEntrySmoke.cs": "9bf80dc273e19d36bb0e84aedfef5a3e015d4bee5f431cb20a09f46ee0d2da6d",
+    "docs/tasks/UI06-account-logout.md": "f7f0421319fa5e357b17662f0c388baef5e8dacf769e36a390c6dc094ff7d4c8",
+    "docs/tasks/FD07-config-settings.md": "81135ce5237d7752c6403b81a0084873db0528cff5becfb77d80df25ba7fa99a",
+    "docs/tasks/remaining-work.md": "0212da8e89d885afeac0627efdaa2e8eb50141be144e812b346c661564dbe9f8",
+    "docs/tasks/ui-function-visual-acceptance.md": "6d4a0e865efc230df6ca724896453aa97689c26f589984b3a8ff892bdcf5b4d8",
+    "docs/AI_USAGE.md": "febd42396c9677091665df1ef84204ce0b425407270ec3954c5ed768053c1dc1",
+    "docs/releases/BuildManifest.md": "f977e0296e14b0db5ef891a83f9044cb87d1c23ecfe530feea5af95c7425a867",
+    "docs/THIRD_PARTY_NOTICES.md": "ee82fdb8f843e5545d435ea9adc5da2b1f802874abd432b97bd00b4d52c6bc23",
+    "tools/README.md": "fe09668c1bd1f877e0eaba269966328fdb3f49cfd46f34c8ed3bf4da9290af2f",
+    ".artifacts/ui06-logout-api.log": "7d86efc7b1ec1df61203a31756d9ede6a48d458bbbc8fba7c61e6c4c4a4ac632",
+    ".artifacts/ui06-logout-render.log": "dbdbce9488472240e8c84bc6dea43e59cbe401735c9f982c8ded65e8072dfd50",
+    ".artifacts/ui06-logout-compact.log": "18cc27839870b8ccaff2fde362d251a960aec006f3749e19f292bc5287de330f",
+    ".artifacts/ui06-logout-build.log": "4b345b63106413520a7af1ace4c41a8ff8feb4d7cf0296001a6d6c28337fb520",
+    ".artifacts/ui06-logout-player.log": "4341206774b5fe0918c6c637592190cd6f04cb8cc5b89baf3feb3c2046f04f7b",
+    ".artifacts/ui06-states/account.png": "7c233acb02c54411df9c0940cb07467f7439e928230e422257f6f23de27b7b3c",
+    ".artifacts/ui06-compact/7-640.png": "973a717f32938aa5739802ab62781e83a0137aa74c3ecb72c84dc50f234bdec5",
+    ".artifacts/ui06-compact/39-640.png": "414e2086ceb344e230e344142313d1a11d82913c8242cc7263776149ac2bcbd2"
+  }
+}

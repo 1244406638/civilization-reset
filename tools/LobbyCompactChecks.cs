@@ -7,13 +7,13 @@ using UnityEngine.UI;
 public static class LobbyCompactChecks
 {
     private static void Require(bool value,string message){if(!value)throw new Exception(message);}
-    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 37 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
+    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 41 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
     private static void Render(int width,int height,int inset)
     {
         string folder=Path.GetFullPath("../ui06-compact");Directory.CreateDirectory(folder);
         var cameraObject=new GameObject("Camera",typeof(Camera));var camera=cameraObject.GetComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.015f,.065f,.13f,1);camera.orthographic=true;camera.orthographicSize=height/2f;var rt=new RenderTexture(width,height,24);camera.targetTexture=rt;
         float scale=Mathf.Min((width-inset*2)/1920f,height/1080f);
-        for(int i=0;i<37;i++){
+        for(int i=0;i<41;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var content=new GameObject("Reference",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one*scale;content.anchoredPosition=new Vector2((width-1920*scale)/2,-(height-1080*scale)/2);
             string dispatched=null;var view=new LobbyView(content,Resources.Load<Font>("GameUI/PrototypeChinese"),evt=>dispatched=evt);view.Render("测试角色",1,"本地联调服","appearance_female_01","skipped",false);
@@ -63,12 +63,20 @@ public static class LobbyCompactChecks
                 if(kind==3)view.AppearanceRequest(false,"保存结果未确认，请刷新资料核对。");
                 if(kind==4)view.AppearanceRequest(false,null,"当前装扮已由服务器保存。");
             }
-            if(i>=33){
+            if(i>=33&&i<37){
                 int kind=i-33;var data=new LobbyView.CodexCatalog{scope="development",catalog_version="fd22-metadata-1",items=new[]{new LobbyView.CodexEntry{entry_id="C001",title="开天石影",category="MYTH",era_id="E000",unlocked=kind==0},new LobbyView.CodexEntry{entry_id="C006",title="青龙偃月刀意象",category="LITERATURE",era_id="E005"}}};
                 if(!data.Valid())throw new Exception("Catalog rejected");data.items[0].story_available=true;if(data.Valid())throw new Exception("Unpublished story accepted");data.items[0].story_available=false;
                 view.SetCodex(kind==2?null:data);view.Handle("CodexRequested");
                 if(kind==1){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(!content.Find("Lobby modal/ModalBody2").GetComponent<Text>().text.Contains("文学"))throw new Exception("C006 cultural label missing");}
                 if(kind==3)view.CodexRequest(false,"图鉴目录读取失败，请重试。");
+            }
+            if(i>=37){
+                view.SetProfileIdentity("player-qa-owned");view.Handle("SettingsRequested");content.Find("Lobby modal/AccountSettings touch").GetComponent<Button>().onClick.Invoke();
+                if(dispatched!=null)throw new Exception("Inspection dispatched logout");
+                if(i>37)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
+                if(i==37+1){content.Find("Lobby modal/ModalSecondary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!=null||view.HasModal)throw new Exception("Cancel failed");view.Handle("AccountSettingsRequested");content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();}
+                if(i==37+2){view.LogoutState(true);view.Handle("ModalClosed");if(!view.HasModal)throw new Exception("Busy logout closed");foreach(var b in content.Find("Lobby modal").GetComponentsInChildren<Button>())if(b.interactable)throw new Exception("Busy logout action enabled");}
+                if(i==37+3){view.LogoutState(false,"退出失败，请重试。");content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="LogoutConfirmed")throw new Exception("Retry missing");}
             }
             view.ApplyCompact(scale);var compact=content.Find("Compact lobby");Require(compact!=null,"Compact view missing");
             Require(compact.Find("Role").GetComponent<Text>().text.Contains("测试角色"),"Compact inherited desktop nickname truncation");
