@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-10",
+  "baseline": "d55058d3629fe9b4e88061189a60558b493f90d5",
+  "task": "UI05 stage guidance and small-screen labels",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "api": "55 passed",
+    "engine_render_and_interaction": "PASS",
+    "windows_build": "Succeeded, 0 errors",
+    "windows_full_training": "PASS, real timing, before final label-only avoidance adjustment",
+    "final_windows_restart_restore": "PASS",
+    "qa_source_hash_match": true
+  },
+  "remaining": [
+    "骨骼动作及换装资源",
+    "正式美术地图与碰撞导航对应",
+    "人工视觉/手感/触控/微信验收"
+  ],
+  "not_run": [
+    "远端部署",
+    "人工验收",
+    "微信真机"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "be8ae2581ed64184223bb37f8a373fb9cd0b8f3b1be8edfadf201c0357674c6d",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "1ce223d003f2624cf53d0a82d88273ed66f759bb8d070ffd5f1a56907b36c643",
+    "tools/TrainingStatesRender.cs": "d1db09cc6fb6a721177ca56b9d6fb644da33a75bfa4bc2b81427d198f04b0e81",
+    "docs/tasks/UI05-stage-guidance.md": "74ee703d5ee13bf550676ee72f57691b2c8f1fc39578973a7e8c3ad96c4297fd",
+    "docs/tasks/UI05-completeness-audit.md": "bc509d75ce77720cbe05f11fb000d0ca397195a0e5c48a84af7a5018dfcb7aa8",
+    "docs/tasks/remaining-work.md": "f09c773d31719e3398852f8c06aa8f51bef7e01e63b405379dd415a1c36bc3aa",
+    "docs/tasks/ui-function-visual-acceptance.md": "5203ddff3beaaff6d814d21a138ea05cbcf552f1ff614a92432fb192b956d510",
+    "docs/AI_USAGE.md": "8a8e7518ca0a6bb36ee29d76940ae0351c69ab400d2dc91a84c15b3508520d80",
+    "docs/releases/BuildManifest.md": "27fa1311e77792d4c4d1934cd2670947fdee84fa0a831d7fd835e618f26003cf",
+    "docs/THIRD_PARTY_NOTICES.md": "76f67191e10cebe734a3898fee6d1f9125289ab372dbfdca29664bbf521f0eab",
+    ".artifacts/ui05-guidance-api.log": "36cccdc65cc88eef9d0bda5518a5122601eeed95354c95aa5881c04d9ab0dbd3",
+    ".artifacts/ui05-guidance-render.log": "641564b0b07e2c6fea8782b7db7d46569c9e176f6c2df8651f0ac2a7021ca1d1",
+    ".artifacts/ui05-guidance-render-initial-failure.log": "5e10982679806f9939424522ca741fbcbd5811754d4b889add71bcb90a9f951d",
+    ".artifacts/ui05-guidance-final-build.log": "f161f5e3f77c4056195aa34a32468a4530b91c699903d098630ee3700fd0b3c7",
+    ".artifacts/ui05-guidance-full-player.log": "675f4481b99c20e12bff0299fa1aba3917fb638638bc11a0c05531c8da711e0c",
+    ".artifacts/ui05-guidance-restore-player.log": "1c859124295981da067151ea6457090e91f087583aa0e9a775e8d7067e9593f0",
+    ".artifacts/ui05-states/extra-group-heal-640.png": "e5ae8357f82434edd2bc8746294677f3ee1614288012806a8d02f666c8842f60",
+    ".artifacts/ui05-states/extra-group-submit-1920.png": "b5a745a0d5f1f134668b52792598eb60f894c82c63498e0b3d4af180eaa7f1a0"
+  }
+}

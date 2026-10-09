@@ -5,6 +5,35 @@ namespace CivilizationReset
 {
     public sealed partial class TrainingPage
     {
+        private RectTransform minimapTarget;
+        private bool GuidedTarget(out Vector2 point,out string caption){
+            point=state==null?Vector2.zero:new Vector2(state.target_x,state.target_y);caption="";
+            if(state==null||!state.alive||state.complete)return false;
+            if(state.step==4&&state.phase=="attack"){point=new Vector2(state.enemy_x,state.enemy_y);caption="教学机器人";return true;}
+            if(state.phase=="heal"){caption="回血点";return true;}
+            if(state.step==1){caption="移动目标";return state.rules_version!="fd07-v1"||state.map_opened;}
+            if(state.step==2){caption="公共节点";return true;}
+            if(state.step==5){caption="避险目标";return true;}
+            if(state.step==6&&!state.submitted){caption=state.phase=="collect"?"采集目标":"提交点";return state.phase=="collect"||state.phase=="submit";}
+            return false;
+        }
+        private void RefreshTargetGuidance(){
+            if(state==null){goal.gameObject.SetActive(false);objectName.gameObject.SetActive(false);arrow.gameObject.SetActive(false);if(minimapTarget)minimapTarget.gameObject.SetActive(false);return;}
+            Vector2 point;string caption;bool visible=GuidedTarget(out point,out caption);
+            goal.gameObject.SetActive(visible);objectName.gameObject.SetActive(visible);arrow.gameObject.SetActive(visible&&Vector2.Distance(displayedPlayer,point)>110);
+            if(visible){Place(goal,point.x,point.y+48,180,96);objectName.anchoredPosition=new Vector2(point.x-100,-point.y+105);objectName.GetComponent<Text>().text=caption;}
+            float unit=compactMode?Mathf.Max(.1f,compactScale):1;
+            var targetText=objectName.GetComponent<Text>();targetText.fontSize=compactMode?Mathf.CeilToInt(16/unit):25;
+            objectName.sizeDelta=new Vector2(compactMode?180/unit:200,compactMode?26/unit:38);
+            objectName.anchoredPosition=new Vector2(point.x-objectName.sizeDelta.x/2,-point.y+(Vector2.Distance(displayedPlayer,point)<150?-55:105));
+            if(state.step==4&&state.phase=="attack")objectName.gameObject.SetActive(false);
+            playerName.gameObject.SetActive(!compactMode);
+            enemyName.fontSize=compactMode?Mathf.CeilToInt(16/unit):24;
+            enemyName.rectTransform.sizeDelta=new Vector2(compactMode?190/unit:300,compactMode?26/unit:36);
+            enemyName.text=compactMode?(state.step==5?"巡逻者":state.step==6?"追猎者":"教学机器人"):(state.step>=5?(state.step==5?"巡逻者 · 教学投影":"追猎者 · 教学投影"):"教学机器人");
+            stoneTimer.gameObject.SetActive(!compactMode&&state.phase=="stone");
+            if(minimapTarget){minimapTarget.gameObject.SetActive(visible);minimapTarget.anchoredPosition=new Vector2(point.x/2400*174-4,-point.y/1600*179+4);}
+        }
         private RectTransform mapOverlay,mapGeometry,mapPlayer,mapTarget,mapObstacleA,mapObstacleB,mapClose;
         private Text mapCaption;
         private bool mapAwaiting, mapResume;
@@ -38,8 +67,9 @@ namespace CivilizationReset
             mapObstacleA.anchoredPosition=new Vector2(900f/2400*mw,-300f/1600*mh);mapObstacleA.sizeDelta=new Vector2(220f/2400*mw,300f/1600*mh);
             mapObstacleB.anchoredPosition=new Vector2(1400f/2400*mw,-900f/1600*mh);mapObstacleB.sizeDelta=new Vector2(240f/2400*mw,240f/1600*mh);
             mapPlayer.anchoredPosition=new Vector2(state.x/2400*mw-5,-state.y/1600*mh+5);
-            mapTarget.anchoredPosition=new Vector2(state.target_x/2400*mw-6,-state.target_y/1600*mh+6);
-            mapTarget.gameObject.SetActive(!state.complete&&!(state.step==6&&state.submitted));
+            Vector2 target;string caption;bool visible=GuidedTarget(out target,out caption);
+            mapTarget.anchoredPosition=new Vector2(target.x/2400*mw-6,-target.y/1600*mh+6);
+            mapTarget.gameObject.SetActive(visible);
         }
         private void RefreshGroups()
         {
