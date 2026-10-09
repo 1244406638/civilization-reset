@@ -1,4 +1,5 @@
 """Loopback-only development API. No third-party dependencies or production login."""
+from match_operations import MatchOperations
 import json
 import secrets
 import time
@@ -291,6 +292,7 @@ class LocalServer(ThreadingHTTPServer):
             self.development_settlement=DevelopmentSettlement(self.db)
             self.announcements=Announcements(self.db)
             self.profile_settings=ProfileSettings(self.db)
+            self.match_operations=MatchOperations(self.db)
             self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
         except Exception:
@@ -425,15 +427,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self.auth_reply(200,saved)
         if not bridge:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
         try:
-            if path=='/v1/match/current' and method=='GET':result=bridge.call('current',player=player)
+            if re.fullmatch(r'/v1/match/operations/[a-f0-9]{32}',path) and method=='GET':result=self.server.match_operations.read(player,path.rsplit('/',1)[1],bridge)
+            elif path=='/v1/match/current' and method=='GET':result=bridge.call('current',player=player)
             elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/result',path) and method=='GET':result=bridge.call('result',player=player,match=path.split('/')[-2])
             elif path=='/v1/match/tickets' and method=='POST':
-                if not isinstance(data,dict) or set(data)!={'map_id','content_version','protocol_version'}:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                if not isinstance(data,dict) or set(data) not in ({'map_id','content_version','protocol_version'},{'map_id','content_version','protocol_version','operation_id','source_navigation_id'}):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                durable='operation_id' in data
+                if durable and not all(MatchOperations.valid_id(data[k]) for k in ('operation_id','source_navigation_id')):return self.auth_reply(400,code='INVALID_ARGUMENT')
                 if not tutorial_complete(role):return self.auth_reply(409,code='TUTORIAL_REQUIRED')
                 config=bootstrap_config();catalog=server_catalog()
                 if catalog['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
-                if data!={'map_id':'M001','content_version':config['manifest_version'],'protocol_version':'local-test-v0'} or config['manifest_version']!='local-bundled-v1':return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
-                result=bridge.call('create',player=player,pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
+                if {k:data[k] for k in ('map_id','content_version','protocol_version')}!={'map_id':'M001','content_version':config['manifest_version'],'protocol_version':'local-test-v0'} or config['manifest_version']!='local-bundled-v1':return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
+                request=dict(pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
+                try:result=self.server.match_operations.begin(player,data,bridge,request) if durable else bridge.call('create',player=player,**request)
+                except ValueError as error:return self.auth_reply(409,code=str(error))
             elif re.fullmatch(r'/v1/match/tickets/[a-f0-9-]{36}',path) and method in ('GET','DELETE'):
                 result=bridge.call('read' if method=='GET' else 'cancel',player=player,ticket=path.rsplit('/',1)[1])
             elif re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/(ready|leave|reconnect)',path) and method=='POST':
@@ -453,6 +460,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_reply(200,result)
         except RoomError as error:
             code=str(error);return self.auth_reply(503 if code=='MATCH_SERVICE_UNAVAILABLE' else 404 if code in ('TICKET_NOT_FOUND','ROOM_NOT_FOUND') else 409,code=code)
+        except sqlite3.Error:return self.auth_reply(503,code='MATCH_OPERATION_STORE_UNAVAILABLE')
         except (ValueError,OSError,TypeError):return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
 
     def log_message(self, *args):

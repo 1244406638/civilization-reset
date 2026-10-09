@@ -221,3 +221,5 @@ UI05保存后大厅故障验收：隔离8790启动 `python -B tools/tutorial_net
 UI05几何生成：`python tools/codegen/generate_tutorial_geometry.py`；提交前运行同命令追加`--check`。源为tools/protocols/tutorial-geometry-v1.json，两端生成文件禁止手改。部署白名单已包含tutorial_geometry_generated.py。
 
 UI07取消恢复验证：隔离工程运行MatchRenderChecks.Run验证持久记录与9态；RoomHttpChecks.Run连接独立18793服务验证页面重建。Windows RunTrainingValidation构建后，独立8790/SQLite运行`--cr-entry-smoke --cr-room-cancel-stage`保存取消意图并退出；重启该测试服务保留SQLite，再运行`--cr-entry-smoke --cr-room-cancel-restore --cr-room-smoke`验证进程恢复不重排及完整匹配返回。不得对用户正式服务/存档运行故障注入。
+
+UI07入队回执：部署新增match_operations.py及同名测试，SQLite新增match_operations表（角色+operation主键、角色+navigation唯一）。无令牌落库；工具在停服后备份原存档，启动由应用初始化兼容表，旧表不删除。固定Node下运行test_match_operations.py，真实API新用例单独开启CR_ROOM_NODE，旧无房间环境用例保持原环境。Windows同一独立SQLite用`--cr-entry-smoke --cr-room-join-stage`后重启测试服务，再运行`--cr-entry-smoke --cr-room-join-restore --cr-room-smoke`。不可在用户存档注入故障。新客户端需要支持/v1/match/operations的业务服务，不自动降级旧POST。

@@ -17,7 +17,7 @@ namespace CivilizationReset
     public sealed partial class RoomPreviewPage : MonoBehaviour
     {
         [Serializable] private sealed class Ticket { public string ticket_id,status,match_id,room_ticket,room_endpoint; }
-        [Serializable] private sealed class Envelope { public Ticket data;public string code; }
+        [Serializable] private sealed class Envelope { public Ticket data;public string code;public JoinReceipt operation; }
         [Serializable] private sealed class Appearance {public string base_avatar_id;}
         [Serializable] private sealed class Seat {public string actorId;public bool isBot;public Appearance appearance;}
         [Serializable] private sealed class Room {public string id,status;public Seat[] seats;}
@@ -47,12 +47,13 @@ namespace CivilizationReset
 #endif
         public static void Open(TutorialEntryPage owner,string token,string roleName="",string appearance="")
         {
+            if(owner.GetComponentInChildren<RoomPreviewPage>(true)!=null||UnityEngine.Object.FindObjectOfType<RoomPreviewPage>()!=null)return;
             var root=new GameObject("Development room connection",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster),typeof(Image));
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=30000;
             root.GetComponent<Image>().color=Color.clear;
             var page=root.AddComponent<RoomPreviewPage>();
             page.mapView=new RoomMapView();page.spectatorMap=new RoomMapView{Spectating=true};page.owner=owner;page.token=token;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
-            owner.BeginChildFlow();page.InitializeCancelRecovery();page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
+            owner.BeginChildFlow();page.InitializeCancelRecovery();page.InitializeJoinRecovery();page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
         }
         private IEnumerator Request(string path,string method,string body,Action<long,Envelope> done)
         {
@@ -64,6 +65,7 @@ namespace CivilizationReset
                     yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
                     yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
                     Envelope reply=null;try{reply=JsonUtility.FromJson<Envelope>(r.downloadHandler.text);}catch{}
+                    if(reply!=null&&(path.StartsWith("/v1/match/operations/")||body!=null&&body.Contains("\"operation_id\""))){try{reply.operation=JsonUtility.FromJson<JoinEnvelope>(r.downloadHandler.text)?.data;}catch{}}
                     done(r.responseCode,reply);
                 }finally{if(active==r)active=null;}
             }
@@ -72,6 +74,7 @@ namespace CivilizationReset
         private IEnumerator Enter(){
             if(!cancelRecoveryReady){message="匹配恢复记录不可读，请检查本机存储后重试。";InitializeCancelRecovery();if(!cancelRecoveryReady)yield break;}
             if(cancelMatchIntent){yield return CancelWaitingMatch();yield break;}
+            if(!joinRecoveryReady){InitializeJoinRecovery();if(!joinRecoveryReady){message="入队恢复记录不可读，请检查存储后重试。";yield break;}}
             enteringMatch=true;try{yield return EnterCore();}finally{enteringMatch=false;}
         }
         private bool observedMatch;
@@ -80,15 +83,18 @@ namespace CivilizationReset
             if(resultPreview!=null&&ticket!=null){yield return QueryResult();yield break;}
             if(busy)yield break;busy=true;CloseSocket();ticket=null;snapshot=null;mapView.State=null;mapView.Gameplay=null;readySent=false;
             long status=0;Envelope reply=null;
-            yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;reply=r;});
-            if(status==200&&reply!=null&&(reply.data==null||string.IsNullOrEmpty(reply.data.ticket_id)))
-                {
-                if(observedMatch){busy=false;ticket=new Ticket{status="expired"};message="服务器确认原匹配已结束，请返回大厅。";yield break;}
-                yield return Request("/v1/match/tickets","POST","{"+Versions+"}",(s,r)=>{status=s;reply=r;});
+            if(joinRecord!=null){yield return ResolveJoin(value=>ticket=value);busy=false;if(ticket==null)yield break;}
+            else{
+                yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;reply=r;});
+                if(status==200&&reply!=null&&(reply.data==null||string.IsNullOrEmpty(reply.data.ticket_id))){
+                    if(observedMatch){busy=false;ticket=new Ticket{status="expired"};message="服务器确认原匹配已结束，请返回大厅。";yield break;}
+                    if(!joinJournal.Begin(out joinRecord)){busy=false;message="无法保存入队记录，尚未发送匹配。";yield break;}
+                    yield return ResolveJoin(value=>ticket=value);
+                }else if(status==200&&reply?.data!=null)ticket=reply.data;
+                else message="匹配查询失败，请重试。";
+                busy=false;if(ticket==null)yield break;
             }
-            busy=false;
-            if(status!=200||reply==null||reply.data==null){message="匹配查询失败："+(reply==null?"连接不可用":reply.code)+"。可重试查询原申请。";yield break;}
-            ticket=reply.data;observedMatch=true;
+            observedMatch=true;
             while(ticket.status=="waiting"){
                 message="正在寻找玩家，请稍候…";yield return new WaitForSecondsRealtime(.5f);
                 if(busy)yield break;
@@ -96,7 +102,7 @@ namespace CivilizationReset
                 if(status!=200||reply==null||reply.data==null){message="匹配状态未知，请重试查询。";yield break;}
                 ticket=reply.data;
             }
-            if(ticket.status=="abandoned"||ticket.status=="finished"||ticket.status=="expired"||ticket.status=="cancelled"){
+            if(TerminalMatch(ticket.status)){
                 message="房间状态："+ticket.status+"。可返回大厅。";if(ticket.status=="finished")yield return QueryResult();yield break;
             }
             if(ticket.status=="started"){

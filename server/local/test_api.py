@@ -9,6 +9,32 @@ from contextlib import closing
 import os
 
 class ApiTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get('CR_ROOM_NODE'),'pinned Node required')
+    def test_match_join_receipt_http(self):
+        import uuid
+        token=self.auth_login('c')['token']
+        context=self.request('/character/context',{'server_id':'local-1'},token)[1]
+        self.assertEqual(self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'receipt-role','appearance_id':'appearance_male_01','normalized_name':'回执测试'},token)[0],200)
+        self.request('/v1/tutorial/skip',{'tutorial_version':'fd07-v1'},token)
+        payload=dict(map_id='M001',protocol_version='local-test-v0',content_version='local-bundled-v1',operation_id=uuid.uuid4().hex,source_navigation_id=uuid.uuid4().hex)
+        path='/v1/match/operations/'+payload['operation_id']
+        self.assertEqual(self.request(path)[0],401)
+        self.assertEqual(self.request(path,token=token)[1]['data']['state'],'not_received')
+        results=[]
+        def join():results.append(self.request('/v1/match/tickets',payload,token))
+        threads=[threading.Thread(target=join) for _ in range(3)]
+        for t in threads:t.start()
+        for t in threads:t.join()
+        self.assertEqual([x[0] for x in results],[200]*3)
+        ids={x[1]['data']['ticket']['ticket_id'] for x in results};self.assertEqual(len(ids),1)
+        self.assertEqual(self.request(path,token=token)[1]['data']['ticket']['ticket_id'],next(iter(ids)))
+        self.assertEqual(self.request('/v1/match/tickets',dict(payload,source_navigation_id=uuid.uuid4().hex),token)[1]['code'],'OPERATION_CONFLICT')
+        self.assertEqual(self.request('/v1/match/tickets',dict(payload,operation_id=uuid.uuid4().hex),token)[1]['code'],'NAVIGATION_CONSUMED')
+        self.assertEqual(self.request('/v1/match/tickets',dict(payload,operation_id='bad'),token)[0],400)
+        self.request('/v1/match/tickets/'+next(iter(ids)),token=token,method='DELETE')
+        self.assertEqual(self.request('/v1/match/tickets',payload,token)[1]['data']['ticket']['status'],'cancelled')
+        self.assertIsNone(self.request('/v1/match/current',token=token)[1]['data'])
+
     def test_profile_settings_auth_partial_conflict_and_failure(self):
         from unittest.mock import patch
         import sqlite3

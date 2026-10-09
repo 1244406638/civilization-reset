@@ -26,7 +26,7 @@ class RoomBridge:
         self.worker = threading.Thread(target=self._deliver, daemon=True)
         self.worker.start()
         try:
-            self.port = self.call('health')['port']
+            health = self.call('health');self.port = health['port'];self.instance_id = health.get('instance_id', uuid.uuid4().hex)
         except Exception:
             self.close()
             raise

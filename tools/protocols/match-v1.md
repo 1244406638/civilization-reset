@@ -23,3 +23,7 @@ FD10增量：ready新增必填map_version=fd10-development-1，缺字段400、�
 FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；快照seed不再公开，gameplay及动作协议见room-actions-v1.md。移动受藏匿/石化/前摇/淘汰约束，可见角色同时按规则及藏匿裁剪。
 
 2026-10-10客户端恢复补充（HTTP结构不变）：本地取消记录v1只含version/scope/ticket；scope由服务地址+已认证角色所属服/角色组成，不存token/room_ticket。取消前持久化，恢复优先GET原票，仅waiting可DELETE；404再GET current，明确为空则结束，不重排，不同票据不可沿用旧取消意图。未知结果保留原记录，终态/已分配权威响应后清除。旧客户端不受新增本地文件影响。该记录不是服务端operation_id收据，也不提供正式入队幂等操作查询。
+
+## 入队回执扩展（2026-10-10）
+新POST /v1/match/tickets在原三字段外同时提供operation_id/source_navigation_id（32位小写hex）。GET /v1/match/operations/{operation_id}返回data={operation_id,state,code,ticket,retry_after_ms}，state为not_received/pending/committed/rejected；ticket仅committed有值，需服务器重新签发连接凭据。POST新格式也返回该结构。操作身份从认证世界角色取，业务比较包含世界、map/content/protocol/source_navigation_id；昵称、凭据不参与。相同ID异负载409 OPERATION_CONFLICT；同角色同source_navigation_id不同ID409 NAVIGATION_CONSUMED。记录无限期保留于开发SQLite（后续保留策略需明确），不存room_ticket。
+服务先持久pending再调用房间create_operation，房间按player+operation保存业务hash和原ticket。查询pending按同房间实例查询/重试原操作，无法确认保持pending；实例已更换明确rejected/MATCH_OPERATION_INTERRUPTED。committed的临时票已不存在时返回原ticket_id/status=expired，绝不重新创建。旧三字段POST不变；新客户端遇旧服务404/不兼容结构停止并提示，不退回旧入队。HTTP字段无自动生成类型；两端显式适配并同步测试。

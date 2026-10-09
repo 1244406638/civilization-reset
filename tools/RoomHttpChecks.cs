@@ -68,6 +68,16 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check(page==null&&owner.gameObject.activeSelf,"persisted cancellation restored after page recreation");
         string pending;Check(new MatchCancelJournal(Application.persistentDataPath,owner.MatchRecoveryScope).Read(out pending)&&pending==null,"confirmed recovery clears record");
         RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");page=FindObjectOfType<RoomPreviewPage>();
+        queueDeadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<queueDeadline&&Field(page,"ticket")==null)yield return null;
+        string originalJoin=JsonUtility.ToJson(Field(page,"ticket"));
+        var savedJoin=(MatchJoinJournal.Record)Field(page,"joinRecord");Check(savedJoin!=null,"join receipt persisted while waiting");
+        string operation=savedJoin.payload.operation_id;Destroy(page.gameObject);yield return null;
+        RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");page=FindObjectOfType<RoomPreviewPage>();
+        queueDeadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<queueDeadline&&Field(page,"ticket")==null)yield return null;
+        Check(((MatchJoinJournal.Record)Field(page,"joinRecord")).payload.operation_id==operation,"page recreation retains original operation");
+        Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(originalJoin.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0]),"join lookup recovers original ticket");
         float deadline=Time.realtimeSinceStartup+15;string first=null;
         while(Time.realtimeSinceStartup<deadline){yield return null;var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}
         Check(first!=null&&first.Contains("\"status\":\"started\""),"actual page reaches server started: "+Field(page,"message"));Check((bool)Field(page,"connected"),"actual ClientWebSocket connected");Check(first.Contains("\"isBot\":true"),"server supplies explicit bot seats");

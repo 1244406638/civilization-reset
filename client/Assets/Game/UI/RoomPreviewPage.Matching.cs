@@ -25,7 +25,7 @@ namespace CivilizationReset
         private bool ConfirmCancelResolved()
         {
             if(cancelJournal==null||!cancelJournal.Clear()){message="取消结果已确认，但恢复记录清理失败，请重试。";return false;}
-            cancelMatchIntent=false;return true;
+            if(!ClearJoin())return false;cancelMatchIntent=false;return true;
         }
         private void CreateMatchingView()
         {
@@ -42,7 +42,7 @@ namespace CivilizationReset
                 if(ticket==null)return;
                 cancelMatchIntent=true;StopAllCoroutines();active?.Abort();busy=false;enteringMatch=false;StartCoroutine(CancelWaitingMatch());}
             else if(action=="RetryRequested"&&!busy&&!cancelMatchBusy){StopAllCoroutines();enteringMatch=false;StartCoroutine(cancelMatchIntent?CancelWaitingMatch():Enter());}
-            else if(action=="LobbyRequested"&&ticket!=null&&TerminalMatch(ticket.status)){owner.TrainingReturn(true);Destroy(gameObject);}
+            else if(action=="LobbyRequested"&&ticket!=null&&TerminalMatch(ticket.status)){if(!ClearJoin())return;owner.TrainingReturn(true);Destroy(gameObject);}
         }
         private static bool TerminalMatch(string status){return status=="cancelled"||status=="expired"||status=="failed"||status=="abandoned"||status=="finished";}
         private IEnumerator CancelWaitingMatch()
@@ -71,7 +71,7 @@ namespace CivilizationReset
         {
             if(enteredWorld||matchingView==null)return;
             if(resultPreview!=null||(snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null)){
-                enteredWorld=true;DisposeMatchingView();return;
+                if(!ClearJoin())return;enteredWorld=true;DisposeMatchingView();return;
             }
             if(connectingMatch&&!connected&&!enteringMatch&&Time.realtimeSinceStartup-matchConnectAt>8){CloseSocket();message="房间连接超时，请重试查询原票据。";}
             var scale=matchOverlay.GetComponent<Canvas>().scaleFactor;

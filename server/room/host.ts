@@ -10,6 +10,8 @@ import { RoomMap } from '../shared/map-generated.ts';
 
 const clock=()=>performance.now(), epoch=Date.now()-clock();
 const coordinator=new MatchCoordinator(clock);
+const instanceId=randomBytes(16).toString("hex");
+const joinOperations=new Map<string,{hash:string,state:string,ticket_id?:string,code?:string}>();
 const grants=new Map<string,{player:string,ticket:string,expires:number}>();
 const connections=new Map<string,{socket:WebSocket,ticket:string,lastPong:number,nextPing:number,challenge:string}>();
 const timelines=new Map<string,RoundTimeline>();
@@ -49,12 +51,25 @@ function receipt(ticket:Ticket|null){
     }
     return value;
 }
-function dispatch(command:any){
-    if(command.op==='health')return {port:(wss.address() as any).port};
+function dispatch(command:any):any{
+    if(command.op==='health')return {port:(wss.address() as any).port,instance_id:instanceId};
     if(command.op==='start_saved'){startDeliveries.delete(command.match);return {saved:true};}
     if(command.op==='results_saved'){resultDeliveries.delete(command.match);return {saved:true};}
     const player=command.player;
     if(typeof player!=='string'||!player.length||player.length>128)throw Error('INVALID_PLAYER');
+    if(command.op==='operation_read'||command.op==='create_operation'){
+        if(typeof command.operation!=='string'||! /^[a-f0-9]{32}$/.test(command.operation))throw Error('INVALID_OPERATION');
+        const key=player+'|'+command.operation,prior=joinOperations.get(key);
+        if(command.op==='operation_read')return prior?{state:prior.state,ticket_id:prior.ticket_id,code:prior.code}:{state:'not_received'};
+        if(typeof command.business_hash!=='string'||! /^[a-f0-9]{64}$/.test(command.business_hash))throw Error('INVALID_OPERATION');
+        if(prior){if(prior.hash!==command.business_hash)throw Error('OPERATION_CONFLICT');return {state:prior.state,ticket_id:prior.ticket_id,code:prior.code};}
+        let outcome:{hash:string,state:string,ticket_id?:string,code?:string};
+        try{
+            const value=dispatch({...command,op:'create'});
+            outcome={hash:command.business_hash,state:'committed',ticket_id:value.ticket_id};
+        }catch(error){outcome={hash:command.business_hash,state:'rejected',code:(error as Error).message};}
+        joinOperations.set(key,outcome);return {state:outcome.state,ticket_id:outcome.ticket_id,code:outcome.code};
+    }
     if(command.op==='create'){
         const old=coordinator.current(player);if(old?.matchId&&games.get(old.matchId)&&!games.get(old.matchId)!.isAlive(player)){
             coordinator.releaseEliminated(player,old.id);connections.get(player)?.socket.close(1000,'new match');

@@ -7,7 +7,22 @@ using UnityEngine.UI;
 public static class MatchRenderChecks
 {
     private static void Require(bool ok,string message){if(!ok)throw new Exception(message);}
-    public static void Run(){Journal();Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 9 cases x 2 sizes)");}
+    public static void Run(){JoinJournal();Journal();Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 9 cases x 2 sizes)");}
+    private static void JoinJournal(){
+        string folder=Path.Combine(Application.temporaryCachePath,"join-journal-"+Guid.NewGuid().ToString("N"));
+        try{
+            var journal=new MatchJoinJournal(folder,"api|role");MatchJoinJournal.Record first,restored;
+            Require(journal.Begin(out first),"join intent saved before send");
+            Require(new MatchJoinJournal(folder,"api|role").Begin(out restored)&&first.payload.operation_id==restored.payload.operation_id&&first.payload.source_navigation_id==restored.payload.source_navigation_id,"reload keeps operation and navigation");
+            Require(new MatchJoinJournal(folder,"other|role").Read(out restored)&&restored==null,"join scope isolation");
+            string file=Directory.GetFiles(folder,"*.json")[0];string text=File.ReadAllText(file);
+            File.WriteAllText(file,text.Replace("local-bundled-v1","tampered"));Require(!journal.Read(out restored)&&!journal.Begin(out restored),"immutable join payload corruption blocked");
+            File.WriteAllText(file,text.Replace("api|role","other|role"));Require(!journal.Read(out restored),"join wrong scope blocked");
+            Require(journal.Clear()&&journal.Read(out restored)&&restored==null,"join terminal clears record");
+            File.WriteAllText(Path.Combine(folder,"blocked"),"file");Require(!new MatchJoinJournal(Path.Combine(folder,"blocked"),"scope").Begin(out restored),"join disk failure blocks send");
+            Debug.Log("UI07 join journal PASS: IDs preserved, scope/hash validation, storage failure");
+        }finally{if(Directory.Exists(folder))Directory.Delete(folder,true);}
+    }
     private static void Journal(){
         string folder=Path.Combine(Application.temporaryCachePath,"match-journal-"+Guid.NewGuid().ToString("N"));
         try{

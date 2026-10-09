@@ -158,6 +158,19 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-join-stage")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","MatchPrepareRequested");
+   yield return Until("join staging ticket",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null);
+   var room=FindObjectOfType<RoomPreviewPage>();if(Field(room,"joinRecord")==null)throw new Exception("Join record missing");
+   Debug.Log("ENTRY JOIN STAGE PASS: durable operation and receipt, actual player exits");finished=true;Application.Quit(0);yield break;
+  }
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-join-restore")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","MatchPrepareRequested");
+   yield return Until("join receipt expired without requeue",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null&&(string)Field(FindObjectOfType<RoomPreviewPage>(),"ticket").GetType().GetField("status").GetValue(Field(FindObjectOfType<RoomPreviewPage>(),"ticket"))=="expired");
+   Action(FindObjectOfType<RoomPreviewPage>(),"MatchingEvent","LobbyRequested");
+   yield return Until("join recovery returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+   Debug.Log("ENTRY JOIN RESTORE PASS: client/service restart preserves original receipt, no automatic requeue");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-cancel-stage")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","MatchPrepareRequested");
    yield return Until("cancel staging ticket",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null);
