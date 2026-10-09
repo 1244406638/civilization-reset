@@ -282,3 +282,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-09 Windows开发构建沿用现有团结/Unity UI/Mono与用户UI资源；无新增依赖、素材或引擎升级。新增构建/冒烟驱动由AI编写，人工审核待审核。
 
 2026-10-09 UI03设置修复复用用户既有btn_compact_normal/pressed按钮，不新增第三方素材或依赖。人工审核待审核。
+
+2026-10-09 UI05弹窗继续复用用户layout/preview/面板按钮和既有LobbyChineseRegular，无新增素材依赖；布局元数据由导入器生成，人工审核待审核。

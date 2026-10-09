@@ -82,10 +82,17 @@ public static class TrainingStatesRender
             if(i==10){var type=typeof(TrainingPage).GetNestedType("Journal",BindingFlags.NonPublic);var j=Activator.CreateInstance(type);type.GetField("payload").SetValue(j,"{}");type.GetField("started").SetValue(j,DateTime.UtcNow.Ticks);Set(page,"journal",j);}
             Call(page,"Accept",state);Call(page,"Refresh");
             if(i==10){((TrainingSaveRetry)Get(page,"saveRetry")).Begin(Time.realtimeSinceStartup-31);Set(page,"busy",true);Call(page,"UpdateSaveRecovery");Check((bool)Get(page,"saveWaitShown")&&((string)Get(page,"notice")).Contains("30"),"30 second notice missing during request");Set(page,"busy",false);Call(page,"Refresh");}
+            var renderedModal=(GameObject)Get(page,"modal");
+            if(renderedModal)foreach(var label in renderedModal.GetComponentsInChildren<Text>()){
+                if(!label.name.StartsWith("Modal"))continue;
+                var baseline=label.GetComponent<BootTextSpacing>();Check(baseline&&baseline.AlignBaseline,"Desktop modal baseline missing");Check(label.fontStyle==FontStyle.Normal,"Synthetic bold in modal");
+                var source=((TrainingVisuals)Get(page,"visuals")).Find(names[i],label.name);
+                if(source!=null)Check(Mathf.Abs(-label.rectTransform.anchoredPosition.y+baseline.BaselineFromTop-source.baseline)<.01f,"SVG baseline differs");
+            }
             if(i==2||i==4||i==5)CheckControls(page,state);Canvas.ForceUpdateCanvases();var safe=go.transform.Find("Safe canvas").GetComponent<RectTransform>();safe.localScale=Vector3.one;safe.anchoredPosition=Vector2.zero;Canvas.ForceUpdateCanvases();camera.Render();
             var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(1920,1080,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,1920,1080),0,0);png.Apply();File.WriteAllBytes(Path.Combine(directory,(i+1).ToString("D2")+"-"+names[i]+".png"),png.EncodeToPNG());RenderTexture.active=previous;
-            if(i==2||i==10||i==11||i==12){
-                Call(page,"ApplyCompact",1f/3);Canvas.ForceUpdateCanvases();
+            if(i==0||i==2||i>=8&&i<=13){
+                Call(page,"ApplyCompact",1f/3);var smallModal=(GameObject)Get(page,"modal");if(smallModal)foreach(var baseline in smallModal.GetComponentsInChildren<BootTextSpacing>())Check(!baseline.AlignBaseline,"Compact inherited desktop baseline");Canvas.ForceUpdateCanvases();
                 var small=new RenderTexture(640,360,24);camera.targetTexture=small;safe.localScale=Vector3.one/3;Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=small;
                 var shot=new Texture2D(640,360,TextureFormat.RGB24,false);shot.ReadPixels(new Rect(0,0,640,360),0,0);shot.Apply();File.WriteAllBytes(Path.Combine(directory,"compact-"+names[i]+".png"),shot.EncodeToPNG());
                 var compact=(RectTransform)Get(page,"compactRoot");foreach(var text in compact.GetComponentsInChildren<Text>())Check(text.fontSize>=16,"compact font too small");

@@ -1,0 +1,23 @@
+{
+  "baseline": "ea669722a56b8cfef523df81c2de5a706eb1d192",
+  "input": "继续开发没有核对的板块",
+  "result": "2026-10-09 UI05教学弹窗校准：导入器保留原baseline_y/text_center_x并重新生成15态目录；TrainingVisuals按原基线/中心定位，复用普通字重字体与原稿正文颜色，取消合成粗体。紧凑重排关闭桌面基线，返回桌面重建。增加桌面基线、普通字重、小屏基线隔离断言及欢迎/完成/跳过/重试小屏截图。TrainingStatesRender最终通过15态渲染、输入确认、保存轮询/超时、坏快照/日志拒绝、后台恢复及FD07回血/采集/提交/地图竞争测试；生成元数据与全部原节点一致。AI查看欢迎原稿和当前桌面/640小屏、跳过与保存待确认图，首轮粗体差异后改普通字体重测。正文按FD07三组规则替换，背景地图/HUD仍与旧效果图不同，未宣称全UI05视觉或教学实机全程验收。未构建、部署、微信或人工验收；人工修改未发生，人工审核待审核。下一块继续UI05 HUD、阶段提示及地图对照。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/import_ui05_layout.py": "8518b94d6c84200899f0d8a181dcdac0265de15a4352009de865b7b6f9cfa4bd",
+    "client/Assets/Resources/UI05/states.json": "f9aba75f05dd83f9ad3af8f203b261a82d66068f8efa43fad89a05970955181e",
+    "client/Assets/Game/UI/TrainingVisuals.cs": "2d359434464402f5fb7834ab54db1b11686bd0a32687aaf2c616d7021274809e",
+    "client/Assets/Game/UI/TrainingPage.Compact.cs": "5cc2734e293844fe3cae32feb3e1cb7bec9dac3fed9296e1b7f1444165b3deb6",
+    "tools/TrainingStatesRender.cs": "b67922441078636063b418a38fb9c216f65daa4648927f360ca47c4159ddeb3c",
+    "docs/tasks/UI05-modal-calibration.md": "b0f3c9d18c43c5c674107e3d03e3c6a57f730ca18cb624b4ec62d9918b039a33",
+    "docs/tasks/ui-function-visual-acceptance.md": "06c44fbaa31986988fc5a5ab0ec02b7735fa4ff7ef5914bd7325967ffb208201",
+    "docs/AI_USAGE.md": "fbfdb0ecaa5c54323a4ec4b48c9449bc496b8e7b803de7d7e8ac31fb1b7f36b3",
+    "docs/releases/BuildManifest.md": "b0a66db5062d8f0ed6371615e497b00d1118ca10ff7437014213178ab323c5f7",
+    "docs/THIRD_PARTY_NOTICES.md": "6afc261271594ba1a312912da46d4c36e0890ce274c8e917be6e3dbb3ef44e05",
+    ".artifacts/ui05-modal-final.log": "d6d52cf66b157e5aa1eb8f0d981eed21facc83ee96bc0eb22bb83480d2f6660d",
+    ".artifacts/ui05-states/01-welcome.png": "ad1a0bf5caaf5734836eb7fb06bbbc732212f38112c2ec4c1c30ffbac9091648",
+    ".artifacts/ui05-states/compact-welcome.png": "4f4f4ebeae98302d5bb261240d8cacc1e54270458d1f1dda031619c9826c5860",
+    ".artifacts/ui05-states/10-skip_confirm.png": "927160da9e21272f3a14a3bdfcb950a557d1fea4e640a87c0b3f30ff85f87bf8",
+    ".artifacts/ui05-states/11-save_failed.png": "a90a3e2c935f60da47bba5bdd8600f2d5b0dcb556c4304fb74337aede3edba76"
+  }
+}
