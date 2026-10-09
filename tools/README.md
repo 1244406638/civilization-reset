@@ -186,3 +186,5 @@ FD18开发事务部署新增development_settlement.py/test_development_settlemen
 
 Windows开发包（仅隔离验收）：在.artifacts下已有可用的团结QA工程中同步client/Assets/Game运行时代码、所需Resources和BootstrapConfig；将DesktopDevelopmentBuild.cs放Assets/Editor，DesktopEntrySmoke.cs放Assets/Game。只在该副本将ServiceEndpoint.editor_base_url设为独立本地服务（本轮127.0.0.1:8789），player_base_url保持为空。独立LocalServer必须使用独立SQLite，不能借用真实用户存档。使用既有2022.3.62t16引擎的-batchmode -projectPath <副本> -executeMethod DesktopDevelopmentBuild.Run -logFile <日志>构建；构建方法自行退出，不加-quit。输出副本上级desktop-entry/CivilizationResetQA.exe；公司/产品名为QA专用。工具修改副本的构建设置，不应复制进主工程运行。
 运行exe带--cr-entry-smoke会自动驱动测试协议、创建/恢复和允许的教学跳过，退出码0/PASS表示HTTP链路完成，非人工验收；不带参数可手工操作开发登录。构建宏CR_DESKTOP_LOCAL_TEST仅配合Windows Development有效，正式包不应添加该宏或测试驱动。自动截图在隐藏窗口可能黑屏，必须单独视觉验收；本轮黑屏未判通过。UI07开发匹配等仍有编辑器专用入口，本轮没有扩展它们，不代表整个游戏已可在Windows包比赛。
+
+UI05完整教学：使用RunTrainingValidation隔离构建和8790独立LocalServer，必须新建SQLite文件；运行参数`--cr-entry-smoke --cr-full-training`，脚本通过摇杆指针事件及页面既有操作走完三组训练，不跳过、不修改快照、不加速时钟。死亡、超时、未实际完成教学或大厅未确认completed均不算通过。服务和客户端都退出后，用同一SQLite重启服务，再运行`--cr-entry-smoke --cr-completed-restore`验证直接恢复大厅及completed状态。不要对真实玩家数据库执行自动验收。

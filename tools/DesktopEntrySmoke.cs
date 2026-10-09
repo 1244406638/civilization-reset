@@ -4,16 +4,59 @@ using System.Collections;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using CivilizationReset;
 public sealed class DesktopEntrySmoke : MonoBehaviour {
  const BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
- float deadline;string stage;bool finished;
+ float deadline;string stage;bool finished,fullTrainingCompleted;
  static object Field(object o,string key)=>o.GetType().GetField(key,Flags).GetValue(o);
  static void Action(object o,string key,params object[] args)=>o.GetType().GetMethod(key,Flags).Invoke(o,args);
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]static void Launch(){if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-entry-smoke")>=0)new GameObject("Development entry smoke").AddComponent<DesktopEntrySmoke>();}
  void Update(){if(!finished&&Time.realtimeSinceStartup>deadline){var role=FindObjectOfType<CharacterPage>();var server=FindObjectOfType<ServerSelectPage>();Debug.LogError("ENTRY SMOKE FAIL timeout: "+stage+" role="+(role!=null)+" server="+(server!=null)+" message="+(role?Field(role,"message"):server?Field(server,"message"):"none"));finished=true;Application.Quit(1);}}
  IEnumerator Until(string name,Func<bool> ready){stage=name;deadline=Time.realtimeSinceStartup+30;while(!ready())yield return null;Debug.Log("ENTRY STEP PASS "+name);}
  static void Click(Component page,string id){var button=page.transform.Find(id).GetComponentInChildren<Button>(true);if(!button.interactable)throw new Exception("Disabled "+id);button.onClick.Invoke();}
+ static TrainingPage.State Snapshot(TrainingPage page)=>(TrainingPage.State)Field(page,"state");
+ static void Steer(TrainingPage page,Vector2 direction){
+  var stick=(PrototypeJoystick)Field(page,"joystick");stick.ResetInput();
+  if(direction.sqrMagnitude<.001f)return;
+  var center=stick.Center?stick.Center:(RectTransform)stick.transform;
+  var screen=RectTransformUtility.WorldToScreenPoint(null,center.TransformPoint(new Vector3(direction.x*75,-direction.y*75,0)));
+  stick.OnPointerDown(new PointerEventData(EventSystem.current){pointerId=71,position=screen});
+ }
+ IEnumerator Walk(TrainingPage page,Vector2 target){
+  stage="walk "+target;deadline=Time.realtimeSinceStartup+25;
+  int initialStep=Snapshot(page).step;
+  while(Snapshot(page).step==initialStep&&Vector2.Distance(new Vector2(Snapshot(page).x,Snapshot(page).y),target)>35){
+   if(!Snapshot(page).alive)throw new Exception("Training died during "+stage);
+   Steer(page,(target-new Vector2(Snapshot(page).x,Snapshot(page).y)).normalized);yield return null;
+  }
+  Steer(page,Vector2.zero);
+ }
+ IEnumerator FullTraining(TrainingPage page){
+  Action(page,"ModalAction","BeginRequested");yield return Until("full training resumed",()=>!Snapshot(page).paused);
+  if(!Snapshot(page).map_opened){Action(page,"ToggleMap");yield return Until("G01 map",()=>Snapshot(page).paused&&Snapshot(page).map_opened);Action(page,"ToggleMap");yield return Until("G01 resume",()=>!Snapshot(page).paused);}
+  yield return Walk(page,new Vector2(750,700));yield return Until("G01 movement",()=>Snapshot(page).step==2);
+  yield return Walk(page,new Vector2(1250,700));Action(page,"QueueAction");yield return Until("G01 node",()=>Snapshot(page).step==3);
+  yield return Until("G02 identity warning",()=>Snapshot(page).step==4);
+  yield return Walk(page,new Vector2(950,800));Action(page,"QueueAction");yield return Until("G02 attack",()=>Snapshot(page).phase=="reverse_warning");
+  yield return Until("G02 petrification",()=>Snapshot(page).phase=="stone");
+  yield return Until("G02 healing available",()=>Snapshot(page).phase=="heal");Action(page,"QueueAction");yield return Until("G02 healed",()=>Snapshot(page).step==5&&Snapshot(page).health==3);
+  yield return Walk(page,new Vector2(400,1250));yield return Walk(page,new Vector2(1750,1250));yield return Walk(page,new Vector2(1750,700));
+  yield return Until("G02 patrol avoided",()=>Snapshot(page).step==6);
+  yield return Walk(page,new Vector2(750,700));Action(page,"QueueAction");yield return Until("G03 collected",()=>Snapshot(page).phase=="submit");
+  // Draw the pursuer south, then approach the submission ring from the east.
+  yield return Walk(page,new Vector2(400,1300));yield return Walk(page,new Vector2(2000,1300));yield return Walk(page,new Vector2(2000,700));yield return Walk(page,new Vector2(1310,700));Action(page,"QueueAction");yield return Until("G03 submitted",()=>Snapshot(page).submitted);
+  yield return Walk(page,new Vector2(2000,700));
+  var route=new[]{new Vector2(2000,200),new Vector2(400,200),new Vector2(400,1300),new Vector2(2000,1300)};
+  stage="G03 survival";deadline=Time.realtimeSinceStartup+90;int point=0;
+  while(!Snapshot(page).complete){
+   var state=Snapshot(page);if(!state.alive)throw new Exception("G03 survival failed");
+   var delta=route[point]-new Vector2(state.x,state.y);if(delta.magnitude<40)point=(point+1)%route.Length;
+   Steer(page,delta.normalized);yield return null;
+  }
+  Steer(page,Vector2.zero);fullTrainingCompleted=true;Debug.Log("ENTRY STEP PASS G03 authoritative survival complete");
+  yield return Until("completion save ready",()=>!(bool)Field(page,"busy"));Action(page,"ModalAction","FinishRequested");
+ }
  IEnumerator Start(){
   deadline=Time.realtimeSinceStartup+30;yield return new WaitForSeconds(1);
   var contextType=typeof(CharacterPage).GetField("context",Flags).FieldType;
@@ -33,6 +76,8 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if(Field(role,"selected")==null){role.GetComponentInChildren<InputField>(true).text="构建验证";Click(role,"PrimaryAction");yield return Until("role created",()=>Field(role,"selected")!=null&&!(bool)Field(role,"busy"));}
   Click(role,"PrimaryAction");yield return Until("entry restored",()=>FindObjectOfType<TrainingPage>()||(FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")));
   var entry=FindObjectOfType<TutorialEntryPage>();
+  bool restoreCheck=Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-completed-restore")>=0;
+  if(restoreCheck&&(FindObjectOfType<TrainingPage>()||!entry||(string)Field(entry,"destination")!="lobby"))throw new Exception("Completed tutorial did not restore lobby");
   if(FindObjectOfType<TrainingPage>()||(entry&&(string)Field(entry,"destination")=="tutorial")){
    if(!FindObjectOfType<TrainingPage>())Action(entry,"StartTraining",false);yield return Until("tutorial loaded",()=>FindObjectOfType<TrainingPage>()&&Field(FindObjectOfType<TrainingPage>(),"state")!=null&&!(bool)Field(FindObjectOfType<TrainingPage>(),"busy"));
    var training=FindObjectOfType<TrainingPage>();
@@ -46,9 +91,17 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
     Action(training,"ToggleMap");Action(training,"ToggleMap");yield return Until("quick map close resumed",()=>!((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"mapAwaiting")&&!(bool)Field(training,"mapResume"));
     Screen.SetResolution(1280,720,false);yield return new WaitForSeconds(1);Debug.Log("ENTRY STEP PASS actual map resize and pause/resume HTTP");
    }
-   Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-training")>=0)yield return FullTraining(training);
+   else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-training")>=0&&!fullTrainingCompleted)throw new Exception("Full training was not exercised; use a fresh isolated store");
+  if(fullTrainingCompleted||restoreCheck){
+   var snapshot=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");
+   var savedRole=snapshot.GetType().GetField("role").GetValue(snapshot);
+   if((string)savedRole.GetType().GetField("onboarding_completion_kind").GetValue(savedRole)!="completed")throw new Exception("Lobby did not confirm completed tutorial");
+   Debug.Log("ENTRY STEP PASS persisted completed tutorial in lobby");
+  }
   ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../entry-lobby.png"));yield return new WaitForSeconds(2);Debug.Log("ENTRY SMOKE PASS: actual Windows player, real HTTP, UI intents, authoritative lobby");finished=true;Application.Quit(0);
  }
 }

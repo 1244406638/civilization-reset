@@ -1,0 +1,23 @@
+{
+  "baseline": "ad87b7ab5b19fa78aa3470b6b99c84754b6787ee",
+  "input": "继续完成：补齐UI05实际Windows包完整教学及重启恢复验收",
+  "result": "2026-10-09 UI05完整Windows教学：DesktopEntrySmoke新增--cr-full-training与--cr-completed-restore。真实构建包以摇杆指针事件及页面回调走完G01地图/移动/公共节点、G02身份预警/攻击/石化/回血/巡逻避险、G03采集/提交/60秒存活，finished保存进入大厅。独立8790、新SQLite、TrainingFlowQA产品；未修改用户8789环境、服务器规则或时钟。最初三次避敌路线失败（一次存活阶段、两次提交前被追猎者淘汰），保留失败日志；调整自动测试路线后第四次完整通过。最终团结构建Succeeded errors=0，实包完整教学和服务/客户端重启恢复均PASS；SQLite只读核对单角色G03/completed/revision=4。关键TrainingPage/Groups/Compact/TrainingMotion/Joystick源文件与QA副本哈希一致。测试服务已停止。没有人工视觉/手感、300秒比赛、微信真机验收；人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/DesktopEntrySmoke.cs": "02cc23bef4c40a3af57d89d7976335f09dd2ac63e802f07b66dab712f54332eb",
+    "tools/README.md": "a4163b7a1c9ad1afcbf600c2771205956eda94ccd975c2c3b885325e1bff4e65",
+    "docs/tasks/UI05-player-full-training.md": "66b4888e0797d837875493762c0df73e1f1d78c5ccfeb9cf3e940072313a1699",
+    "docs/tasks/ui-function-visual-acceptance.md": "f93770d66c12e5e71a319a222bdcc0105414d9ddc49bbbf3bc191a72a5792a8e",
+    "docs/AI_USAGE.md": "5356bfa6d6c3e321ca1b8b3e60f7c5301a242889fe948d07197c743726ed760d",
+    "docs/releases/BuildManifest.md": "4139a36ee2c76d3f687b059770f1299ef1156bfef1c90b3683a009185f84fea2",
+    "docs/THIRD_PARTY_NOTICES.md": "4923791dd5295843b2747add11ef7530131dbc445fa2c8e2b609315d0dc9efde",
+    ".artifacts/desktop-full-player.log": "772f99ca23b725ffd3cd1d24bdc044384a9b2cc3c599efc6301e97db60767490",
+    ".artifacts/desktop-full-final-player.log": "e77a50383d77711fa6cea74fe3511e0829b91c67a7b733612e6c1f6300eb7a49",
+    ".artifacts/desktop-full-third-player.log": "61e99cfd8ad0b3fc86b6113d944d28689aa109aaac00b24ca231bbec75792282",
+    ".artifacts/desktop-full-build-fourth.log": "a755c3e92dafd76153f8d0eeaba140290566368499b76bda693d42a0c0263809",
+    ".artifacts/desktop-full-fourth-player.log": "58a9330d2012fde6a393ad76be69c80034502d6f6891358986b497672313e26e",
+    ".artifacts/desktop-full-restore-player.log": "eeb7bb0581f9a5052d5cde1b6bf6d617c5448c08c590fa8e02b1503f6e4220d5",
+    ".artifacts/desktop-full-persistence.json": "48e7df236a50efd8ea0bcb08ad7370709ac469449f0ece137c44460374822f8b",
+    ".artifacts/desktop-training-check/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "6db50c3048de1760431984e2d05b624313616fad4ebcefac906f33784949534f"
+  }
+}

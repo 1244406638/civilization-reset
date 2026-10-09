@@ -456,3 +456,5 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09 Windows教学地图专项：新增隔离RunTrainingValidation构建入口，8790服务/独立SQLite、TrainingFlowQA存储和独立输出，不覆盖用户手工创建包。团结Windows开发构建Succeeded errors=0；实际player真实HTTP通过启动/登录/选服/创建/进入教学、地图暂停确认、640窗口比例与输入阻断、关闭恢复、快速开关恢复、跳过保存进入大厅。原始desktop-training-build.log和desktop-training-player.log留.artifacts；专项服务已停止，用户8789环境未改。首条合并写入/启动命令被策略拒绝且未执行，改补丁写入与单独构建后成功。没有真人完整教学、行走手感、300秒比赛或微信验收，不宣称隐藏窗口视觉通过。人工修改未发生，人工审核待审核。
+
+2026-10-09 UI05完整Windows教学：DesktopEntrySmoke新增--cr-full-training与--cr-completed-restore。真实构建包以摇杆指针事件及页面回调走完G01地图/移动/公共节点、G02身份预警/攻击/石化/回血/巡逻避险、G03采集/提交/60秒存活，finished保存进入大厅。独立8790、新SQLite、TrainingFlowQA产品；未修改用户8789环境、服务器规则或时钟。最初三次避敌路线失败（一次存活阶段、两次提交前被追猎者淘汰），保留失败日志；调整自动测试路线后第四次完整通过。最终团结构建Succeeded errors=0，实包完整教学和服务/客户端重启恢复均PASS；SQLite只读核对单角色G03/completed/revision=4。关键TrainingPage/Groups/Compact/TrainingMotion/Joystick源文件与QA副本哈希一致。测试服务已停止。没有人工视觉/手感、300秒比赛、微信真机验收；人工修改未发生，人工审核待审核。
