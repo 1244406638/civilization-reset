@@ -40,7 +40,7 @@ namespace CivilizationReset
             var caption=Label("Label",back,18);caption.color=Color.white;caption.alignment=TextAnchor.MiddleCenter;caption.text="返回登录";Place(caption.rectTransform,0,0,180,48);
             retry=ServerListView.Rect("Retry",panel,0,0,88,48);retry.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);retry.gameObject.AddComponent<Button>().onClick.AddListener(()=>retryAction());
             var retryText=Label("Label",retry,18);retryText.color=Color.white;retryText.alignment=TextAnchor.MiddleCenter;retryText.text="重试";Place(retryText.rectTransform,0,0,88,48);
-            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended"));Skin(retry,parent.Find("PolicyRetry"));retry.GetComponentInChildren<Text>().color=Color.white;
+            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended")??parent.Find("Appearance_male"));Skin(retry,parent.Find("PolicyRetry"));retry.GetComponentInChildren<Text>().color=Color.white;
             if(loginReference){PreserveButton(back);PreserveButton(retry);
                 track.GetComponent<Image>().color=Color.clear;thumb.color=Color.clear;
                 var rail=ServerListView.Rect("Visual rail",track,16,0,12,1).gameObject.AddComponent<Image>();rail.color=new Color(.07f,.23f,.39f,.12f);rail.raycastTarget=false;rail.rectTransform.anchorMin=Vector2.zero;rail.rectTransform.anchorMax=new Vector2(0,1);rail.rectTransform.offsetMin=new Vector2(16,0);rail.rectTransform.offsetMax=new Vector2(28,0);
@@ -53,7 +53,7 @@ namespace CivilizationReset
                 var source=parent.Find("PolicyClose");var images=source.GetComponentsInChildren<Image>(true);var baseImage=ServerListView.Rect("Artwork",headerClose,14,13,76,76).gameObject.AddComponent<Image>();baseImage.sprite=images[0].sprite;baseImage.preserveAspect=true;baseImage.raycastTarget=false;x.targetGraphic=baseImage;x.transition=Selectable.Transition.SpriteSwap;x.spriteState=source.GetComponentInChildren<Button>(true).spriteState;
                 var cross=ServerListView.Rect("Icon",headerClose,35,34,34,34).gameObject.AddComponent<Image>();cross.sprite=images[1].sprite;cross.preserveAspect=true;cross.raycastTarget=false;
             }
-            if(boot&&boot.ResourceFolder=="UI03"){PreserveButton(back);PreserveButton(retry);}
+            if(boot&&(boot.ResourceFolder=="UI03"||boot.ResourceFolder=="UI04")){PreserveButton(back);PreserveButton(retry);}
             Root.gameObject.SetActive(false);
         }
         private static void Skin(RectTransform target,Transform source){if(!source)return;var image=target.GetComponent<Image>();image.sprite=source.GetComponentInChildren<Image>(true).sprite;image.color=Color.white;var button=target.GetComponent<Button>();var original=source.GetComponentInChildren<Button>(true);if(original){button.transition=Selectable.Transition.SpriteSwap;button.spriteState=original.spriteState;}target.GetComponentInChildren<Text>().color=new Color(.07f,.23f,.39f);target.gameObject.AddComponent<BootPressFeedback>().Bind(target.GetComponentsInChildren<Text>());}

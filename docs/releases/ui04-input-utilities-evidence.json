@@ -1,0 +1,21 @@
+{
+  "baseline": "b850efeb97b20730f1bc50dbad6007231596cc6b",
+  "input": "继续补齐UI04",
+  "result": "2026-10-09 UI04输入与辅助入口：桌面铭牌普通/聚焦/错误状态、小屏对应颜色反馈；昵称完成输入校验且孤立代理项不会在Normalize处抛异常，修改清旧错误，沿用FD05的2–10字规则。设置/公告/帮助改为独立只读弹窗并接入小屏，关闭保留草稿和业务提示；设置说明当前无可调项，公告不伪造正式内容。同步本地立绘缺失保留外观ID，显示占位/重试并阻止新创建，不冒充远程下载或异步资源加载完成。11状态×3尺寸、原角色恢复回归及UI03 8状态×4尺寸/13 HTTP场景通过，AI检查错误/帮助/立绘缺失390竖屏截图。首次测试变量名冲突、第二次测试引用重建前控件导致失败，修复后最终ui04-input-utilities-accepted.log通过且无C#错误或异常。未执行构建、部署、真机IME或人工验收。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/CharacterPage.cs": "dd3f805303e78018efc56af36f36dac4e3e7d5e95c6df032a04ca0c0dbc3a2e7",
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "0652ffa3c211d553989a25f17b7359d4ca138064b36d2fd2b40075e89e140f69",
+    "client/Assets/Game/UI/PolicyReader.cs": "63c5efb58874acea66c840dfabcc432ff68e54d79c840af10891f478d5df3c92",
+    "tools/CharacterCompactChecks.cs": "d634a359397bba7eaa919629f8bfeebdfb7abcf7c43d7be5daa43ed2742416a7",
+    "docs/tasks/UI04-input-utilities.md": "96542577aa50b5cc6311fb817b9eedbb176dd61421950393a63c7d61e62bc757",
+    "docs/AI_USAGE.md": "742e88f91932d4e7cd098cb213e6c81fc0c02fd8b81bd7e45ae6db9ca6026a37",
+    "docs/THIRD_PARTY_NOTICES.md": "5bd00b5bcf449049c4658ac68eb10e9b4c2806d61cc2470cfb69a554c72873ab",
+    "docs/releases/BuildManifest.md": "923f88a4955a81e7d2287628c95191c4efd878bb03c0072806f48ad350f0923a",
+    "docs/tasks/ui-function-visual-acceptance.md": "4107e57005d247d24975368f04f4c1a6ffd8b6218baecec87b733d2899b64ebf",
+    ".artifacts/ui04-input-utilities-accepted.log": "447375304b6a0b1c8eb9e2a630c2abc7bfd5fb7ded1a63a19a5f45b55f216cc8",
+    ".artifacts/ui04-compact/8-390.png": "a82398dccc5d6fb9b5383945284ecd38970e0fcf7934f33077c916a07ed37516",
+    ".artifacts/ui04-compact/9-390.png": "306ff20ce56db86293b11ccd47e82bbbf157da0d0891f25b1bb5005eef3ebcef",
+    ".artifacts/ui04-compact/10-390.png": "5fac1ffb4260cf43a868b26469e8cfeb0e7637e62e1dc21299c082a71006224d"
+  }
+}
