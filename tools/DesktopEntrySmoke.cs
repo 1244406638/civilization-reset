@@ -147,6 +147,15 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("CodexRequested");
+   yield return Until("codex HTTP",()=>!(bool)Field(host,"codexBusy")&&Field(view,"codexCatalog")!=null);
+   var data=(LobbyView.CodexCatalog)Field(view,"codexCatalog");if(!data.Valid()||data.items.Length!=6)throw new Exception("Incomplete catalog");
+   for(int i=0;i<5;i++){foreach(var b in host.GetComponentsInChildren<Button>())if(b.name=="ModalPrimary touch"){b.onClick.Invoke();break;}}
+   bool literature=false;foreach(var t in host.GetComponentsInChildren<Text>())if(t.text.Contains("文学与后世文化意象"))literature=true;
+   if(!literature)throw new Exception("Literature caption missing");view.Handle("ModalClosed");
+   Debug.Log("ENTRY CODEX PASS: real HTTP six entries, paging and C006 literature category");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-appearance-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
    yield return Until("appearance HTTP",()=>!(bool)Field(host,"appearanceBusy")&&Field(host,"ownedAppearance")!=null);

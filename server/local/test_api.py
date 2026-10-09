@@ -706,6 +706,26 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.server.profiles[(self.server.accounts[token],'development-main')]['player_id']='wrong'
         self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'PROFILE_UNAVAILABLE')
 
+    def test_codex_metadata_owned_scope_and_no_unpublished_ack(self):
+        import copy
+        token=self.login();other=self.login('cf');self.request('/v1/profile/roles',self.profile_payload(),token);self.request('/v1/profile/roles',self.profile_payload(),other)
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0]
+        with self.server.db:self.server.db.execute('INSERT INTO development_codex VALUES(?,?,?)',(role['player_id'],'C006','test-fixture'))
+        before=self.server.db.total_changes
+        value=self.request('/v1/profile/codex',token=token)[1]['data'];self.assertEqual(len(value['items']),6);self.assertEqual(value['scope'],'development')
+        item=value['items'][-1];self.assertEqual(item['category'],'LITERATURE');self.assertEqual(item['title'],'青龙偃月刀意象');self.assertTrue(item['unlocked']);self.assertFalse(item['story_available'])
+        self.assertFalse(self.request('/v1/profile/codex',token=other)[1]['data']['items'][-1]['unlocked'])
+        self.assertEqual(len(self.request('/v1/profile/codex?category=MYTH',token=token)[1]['data']['items']),3)
+        self.assertEqual(self.request('/v1/profile/codex?category=ORIGINAL',token=token)[1]['data']['items'],[])
+        for query in ['?category=wrong','?category=MYTH&category=RELIC','?owner=other']:
+            self.assertEqual(self.request('/v1/profile/codex'+query,token=token)[0],400)
+        content=self.request('/v1/content/codex/C006',token=token)[1]['data'];self.assertFalse(content['sources_available']);self.assertEqual(content['media'],[])
+        self.assertEqual(self.request('/v1/content/codex/missing',token=token)[0],404)
+        self.assertEqual(self.request('/v1/profile/codex/C006/ack',{'content_version':'unpublished'},token)[1]['code'],'CONTENT_NOT_PUBLISHED')
+        self.assertEqual(self.request('/v1/profile/codex')[0],401);self.assertEqual(self.server.db.total_changes,before)
+        self.server.db.execute('DROP TABLE development_codex')
+        self.assertEqual(self.request('/v1/profile/codex',token=token)[0],503)
+
     def test_appearance_save_owned_versioned_and_recoverable(self):
         from unittest.mock import patch
         import sqlite3,copy

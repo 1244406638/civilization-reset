@@ -20,6 +20,7 @@ from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
 from announcements import Announcements
 from map_summary_generated import MAP_SUMMARY
+from codex_catalog_generated import CATALOG
 import socket
 import select
 
@@ -464,6 +465,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def codex_request(self,data=None):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        path=urlsplit(self.path).path;query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+        if path=='/v1/profile/codex':
+            if set(query)-{'category'} or ('category' in query and (len(query['category'])!=1 or query['category'][0] not in ('MYTH','RELIC','LITERATURE','ORIGINAL'))):return self.auth_reply(400,code='INVALID_ARGUMENT')
+            roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
+            if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+            if len(roles)!=1 or not profile or profile.get('role_id')!=roles[0]['role_id'] or profile.get('player_id')!=roles[0].get('player_id'):return self.auth_reply(503,code='CODEX_UNAVAILABLE')
+            try:owned={row[0] for row in self.server.db.execute('SELECT codex_id FROM development_codex WHERE player_id=?',(roles[0]['player_id'],))}
+            except sqlite3.Error:return self.auth_reply(503,code='CODEX_UNAVAILABLE')
+            return self.auth_reply(200,{'scope':'development','catalog_version':CATALOG['catalog_version'],'items':[{**e,'unlocked':e['entry_id'] in owned,'story_available':False} for e in CATALOG['entries'] if 'category' not in query or e['category']==query['category'][0]],'next_cursor':None})
+        if query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        key=path.split('/')[-2] if data is not None else path.split('/')[-1]
+        item=next((e for e in CATALOG['entries'] if e['entry_id']==key),None)
+        if item is None:return self.auth_reply(404,code='CODEX_NOT_FOUND')
+        if data is not None:
+            if not isinstance(data,dict) or set(data)!={'content_version'} or not isinstance(data['content_version'],str) or not 1<=len(data['content_version'])<=128:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            return self.auth_reply(409,code='CONTENT_NOT_PUBLISHED')
+        return self.auth_reply(200,{**item,'catalog_version':CATALOG['catalog_version'],'story_available':False,'sources_available':False,'media':[]})
+
     def appearance_request(self,data=None):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
@@ -533,6 +555,8 @@ class Handler(BaseHTTPRequestHandler):
         except (sqlite3.Error,ValueError,TypeError,KeyError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/profile/codex' or re.fullmatch(r'/v1/content/codex/[A-Za-z0-9_-]+',urlsplit(self.path).path):
+            with self.server.lock:return self.codex_request()
         if urlsplit(self.path).path=='/v1/profile/appearance':
             with self.server.lock:return self.appearance_request()
         if urlsplit(self.path).path=='/v1/announcements':
@@ -756,6 +780,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if re.fullmatch(r'/v1/profile/codex/[A-Za-z0-9_-]+/ack',urlsplit(self.path).path):return self.codex_request(data)
         if urlsplit(self.path).path.startswith('/v1/announcements/'):return self.announcement_request('POST',data)
         if urlsplit(self.path).path.startswith('/v1/notifications/'):return self.notification_request('POST',data)
         if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):return self.match_request('POST',data)

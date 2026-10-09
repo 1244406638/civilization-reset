@@ -208,3 +208,6 @@ UI06公告：CR_ANNOUNCEMENTS_CONFIG为可选UTF-8 JSON数组文件，字段/限
 
 
 初始外观接口沿用现有app.py部署入口，无新运行模块；PUT保存会在已有角色事务写appearance_slots/appearance_revision，升级前备份SQLite，回退遵循档案备份恢复规则。--cr-entry-smoke --cr-appearance-smoke用于独立8790/TrainingFlowQA的真实GET/PUT/权益重读；不表示已实现其他服装或购买。协议见tools/protocols/appearance-v1.md。
+
+
+FD22元数据唯一来源tools/protocols/codex-catalog-v1.json；运行tools/codegen/generate_codex.py生成，--check检查一致性。生成的codex_catalog_generated.py已纳入部署白名单/回滚，无新存储迁移；不手工改生成文件。--cr-entry-smoke --cr-codex-smoke验证独立8790实包六条目录与C006文化类别，不代表正文/媒体/英灵已完成。

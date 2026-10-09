@@ -61,7 +61,7 @@ namespace CivilizationReset
             Resize();
         }
         private void Resize(){if(!content)return;var parent=(RectTransform)transform;var area=Screen.safeArea;float w=parent.rect.width,h=parent.rect.height;float scale=Mathf.Min(w*area.width/Mathf.Max(1,Screen.width)/1920f,h*area.height/Mathf.Max(1,Screen.height)/1080f);content.localScale=Vector3.one*scale;content.anchoredPosition=new Vector2(w*(area.x+area.width*.5f)/Mathf.Max(1,Screen.width)-960*scale,-h*(1-(area.y+area.height*.5f)/Mathf.Max(1,Screen.height))+540*scale);if(lobbyView!=null){float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;lobbyView.ApplyCompact(Mathf.Min(area.width/1920f,area.height/1080f)/density);}}
-        private void LobbyEvent(string evt){if(evt=="AppearanceRefresh"||evt=="AppearanceSave"){if(!appearanceBusy&&connected)StartCoroutine(LoadAppearance(evt=="AppearanceSave"));else if(!connected)lobbyView?.AppearanceRequest(false,"当前离线，请返回大厅重新连接。");return;}if(evt=="AnnouncementsRefresh"||evt.StartsWith("AnnouncementsPage:")||evt.StartsWith("AnnouncementRead:")){if(!announcementBusy&&connected)StartCoroutine(LoadAnnouncements(evt));else if(!connected)lobbyView?.AnnouncementRequest(false,"当前离线，请返回大厅重新连接。");return;}if(evt=="NotificationsRefresh"||evt.StartsWith("NotificationsPage:")||evt.StartsWith("NotificationRead:")){if(!notificationBusy&&connected)StartCoroutine(LoadNotifications(evt));return;}if(evt=="RankingRequested"||evt=="RankingRetryRequested"){if(evt=="RankingRetryRequested"||rankingState=="failed"||Time.realtimeSinceStartup>=rankingExpires)rankingRequested=true;return;}if(evt=="CampaignRetryRequested"){nextCampaign=0;return;}if(evt=="ReconnectRequested"||evt=="LobbyRetryRequested"){if(!busy){reconnect.Reset();StartCoroutine(RefreshLobby());}return;}if(evt=="MatchCancelled"){CancelAdmission();return;}if(busy||admissionBusy)return;if(!connected&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;if(evt=="MatchPrepareRequested"){StartCoroutine(CheckMatch());return;}if(evt=="TrainingRequested")StartTraining(snapshot!=null&&snapshot.role.onboarding_completion_kind!="in_progress");else if(evt=="CharactersRequested")Back();else if(evt=="LobbyRetryRequested")StartCoroutine(Load());}
+        private void LobbyEvent(string evt){if(evt=="CodexRefresh"){if(!codexBusy&&connected)StartCoroutine(LoadCodex());else if(!connected)lobbyView?.CodexRequest(false,"当前离线，请返回大厅重新连接。");return;}if(evt=="AppearanceRefresh"||evt=="AppearanceSave"){if(!appearanceBusy&&connected)StartCoroutine(LoadAppearance(evt=="AppearanceSave"));else if(!connected)lobbyView?.AppearanceRequest(false,"当前离线，请返回大厅重新连接。");return;}if(evt=="AnnouncementsRefresh"||evt.StartsWith("AnnouncementsPage:")||evt.StartsWith("AnnouncementRead:")){if(!announcementBusy&&connected)StartCoroutine(LoadAnnouncements(evt));else if(!connected)lobbyView?.AnnouncementRequest(false,"当前离线，请返回大厅重新连接。");return;}if(evt=="NotificationsRefresh"||evt.StartsWith("NotificationsPage:")||evt.StartsWith("NotificationRead:")){if(!notificationBusy&&connected)StartCoroutine(LoadNotifications(evt));return;}if(evt=="RankingRequested"||evt=="RankingRetryRequested"){if(evt=="RankingRetryRequested"||rankingState=="failed"||Time.realtimeSinceStartup>=rankingExpires)rankingRequested=true;return;}if(evt=="CampaignRetryRequested"){nextCampaign=0;return;}if(evt=="ReconnectRequested"||evt=="LobbyRetryRequested"){if(!busy){reconnect.Reset();StartCoroutine(RefreshLobby());}return;}if(evt=="MatchCancelled"){CancelAdmission();return;}if(busy||admissionBusy)return;if(!connected&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;if(evt=="MatchPrepareRequested"){StartCoroutine(CheckMatch());return;}if(evt=="TrainingRequested")StartTraining(snapshot!=null&&snapshot.role.onboarding_completion_kind!="in_progress");else if(evt=="CharactersRequested")Back();else if(evt=="LobbyRetryRequested")StartCoroutine(Load());}
         private void Update(){if(destination=="lobby"&&lobbyView==null&&content){rankingBusy=false;Draw();}if(destination=="lobby"&&foreground&&connected&&snapshot!=null&&!rankingBusy&&(rankingRequested||Time.realtimeSinceStartup>=rankingExpires))StartCoroutine(FetchRanking());if(destination=="lobby"&&reconnect.Take(Time.realtimeSinceStartup,foreground,busy))StartCoroutine(RefreshLobby());if(snapshot!=null&&Input.GetKeyDown(KeyCode.Escape)&&lobbyView!=null&&lobbyView.HasModal)lobbyView.Handle("ModalClosed");}
         private void LateUpdate(){Resize();}
         private string Payload(){return JsonUtility.ToJson(new RequestData{server_id=server,role_id=roleId});}
@@ -110,6 +110,14 @@ namespace CivilizationReset
         {
             admissionGeneration++;admissionBusy=false;
             if(admissionRequest!=null){admissionRequest.Abort();admissionRequest=null;}
+        }
+        [Serializable] private sealed class CodexEnvelope {public LobbyView.CodexCatalog data;}
+        private bool codexBusy;
+        private IEnumerator LoadCodex(){
+            if(lobbyView==null||!foreground)yield break;codexBusy=true;int generation=requestGeneration;lobbyView.CodexRequest(true);LobbyView.CodexCatalog next=null;
+            yield return Send("/v1/profile/codex",null,(c,b)=>{try{if(c==200)next=JsonUtility.FromJson<CodexEnvelope>(b).data;}catch{next=null;}});
+            if(generation!=requestGeneration||!foreground)yield break;codexBusy=false;if(lobbyView==null)yield break;
+            if(next==null||!next.Valid()){lobbyView.CodexRequest(false,"图鉴目录读取失败，请重试。");yield break;}lobbyView.SetCodex(next);lobbyView.CodexRequest(false);
         }
         [Serializable] private sealed class AppearanceEnvelope {public LobbyView.OwnedAppearance data;}
         private bool appearanceBusy;private LobbyView.OwnedAppearance ownedAppearance;
@@ -218,7 +226,7 @@ namespace CivilizationReset
         {
             foreground=!paused;
             if(destination!="lobby")return;
-            if(paused){appearanceBusy=false;announcementBusy=false;notificationBusy=false;CancelAdmission();rankingRequested=true;if(rankingRequest!=null)rankingRequest.Abort();progressStale=true;requestGeneration++;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();connected=false;busy=false;if(lobbyView!=null)lobbyView.SetConnection(false,lastSync,false);}
+            if(paused){codexBusy=false;appearanceBusy=false;announcementBusy=false;notificationBusy=false;CancelAdmission();rankingRequested=true;if(rankingRequest!=null)rankingRequest.Abort();progressStale=true;requestGeneration++;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();connected=false;busy=false;if(lobbyView!=null)lobbyView.SetConnection(false,lastSync,false);}
             else{nextCampaign=0;reconnect.Reset();StartCoroutine(RefreshLobby());}
         }
         private IEnumerator Skip()
@@ -231,7 +239,7 @@ namespace CivilizationReset
         private void StartTraining(bool replay){if(!busy&&!admissionBusy&&snapshot!=null)TrainingPage.Open(this,token,server,roleId,snapshot.role.appearance_id,replay,snapshot.can_skip);}
         public void TrainingReturn(bool lobby){gameObject.SetActive(true);busy=false;if(lobby){destination="lobby";snapshot=null;StartCoroutine(Load());}else Back();}
         public void TrainingAuthExpired(){previous.gameObject.SetActive(true);previous.GetComponent<BootPage>().ShowLogin();Destroy(gameObject);}
-        private void OnDisable(){appearanceBusy=false;announcementBusy=false;notificationBusy=false;CancelAdmission();requestGeneration++;if(rankingRequest!=null)rankingRequest.Abort();rankingBusy=false;rankingRequested=true;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();StopAllCoroutines();campaignLoop=null;busy=false;}
+        private void OnDisable(){codexBusy=false;appearanceBusy=false;announcementBusy=false;notificationBusy=false;CancelAdmission();requestGeneration++;if(rankingRequest!=null)rankingRequest.Abort();rankingBusy=false;rankingRequested=true;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();StopAllCoroutines();campaignLoop=null;busy=false;}
         private void OnDestroy(){if(lobbyView!=null)lobbyView.Dispose();foreach(var s in sprites.Values)if(s)Destroy(s);}
     }
 }

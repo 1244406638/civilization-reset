@@ -49,7 +49,7 @@ public static class LobbyRenderChecks
         var folder=Path.GetFullPath("../ui06-states");Directory.CreateDirectory(folder);
         var camera=new GameObject("QA camera",typeof(Camera)).GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=540*scale;
         var rt=new RenderTexture(Mathf.RoundToInt(1920*scale),Mathf.RoundToInt(1080*scale),24);camera.targetTexture=rt;
-        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older","message_menu","announcement_long","announcement_read","announcement_empty","announcement_error","announcement_page","map_ready","map_unavailable","map_version","map_missing","appearance_owned","inventory_owned","appearance_missing","appearance_failed","appearance_saved"};
+        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older","message_menu","announcement_long","announcement_read","announcement_empty","announcement_error","announcement_page","map_ready","map_unavailable","map_version","map_missing","appearance_owned","inventory_owned","appearance_missing","appearance_failed","appearance_saved","codex_unlocked","codex_literature","codex_missing","codex_failed"};
         for(int i=0;i<cases.Length;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;canvas.scaleFactor=scale;
             var content=new GameObject("Content",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one;
@@ -84,13 +84,20 @@ public static class LobbyRenderChecks
                 view.SetMap(kind==3?null:map);view.Handle("MapInfoRequested");
                 if(kind==3){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="LobbyRetryRequested")throw new Exception("Map refresh missing");view.Handle("MapInfoRequested");}
             }
-            if(i>=39){
+            if(i>=39&&i<44){
                 int kind=i-39;var a=new LobbyView.OwnedAppearance{scope="development",role_id="qa-role",player_id="qa-player",base_avatar_id="appearance_female_01",revision=1,slots=new LobbyView.AppearanceSlots{outfit="local-initial"},entitlements=new[]{"local-initial"}};
                 if(!a.Valid())throw new Exception("Owned appearance rejected");a.slots.head="unowned";if(a.Valid())throw new Exception("Unowned head accepted");a.slots.head=null;
                 view.SetAppearance(kind==2?null:a);view.Handle(kind==1?"InventoryRequested":"OutfitRequested");
                 if(kind==0){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="AppearanceSave")throw new Exception("Save route missing");}
                 if(kind==3)view.AppearanceRequest(false,"保存结果未确认，请刷新资料核对。");
                 if(kind==4)view.AppearanceRequest(false,null,"当前装扮已由服务器保存。");
+            }
+            if(i>=44){
+                int kind=i-44;var data=new LobbyView.CodexCatalog{scope="development",catalog_version="fd22-metadata-1",items=new[]{new LobbyView.CodexEntry{entry_id="C001",title="开天石影",category="MYTH",era_id="E000",unlocked=kind==0},new LobbyView.CodexEntry{entry_id="C006",title="青龙偃月刀意象",category="LITERATURE",era_id="E005"}}};
+                if(!data.Valid())throw new Exception("Catalog rejected");data.items[0].story_available=true;if(data.Valid())throw new Exception("Unpublished story accepted");data.items[0].story_available=false;
+                view.SetCodex(kind==2?null:data);view.Handle("CodexRequested");
+                if(kind==1){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(!content.Find("Lobby modal/ModalBody2").GetComponent<Text>().text.Contains("文学"))throw new Exception("C006 cultural label missing");}
+                if(kind==3)view.CodexRequest(false,"图鉴目录读取失败，请重试。");
             }
             foreach(var text in content.GetComponentsInChildren<Text>(true))if(text.text.Contains("68%")||text.text.Contains("9,860")||text.text=="晴川"||text.text=="Lv.8")throw new Exception("Preview sample leaked: "+text.name);
             if(i>=2&&i<=6||i==8){var scrim=content.Find("Lobby modal/ModalScrim").GetComponent<Image>();if(!scrim.raycastTarget)throw new Exception("Modal input is not blocked");}
@@ -142,6 +149,6 @@ public static class LobbyRenderChecks
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,cases[i]+(scale==1?"":"-scaled")+".png"),png.EncodeToPNG());RenderTexture.active=previous;
             view.Dispose();UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(png);
         }
-        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 44-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
+        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 48-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
     }
 }

@@ -41,6 +41,23 @@ namespace CivilizationReset
             modal.transform.Find("ModalBody2").GetComponent<Text>().text=detail;
             var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.interactable=!appearanceBusy;button.onClick.AddListener(()=>dispatch(appearanceError!=null||ownedAppearance==null||inventory?"AppearanceRefresh":"AppearanceSave"));
         }
+        [Serializable] public sealed class CodexEntry {public string entry_id,title,category,era_id;public bool unlocked,story_available;}
+        [Serializable] public sealed class CodexCatalog {
+            public string scope,catalog_version,next_cursor;public CodexEntry[] items;
+            public bool Valid(){if(scope!="development"||string.IsNullOrEmpty(catalog_version)||items==null||items.Length>100)return false;var ids=new HashSet<string>();foreach(var e in items)if(e==null||string.IsNullOrEmpty(e.entry_id)||!ids.Add(e.entry_id)||string.IsNullOrEmpty(e.title)||e.title.Length>80||string.IsNullOrEmpty(e.era_id)||e.story_available||(e.category!="MYTH"&&e.category!="RELIC"&&e.category!="LITERATURE"&&e.category!="ORIGINAL"))return false;return true;}
+        }
+        private CodexCatalog codexCatalog;private int catalogIndex;private bool codexBusy;private string codexError;
+        public void SetCodex(CodexCatalog value){codexCatalog=value!=null&&value.Valid()?value:null;catalogIndex=0;codexError=null;if(modalState=="codex_catalog")ShowCodex();}
+        public void CodexRequest(bool busy,string error=null){codexBusy=busy;codexError=error;if(modalState=="codex_catalog")ShowCodex();}
+        private void ShowCodex(){
+            int count=codexCatalog==null?0:codexCatalog.items.Length;if(count>0)catalogIndex%=count;var e=count>0?codexCatalog.items[catalogIndex]:null;
+            string category=e==null?"":e.category=="MYTH"?"神话叙事":e.category=="RELIC"?"可考文物资料":e.category=="LITERATURE"?"文学与后世文化意象":"游戏原创内容";
+            string detail=e==null?"请读取服务器图鉴目录。":category+" · "+e.era_id+" · "+(e.unlocked?"开发已解锁":"开发未解锁")+"\n故事卡、视频及审核来源尚未发布。";
+            if(codexError!=null)detail=codexError;if(codexBusy)detail="正在读取图鉴…";
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle","图鉴目录"+(e==null?"":" · "+(catalogIndex+1)+" / "+count)},{"ModalBody1",e==null?codexCatalog==null?"图鉴资料暂不可用":"暂无该类条目":e.entry_id+" · "+e.title},{"ModalBody2",detail},{"ModalPrimaryLabel",codexError!=null||e==null?"刷新目录":count>1?"下一条":"返回大厅"}});modalState="codex_catalog";
+            modal.transform.Find("ModalBody2").GetComponent<Text>().text=detail;var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.interactable=!codexBusy;
+            button.onClick.AddListener(()=>{if(codexError!=null||e==null)dispatch("CodexRefresh");else if(count>1){catalogIndex++;ShowCodex();}else CloseModal();});
+        }
         [Serializable] public sealed class Feature {public string module,reason;public bool enabled;}
         [Serializable] public sealed class DevelopmentResult {public string match_id,state,outcome,collection_coin_delta;public int score;}
         [Serializable] public sealed class DevelopmentSummary {
@@ -192,13 +209,13 @@ namespace CivilizationReset
         public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
         public void Handle(string evt)
         {
+            if(evt=="CodexRequested"){catalogIndex=0;codexError=null;ShowCodex();dispatch("CodexRefresh");return;}
             if(evt=="OutfitRequested"||evt=="InventoryRequested"){appearanceError=appearanceNotice=null;ShowAppearance(evt=="InventoryRequested");dispatch("AppearanceRefresh");return;}
             if(evt=="MapInfoRequested"){ShowMap();return;}
             if(evt=="NoticeRequested"){ShowMessageMenu();return;}
             if(evt=="AnnouncementsRequested"){announcementIndex=announcementPage=0;ShowAnnouncements();dispatch("AnnouncementsRefresh");return;}
             if(evt=="NotificationsRequested"){notificationIndex=0;ShowNotifications();dispatch("NotificationsRefresh");return;}
             if(evt=="DevelopmentResultsRequested"){resultIndex=0;ShowDevelopment(false);return;}
-            if(evt=="CodexRequested"&&development!=null){codexIndex=0;ShowDevelopment(true);return;}
             if(evt=="ModalClosed"||evt=="PrepareCancelled"){if(checking){checking=false;dispatch("MatchCancelled");}CloseModal();TryReleaseNotice();return;}
             if(evt=="ReconnectRequested"){dispatch(evt);return;}
             if(!online&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;
