@@ -1,0 +1,14 @@
+{
+  "baseline": "d9533fd2eb22484e328a46ef6b099eebb238e209",
+  "input": "继续修复UI01",
+  "result": "2026-10-09：UI01紧凑面板高度限制为普通360/帮助420并在安全区域居中，避免竖屏拉满。隔离团结八态参考、文字两路径两尺寸、十状态五尺寸（含高度/居中断言及长维护滚动）、15本地HTTP场景通过。AI查看390×844实际就绪截图。未执行客户端/微信构建、部署、真机及人工验收；人工审核待审核。",
+  "human_review": "待审核",
+  "human_edits": "未发生",
+  "sha256": {
+    "client/Assets/Game/UI/BootStatusPage.cs": "1e8457dc528aff08bad24b85a28c45036c0d297c9308946bb09662964a10245f",
+    "tools/BootStateChecks.cs": "e53a1ed4f2d18cf64cdc1cb43c1ab097ff9c2826b41c341df22153d7092e4e1b",
+    "docs/tasks/UI01-compact-panel.md": "aff7802a165163eb064148c849feb276ef7d3d514c355fbe358d8c3e1665cc55",
+    ".artifacts/ui01-compact-suite.log": "2926f79a7bd4d4d75fdeb1b8722149b2c871b3b6eb2d437bd17d4cd498d8c05e",
+    ".artifacts/ui01-states/0-390.png": "31e26bbfc34032b7c9a80acb204fdff0e44b31772f844b54bed78611df5bc524"
+  }
+}
