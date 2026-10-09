@@ -1,0 +1,23 @@
+{
+  "baseline": "c74cbee260774d00ca9b6d00a047ff9ebd75c274",
+  "input": "下一步：推进UI04桌面校准",
+  "result": "2026-10-09 UI04桌面校准：按原布局基线校准文字与外观标签，恢复左/右对齐，取消不匹配原PNG的合成粗体，补已有角色页当前装扮/新手引导图标与实时值，角色头像跟随外观，修正返回确认/立绘重试按钮文字对比度。修复旧恢复测试被批处理Screen尺寸误导而渲染紧凑页的问题，旧截图不能视作桌面验收。新增11桌面状态截图与断言；11×3紧凑、角色恢复及UI03 8×4/13 HTTP回归通过。AI查看创建、已有角色、返回确认、昵称错误、立绘失败截图并对照原已有角色稿；最终ui04-desktop-final.log无C#错误或异常。未执行客户端构建、完整真人流程、真机或人工审核，人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/BootPage.cs": "c320a2979b3d8712eb9836608ed47d501db61ab83d09cc5c69b4847a3ca22bad",
+    "client/Assets/Game/UI/CharacterPage.cs": "6716a5a683ba1fd4f08a91fc054b6f0f636f0b79c74a47f95989b65e06dd3f8f",
+    "tools/CharacterCompactChecks.cs": "bdba3c89ebddf3e19e54497ff9de5918ad9752faafa413713c227a60cda42a78",
+    "tools/CharacterRecoveryChecks.cs": "a0bed31e600e91cc32b577cf6b77aefd22585d6da78163da39f4ae3de5bc6826",
+    "docs/tasks/UI04-desktop-calibration.md": "7efa7d23edbab2d06e8ee6cb06b0783b45056aec81092090d60fa90c991c616c",
+    "docs/AI_USAGE.md": "ed379bc3198b32093b8d092307b45a9226d696951a4af6297ea98e9ca77eee45",
+    "docs/releases/BuildManifest.md": "722ea176d9b078fd4829eb533773f5f25b5c261f97100baca1f86124b54a99a6",
+    "docs/THIRD_PARTY_NOTICES.md": "424fa1c7c9ac589962bef65aa385bac48990412861e22b6ccdf2763f4f7441ae",
+    "docs/tasks/ui-function-visual-acceptance.md": "25f9c8e61cf502f618667598d26d59c925cff1c9e42b5c2b05af04b034a13799",
+    ".artifacts/ui04-desktop-final.log": "f4b2362e47d4724b036e74503419be5120518e32ae0a1cc1aff07fa3435d16b1",
+    ".artifacts/ui04-compact/0-1920.png": "bdc24b4ad8eb6b16b1ea5496e732e2918e6d496e86682c4e110f94a422281b8b",
+    ".artifacts/ui04-compact/2-1920.png": "9db51d8ab979ca2524a3ed86265dda83d0afd889edd462c548bed3ca6aabc56e",
+    ".artifacts/ui04-compact/6-1920.png": "7edf32f1aba2b5482d514f9318e5575daa643db75e4c07bd0a8c8d6fbaa258e8",
+    ".artifacts/ui04-compact/8-1920.png": "bd7e13f56dabcbbde8a730fac7307b715f7616e54398e2431da36329002734a7",
+    ".artifacts/ui04-compact/10-1920.png": "42607e1bef02a3a8938c7e1e7001f2ca3d5c037e39a2ab462fc05573788709cd"
+  }
+}

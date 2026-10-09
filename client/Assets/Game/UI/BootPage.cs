@@ -65,8 +65,22 @@ namespace CivilizationReset
             }
             CalibrateBootText(layout);
             CalibrateLoginText(layout);
+            CalibrateCharacterText(layout);
             if(ResourceFolder=="UI02"){foreach(var control in GetComponentsInChildren<Button>(true)){if(!control.GetComponent<BootPressFeedback>())control.gameObject.AddComponent<BootPressFeedback>().Bind(control.transform.parent.GetComponentsInChildren<Text>(true));}var hit=transform.Find("LoginButton").GetComponentInChildren<Button>(true);var feedback=hit.GetComponent<BootPressFeedback>();if(!feedback)feedback=hit.gameObject.AddComponent<BootPressFeedback>();feedback.Bind(transform.Find("LoginLabel").GetComponentsInChildren<Text>(true));}
             if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();var bootstrap=GetComponent<BootstrapClient>();if(!bootstrap)bootstrap=gameObject.AddComponent<BootstrapClient>();bootstrap.Initialize();}
+        }
+        private void CalibrateCharacterText(Layout layout)
+        {
+            if(ResourceFolder!="UI04")return;
+            var regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");
+            foreach(var node in layout.nodes){
+                if(node.id=="NameText")continue; // InputField owns this label's local geometry.
+                var group=transform.Find(node.id);if(!group)continue;var label=group.GetComponentInChildren<Text>(true);if(!label)continue;
+                float baseline=node.baseline_y>0?node.baseline_y:node.label_baseline!=null?node.label_baseline[1]:0;
+                if(baseline<=0)continue;
+                label.font=regular;label.fontStyle=FontStyle.Normal;
+                var effect=label.GetComponent<BootTextSpacing>();if(!effect)effect=label.gameObject.AddComponent<BootTextSpacing>();effect.AlignBaseline=true;effect.BaselineFromTop=baseline+label.rectTransform.anchoredPosition.y;effect.Spacing=node.letter_spacing_px;effect.Skew=node.skew_x_degrees;effect.Centered=node.align!="left";label.SetVerticesDirty();
+            }
         }
         private void CalibrateBootText(Layout layout)
         {

@@ -66,10 +66,11 @@ namespace CivilizationReset
         public void Prepare()
         {
             if(prepared)return;prepared=true;
+            EnsureDetailRow("OutfitRow","当前装扮","icon_hanger",657);EnsureDetailRow("OnboardingRow","新手引导","icon_book",717);
             ApplyTypography();
             var scrim=Node("ModalScrim");if(scrim)scrim.GetComponentInChildren<Image>(true).raycastTarget=true;
             foreach(var id in new[]{"ModalScrim","ModalPanel","ModalBadge","ModalIcon","ModalTitle","ModalBody1","ModalBody2","EnteringSpinner","SessionReturn","create_failed_left","create_failed_right","enter_failed_left","enter_failed_right","leave_confirm_left","leave_confirm_right"})Show(id,false);
-            var n=Node("NameInput");if(n){var value=Node("NameText").GetComponentInChildren<Text>(true);var field=new GameObject("NicknameField",typeof(RectTransform),typeof(Image),typeof(InputField));var r=field.GetComponent<RectTransform>();r.SetParent(n,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(1107,-659);r.sizeDelta=new Vector2(397,68);var hit=field.GetComponent<Image>();hit.color=Color.clear;value.transform.SetParent(r,false);value.rectTransform.anchorMin=Vector2.zero;value.rectTransform.anchorMax=Vector2.one;value.rectTransform.offsetMin=value.rectTransform.offsetMax=Vector2.zero;value.alignment=TextAnchor.MiddleLeft;value.supportRichText=false;input=field.GetComponent<InputField>();input.targetGraphic=hit;input.textComponent=value;input.lineType=InputField.LineType.SingleLine;input.onValueChanged.AddListener(_=>InputChanged());input.onEndEdit.AddListener(_=>{if(string.IsNullOrEmpty(Input.compositionString)){CompleteInput();}});var placeholder=Instantiate(value,r);placeholder.text="请输入昵称";placeholder.fontSize=28;placeholder.color=new Color(.35f,.45f,.55f);placeholder.fontStyle=FontStyle.Normal;input.placeholder=placeholder;}
+            var n=Node("NameInput");if(n){var value=Node("NameText").GetComponentInChildren<Text>(true);var field=new GameObject("NicknameField",typeof(RectTransform),typeof(Image),typeof(InputField));var r=field.GetComponent<RectTransform>();r.SetParent(n,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(1107,-659);r.sizeDelta=new Vector2(397,68);var hit=field.GetComponent<Image>();hit.color=Color.clear;value.transform.SetParent(r,false);value.rectTransform.anchorMin=Vector2.zero;value.rectTransform.anchorMax=Vector2.one;value.rectTransform.offsetMin=value.rectTransform.offsetMax=Vector2.zero;value.alignment=TextAnchor.MiddleLeft;value.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");value.fontStyle=FontStyle.Normal;value.supportRichText=false;input=field.GetComponent<InputField>();input.targetGraphic=hit;input.textComponent=value;input.lineType=InputField.LineType.SingleLine;input.onValueChanged.AddListener(_=>InputChanged());input.onEndEdit.AddListener(_=>{if(string.IsNullOrEmpty(Input.compositionString)){CompleteInput();}});var placeholder=Instantiate(value,r);placeholder.text="请输入昵称";placeholder.fontSize=28;placeholder.color=new Color(.35f,.45f,.55f);placeholder.fontStyle=FontStyle.Normal;input.placeholder=placeholder;}
             information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();
             Render();
         }
@@ -80,6 +81,7 @@ namespace CivilizationReset
         }
         private void RefreshInputVisual(){
             if(!input)return;var node=Node("NameInput");var plate=node?node.GetComponentInChildren<Image>(true):null;
+            SetColor("NameHint",nameError?new Color(166/255f,68/255f,45/255f):new Color(88/255f,117/255f,143/255f));
             if(plate)plate.sprite=Art(nameError?"plaque_error":input.isFocused?"plaque_focus":"plaque_normal");
             if(inputParent)input.GetComponent<Image>().color=nameError?new Color(1,.85f,.85f):input.isFocused?new Color(.83f,.94f,1):new Color(.95f,.98f,1);
         }
@@ -97,13 +99,22 @@ namespace CivilizationReset
             if(sprite){var image=Node(key=="portrait_female"?"Portrait_female":"Portrait_male").GetComponentInChildren<Image>(true);image.sprite=sprite;}
             Show("PortraitPlaceholder",!portraitReady);Show("PortraitFailedText",!portraitReady);Show("PortraitRetry",!portraitReady);return portraitReady;
         }
+        private void EnsureDetailRow(string id,string caption,string icon,float baseline){
+            var root=Node(id);if(!root||root.Find("Detail value"))return;
+            var badge=ServerListView.Rect("Detail icon",root,1078,baseline-27,32,32).gameObject.AddComponent<Image>();badge.sprite=Art(icon);badge.color=new Color(.07f,.23f,.39f);badge.raycastTarget=false;
+            foreach(var value in new[]{false,true}){var label=ServerListView.Rect(value?"Detail value":"Detail caption",root,value?1438:1130,baseline-31,value?200:300,43).gameObject.AddComponent<Text>();label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");label.fontSize=value?25:23;label.color=new Color(.07f,.23f,.39f);label.raycastTarget=false;label.supportRichText=false;label.alignment=value?TextAnchor.MiddleRight:TextAnchor.MiddleLeft;label.text=value?"":caption;ServerTypography.Baseline(label,baseline);}
+        }
+        private void DetailValue(string id,string value){var node=Node(id);if(node){var label=node.Find("Detail value");if(label)label.GetComponent<Text>().text=value;}}
         private void ApplyTypography()
         {
             var ink=new Color(18/255f,58/255f,99/255f);var hint=new Color(88/255f,117/255f,143/255f);
             foreach(var id in new[]{"Title","AppearanceHeading","NameHeading","RoleName","RoleLevel","RoleOutfit","OutfitRow","OnboardingRow"})SetColor(id,ink);
             foreach(var id in new[]{"Subtitle","AppearanceHint","NameHint","NameCount","SelectHint"})SetColor(id,hint);
             foreach(var id in new[]{"ServerLabel","GameCaption"}){SetColor(id,Color.white);var t=Node(id).GetComponentInChildren<Text>(true);t.alignment=TextAnchor.MiddleLeft;var shadow=t.gameObject.AddComponent<Shadow>();shadow.effectColor=new Color(0,.08f,.16f,.85f);shadow.effectDistance=new Vector2(1,-1);}
-            SetColor("NameText",ink);SetColor("PrimaryLabel",Color.white);
+            foreach(var id in new[]{"AppearanceHeading","NameHeading","NameHint","RoleName","RoleOutfit"}){var node=Node(id);if(node)node.GetComponentInChildren<Text>(true).alignment=TextAnchor.MiddleLeft;}
+            foreach(var id in new[]{"NameCount","RoleLevel"}){var node=Node(id);if(node)node.GetComponentInChildren<Text>(true).alignment=TextAnchor.MiddleRight;}
+            foreach(var id in new[]{"PrimaryLabel","PortraitRetry","leave_confirm_right","create_failed_right","enter_failed_right"})SetColor(id,Color.white);
+            SetColor("NameText",ink);
         }
         private void SetColor(string id,Color color){var n=Node(id);if(n){var text=n.GetComponentInChildren<Text>(true);if(text)text.color=color;}}
         private IEnumerator Request(string path,string body,Action<long,string> done)
@@ -146,7 +157,7 @@ namespace CivilizationReset
             bool existing=context!=null&&context.roles!=null&&context.roles.Length>0;if(existing&&selected==null)selected=context.roles[0];
             bool create=selected==null;
             if(selected!=null)appearance=selected.appearance_id;
-            foreach(var sex in new[]{"male","female"}){bool chosen=appearance=="appearance_"+sex+"_01";var n=Node("Appearance_"+sex);var image=n.GetComponentInChildren<Image>(true);image.sprite=Art(chosen?"btn_compact_normal":"btn_secondary_normal");var size=image.rectTransform.sizeDelta;size.y=chosen?73:63;image.rectTransform.sizeDelta=size;var b=n.GetComponentInChildren<Button>(true);var state=b.spriteState;state.pressedSprite=Art(chosen?"btn_compact_pressed":"btn_secondary_pressed");b.spriteState=state;SetColor("Appearance_"+sex,chosen?Color.white:new Color(.07f,.23f,.39f));}
+            foreach(var sex in new[]{"male","female"}){bool chosen=appearance=="appearance_"+sex+"_01";var n=Node("Appearance_"+sex);var image=n.GetComponentInChildren<Image>(true);image.sprite=Art(chosen?"btn_compact_normal":"btn_secondary_normal");var size=image.rectTransform.sizeDelta;size.y=chosen?73:63;image.rectTransform.sizeDelta=size;var b=n.GetComponentInChildren<Button>(true);var state=b.spriteState;state.pressedSprite=Art(chosen?"btn_compact_pressed":"btn_secondary_pressed");b.spriteState=state;SetColor("Appearance_"+sex,chosen?Color.white:new Color(.07f,.23f,.39f));var label=n.GetComponentInChildren<Text>(true);label.fontStyle=FontStyle.Normal;label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");ServerTypography.Baseline(label,chosen?517:511);}
             // The reference layout contains every visual state. Only the current state may remain visible.
             foreach(var id in new[]{"PortraitPlaceholder","PortraitLoadingSpinner","PortraitLoadingText","PortraitFailedText","PortraitRetry","CreatingSpinner","CreateAnother","OutfitCaption"})Show(id,false);
             foreach(var id in new[]{"AppearanceHeading","Appearance_male","Appearance_female","AppearanceHint","NameHeading","NameInput","NameText","RandomName","NameHint","NameCount"})Show(id,create);
@@ -160,7 +171,7 @@ namespace CivilizationReset
             foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName"}){var item=Node(id);if(item)item.GetComponentInChildren<Button>(true).interactable=!busy&&!informationOpen&&pending==null&&recoverable&&context.can_create&&create;}
             Text("PrimaryLabel",busy?"处理中…":pending!=null?"查询原操作":context==null?"重试加载":create?"创建角色":"进入游戏");var primary=Node("PrimaryAction");if(primary)primary.GetComponentInChildren<Button>().interactable=!busy&&!informationOpen&&!recoveryBlocked&&!authExpired&&(pending!=null||context==null||recoverable&&(!create||context.can_create));
             Text("SelectHint",!string.IsNullOrEmpty(message)?message:selected!=null&&!string.IsNullOrEmpty(selected.player_id)?"UID："+selected.player_id:"");
-            if(selected!=null){Text("RoleName",selected.display_name);Text("RoleLevel","Lv. "+selected.level);Text("RoleOutfit","初始装扮");Text("OnboardingRow","新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
+            if(selected!=null){var thumb=Node("RoleThumb").GetComponentInChildren<Image>(true);thumb.sprite=Art(appearance=="appearance_male_01"?"portrait_thumb_male":"portrait_thumb_female");Text("RoleName",selected.display_name);Text("RoleLevel","Lv. "+selected.level);Text("RoleOutfit","初始装扮");DetailValue("OutfitRow","初始装扮");DetailValue("OnboardingRow",(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
             if(create&&!portraitReady&&pending==null&&context!=null){Text("PrimaryLabel","重试立绘");}
             RefreshInputVisual();RefreshCompact();if(informationOpen)information.Root.SetAsLastSibling();
         }

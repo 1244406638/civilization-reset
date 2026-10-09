@@ -275,3 +275,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-09 UI04复用用户交付plaque_normal/focus/error和现有按钮、立绘，无新增素材或依赖；信息文案为AI依据当前开发行为整理，人工审核待审核。
+
+
+2026-10-09 UI04桌面使用用户原布局JSON/SVG基线、装扮/教学图标及男女头像，字体复用已有LobbyChineseRegular；无新增依赖或素材。人工审核待审核。

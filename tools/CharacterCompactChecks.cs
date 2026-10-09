@@ -11,7 +11,7 @@ public static class CharacterCompactChecks
     static void Set(object o,string key,object value)=>o.GetType().GetField(key,F).SetValue(o,value);
     static object Get(object o,string key)=>o.GetType().GetField(key,F).GetValue(o);
     static void Call(object o,string key,params object[] args)=>o.GetType().GetMethod(key,F).Invoke(o,args);
-    public static void Run(){CharacterRecoveryChecks.Run();Render(640,360,0);Render(844,390,40);Render(390,844,12);Debug.Log("UI04 compact PASS: 11 states x 3 sizes, shared input, draft/finish, lock/modal, keyboard viewport, desktop restoration; recovery regression PASS");}
+    public static void Run(){CharacterRecoveryChecks.Run();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);Render(390,844,12);Debug.Log("UI04 compact PASS: 11 desktop states + 11 states x 3 compact sizes, shared input, draft/finish, lock/modal, keyboard viewport, desktop restoration; recovery regression PASS");}
     static void Render(int w,int h,int inset){
         var folder=Path.GetFullPath("../ui04-compact");Directory.CreateDirectory(folder);var camObj=new GameObject("Camera",typeof(Camera));var cam=camObj.GetComponent<Camera>();cam.orthographic=true;cam.orthographicSize=h/2f;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.025f,.095f,.18f);var rt=new RenderTexture(w,h,24);cam.targetTexture=rt;
         for(int state=0;state<11;state++){
@@ -27,7 +27,14 @@ public static class CharacterCompactChecks
             if(state==8){input.text="错误!";Call(page,"CompleteInput");Check((bool)Get(page,"nameError"),"Invalid nickname lacks error state");}
             if(state==10){var sprites=(System.Collections.Generic.Dictionary<string,Sprite>)Get(page,"sprites");sprites["portrait_female"]=null;}
             Call(page,"Render");if(state==9)page.Handle("Help");if(state==6)page.Handle("BackToServers");
-            float keyboard=state==7?Mathf.Min(180,h/2):0;page.LayoutForSize(true,w-inset*2,h,new Vector2(inset,0),1,keyboard);Canvas.ForceUpdateCanvases();
+            float keyboard=state==7?Mathf.Min(180,h/2):0;page.LayoutForSize(w<1000,w-inset*2,h,new Vector2(inset,0),1,keyboard);Canvas.ForceUpdateCanvases();
+            if(w==1920){
+                Check(go.transform.Find("Compact character")==null,"Desktop fixture rendered compact page");
+                if(state==2){Check(go.transform.Find("OutfitRow/Detail value").GetComponent<Text>().text=="初始装扮","Desktop outfit missing");Check(go.transform.Find("OnboardingRow/Detail value").GetComponent<Text>().text=="待完成","Desktop tutorial status missing");}
+                if(state==6)Check(go.transform.Find("leave_confirm_right").GetComponentInChildren<Text>(true).color==Color.white,"Dark confirm label");
+                var title=go.transform.Find("Title").GetComponentInChildren<Text>(true);Check(title.GetComponent<BootTextSpacing>().AlignBaseline,"Desktop baseline missing");
+                cam.Render();var previousTarget=RenderTexture.active;RenderTexture.active=rt;var desktop=new Texture2D(w,h,TextureFormat.RGB24,false);desktop.ReadPixels(new Rect(0,0,w,h),0,0);desktop.Apply();File.WriteAllBytes(Path.Combine(folder,state+"-1920.png"),desktop.EncodeToPNG());RenderTexture.active=previousTarget;UnityEngine.Object.DestroyImmediate(desktop);UnityEngine.Object.DestroyImmediate(root);continue;
+            }
             var compact=go.transform.Find("Compact character");Check(compact!=null,"Compact missing");Check(go.GetComponentsInChildren<InputField>(true).Length==1,"Input duplicated");Check(input.text==(state==8?"错误!":"角色草稿"),"Layout lost draft");
             foreach(var b in compact.GetComponentsInChildren<Button>()){var bounds=b.GetComponent<RectTransform>().rect;Check(bounds.width>=44&&bounds.height>=44,"Small target "+b.name);if(state==5)Check(!b.interactable,"Busy permitted action");}
             foreach(var t in compact.GetComponentsInChildren<Text>())Check(t.fontSize>=13,"Small font "+t.name);
