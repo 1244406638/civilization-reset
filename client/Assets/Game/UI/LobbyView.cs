@@ -8,6 +8,24 @@ namespace CivilizationReset
     // Metadata describes artwork. All personal values are supplied by the existing lobby adapter.
     public sealed partial class LobbyView : IDisposable
     {
+        [Serializable] public sealed class DevelopmentMap {
+            public string scope,map_id,map_version;public int width,height,columns,rows,room_count,link_count;public bool room_preview_available;
+            public bool Valid(){return scope=="development"&&!string.IsNullOrEmpty(map_id)&&!string.IsNullOrEmpty(map_version)&&width>0&&height>0&&width<=1000000&&height<=1000000&&columns>0&&columns<=100&&rows>0&&rows<=100&&room_count==columns*rows&&link_count>=0&&link_count<=10000;}
+            public bool Compatible(){if(!Valid())return false;try{var source=Resources.Load<TextAsset>("RoomMap");var local=source?JsonUtility.FromJson<RoomMapView.Data>(source.text):null;return local!=null&&local.map_id==map_id&&local.map_version==map_version&&local.width==width&&local.height==height&&local.rooms!=null&&local.rooms.Length==room_count&&local.links!=null&&local.links.Length==link_count;}catch{return false;}}
+        }
+        private DevelopmentMap developmentMap;
+        public void SetMap(DevelopmentMap value){
+            developmentMap=value;
+            SetLabel("MapTitle",value!=null&&value.Valid()?"开发地图 · "+value.map_id:"逆转生存");
+            SetLabel("MapZone",MapStatus());if(modalState=="map_details")ShowMap();
+        }
+        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?"开发联调可用 · 正式准入未开放":"房间服务暂不可用";}
+        private void ShowMap(){
+            var value=developmentMap;bool valid=value!=null&&value.Valid();
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",valid?"开发地图 · "+value.map_id:"地图详情"},{"ModalBody1",valid?(value.width/1000f)+" × "+(value.height/1000f)+" 格 · "+value.room_count+" 房间 · "+value.link_count+" 通道":"尚未取得地图资料，请刷新大厅。"},{"ModalBody2",valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。"},{"ModalPrimaryLabel","刷新大厅"}});modalState="map_details";
+            var body=modal.transform.Find("ModalBody2").GetComponent<Text>();body.text=valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。";
+            var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{CloseModal();dispatch("LobbyRetryRequested");});
+        }
         [Serializable] public sealed class Feature {public string module,reason;public bool enabled;}
         [Serializable] public sealed class DevelopmentResult {public string match_id,state,outcome,collection_coin_delta;public int score;}
         [Serializable] public sealed class DevelopmentSummary {
@@ -159,6 +177,7 @@ namespace CivilizationReset
         public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
         public void Handle(string evt)
         {
+            if(evt=="MapInfoRequested"){ShowMap();return;}
             if(evt=="NoticeRequested"){ShowMessageMenu();return;}
             if(evt=="AnnouncementsRequested"){announcementIndex=announcementPage=0;ShowAnnouncements();dispatch("AnnouncementsRefresh");return;}
             if(evt=="NotificationsRequested"){notificationIndex=0;ShowNotifications();dispatch("NotificationsRefresh");return;}

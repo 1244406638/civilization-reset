@@ -202,3 +202,6 @@ UI06开发通知迁移：服务启动自动创建development_notification_reads�
 
 
 UI06公告：CR_ANNOUNCEMENTS_CONFIG为可选UTF-8 JSON数组文件，字段/限制见tools/protocols/announcements-v1.md，未配置不伪造内容。新announcement_reads按账号、公告ID、版本持久已读；服务自动建表，回退保留。deploy.py白名单已含announcements.py/test_announcements.py，并加入升级备份/回滚和部署前测试；本轮未部署。实包专项--cr-entry-smoke --cr-announcement-smoke须用独立8790测试配置，详见docs/tasks/UI06-announcements.md。
+
+
+地图生成工具tools/codegen/generate_map.py现在同时生成server/local/map_summary_generated.py；修改协议后运行生成并用--check验证。部署白名单已包含该模块，勿手改生成文件。Windows专项--cr-entry-smoke --cr-lobby-map-smoke验证真实大厅摘要/地图详情及客户端版本不符拦截；使用隔离8790服务和TrainingFlowQA产品，不修改用户存档。

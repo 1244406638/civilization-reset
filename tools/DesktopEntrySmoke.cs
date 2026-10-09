@@ -147,6 +147,16 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-lobby-map-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");var aggregate=Field(host,"snapshot");var map=(LobbyView.DevelopmentMap)aggregate.GetType().GetField("development_map").GetValue(aggregate);
+   if(map==null||!map.Compatible())throw new Exception("Real map summary unavailable or mismatched");view.Handle("MapInfoRequested");yield return new WaitForSeconds(.5f);
+   bool title=false;foreach(var t in host.GetComponentsInChildren<Text>())if(t.text=="开发地图 · M001")title=true;if(!title)throw new Exception("Map details not shown");view.Handle("ModalClosed");
+   var version=map.map_version;map.map_version="qa-mismatch";
+   yield return (IEnumerator)typeof(TutorialEntryPage).GetMethod("CheckMatch",Flags).Invoke(host,null);
+   bool blocked=false;foreach(var t in host.GetComponentsInChildren<Text>())if(t.text.Contains("地图资源与服务器版本不一致"))blocked=true;
+   if(!blocked||FindObjectOfType<RoomPreviewPage>()||(bool)Field(host,"admissionBusy"))throw new Exception("Map mismatch not blocked before matching");map.map_version=version;view.Handle("ModalClosed");
+   Debug.Log("ENTRY LOBBY MAP PASS: real HTTP summary, details route, version mismatch blocks matching");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-announcement-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("NoticeRequested");
    var menu=host.GetComponentsInChildren<Button>();bool opened=false;foreach(var b in menu)if(b.name=="ModalPrimary touch"){b.onClick.Invoke();opened=true;break;}if(!opened)throw new Exception("Announcement menu missing");

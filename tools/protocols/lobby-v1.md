@@ -15,3 +15,6 @@ FD09兼容扩展：room_preview_available为房间子进程存活标志，编辑
 
 
 开发通知增量：可选development_notifications，第一分页及available标志，详见notifications-v1.md。正式unread_count与notifications_available不变；不可用不阻断大厅。
+
+
+开发地图增量：可选development_map={scope:"development",map_id,map_version,width,height,columns,rows,room_count,link_count,room_preview_available}；数字来源于map-movement-v1.json生成，不读取客户端参数。单位沿用FD10（1000单位=1格），只提供静态摘要，无角色或隐藏位置。桥存活只代表可以尝试联调，最终准入仍由原匹配接口决定。正式selected_map_id/available_maps/maps_available保持原值。旧客户端忽略字段，新客户端不存在字段时保留旧准入流程；存在且与本地RoomMap资源不符时停止申请并显示版本不符。

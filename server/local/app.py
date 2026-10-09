@@ -19,6 +19,7 @@ from result_inbox import ResultInbox
 from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
 from announcements import Announcements
+from map_summary_generated import MAP_SUMMARY
 import socket
 import select
 
@@ -528,6 +529,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.auth_reply(200,{'server_id':role['server_id'],'profile':view,'wallet':None,'wallet_available':False,
                     'development_summary':development_summary,
                     'development_notifications':development_notifications,
+                    'development_map':{**MAP_SUMMARY,'scope':'development','room_preview_available':bool(self.server.room_bridge and self.server.room_bridge.process.poll() is None)},
                     'selected_map_id':None,'available_maps':[],'maps_available':False,'world_summary':lobby_summary('campaign',role['role_id']),
                     'leaderboard_summary':lobby_summary('ranking',role['role_id']),'unread_count':None,'notifications_available':False,
                     'pending_results':[],'results_available':False,'match_status_available':False,

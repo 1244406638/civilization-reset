@@ -706,6 +706,22 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.server.profiles[(self.server.accounts[token],'development-main')]['player_id']='wrong'
         self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'PROFILE_UNAVAILABLE')
 
+    def test_fd08_development_map_is_static_and_bridge_scoped(self):
+        from unittest.mock import Mock
+        from map_summary_generated import MAP_SUMMARY
+        token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token);self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)
+        snapshot=self.request('/v1/lobby',token=token)[1]['data'];summary=snapshot['development_map']
+        self.assertEqual({k:summary[k] for k in MAP_SUMMARY},MAP_SUMMARY)
+        self.assertEqual(summary['scope'],'development');self.assertFalse(summary['room_preview_available']);self.assertFalse(snapshot['maps_available'])
+        self.assertNotIn('spawns',summary);self.assertNotIn('players',summary)
+        original=self.server.room_bridge
+        try:
+            self.server.room_bridge=Mock();self.server.room_bridge.process.poll.return_value=None
+            self.assertTrue(self.request('/v1/lobby',token=token)[1]['data']['development_map']['room_preview_available'])
+            self.server.room_bridge.process.poll.return_value=1
+            self.assertFalse(self.request('/v1/lobby',token=token)[1]['data']['development_map']['room_preview_available'])
+        finally:self.server.room_bridge=original
+
     def test_fd08_development_ledger_ownership_and_failure(self):
         from unittest.mock import patch
         from test_development_settlement import handoff,start,sample
