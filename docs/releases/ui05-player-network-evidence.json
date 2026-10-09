@@ -1,0 +1,21 @@
+{
+  "baseline": "88532c4e11ec29b61193ee9ee0c3c64303322419",
+  "input": "下一项：断网与保存响应丢失实包验证",
+  "result": "2026-10-09 UI05网络故障实包：新增隔离tutorial_network_fault_server.py与--cr-network-smoke。团结Windows构建Succeeded errors=0；真实HTTP第5次训练操作响应断连后，客户端offline、摇杆/交互禁用、显示位置和序号停止，点击恢复检查点恢复G01暂停状态。服务器checkpoint已提交后丢弃保存响应，前两次status响应也断连；客户端保留日志并锁定输入，第3次状态查询恢复大厅并清除日志。故障计数action_dropped=1/save_requests=1/save_dropped=1/status_requests=3/status_dropped=2；SQLite只读确认一条training-save、G01/in_progress，未误完成。独立8790/新数据库，测试服务已停止；无运行时或协议变更，用户8789环境不变。该测试是确定性连接/响应故障注入，不等于真实无线网络或长时断网、微信真机与人工视觉手感验收。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/DesktopEntrySmoke.cs": "ace7646cfbce722b2840b436e2c327adff6b798dcdca98e3b26611e4e40a2953",
+    "tools/tutorial_network_fault_server.py": "69283834f87a01af08c1b16afbe3eeb8bd024e435074e19ac4a8dc73a66a2461",
+    "tools/README.md": "7532b2e5791ce160ed4e90e0269f463d169d1149199edbde13f99730a58b2d8e",
+    "docs/tasks/UI05-player-network.md": "b7f18f8cf752cd20f49ae6af84384013a20bc207d9e991538ea96ab5a682e81b",
+    "docs/tasks/ui-function-visual-acceptance.md": "e6c024a1155be13d5427f558b12587b10636c2f93d2c34697a0885c7685fef78",
+    "docs/AI_USAGE.md": "e3937302e19daf1d1a1e4ba3979505231644a36198a4a08fff42ab70aaf46f0b",
+    "docs/releases/BuildManifest.md": "1f23d4f53a4458a1c82e3dd41a47ce40055879670430ee7dc75c6ca35d9cb2de",
+    "docs/THIRD_PARTY_NOTICES.md": "a1bb6f94b1b64b8254cdfab8a478661d656af55c30e4503638300dc5bde8f54c",
+    ".artifacts/desktop-network-build.log": "917f9ae30d931a93907c40ec5e3ebf7f491196627be48fb983f48d79991861cd",
+    ".artifacts/desktop-network-player.log": "4ddb76c54958136bf4d8317d6fc86fdfe67e40c9c5e2da5bda18b4419d65ea53",
+    ".artifacts/network-fault-run1/fault-counts.json": "99461caab7e4bfa2ff691d48a4895ec4bb6ce35f96c7e1ee9023556ba078d563",
+    ".artifacts/network-fault-run1/verification.json": "7c585e44c31621cc32678c534e5ce28b9cc0c14bab083b830e6cf8cd9040af24",
+    ".artifacts/desktop-training-check/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "c3c5bc0b4783f8f0f9b7ddd68501f7c8faa03466277d41eded0ae8e1100600c3"
+  }
+}

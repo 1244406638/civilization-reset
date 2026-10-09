@@ -106,6 +106,9 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if(FindObjectOfType<TrainingPage>()||(entry&&(string)Field(entry,"destination")=="tutorial")){
    if(!FindObjectOfType<TrainingPage>())Action(entry,"StartTraining",false);yield return Until("tutorial loaded",()=>FindObjectOfType<TrainingPage>()&&Field(FindObjectOfType<TrainingPage>(),"state")!=null&&!(bool)Field(FindObjectOfType<TrainingPage>(),"busy"));
    var training=FindObjectOfType<TrainingPage>();
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-network-smoke")>=0){
+    yield return NetworkTraining(training);Debug.Log("ENTRY NETWORK PASS: disconnect and lost save response recovered");finished=true;Application.Quit(0);yield break;
+   }
    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0){
     yield return CheckpointTraining(training);Debug.Log("ENTRY CHECKPOINT PASS: actual player save and group recovery");finished=true;Application.Quit(0);yield break;
    }
@@ -126,13 +129,37 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
-  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0)throw new Exception("Incomplete tutorial incorrectly routed to lobby");
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-network-smoke")>=0)throw new Exception("Incomplete tutorial incorrectly routed to lobby");
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-training")>=0&&!fullTrainingCompleted)throw new Exception("Full training was not exercised; use a fresh isolated store");
   if(fullTrainingCompleted||restoreCheck){
    CheckLobbyKind("completed");
    Debug.Log("ENTRY STEP PASS persisted completed tutorial in lobby");
   }
   ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../entry-lobby.png"));yield return new WaitForSeconds(2);Debug.Log("ENTRY SMOKE PASS: actual Windows player, real HTTP, UI intents, authoritative lobby");finished=true;Application.Quit(0);
+ }
+ IEnumerator NetworkTraining(TrainingPage page){
+  Action(page,"ModalAction","BeginRequested");yield return Until("network training resumed",()=>!Snapshot(page).paused);
+  Steer(page,Vector2.right);yield return Until("network offline detected",()=>(bool)Field(page,"offline")&&!(bool)Field(page,"busy"));
+  yield return null;
+  var stick=(PrototypeJoystick)Field(page,"joystick");
+  if(stick.InputEnabled||((Button)Field(page,"action")).interactable)throw new Exception("Offline input not disabled");
+  var position=(Vector2)Field(page,"displayedPlayer");var state=Snapshot(page);int seq=state.seq;
+  yield return new WaitForSeconds(1);
+  if(Vector2.Distance(position,(Vector2)Field(page,"displayedPlayer"))>.01f||Snapshot(page).seq!=seq||Snapshot(page).complete)throw new Exception("Offline training continued");
+  Debug.Log("ENTRY STEP PASS offline input and movement frozen");
+  Button recover=null;foreach(var button in page.GetComponentsInChildren<Button>())foreach(var label in button.GetComponentsInChildren<Text>())if(label.text=="恢复检查点")recover=button;
+  if(!recover||!recover.interactable)throw new Exception("Recovery button missing");recover.onClick.Invoke();
+  yield return Until("network checkpoint restored",()=>!(bool)Field(page,"offline")&&!(bool)Field(page,"busy")&&Field(page,"state")!=null);
+  if(Snapshot(page).step!=1||!Snapshot(page).paused||Snapshot(page).complete)throw new Exception("Wrong network checkpoint");
+  Action(page,"ModalAction","LeaveRequested");
+  yield return Until("lost response pending journal",()=>Field(page,"journal")!=null&&!(bool)Field(page,"busy"));
+  string journalPath=(string)Field(page,"journalPath");
+  if(!System.IO.File.Exists(journalPath))throw new Exception("Pending save journal missing");
+  yield return new WaitForSeconds(1);
+  if(stick.InputEnabled||Field(page,"journal")==null)throw new Exception("Unconfirmed save resumed or discarded journal");
+  Debug.Log("ENTRY STEP PASS lost save response retained journal and input lock");
+  yield return Until("lost response reconciled lobby",()=>FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  CheckLobbyKind("in_progress");if(System.IO.File.Exists(journalPath))throw new Exception("Confirmed journal not cleared");
  }
 }
 #endif

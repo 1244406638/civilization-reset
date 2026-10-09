@@ -190,3 +190,5 @@ Windows开发包（仅隔离验收）：在.artifacts下已有可用的团结QA�
 UI05完整教学：使用RunTrainingValidation隔离构建和8790独立LocalServer，必须新建SQLite文件；运行参数`--cr-entry-smoke --cr-full-training`，脚本通过摇杆指针事件及页面既有操作走完三组训练，不跳过、不修改快照、不加速时钟。死亡、超时、未实际完成教学或大厅未确认completed均不算通过。服务和客户端都退出后，用同一SQLite重启服务，再运行`--cr-entry-smoke --cr-completed-restore`验证直接恢复大厅及completed状态。不要对真实玩家数据库执行自动验收。
 
 UI05检查点专项：新建独立SQLite，使用同一RunTrainingValidation开发包运行`--cr-entry-smoke --cr-checkpoint-smoke`，验证G01完成、G02中途保存回大厅和再次训练恢复。退出客户端并重启服务（保留该SQLite），运行`--cr-entry-smoke --cr-checkpoint-restore`核对G02起点。专用日志以ENTRY CHECKPOINT PASS或ENTRY CHECKPOINT RESTORE PASS为成功；错误路由至大厅或不符合组起点均失败。此专项不执行跳过，不覆盖全三组和网络断开测试。
+
+UI05网络专项：使用RunTrainingValidation隔离开发包。以Python -B运行`tools/tutorial_network_fault_server.py .artifacts/<全新目录>`，仅监听127.0.0.1:8790并新建独立SQLite；拒绝已存在目录或.artifacts外目录。客户端参数`--cr-entry-smoke --cr-network-smoke`，期望ENTRY NETWORK PASS。工具在第5次训练action响应断连、首次已提交save响应丢失、前两次status响应断连；保存计数与查询计数留在指定目录fault-counts.json，不记录令牌。需再只读核对SQLite单条training-save及in_progress；结束后停止自己启动的服务。不能对真实存档或正式服务注入故障。
