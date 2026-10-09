@@ -108,7 +108,7 @@ namespace CivilizationReset
             Node("EnterServer").GetComponentInChildren<Button>().interactable=CanEnter();
             Text("EnterLabel","进入角色页");
             foreach(var name in new[]{"recommended","recent","all"}){
-                var n=Node("Tab_"+name);var image=n.GetComponentInChildren<Image>();image.sprite=Art(tab==name?"btn_compact_normal":"btn_secondary_normal");n.GetComponentInChildren<Text>().color=tab==name?Color.white:new Color(.07f,.23f,.39f);n.GetComponentInChildren<Button>().interactable=!busy&&!modalOpen&&foreground;
+                var n=Node("Tab_"+name);ServerTypography.Baseline(n.GetComponentInChildren<Text>(),tab==name?459:454);var image=n.GetComponentInChildren<Image>();image.sprite=Art(tab==name?"btn_compact_normal":"btn_secondary_normal");n.GetComponentInChildren<Text>().color=tab==name?Color.white:new Color(.07f,.23f,.39f);n.GetComponentInChildren<Button>().interactable=!busy&&!modalOpen&&foreground;
             }
             if(!showList||visible.Length==0){string empty=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";Text("EmptyOrFailureTitle",empty);Show("EmptyOrFailureTitle",true);Show("ListRetry",retry&&!busy);}
             RefreshLayout();

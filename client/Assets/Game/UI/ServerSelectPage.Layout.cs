@@ -59,8 +59,14 @@ namespace CivilizationReset
                 compactLabels.Clear();compactButtons.Clear();compactSize=new Vector2(w,h);
                 compactRoot=ServerListView.Rect("Compact server select",transform,0,0,w,h);
                 var backdrop=compactRoot.gameObject.AddComponent<Image>();backdrop.color=new Color(.025f,.095f,.18f,.85f);backdrop.raycastTarget=false;
-                CompactButton("BackToLogin","返回",8,8,88,44);if(w>=520)CompactLabel("Heading",compactRoot,"选择服务器",108,8,w-336,44,22);
-                CompactButton("ListRetry","刷新列表",w-220,8,124,44);CompactButton("Help","帮助",w-88,8,80,44);
+                float utilityWidth=(w-48)/5;
+                var utilityIds=new[]{"BackToLogin","ListRetry","Settings","Notice","Help"};
+                var utilityNames=new[]{"返回","刷新","设置","公告","帮助"};
+                for(int i=0;i<utilityIds.Length;i++){
+                    CompactButton(utilityIds[i],utilityNames[i],8+i*(utilityWidth+8),8,utilityWidth,44);
+                    var utility=compactButtons[utilityIds[i]];((Image)utility.targetGraphic).sprite=Art("btn_icon_normal");utility.spriteState=new SpriteState{pressedSprite=Art("btn_icon_pressed")};
+                    var label=utility.GetComponentInChildren<Text>();label.fontSize=16;label.color=Color.white;
+                }
                 float tabWidth=(w-32)/3;
                 var ids=new[]{"recommended","recent","all"};var names=new[]{"推荐","最近登录","全部"};
                 for(int i=0;i<3;i++)CompactButton("Tab_"+ids[i],names[i],8+i*(tabWidth+8),60,tabWidth,44);
@@ -78,7 +84,7 @@ namespace CivilizationReset
             compactLabels["Selected"].text=SelectionSummary;compactLabels["Selected"].horizontalOverflow=HorizontalWrapMode.Overflow;compactLabels["Selected"].verticalOverflow=VerticalWrapMode.Truncate;ServerListView.FitText(compactLabels["Selected"],w-24);
             compactLabels["Message"].text=string.IsNullOrEmpty(message)?"选择后查看角色，尚未进入对局。":message;
             compactButtons["EnterServer"].interactable=CanEnter();compactButtons["ListRetry"].interactable=foreground&&!modalOpen&&!routeIssued&&!busy&&!string.IsNullOrEmpty(token);
-            compactButtons["Help"].interactable=compactButtons["BackToLogin"].interactable=foreground&&!modalOpen&&!routeIssued;
+            foreach(var id in new[]{"Help","Settings","Notice","BackToLogin"})compactButtons[id].interactable=foreground&&!modalOpen&&!routeIssued;
             if(modalOpen)information.Root.SetAsLastSibling();
             foreach(var id in new[]{"recommended","recent","all"}){var button=compactButtons["Tab_"+id];button.interactable=foreground&&!modalOpen&&!busy;var selected=tab==id;((Image)button.targetGraphic).sprite=Art(selected?"btn_compact_normal":"btn_secondary_normal");button.spriteState=new SpriteState{pressedSprite=Art(selected?"btn_compact_pressed":"btn_secondary_pressed")};button.GetComponentInChildren<Text>().color=selected?Color.white:new Color(.07f,.23f,.39f);}
         }

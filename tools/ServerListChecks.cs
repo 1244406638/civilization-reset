@@ -69,6 +69,14 @@ public static class ServerListChecks
             var list=(ServerListView)Get(page,"list");Require(list.PoolSize<=12,"Long list created unbounded cells");
             if(state==6||state==7){var information=(PolicyReader)Get(page,"information");Require(information.Root.GetSiblingIndex()==go.transform.childCount-1,"List rendered above modal");Require(information.Root.Find("Panel").GetComponent<Image>().sprite!=null||width<1000,"Desktop modal skin missing");}
             if(state==0){
+                if(width<1000){
+                    foreach(var utility in new[]{"Settings","Notice","Help"}){
+                        var button=go.transform.Find("Compact server select/"+utility).GetComponent<Button>();Require(button.IsInteractable(),"Compact utility unavailable: "+utility);
+                        string selected=catalog.Selected;button.onClick.Invoke();Require((bool)Get(page,"modalOpen"),"Compact utility did not open: "+utility);
+                        page.Handle("Tab_recent");Require((string)Get(page,"tab")=="all","Utility allowed background tab");page.Handle("SystemBack");Require(catalog.Selected==selected,"Utility changed selection");
+                        page.LayoutForSize(true,width-inset*2,height,new Vector2(inset,0),1);
+                    }
+                }
                 Require((bool)Call(page,"CanEnter"),"Local development server blocked");
                 var card=list.Root.GetComponentInChildren<ServerCardButton>();int clicks=0;card.onClick.AddListener(()=>clicks++);
                 var press=new PointerEventData(eventSystem){button=PointerEventData.InputButton.Left,position=Vector2.zero};card.OnPointerDown(press);press.position=new Vector2(30,0);card.OnPointerClick(press);Require(clicks==0,"Drag selected card");

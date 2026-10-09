@@ -4,6 +4,11 @@ namespace CivilizationReset
 {
     public static class ServerTypography
     {
+        public static void Baseline(Text text,float y)
+        {
+            var effect=text.GetComponent<BootTextSpacing>();if(!effect)effect=text.gameObject.AddComponent<BootTextSpacing>();
+            effect.AlignBaseline=true;effect.BaselineFromTop=y+text.rectTransform.anchoredPosition.y;text.SetVerticesDirty();
+        }
         public static void Apply(Transform root)
         {
             var bold=Resources.Load<Font>("GameUI/PrototypeChineseBold");
@@ -20,6 +25,16 @@ namespace CivilizationReset
                 }
                 if(id=="Title"){
                     var spacing=text.GetComponent<BootTextSpacing>();if(!spacing)spacing=text.gameObject.AddComponent<BootTextSpacing>();spacing.Spacing=3;spacing.Centered=true;
+                }
+                switch(id){
+                    case "Title":Baseline(text,366);break;
+                    case "Subtitle":Baseline(text,402);break;
+                    case "BackToLogin":Baseline(text,86);break;
+                    case "AccountLabel":Baseline(text,991);break;
+                    case "GameCaption":Baseline(text,1033);break;
+                    case "FooterTagline":Baseline(text,1040);break;
+                    case "SelectedSummary":Baseline(text,855);break;
+                    case "RoleHint":Baseline(text,893);break;
                 }
                 if(id.StartsWith("Tab_")&&bold){text.font=bold;text.fontStyle=FontStyle.Normal;}
             }

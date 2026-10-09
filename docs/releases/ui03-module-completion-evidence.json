@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-09",
+  "baseline": "da323759d8687395f0f508b268c9ff806d87c446",
+  "input": "补全整个模块（UI03）",
+  "result": "2026-10-09 UI03模块复核：补齐紧凑布局设置/公告入口，五个入口均保留44高触点并复用原圆形按钮；修正桌面标题、说明、账号、页脚、已选摘要及标签基线。新增小屏设置/公告/帮助可达、模态阻断、返回保留选择测试。隔离团结2022.3.62t16完成8状态×4尺寸及13实际本地HTTP场景，全部通过，无C#编译错误或异常。AI查看1920桌面、390竖屏、640横屏截图；首次发现顶部长条按钮过扁后修正并重跑。未构建客户端/微信包、未部署、未真机或人工验收；人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerTypography.cs": "8879a52bcdc8ae763ef36c85464dad1ce89480ad25e9b93fee2d4fe4b05ee910",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "463a0c8e195275174c14c8b5728702f9bc3bca4dd9ee989787ccf384fae67bbd",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "c0702fe0f07f1382cde432e1a5c24f18ce0b5ad2288a92127b1fbbdf47a82ba5",
+    "tools/ServerListChecks.cs": "fab2224fc479f413e1270c9015495c1498f9e42495ee0f02d25ab1e1d82371c6",
+    "docs/tasks/UI03-module-completion.md": "f6b5a06652359089718355409ee85e5773c1b342ac409973a7f6527d0b08918b",
+    "docs/AI_USAGE.md": "57e4e5eab3de558116e3acff6df14be34efd6f72116d3b1a4091c9dd622e12f6",
+    "docs/releases/BuildManifest.md": "919105bd2b9b6ff2e13180db790468b4a8966c63aea56552c9dc77561d9fda1c",
+    "docs/tasks/ui-function-visual-acceptance.md": "35fbb22d01c24e590e9bf3b99edce15bd9aad397b19f663cb516b61f51e903af",
+    "docs/THIRD_PARTY_NOTICES.md": "1aec3a7fb120930669a1fdd82f5a67e07807185752df82d4be6bb3faeb77882b",
+    ".artifacts/ui03-module-final.log": "1ec7fddf013886053bd90a90b9c108ba012a747c2b94c5f0729c4942cf30c3e7",
+    ".artifacts/ui03-list/0-1920.png": "0f855923d6b1f5f1b0a26cbf792d546409b69f2661fb5cd905e6f7caa3e4712b",
+    ".artifacts/ui03-list/0-640.png": "539a8483b801494d73453580c97a06e553b969cd1f758f1833aaede99534e8d6",
+    ".artifacts/ui03-list/0-390.png": "1eaf5a4068154b1c06dd66789b9cdc28a5955f0703196d5853911ee894164343"
+  }
+}
