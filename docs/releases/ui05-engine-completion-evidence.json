@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-10",
+  "baseline": "3da78787b1139a66e946d295f7c5759d02a7d384",
+  "input_summary": "完成现有资源支持的新手训练缺项，依据文档自验，不留半成品",
+  "human_review": "待审核",
+  "human_edits": "未发生",
+  "results": {
+    "api": 55,
+    "codegen": 3,
+    "deploy_tools": 5,
+    "engine_render": "PASS",
+    "full_training_real_time": "PASS",
+    "duplicate_return": "PASS",
+    "final_build": "Succeeded errors=0",
+    "service_and_client_restart_restore": "PASS"
+  },
+  "limits": [
+    "未远端部署/微信构建/人工验收",
+    "静态角色不代替骨骼动画",
+    "开发几何不代替正式关卡导航"
+  ],
+  "sha256": {
+    "tools/protocols/tutorial-geometry-v1.json": "e94cf13ea28bd4c968cf579019d9cdd1db582106025b1fc1e80769ae9441690e",
+    "tools/protocols/tutorial-v1.md": "498135f472e5ccaaf53766573795b15944f925ca0df78c8038af601d438fe98f",
+    "tools/codegen/generate_tutorial_geometry.py": "0148e84775af3c66d22600b7aaa0c0ad41b117bfcec2cfe95547ffe3293cfbbf",
+    "tools/tests/test_tutorial_geometry_codegen.py": "27be790f5ae27b2bfb0e83a50c3d98db68abe61fc46392c63e8d89c8bb488707",
+    "server/local/tutorial_geometry_generated.py": "075232baebadb72c0009106e8089a41115ad57866a0ee3d5d2496c3be975c76a",
+    "server/local/app.py": "8bd8d817d4c74d3c9287529f547b8f60f5bd90894630ed02796f93fa2fb3ce71",
+    "client/Assets/Game/UI/TrainingGeometry.Generated.cs": "5dbe2d80ae7f317c483e57d9324319549728dcdfc8ccc2bc7197d313f277a457",
+    "client/Assets/Game/UI/TrainingGeometry.Generated.cs.meta": "18535f9ba1d488ce0b8ebef6b95c1ba4c2de374a236c8bcc09cab12bce5dc481",
+    "client/Assets/Game/UI/TrainingMotion.cs": "10933a5961f54002e0db705ab2c7b560edd3b783ed7ff278f4567745af72e1db",
+    "client/Assets/Game/UI/TrainingPage.cs": "f943511807e146d25beaed43fa39ced071f1254b8ab08d591dba3f05ce6bd443",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "4fa9a46b6833764dcad9171be19dcebe277cadf26625a08eb322956cfcba4b6e",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "444df3fce359429e88f4ce1d657381ecd95f5ef10ecb599ccfcd2a0520714ae5",
+    "tools/TrainingStatesRender.cs": "6ff3ea61d8f77564db9a7987324bf09df5f89cb90d6f243bb466183270f4ef11",
+    "tools/DesktopEntrySmoke.cs": "53f59e82c0bead71e909d632b088afbeac24ca6f49209aedc29eafd7a56bd9e3",
+    "tools/deploy.py": "925440e5b06b71cec07270af0fd7a2b0b8f7b69fafd67d769ccc1c77a8062d60",
+    "docs/tasks/UI05-engine-completion.md": "7c00d7091e56e5e35b1c728e5584e0819c9946021cf4149a08a7c4e79e60eb2f",
+    "docs/tasks/UI05-completeness-audit.md": "921969951822cc583be67cafcf42c7f07f0d011c8a08d50fb1554734d9a131cc",
+    "docs/tasks/remaining-work.md": "2a93fb5942339fe766afc16ff2fe2bcb597b0a8e500e1b6fc5d01ac9b2340563",
+    "docs/tasks/ui-function-visual-acceptance.md": "ac0fcabd5a3b9fd1219e5415cd31c77d4d255f9d1e57215db744e51656cf6751",
+    "docs/AI_USAGE.md": "78515d398a3a5377f240a0bd639c1c57cb84f09293f57eba542e85943010f43b",
+    "docs/releases/BuildManifest.md": "5c1b86c0b4d91a167b0df7de665e09d5cd8b4851d87510fcca205ff63e329cec",
+    "docs/tasks/UI05-document-checklist.md": "0e37194e9838a1af7c783f483b52ac705e06996426426fb0d155dccbedaca4e2",
+    "tools/README.md": "3c5f89aa225ae80f8cc8235cab097cbd4b36b79dd06dbeaa4e127f7c40cf0217",
+    "docs/THIRD_PARTY_NOTICES.md": "5d716a592ae9024a65fd44a22832f094fd8567a3f3fc9ed22a256aa0cdee991f"
+  },
+  "raw_evidence": {
+    ".artifacts/ui05-engine-api.log": "79951032e574b7b08596125dda1cdd4a8274268e0f28a7a45850a2bf949d754d",
+    ".artifacts/ui05-engine-build.log": "f0a999094f754a2a00566a7d2ba2fa57aeb8e4d52ade64b7d2491642621344f8",
+    ".artifacts/ui05-engine-deploy.log": "a7621a50eaceca658fdd261ed63b7f7e68364257ea21f5e71f95c4ac3c08f954",
+    ".artifacts/ui05-engine-final-build.log": "a1d2c5dfe5e666f3e82d1b0ed20b456a325488515e7862aeeaeb5024ac77a585",
+    ".artifacts/ui05-engine-final-render.log": "f839abbe884428df64822d6af6ef8d0d583348f2d6832f13d71abd91252b051d",
+    ".artifacts/ui05-engine-full-player.log": "de2faf6330303b2b35cf12c28ef20d7c3c3b51966b47f1205b0a501e516d3644",
+    ".artifacts/ui05-engine-geometry.log": "caa7c4ec30f526b2b2cba7e4d62ab9263d1fce419ea700baa4cdb37a4d541f25",
+    ".artifacts/ui05-engine-render.log": "c77315c3b399f9d6560be436f0f375615bdd23754070d022adfc403b5862d64c",
+    ".artifacts/ui05-engine-restore-player.log": "6e39e7e949c95e3ae21c5b47de1dcd2af67b276273c0dc291bf4832ef95bc893",
+    ".artifacts/ui05-states/02-move.png": "bb06d9f6c55b469d8f45ba46d0e4d0d017379d10311f51b3f029002fc7744fc0"
+  }
+}

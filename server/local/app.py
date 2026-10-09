@@ -22,6 +22,7 @@ from announcements import Announcements
 from profile_settings import ProfileSettings, VersionConflict
 from map_summary_generated import MAP_SUMMARY
 from codex_catalog_generated import CATALOG
+from tutorial_geometry_generated import OBSTACLES, walkable
 import socket
 import select
 
@@ -106,7 +107,7 @@ class TutorialSimulation:
     WARNING_SECONDS=15
     STONE_SECONDS=2
     SURVIVAL_SECONDS=60
-    OBSTACLES=((900,300,220,300),(1400,900,240,240))
+    OBSTACLES=OBSTACLES
     def __init__(self, role, now, replay=False):
         self.runtime_id=secrets.token_hex(16)
         self.replay=replay
@@ -130,8 +131,7 @@ class TutorialSimulation:
         if self.step==6:self.timer=float(self.SURVIVAL_SECONDS);self.enemy_x,self.enemy_y=1650.,700.
 
     def walk(self,x,y):
-        if not (40<=x<=2360 and 40<=y<=1560):return False
-        return not any(a-22<x<a+w+22 and b-22<y<b+h+22 for a,b,w,h in self.OBSTACLES)
+        return walkable(x,y)
 
     def advance(self):
         if self.step not in self.learned:self.learned.append(self.step)

@@ -8,7 +8,7 @@ namespace CivilizationReset
         private RectTransform minimapGeometry,minimapBackground,minimapObstacleA,minimapObstacleB,mapBackground;
         private static UnityEngine.Rect LocalMapRegion(Vector2 position){
             const float width=960,height=960f*179/174;
-            return new UnityEngine.Rect(Mathf.Clamp(position.x-width/2,0,2400-width),Mathf.Clamp(position.y-height/2,0,1600-height),width,height);
+            return new UnityEngine.Rect(Mathf.Clamp(position.x-width/2,0,TrainingGeometry.Width-width),Mathf.Clamp(position.y-height/2,0,TrainingGeometry.Height-height),width,height);
         }
         private static void ProjectMapRect(RectTransform rect,UnityEngine.Rect bounds,UnityEngine.Rect region,Vector2 size){
             rect.anchoredPosition=new Vector2((bounds.x-region.x)/region.width*size.x,-(bounds.y-region.y)/region.height*size.y);
@@ -17,9 +17,9 @@ namespace CivilizationReset
         private void UpdateLocalMap(){
             if(state==null||!minimapGeometry)return;
             var region=LocalMapRegion(displayedPlayer);var size=minimapGeometry.sizeDelta;
-            ProjectMapRect(minimapBackground,new UnityEngine.Rect(-222,0,2844,1600),region,size);
-            ProjectMapRect(minimapObstacleA,new UnityEngine.Rect(900,300,220,300),region,size);
-            ProjectMapRect(minimapObstacleB,new UnityEngine.Rect(1400,900,240,240),region,size);
+            ProjectMapRect(minimapBackground,TrainingGeometry.Background,region,size);
+            ProjectMapRect(minimapObstacleA,TrainingGeometry.Obstacles[0],region,size);
+            ProjectMapRect(minimapObstacleB,TrainingGeometry.Obstacles[1],region,size);
             mapDot.anchoredPosition=new Vector2((displayedPlayer.x-region.x)/region.width*size.x-3.5f,-(displayedPlayer.y-region.y)/region.height*size.y+3.5f);
             Vector2 target;string caption;bool visible=GuidedTarget(out target,out caption)&&region.Contains(target);
             minimapTarget.gameObject.SetActive(visible);
@@ -85,12 +85,12 @@ namespace CivilizationReset
             mapClose.anchoredPosition=new Vector2(w-112,-8);
             float mw=Mathf.Min(w-48,(h-100)*1.5f),mh=mw/1.5f;
             mapGeometry.sizeDelta=new Vector2(mw,mh);mapGeometry.anchoredPosition=new Vector2((w-mw)/2,-64-(h-100-mh)/2);
-            ProjectMapRect(mapBackground,new UnityEngine.Rect(-222,0,2844,1600),new UnityEngine.Rect(0,0,2400,1600),new Vector2(mw,mh));
-            mapObstacleA.anchoredPosition=new Vector2(900f/2400*mw,-300f/1600*mh);mapObstacleA.sizeDelta=new Vector2(220f/2400*mw,300f/1600*mh);
-            mapObstacleB.anchoredPosition=new Vector2(1400f/2400*mw,-900f/1600*mh);mapObstacleB.sizeDelta=new Vector2(240f/2400*mw,240f/1600*mh);
-            mapPlayer.anchoredPosition=new Vector2(state.x/2400*mw-5,-state.y/1600*mh+5);
+            ProjectMapRect(mapBackground,TrainingGeometry.Background,new UnityEngine.Rect(0,0,TrainingGeometry.Width,TrainingGeometry.Height),new Vector2(mw,mh));
+            var region=new UnityEngine.Rect(0,0,TrainingGeometry.Width,TrainingGeometry.Height);var size=new Vector2(mw,mh);
+            ProjectMapRect(mapObstacleA,TrainingGeometry.Obstacles[0],region,size);ProjectMapRect(mapObstacleB,TrainingGeometry.Obstacles[1],region,size);
+            mapPlayer.anchoredPosition=new Vector2(state.x/TrainingGeometry.Width*mw-5,-state.y/TrainingGeometry.Height*mh+5);
             Vector2 target;string caption;bool visible=GuidedTarget(out target,out caption);
-            mapTarget.anchoredPosition=new Vector2(target.x/2400*mw-6,-target.y/1600*mh+6);
+            mapTarget.anchoredPosition=new Vector2(target.x/TrainingGeometry.Width*mw-6,-target.y/TrainingGeometry.Height*mh+6);
             mapTarget.gameObject.SetActive(visible);
         }
         private void RefreshGroups()

@@ -1,0 +1,27 @@
+{
+  "version": "development-training-geometry-v1",
+  "width": 2400,
+  "height": 1600,
+  "boundary_inset": 40,
+  "actor_radius": 22,
+  "obstacles": [
+    [
+      900,
+      300,
+      220,
+      300
+    ],
+    [
+      1400,
+      900,
+      240,
+      240
+    ]
+  ],
+  "background_rect": [
+    -222,
+    0,
+    2844,
+    1600
+  ]
+}

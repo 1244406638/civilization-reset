@@ -23,3 +23,6 @@
 
 ## 配置扩展
 GET /v1/tutorial及start/progress/skip成功data附加training_config；原记录字段不变，附加配置不写入角色。新版/training快照也包含同源配置。配置字段：rules_version=fd07-v1、motion_version=2、stage_ids=[G01,G02,G03]、move_speed=260、identity_warning_seconds=15、stone_seconds=2、survival_seconds=60。均为既有开发训练常量，非正式比赛参数。客户端只接受支持的配置组合，否则停止训练并提示版本不兼容；旧客户端忽略附加字段，legacy-six快照不变。设置入口未完成组恢复原组，终态重练保留历史状态。
+
+## 几何唯一来源（2026-10-10）
+既有开发几何转入tutorial-geometry-v1.json，由generate_tutorial_geometry.py生成两端常量和可行走判定。坐标、边界、半径、障碍均与旧版本相同；场景/地图/预测共同读取。无网络字段变化，新旧服务兼容，不增加碰撞或改动通路。未来改变几何须另行更新兼容版本与双方测试，不能只改图片。

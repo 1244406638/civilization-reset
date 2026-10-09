@@ -219,6 +219,8 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if(fullTrainingCompleted||restoreCheck){
    CheckLobbyKind("completed");
    Debug.Log("ENTRY STEP PASS persisted completed tutorial in lobby");
+   if(fullTrainingCompleted){var lobby=FindObjectOfType<TutorialEntryPage>();var original=Field(lobby,"snapshot");lobby.TrainingReturn(true);lobby.TrainingReturn(true);if(!ReferenceEquals(original,Field(lobby,"snapshot"))||!(bool)Field(lobby,"connected")||(bool)Field(lobby,"busy"))throw new Exception("Duplicate training return restarted navigation");Debug.Log("ENTRY STEP PASS duplicate training return consumed once");}
+
   }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-logout-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");string oldToken=(string)Field(host,"token");

@@ -44,6 +44,9 @@ public static class TrainingStatesRender
         Call(page,"ApplyCompact",1f);safe.localScale=Vector3.one;
     }
     static void CheckLocalMapAndJoystick(){
+        for(int x=0;x<=2400;x+=17)for(int y=0;y<=1600;y+=19){bool old=x>=40&&x<=2360&&y>=40&&y<=1560&&!(x>878&&x<1142&&y>278&&y<622)&&!(x>1378&&x<1662&&y>878&&y<1162);Check(TrainingGeometry.Walkable(new Vector2(x,y))==old,"generated geometry changed playable region");}
+        Check(!TrainingGeometry.Walkable(new Vector2(float.NaN,700)),"nonfinite geometry accepted");
+        Debug.Log("UI05 generated geometry parity PASS");
         var method=typeof(TrainingPage).GetMethod("LocalMapRegion",BindingFlags.NonPublic|BindingFlags.Static);
         foreach(var position in new[]{Vector2.zero,new Vector2(1200,800),new Vector2(2400,1600)}){
             var region=(Rect)method.Invoke(null,new object[]{position});

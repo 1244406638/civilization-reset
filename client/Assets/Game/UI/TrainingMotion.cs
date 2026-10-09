@@ -17,9 +17,7 @@ namespace CivilizationReset
         public InputFrame[] Pending(){return pending.ToArray();}
         private static bool Walk(Vector2 p)
         {
-            return p.x>=40&&p.x<=2360&&p.y>=40&&p.y<=1560
-                && !(p.x>878&&p.x<1142&&p.y>278&&p.y<622)
-                && !(p.x>1378&&p.x<1662&&p.y>878&&p.y<1162);
+            return TrainingGeometry.Walkable(p);
         }
         private static Vector2 Move(Vector2 from,Vector2 delta)
         {
