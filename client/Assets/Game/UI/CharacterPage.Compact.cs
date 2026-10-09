@@ -22,14 +22,24 @@ namespace CivilizationReset
             LayoutForSize(28*scale/density<18,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit,keyboard);
         }
         private Text SmallText(string id,Transform parent,string value,float x,float y,float w,float h,int size){var t=ServerListView.Rect(id,parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.text=value;t.fontSize=size;t.color=Color.white;t.supportRichText=false;t.raycastTarget=false;t.alignment=TextAnchor.MiddleLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;compactTexts[id]=t;return t;}
-        private void SmallButton(string id,Transform parent,string value,float x,float y,float w,float h){var r=ServerListView.Rect(id,parent,x,y,w,h);r.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle(id));compactButtons[id]=b;var text=SmallText(id+" label",r,value,4,0,w-8,h,18);text.alignment=TextAnchor.MiddleCenter;}
+        private void SmallButton(string id,Transform parent,string value,float x,float y,float w,float h){
+            var r=ServerListView.Rect(id,parent,x,y,w,h);r.gameObject.AddComponent<Image>().color=Color.clear;
+            var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle(id));compactButtons[id]=b;
+            var art=ServerListView.Rect("Artwork",r,0,0,w,h).gameObject.AddComponent<Image>();art.preserveAspect=true;art.raycastTarget=false;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchoredPosition=new Vector2(w/2,-h/2);b.targetGraphic=art;
+            var text=SmallText(id+" label",r,value,4,0,w-8,h,18);text.alignment=TextAnchor.MiddleCenter;SkinButton(id,id=="PrimaryAction"||id=="RandomName"||id=="FinishInput");
+            if(id=="BackToServers"){art.sprite=Art("btn_icon_normal");b.spriteState=new SpriteState{pressedSprite=Art("btn_icon_pressed")};text.color=Color.white;text.fontSize=16;}
+        }
+        private void SkinButton(string id,bool selected){
+            var b=compactButtons[id];var image=(Image)b.targetGraphic;image.sprite=Art(selected?"btn_compact_normal":"btn_secondary_normal");b.transition=Selectable.Transition.SpriteSwap;b.spriteState=new SpriteState{pressedSprite=Art(selected?"btn_compact_pressed":"btn_secondary_pressed")};
+            compactTexts[id+" label"].color=selected?Color.white:new Color(.07f,.23f,.39f);
+        }
         private void RestoreInput(){if(!inputParent)return;var rect=input.GetComponent<RectTransform>();rect.SetParent(inputParent,false);input.gameObject.SetActive(true);rect.localScale=Vector3.one;rect.anchoredPosition=inputPosition;rect.sizeDelta=inputSize;input.textComponent.fontSize=inputFont;input.textComponent.fontStyle=inputStyle;input.textComponent.rectTransform.offsetMin=input.textComponent.rectTransform.offsetMax=Vector2.zero;input.textComponent.font=inputTypeface;var placeholder=(Text)input.placeholder;placeholder.fontSize=placeholderFont;placeholder.font=placeholderTypeface;input.GetComponent<Image>().color=Color.clear;inputParent=null;}
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit,float keyboard=0){
             if(!input)return;
             if(!small){RestoreInput();foreach(var pair in originalScales)if(pair.Key)pair.Key.localScale=pair.Value;originalScales.Clear();if(compactRoot){compactRoot.gameObject.SetActive(false);Drop(compactRoot.gameObject);compactRoot=null;compactButtons.Clear();compactTexts.Clear();}return;}
             if(!compactRoot||compactSize!=new Vector2(w,h)){
                 RestoreInput();if(compactRoot){compactRoot.gameObject.SetActive(false);Drop(compactRoot.gameObject);}compactTexts.Clear();compactButtons.Clear();compactSize=new Vector2(w,h);
-                compactRoot=ServerListView.Rect("Compact character",transform,0,0,w,h);compactRoot.gameObject.AddComponent<Image>().color=new Color(.025f,.095f,.18f,1);
+                compactRoot=ServerListView.Rect("Compact character",transform,0,0,w,h);compactRoot.gameObject.AddComponent<Image>().color=new Color(.025f,.095f,.18f,.88f);
                 SmallButton("BackToServers",compactRoot,"返回",8,8,88,44);SmallText("Title",compactRoot,"",108,8,w-116,44,22);
                 compactViewport=ServerListView.Rect("Viewport",compactRoot,12,64,w-24,h-76);compactViewport.gameObject.AddComponent<RectMask2D>();compactViewport.gameObject.AddComponent<Image>().color=Color.clear;
                 compactContent=ServerListView.Rect("Content",compactViewport,0,0,w-24,344);compactScroll=compactViewport.gameObject.AddComponent<ScrollRect>();compactScroll.viewport=compactViewport;compactScroll.content=compactContent;compactScroll.horizontal=false;compactScroll.movementType=ScrollRect.MovementType.Clamped;compactScroll.scrollSensitivity=36;
@@ -45,7 +55,7 @@ namespace CivilizationReset
                 SmallButton("leave_confirm_left",compactModal,"返回选服",20,184,(w-48)/2,48);SmallButton("leave_confirm_right",compactModal,"继续编辑",28+(w-48)/2,184,(w-48)/2,48);
                 lastKeyboard=-1;
             }
-            foreach(Transform child in transform){if(child==compactRoot)continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
+            foreach(Transform child in transform){if(child==compactRoot||child.name=="Background"||child.name=="FooterShade")continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
             compactRoot.anchoredPosition=origin;compactRoot.localScale=Vector3.one*unit;
             bool create=selected==null;foreach(var id in new[]{"Appearance","Name","Count"})compactTexts[id].gameObject.SetActive(create);foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName","FinishInput"})compactButtons[id].gameObject.SetActive(create);input.gameObject.SetActive(create);compactTexts["Role"].gameObject.SetActive(!create);
             compactTexts["Title"].text=create?"创建角色":"选择角色";compactTexts["Count"].text=NicknameCount(input.text)+" / 10";
@@ -54,7 +64,7 @@ namespace CivilizationReset
             foreach(var pair in compactButtons){var source=Node(pair.Key);pair.Value.interactable=!leaveConfirm&&!busy&&source&&source.GetComponentInChildren<Button>(true).interactable;}
             compactButtons["FinishInput"].interactable=input.interactable&&!leaveConfirm&&!busy;
             compactTexts["PrimaryAction label"].text=Node("PrimaryLabel").GetComponentInChildren<Text>(true).text;
-            foreach(var sex in new[]{"female","male"})compactButtons["Appearance_"+sex].GetComponent<Image>().color=appearance=="appearance_"+sex+"_01"?new Color(.15f,.45f,.65f,1):new Color(.08f,.28f,.46f,1);
+            foreach(var sex in new[]{"female","male"})SkinButton("Appearance_"+sex,appearance=="appearance_"+sex+"_01");
             compactModal.gameObject.SetActive(leaveConfirm);compactTexts["Modal body"].text=pending!=null?"操作结果仍待确认，返回后将保留日志。":"草稿会保留在当前应用，返回此服可继续编辑。";foreach(var id in new[]{"leave_confirm_left","leave_confirm_right"})compactButtons[id].interactable=leaveConfirm&&!busy;
             keyboard=Mathf.Clamp(keyboard,0,Mathf.Max(0,h-156));compactViewport.sizeDelta=new Vector2(w-24,h-76-keyboard);
             if(lastKeyboard!=keyboard){compactScroll.StopMovement();compactContent.anchoredPosition=new Vector2(0,keyboard>0&&create?120:0);lastKeyboard=keyboard;}

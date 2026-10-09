@@ -32,7 +32,11 @@ public static class CharacterCompactChecks
             if(state==3||state==4||state==5||state==6)Check(!input.interactable,"Locked state edits nickname");
             if(state==6){Check(compact.Find("Leave confirmation").gameObject.activeSelf,"Leave modal absent");Check(!compact.Find("Viewport/Content/PrimaryAction").GetComponent<Button>().interactable,"Modal leaks action");}
             if(state==7){var scroll=compact.Find("Viewport").GetComponent<ScrollRect>();Check(Mathf.Abs(scroll.viewport.rect.height-(h-76-keyboard))<1,"Keyboard occlusion not applied");Check(scroll.content.anchoredPosition.y>=119,"Keyboard failed to reveal input");page.Handle("FinishInput");Check(Get(page,"pending")==null,"Finish created operation");}
-            if(state==0){page.Handle("FinishInput");Check(Get(page,"pending")==null&&CharacterRecovery.GetDraft("qa-compact","local-1").Name=="角色草稿","Finish changed business operation/draft");}
+            if(state==0){
+                string original=(string)Get(page,"appearance");Set(page,"foreground",false);page.Handle("Appearance_male");page.Handle("RandomName");Check((string)Get(page,"appearance")==original&&input.text=="角色草稿","Background page accepted form changes");
+                Check(!((System.Collections.IEnumerator)typeof(CharacterPage).GetMethod("CreateRole",F).Invoke(page,null)).MoveNext(),"Background page created operation");Set(page,"foreground",true);
+                page.enabled=false;page.Handle("Appearance_male");Check((string)Get(page,"appearance")==original,"Disabled page changed appearance");page.enabled=true;
+                page.Handle("FinishInput");Check(Get(page,"pending")==null&&CharacterRecovery.GetDraft("qa-compact","local-1").Name=="角色草稿","Finish changed business operation/draft");}
             Canvas.ForceUpdateCanvases();cam.Render();var prior=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(w,h,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,state+"-"+w+".png"),png.EncodeToPNG());RenderTexture.active=prior;UnityEngine.Object.DestroyImmediate(png);
             page.LayoutForSize(false,1920,1080,Vector2.zero,1);Check(input.transform.parent==go.transform.Find("NameInput")&&input.text=="角色草稿","Desktop input not restored");Check(input.textComponent.fontSize>18,"Desktop input font not restored");Check(go.transform.Find("Compact character")==null,"Compact remained on desktop");UnityEngine.Object.DestroyImmediate(root);
         }

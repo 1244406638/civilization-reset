@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-09",
+  "baseline": "1ca5466d21cf56a5eda02173e2005489c2314d10",
+  "input": "那你开始补全：UI03全状态对照及UI04角色模块推进",
+  "result": "2026-10-09 UI03/UI04校准：UI03失败页恢复网络图标、提示及白色重试文案，缺世界字段不留摘要分隔符；UI04紧凑表单复用原按钮、保留露台背景，修正图片中心与文字中心不同的问题。补后台/停用动作与创建/进入/加载请求守卫，缺角色上下文或不可创建时禁止外观/随机名操作。隔离团结UI04恢复回归及8状态×3尺寸、UI03 8状态×4尺寸和13个本地HTTP场景全部通过；最终日志ui03-ui04-final.log无C#错误或异常。AI查看UI03异常、空态、加载、维护/帮助及UI04创建/已有角色/返回确认截图，对照原UI03失败/维护稿；未将部分对照称为全状态逐像素验收。无协议变化或新增依赖，未部署、构建或真机测试，人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/CharacterPage.cs": "6bacd94012ec64eec073af3e4e0090a72aab5c18debfd17e97764bfa15f9aa70",
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "4f5aa08a68997c3835257fe8390dbaff0f64f2dc6c698410ff57827f865b87ab",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "597245887cfd84292a9422aac7de065857f811c2451479af50ec1ff8fc831ec0",
+    "client/Assets/Game/UI/ServerTypography.cs": "cde668d9d696d06335fbbe9e0824e652e4c32de86f2e89d0c2c363213e73ce95",
+    "tools/CharacterCompactChecks.cs": "764e36ec63e85c332a8fa48c5256d4672c727d7a3808ef768db0ef87bf0f8c51",
+    "tools/ServerListChecks.cs": "dd1455e6a6729bbd7b816bbb6894817e83421949093fb51b8dae8a614721e9fe",
+    "docs/tasks/UI03-UI04-visual-recovery.md": "7ea15f18b90061989b1bcefb7e10244abacd1b57aeccf147ad5ef9fe6c5f85b5",
+    "docs/AI_USAGE.md": "dc2ed669e9e97b37fc4675a89a842fc864ed34fe0280701922d03f80f9c6b93e",
+    "docs/THIRD_PARTY_NOTICES.md": "da891f6330c2e0d2e15df0fdfcaf10746c6f3cb6f4bf2cb493b6952a9e1defcf",
+    "docs/releases/BuildManifest.md": "c4ed33113793590ab1ad3792d83e84fd3836c0a967933131bf5444b7a1c53751",
+    "docs/tasks/ui-function-visual-acceptance.md": "4cca74067a7626e21dcb1dccf95fa2ed6a5e9acd071719833cdcdee910566cbe",
+    ".artifacts/ui03-ui04-final.log": "5b4535b80dafccbda882924480cbbb1339ed94ccdde96d0f805e81691a3e1038",
+    ".artifacts/ui04-compact/0-390.png": "52125c446862604366a3b40d8cb301852b964ca168140f56ba3240a3870a58c0",
+    ".artifacts/ui04-compact/0-640.png": "01d337eb2890d090d09ea27682a61559d2e064fde1992acc1a526598c83692dd",
+    ".artifacts/ui03-list/3-1920.png": "c4eed071ec7cf3eacdd9fba0fc953f0051321c2e20f316ab40d9e06faf807f67"
+  }
+}

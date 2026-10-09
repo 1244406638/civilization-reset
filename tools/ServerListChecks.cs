@@ -58,7 +58,7 @@ public static class ServerListChecks
             if(state==5){Set(page,"busy",true);Set(page,"listReady",false);Set(page,"message","正在获取服务器列表…");}
             if(state==6){Set(page,"busy",true);Set(page,"listReady",false);page.Handle("Help");Require((bool)Get(page,"modalOpen"),"Loading blocks help");page.Handle("Tab_recent");Require((string)Get(page,"tab")=="all","Modal allowed tab switch");}
             if(state==7){Call(page,"Select","fixture-3");Require((bool)Get(page,"modalOpen"),"Maintenance explanation missing");}
-            if(state==3){page.Handle("Tab_recent");Require((string)Get(page,"message")=="列表加载失败，请重试","Tab erased failure");page.Handle("Tab_all");}
+            if(state==3){Require(go.transform.Find("ListRetry").GetComponentInChildren<Text>(true).color==Color.white,"Retry label lacks contrast");page.Handle("Tab_recent");Require((string)Get(page,"message")=="列表加载失败，请重试","Tab erased failure");page.Handle("Tab_all");}
             Call(page,"Render");page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
             foreach(var action in go.GetComponentsInChildren<Button>(true))Require(action is ServerCardButton||action is ServerActionButton,"Ordinary button missed timing upgrade: "+action.name);
             if(state==6||state==7){

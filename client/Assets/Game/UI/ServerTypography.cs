@@ -16,6 +16,7 @@ namespace CivilizationReset
             foreach(var text in root.GetComponentsInChildren<Text>(true)){
                 string id=text.transform.parent.name;
                 if(text.fontStyle==FontStyle.Bold&&bold){text.font=bold;text.fontStyle=FontStyle.Normal;}
+                if(id=="ListRetry"||id=="GoRecommended")text.color=Color.white;
                 if(id=="EnterLabel"&&heavy){text.font=heavy;text.fontStyle=FontStyle.Normal;}
                 if(id.StartsWith("ServerTitle_")||id.StartsWith("ServerStatus_")||id=="SelectedSummary"||id=="RoleHint"||id=="AccountLabel"||id=="GameCaption")text.alignment=TextAnchor.MiddleLeft;
                 if(id.StartsWith("ServerTrailing_"))text.alignment=TextAnchor.MiddleRight;

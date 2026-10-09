@@ -71,7 +71,7 @@ namespace CivilizationReset
             if(modalOpen){modalAge+=Mathf.Max(0,delta);informationFade.alpha=ReduceMotion?1:Mathf.Clamp01(modalAge/.12f);}
             if(busy&&!modalOpen){spinnerAngle=ReduceMotion?0:Mathf.Repeat(spinnerAngle+Mathf.Max(0,delta)*360,360);var spinner=Node("ListSpinner");if(spinner&&spinner.gameObject.activeInHierarchy)spinner.localRotation=Quaternion.Euler(0,0,-spinnerAngle);}
         }
-        private string SelectionSummary=>catalog.Current==null?"请选择服务器":"已选："+catalog.Current.name+" · "+(catalog.Current.world_id=="development-main"?"开发世界":catalog.Current.world_id);
+        private string SelectionSummary=>catalog.Current==null?"请选择服务器":"已选："+catalog.Current.name+(string.IsNullOrWhiteSpace(catalog.Current.world_id)?"":" · "+(catalog.Current.world_id=="development-main"?"开发世界":catalog.Current.world_id));
         private Sprite Art(string key){Sprite sprite;if(art.TryGetValue(key,out sprite))return sprite;var t=Resources.Load<Texture2D>("UI03/"+key);if(!t)return null;sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);art[key]=sprite;return sprite;}
         private void Message(string message,bool retry){
             this.message=message;this.retry=retry;
@@ -110,7 +110,7 @@ namespace CivilizationReset
             foreach(var name in new[]{"recommended","recent","all"}){
                 var n=Node("Tab_"+name);ServerTypography.Baseline(n.GetComponentInChildren<Text>(),tab==name?459:454);var image=n.GetComponentInChildren<Image>();image.sprite=Art(tab==name?"btn_compact_normal":"btn_secondary_normal");n.GetComponentInChildren<Text>().color=tab==name?Color.white:new Color(.07f,.23f,.39f);n.GetComponentInChildren<Button>().interactable=!busy&&!modalOpen&&foreground;
             }
-            if(!showList||visible.Length==0){string empty=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";Text("EmptyOrFailureTitle",empty);Show("EmptyOrFailureTitle",true);Show("ListRetry",retry&&!busy);}
+            if(!showList||visible.Length==0){string empty=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";Text("EmptyOrFailureTitle",empty);Show("EmptyOrFailureTitle",true);Show("ListRetry",retry&&!busy);Show("EmptyOrFailureIcon",retry&&!busy);if(retry&&!busy){Text("EmptyOrFailureHint","请检查网络后重试");Show("EmptyOrFailureHint",true);}}
             RefreshLayout();
             foreach(var id in new[]{"BackToLogin","Settings","Notice","Help","ListRetry"}){var node=Node(id);if(node)foreach(var button in node.GetComponentsInChildren<Button>(true))button.interactable=foreground&&!modalOpen&&!routeIssued&&(id!="ListRetry"||!busy&&!string.IsNullOrEmpty(token));}
             Show("ListSpinner",busy&&!modalOpen);if(modalOpen)information.Root.SetAsLastSibling();

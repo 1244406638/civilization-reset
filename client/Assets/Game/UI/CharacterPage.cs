@@ -107,7 +107,7 @@ namespace CivilizationReset
         }
         private IEnumerator LoadContext()
         {
-            if(busy)yield break;busy=true;Render();yield return FetchContext();
+            if(!isActiveAndEnabled||!foreground||busy)yield break;busy=true;Render();yield return FetchContext();
             if(!string.IsNullOrEmpty(account))try{
                 journalPath=CharacterRecovery.PathFor(Application.persistentDataPath,account,serverId);
                 pending=CharacterRecovery.Read(journalPath,account,serverId);recoveryBlocked=false;
@@ -131,7 +131,7 @@ namespace CivilizationReset
             foreach(var button in GetComponentsInChildren<Button>(true))button.interactable=!busy;
             bool recoverable=context!=null&&context.recovery_version==1&&!recoveryBlocked&&!authExpired;
             if(input)input.interactable=!busy&&!leaveConfirm&&pending==null&&recoverable&&context.can_create;
-            foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName"}){var item=Node(id);if(item)item.GetComponentInChildren<Button>(true).interactable=!busy&&pending==null&&recoverable;}
+            foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName"}){var item=Node(id);if(item)item.GetComponentInChildren<Button>(true).interactable=!busy&&pending==null&&recoverable&&context.can_create&&create;}
             Text("PrimaryLabel",busy?"处理中…":pending!=null?"查询原操作":context==null?"重试加载":create?"创建角色":"进入游戏");var primary=Node("PrimaryAction");if(primary)primary.GetComponentInChildren<Button>().interactable=!busy&&!recoveryBlocked&&!authExpired&&(pending!=null||context==null||recoverable&&(!create||context.can_create));
             Text("SelectHint",!string.IsNullOrEmpty(message)?message:selected!=null&&!string.IsNullOrEmpty(selected.player_id)?"UID："+selected.player_id:"");
             if(selected!=null){Text("RoleName",selected.display_name);Text("RoleLevel","Lv. "+selected.level);Text("RoleOutfit","初始装扮");Text("OnboardingRow","新手引导："+(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
@@ -140,7 +140,7 @@ namespace CivilizationReset
         private void Message(string text){message=text;Text("NameHint",text);Text("SelectHint",text);}
         private IEnumerator CreateRole()
         {
-            if(context==null||context.recovery_version!=1||busy||pending!=null||recoveryBlocked||authExpired)yield break;
+            if(!isActiveAndEnabled||!foreground||context==null||!context.can_create||selected!=null||context.recovery_version!=1||busy||pending!=null||recoveryBlocked||authExpired)yield break;
             if(!string.IsNullOrEmpty(Input.compositionString)){Message("请先完成昵称输入。");yield break;}
             string name,error;if(!TryNickname(input?input.text:"",out name,out error)){Message(error);yield break;}
             if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="create",id=Guid.NewGuid().ToString("N"),contextVersion=context.context_version,appearance=appearance,name=name,started=DateTime.UtcNow.Ticks}))yield break;
@@ -172,7 +172,7 @@ namespace CivilizationReset
         }
         private IEnumerator EnterRole()
         {
-            if(context==null||context.recovery_version!=1||selected==null||busy||pending!=null||recoveryBlocked||authExpired)yield break;
+            if(!isActiveAndEnabled||!foreground||context==null||context.recovery_version!=1||selected==null||busy||pending!=null||recoveryBlocked||authExpired)yield break;
             if(context.profile_version==1){yield return RestoreEntry();yield break;}
             if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="enter",id=Guid.NewGuid().ToString("N"),role=selected.role_id,started=DateTime.UtcNow.Ticks}))yield break;
             yield return SubmitOperation();
@@ -233,12 +233,13 @@ namespace CivilizationReset
         public void RefreshAfterEntry(){selected=null;message="";StartCoroutine(LoadContext());}
         public bool Handle(string id)
         {
-            if(busy)return true;
+            if(!isActiveAndEnabled||!foreground||busy||string.IsNullOrEmpty(id))return true;
             if(leaveConfirm){if(id=="leave_confirm_left")ServerSelectPage.Open(GetComponent<BootPage>(),token);if(id=="leave_confirm_right"){leaveConfirm=false;foreach(var key in new[]{"ModalScrim","ModalPanel","ModalTitle","ModalBody1","leave_confirm_left","leave_confirm_right"})Show(key,false);Render();}return true;}
             if(id=="BackToServers"){SaveDraft();if(pending!=null||selected==null&&input&&!string.IsNullOrEmpty(input.text)){leaveConfirm=true;if(input){input.DeactivateInputField();input.interactable=false;}foreach(var key in new[]{"ModalScrim","ModalPanel","ModalTitle","ModalBody1","leave_confirm_left","leave_confirm_right"})Show(key,true);SetColor("ModalTitle",new Color(.07f,.23f,.39f));SetColor("ModalBody1",new Color(.07f,.23f,.39f));Text("ModalTitle","返回选服？");Text("ModalBody1",pending!=null?"操作结果仍待确认，返回后将保留日志。":"草稿会保留在当前应用，返回此服可继续编辑。");}else ServerSelectPage.Open(GetComponent<BootPage>(),token);return true;}
             if(id=="FinishInput"){if(input&&string.IsNullOrEmpty(Input.compositionString))input.DeactivateInputField();return true;}
             if(id=="PrimaryAction"&&pending!=null){StartCoroutine(ResolveOperation());return true;}
             if(pending!=null||recoveryBlocked||authExpired)return true;
+            if((id=="Appearance_female"||id=="Appearance_male"||id=="RandomName")&&(context==null||context.recovery_version!=1||!context.can_create||selected!=null))return true;
             if(id=="Appearance_female"){appearance="appearance_female_01";SaveDraft();Render();return true;}if(id=="Appearance_male"){appearance="appearance_male_01";SaveDraft();Render();return true;}
             if(id=="RandomName"&&input){if(Time.unscaledTime-lastRandom<.3f)return true;lastRandom=Time.unscaledTime;var names=new[]{"星禾","晴川","行舟","追光者","向阳","逐风"};candidate=(candidate+1)%names.Length;input.text=names[candidate];return true;}
             if(id=="Settings"||id=="Notice"||id=="Help"){Message(id=="Help"?"选择外观并输入昵称，再点击创建角色。":"该功能尚未开放。");return true;}
