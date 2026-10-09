@@ -95,7 +95,7 @@ namespace CivilizationReset
                 Position(cell.Latency,cardWidth-108,baseline,72,100);cell.Latency.fontSize=compact?13:18;cell.Latency.alignment=TextAnchor.UpperRight;cell.Latency.text=ServerListCatalog.CanEnter(entry)?"延迟 —":"查看说明";
             }
         }
-        private static void FitText(Text label,float width){
+        internal static void FitText(Text label,float width){
             string full=label.text;if(label.preferredWidth<=width)return;
             var elements=StringInfo.ParseCombiningCharacters(full);
             for(int count=elements.Length-1;count>=0;count--){label.text=(count==0?"":full.Substring(0,elements[count]))+"…";if(label.preferredWidth<=width)return;}

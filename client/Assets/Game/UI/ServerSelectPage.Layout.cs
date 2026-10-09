@@ -75,7 +75,7 @@ namespace CivilizationReset
             bool hasRows=!busy&&listReady&&catalog.Visible(tab).Length>0;
             compactLabels["Empty"].gameObject.SetActive(!hasRows);
             compactLabels["Empty"].text=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";
-            compactLabels["Selected"].text=SelectionSummary;compactLabels["Selected"].horizontalOverflow=HorizontalWrapMode.Overflow;compactLabels["Selected"].verticalOverflow=VerticalWrapMode.Truncate;while(compactLabels["Selected"].preferredWidth>w-24&&compactLabels["Selected"].text.Length>5)compactLabels["Selected"].text=compactLabels["Selected"].text.Substring(0,compactLabels["Selected"].text.Length-2)+"…";
+            compactLabels["Selected"].text=SelectionSummary;compactLabels["Selected"].horizontalOverflow=HorizontalWrapMode.Overflow;compactLabels["Selected"].verticalOverflow=VerticalWrapMode.Truncate;ServerListView.FitText(compactLabels["Selected"],w-24);
             compactLabels["Message"].text=string.IsNullOrEmpty(message)?"选择后查看角色，尚未进入对局。":message;
             compactButtons["EnterServer"].interactable=CanEnter();compactButtons["ListRetry"].interactable=foreground&&!modalOpen&&!routeIssued&&!busy&&!string.IsNullOrEmpty(token);
             compactButtons["Help"].interactable=compactButtons["BackToLogin"].interactable=foreground&&!modalOpen&&!routeIssued;

@@ -50,6 +50,7 @@ public static class ServerListChecks
             DevelopmentIdentity.AccountId="qa-server-account";Set(page,"account","qa-server-account");Set(page,"token","qa-not-a-token");Set(page,"listReady",true);Set(page,"listLoadedAt",Time.realtimeSinceStartup);Set(page,"message","");
             var catalog=(ServerListCatalog)Get(page,"catalog");var data=new ServerSelectPage.Entry[1000];for(int i=0;i<data.Length;i++)data[i]=Entry(i==0?"local-1":"fixture-"+i,i%3==0?"maintenance":"unknown");data[0].status="api-only";data[1].name="长名称测试不应覆盖状态或无限缩小文字";data[1].world_id="长世界名称用于验证不覆盖右侧说明";catalog.Apply(data);
             if(state==0){data[0].world_id="development-main";data[0].recommended=true;data[0].recent=true;data[0].status="normal";catalog.Apply(data);}
+            if(state==0){string chosen=catalog.Selected;page.Handle("Settings");var info=(PolicyReader)Get(page,"information");info.Root.Find("Panel/Retry").GetComponent<Button>().onClick.Invoke();Require(page.ReduceMotion,"Settings did not reduce motion");page.Handle("Tab_recent");Require(catalog.Selected==chosen&&(string)Get(page,"tab")=="all","Settings allowed background action");page.Handle("SystemBack");Require(!(bool)Get(page,"modalOpen")&&catalog.Selected==chosen,"Settings return changed selection");page.ReduceMotion=false;}
             if(state==1){catalog.Select("fixture-3");Set(page,"message",catalog.Notice);}
             if(state==2){Set(page,"tab","recent");catalog.ChangeTab("recent");}
             if(state==3){Set(page,"listReady",false);Set(page,"retry",true);Set(page,"message","列表加载失败，请重试");}

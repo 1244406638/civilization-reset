@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-09",
+  "baseline": "bed8af989e2e7ebadf544dda224c25a5223237dc",
+  "input": "继续完成UI03",
+  "result": "2026-10-09 UI03继续收尾：设置使用现有ReduceMotion开关（仅本次选服页），关闭返回保留选择；公告明确无缓存，帮助移除过时匹配未开放结论并说明满服/维护限制。桌面和紧凑已选摘要统一按实际宽度及文本元素边界截断。隔离团结8状态×4尺寸和13实际本地HTTP场景全部通过，新设置动作/模态阻断/返回保留选择断言通过；日志ui03-utility-summary.log。未执行构建、部署、真机或人工验收。正式公告、正式多服及全量原图人工校准仍未完成；不将开发回归等同发布完成。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/ServerSelectPage.cs": "07bf6aac0fec4d50da904626f0beb965bc3df61caa5dfe99fbc8dda3056a86db",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "817d112e564b41308e689c4846318d27238c8676c7b6fb8c6c64bfd5de05e48d",
+    "client/Assets/Game/UI/ServerListView.cs": "8a68e8831b5c26dc8f6f7699545b7db2475c85ee9b986790c035d3880ab0cbf6",
+    "tools/ServerListChecks.cs": "73ba595df6a8e0355832275bfa411301e858d6fe9a17f871e7f852a7ca50678d",
+    "docs/tasks/UI03-utility-summary.md": "75e3ca9c8ea18835f48f7484394b9d366151e06d7c565f721e9329eeb7cde851",
+    ".artifacts/ui03-utility-summary.log": "f026625217eed7509635f4d829f50867ef48b833145b757cbaf345f9047ccc08"
+  }
+}
