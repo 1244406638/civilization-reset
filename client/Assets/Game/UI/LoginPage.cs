@@ -19,7 +19,7 @@ namespace CivilizationReset
         private void OnDestroy(){DisposeCompactArt();if(attention){if(Application.isPlaying)Destroy(attention);else DestroyImmediate(attention);}if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}}
         private string kind="用户协议";
         private void Start(){Prepare();
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(!GetComponent<LocalApiTest>())gameObject.AddComponent<LocalApiTest>();
 #endif
         }
@@ -64,7 +64,7 @@ namespace CivilizationReset
             if(waiting&&id!="PolicyBack"&&id!="PolicyClose")return true;
             if(PreviewAction!=null&&(!policyOpen||id=="PolicyRetry")&&id!="PolicyBack"&&id!="PolicyClose"){PreviewAction(id);return true;}
             if(policyOpen && id!="PolicyClose" && id!="PolicyBack" && id!="PolicyRetry")return true;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             var test=GetComponent<LocalApiTest>();
             if(test && test.Handle(id))return true;
 #endif

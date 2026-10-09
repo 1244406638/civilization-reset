@@ -180,3 +180,7 @@ FD19部署新增room/contribution.ts、contribution_eligibility.py、rules_gener
 
 
 FD18开发事务部署新增development_settlement.py/test_development_settlement.py白名单，本地和远端执行结算测试。现有SQLite新增development_starts/results/wallets/wallet_entries/codex/scores/contributions/outbox表；沿用停服备份、候选迁移及失败还原，模块旧副本同步保留/恢复。仅开发账本，不向正式世界写奖励。启动recover只处理有持久开局记录且完整结果的批次，历史缺开局结果保持pending。内部管道增加match.started/start_saved，旧公开preview保留，客户端新增committed开发范围识别。无新依赖/端口/引擎升级。
+
+
+Windows开发包（仅隔离验收）：在.artifacts下已有可用的团结QA工程中同步client/Assets/Game运行时代码、所需Resources和BootstrapConfig；将DesktopDevelopmentBuild.cs放Assets/Editor，DesktopEntrySmoke.cs放Assets/Game。只在该副本将ServiceEndpoint.editor_base_url设为独立本地服务（本轮127.0.0.1:8789），player_base_url保持为空。独立LocalServer必须使用独立SQLite，不能借用真实用户存档。使用既有2022.3.62t16引擎的-batchmode -projectPath <副本> -executeMethod DesktopDevelopmentBuild.Run -logFile <日志>构建；构建方法自行退出，不加-quit。输出副本上级desktop-entry/CivilizationResetQA.exe；公司/产品名为QA专用。工具修改副本的构建设置，不应复制进主工程运行。
+运行exe带--cr-entry-smoke会自动驱动测试协议、创建/恢复和允许的教学跳过，退出码0/PASS表示HTTP链路完成，非人工验收；不带参数可手工操作开发登录。构建宏CR_DESKTOP_LOCAL_TEST仅配合Windows Development有效，正式包不应添加该宏或测试驱动。自动截图在隐藏窗口可能黑屏，必须单独视觉验收；本轮黑屏未判通过。UI07开发匹配等仍有编辑器专用入口，本轮没有扩展它们，不代表整个游戏已可在Windows包比赛。

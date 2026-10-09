@@ -278,3 +278,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-09 UI04桌面使用用户原布局JSON/SVG基线、装扮/教学图标及男女头像，字体复用已有LobbyChineseRegular；无新增依赖或素材。人工审核待审核。
+
+2026-10-09 Windows开发构建沿用现有团结/Unity UI/Mono与用户UI资源；无新增依赖、素材或引擎升级。新增构建/冒烟驱动由AI编写，人工审核待审核。

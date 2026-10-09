@@ -127,7 +127,9 @@ namespace CivilizationReset
         {
             if(value.profile_version==0)return true; // Older fixtures/servers keep the existing recovery path.
             if(value.profile_version!=1||string.IsNullOrEmpty(value.world_id)||value.roles==null||value.roles.Length>1)return false;
-            if(value.roles.Length==0)return value.profile==null;
+            // JsonUtility may materialize a JSON null nested object as a default instance in a player.
+            // Accept only an entirely empty profile for an empty role list; never discard populated identifiers.
+            if(value.roles.Length==0)return value.profile==null||(string.IsNullOrEmpty(value.profile.player_id)&&string.IsNullOrEmpty(value.profile.world_id)&&string.IsNullOrEmpty(value.profile.role_id)&&value.profile.revision==0);
             var p=value.profile;var r=value.roles[0];
             return p!=null&&r!=null&&!string.IsNullOrEmpty(p.player_id)&&p.revision>0&&p.world_id==value.world_id&&r.world_id==value.world_id&&r.player_id==p.player_id&&r.role_id==p.role_id;
         }

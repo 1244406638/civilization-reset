@@ -18,6 +18,10 @@ public static class CharacterRecoveryChecks
     {
         var contextType=typeof(CharacterPage).GetField("context",Flags).FieldType;
         var profileCheck=typeof(CharacterPage).GetMethod("ValidWorldProfile",BindingFlags.NonPublic|BindingFlags.Static);
+        foreach(var profile in new[]{"null","{}","{\"player_id\":\"orphan\"}","{\"world_id\":\"development-main\"}","{\"role_id\":\"orphan\"}","{\"revision\":1}"}){
+            var empty=JsonUtility.FromJson("{\"profile_version\":1,\"world_id\":\"development-main\",\"roles\":[],\"profile\":"+profile+"}",contextType);
+            Require((bool)profileCheck.Invoke(null,new[]{empty})==(profile=="null"||profile=="{}"),"Empty profile/orphan classification mismatch");
+        }
         string profileJson="{\"profile_version\":1,\"world_id\":\"development-main\",\"profile\":{\"player_id\":\"p1\",\"world_id\":\"development-main\",\"role_id\":\"r1\",\"revision\":1},\"roles\":[{\"role_id\":\"r1\",\"world_id\":\"development-main\",\"player_id\":\"p1\"}]}";
         Require((bool)profileCheck.Invoke(null,new[]{JsonUtility.FromJson(profileJson,contextType)}),"Valid world profile rejected");
         Require(!(bool)profileCheck.Invoke(null,new[]{JsonUtility.FromJson(profileJson.Replace("\"player_id\":\"p1\"}","\"player_id\":\"other\"}"),contextType)}),"Foreign profile accepted");

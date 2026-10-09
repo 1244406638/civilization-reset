@@ -1,0 +1,33 @@
+{
+  "baseline": "d76b48abffb61e8aef6b99681548cb38079be243",
+  "input": "下一步你继续实现：Windows实际构建与进入大厅联调",
+  "result": "2026-10-09 Windows开发客户端：增加显式CR_DESKTOP_LOCAL_TEST+Windows DEVELOPMENT_BUILD限定的测试登录/回环地址入口，普通发布与微信条件不变。隔离团结2022.3.62t16 Mono真实构建成功、0错误；实际player发现JSON空profile被默认实例化后误拒新角色，修正为仅接受完全空档案，保留孤立标识/已有角色一致性拒绝。新存档启动→协议→登录→选服→创建→教学跳过→大厅通过；重启已有角色恢复大厅通过。角色恢复回归及空档案/孤立档案测试通过；只读检查两份独立SQLite均只有一个角色、FD07状态skipped。首次角色加载失败、随后验收脚本等待隐藏教学入口超时均保留日志，修正后重跑。隐藏窗口截图黑屏，不计视觉验收；未执行人工点击验收、正式发布构建、微信真机或300秒比赛全链路。独立服务已停止，未部署或改用户8787服务。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "visual_acceptance": "not passed: hidden-window capture black",
+  "sha256": {
+    "client/Assets/Game/UI/CharacterPage.cs": "3a83c4b96d63899bd3bc9831e0cfcb0d5e714a98a4649279d7020a294131b9d3",
+    "client/Assets/Game/UI/LocalApiTest.cs": "c574ef04acd13c53b4939e3ec8281b274daeb83a5ca9690e9950d8962245d86d",
+    "client/Assets/Game/UI/LoginPage.cs": "7f41f795368a3c695f3c564584926a707c18246773fab2d9729d47abd08928e8",
+    "client/Assets/Game/UI/ServiceEndpoint.cs": "7f00c08a8c7330ae11f147c90de3e21178e9cd017d94f489467e95de3193dd55",
+    "tools/CharacterRecoveryChecks.cs": "303f3b4a6e3d1f5bc32bc7a7701f44d21b7d07d73b6d74ea55d512b4e5d7ba65",
+    "tools/DesktopDevelopmentBuild.cs": "9f9f9079e719606be01fc00df979af26b6c06239a306e93960ec1ddbff1e90a8",
+    "tools/DesktopEntrySmoke.cs": "2ffc9c5dfd34615e6018e8833a8f27b5423eee666d0f0961c3b09ad893552845",
+    "tools/README.md": "42752d5087576bc409d61b4340606be617b0f8e7bdae0fecb7713527eaa243d0",
+    "docs/tasks/desktop-development-build.md": "75742aa74d7a728544e06fd098a803ef5994fcf868e4e947b5360a342da0924f",
+    "docs/AI_USAGE.md": "1a461902428f61d0f29d20ffe32e840357a30297b80c3290f4beb01bb764360b",
+    "docs/THIRD_PARTY_NOTICES.md": "ce876e6cd440ddc1c728964748cf2bb4af36da59c460e3feecc88e4332e53952",
+    "docs/releases/BuildManifest.md": "9ea7d0c0283714c98764c6ad307c3ed40819316e450c8871a9b582787eb4471e",
+    "docs/tasks/ui-function-visual-acceptance.md": "73467fe2222f1e658b3313ee41b5bf26bb9073a0d44dbe9b07646aef2bd69e11",
+    ".artifacts/desktop-build-final.log": "98fa3c77963f4cd1c1dbd191e1bcca234ef5c4d7809e56d014e70ea7aab7cba8",
+    ".artifacts/desktop-entry-player-diagnostic.log": "2399d679b8b61ac57fd084ebea3387fa2041a006ef0c0b6021ebf25c2d4dec14",
+    ".artifacts/desktop-entry-player-fixed.log": "ac5a522767e8b66c367e9bf1ef0e8b7177ac8f9e4b81c6f66a3f63ef8c8e9e46",
+    ".artifacts/desktop-entry-player-final.log": "bda657306265d3dfefd25ce424797cb6d490a361c99aff1b2a3aa07dceb2bd87",
+    ".artifacts/desktop-entry-player-restore.log": "5e423ed34146b505b396af86e7498f3179b3ee924fe0603029b23b7ad4382c7f",
+    ".artifacts/desktop-entry-player-fresh.log": "a772706172a5e4ff507901740976af6ef155f163af0c17c690f0a1c90b16dc9c",
+    ".artifacts/desktop-character-regression.log": "8fa8d81047d351887c7d999371e4c3aca59ff3355b473f1c7cab0d83013505e4",
+    ".artifacts/desktop-state-check.json": "e5372ac705e84b5068cc766846becab7dfc1f28bf1178c0864ecba199d671ec9",
+    ".artifacts/desktop-entry-first-lobby.png": "5caaf573ffc294827df39b5de5bf9f433ac2d1f443c29ff696d19fd12d36c47b",
+    ".artifacts/desktop-entry/CivilizationResetQA.exe": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f",
+    ".artifacts/desktop-entry/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "52e70944a2dbc20d8d331685f3a7af4f6605aa7eb022a26b4ac8b7d613f80df8"
+  }
+}
