@@ -12,7 +12,7 @@ namespace CivilizationReset
         public readonly Text Body;
         private readonly RectTransform panel,viewport,content,track,back,retry;
         private readonly Text heading,subtitle;
-        public void ConfigureStatus(string status,bool canRetry,string backLabel="返回登录",string retryLabel="重试",bool dialog=false,bool policy=false){policyStatus=policy;isDialog=dialog;subtitle.text=status;failed=canRetry;retry.gameObject.SetActive(canRetry);back.GetComponentInChildren<Text>().text=backLabel;retry.GetComponentInChildren<Text>().text=retryLabel;}
+        public void ConfigureStatus(string status,bool canRetry,string backLabel="返回登录",string retryLabel="重试",bool dialog=false,bool policy=false){layoutDirty=true;policyStatus=policy;isDialog=dialog;subtitle.text=status;failed=canRetry;retry.gameObject.SetActive(canRetry);back.GetComponentInChildren<Text>().text=backLabel;retry.GetComponentInChildren<Text>().text=retryLabel;}
         private readonly Image panelImage;
         private readonly bool loginReference;
         private RectTransform networkBadge,headerClose;
@@ -22,7 +22,7 @@ namespace CivilizationReset
         private readonly Dictionary<string,Reading> positions=new Dictionary<string,Reading>();
         private string document;
         private sealed class Reading {public string Body,Version;public float Position=1;}
-        private Vector2 size;private bool compact,failed,isDialog,lastDialog;
+        private Vector2 size;private bool compact,failed,isDialog,lastDialog,layoutDirty=true;
         public PolicyReader(Transform parent,Action close,Action retryAction)
         {
             var boot=parent.GetComponent<BootPage>();loginReference=boot&&boot.ResourceFolder=="UI02";
@@ -40,7 +40,7 @@ namespace CivilizationReset
             var caption=Label("Label",back,18);caption.color=Color.white;caption.alignment=TextAnchor.MiddleCenter;caption.text="返回登录";Place(caption.rectTransform,0,0,180,48);
             retry=ServerListView.Rect("Retry",panel,0,0,88,48);retry.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);retry.gameObject.AddComponent<Button>().onClick.AddListener(()=>retryAction());
             var retryText=Label("Label",retry,18);retryText.color=Color.white;retryText.alignment=TextAnchor.MiddleCenter;retryText.text="重试";Place(retryText.rectTransform,0,0,88,48);
-            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended")??parent.Find("Appearance_male"));Skin(retry,parent.Find("PolicyRetry"));retry.GetComponentInChildren<Text>().color=Color.white;
+            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended")??parent.Find("Appearance_male"));Skin(retry,parent.Find("PolicyRetry")??parent.Find("ListRetry")??parent.Find("PrimaryAction"));retry.GetComponentInChildren<Text>().color=Color.white;
             if(loginReference){PreserveButton(back);PreserveButton(retry);
                 track.GetComponent<Image>().color=Color.clear;thumb.color=Color.clear;
                 var rail=ServerListView.Rect("Visual rail",track,16,0,12,1).gameObject.AddComponent<Image>();rail.color=new Color(.07f,.23f,.39f,.12f);rail.raycastTarget=false;rail.rectTransform.anchorMin=Vector2.zero;rail.rectTransform.anchorMax=new Vector2(0,1);rail.rectTransform.offsetMin=new Vector2(16,0);rail.rectTransform.offsetMax=new Vector2(28,0);
@@ -58,7 +58,7 @@ namespace CivilizationReset
         }
         private static void Skin(RectTransform target,Transform source){if(!source)return;var image=target.GetComponent<Image>();image.sprite=source.GetComponentInChildren<Image>(true).sprite;image.color=Color.white;var button=target.GetComponent<Button>();var original=source.GetComponentInChildren<Button>(true);if(original){button.transition=Selectable.Transition.SpriteSwap;button.spriteState=original.spriteState;}target.GetComponentInChildren<Text>().color=new Color(.07f,.23f,.39f);target.gameObject.AddComponent<BootPressFeedback>().Bind(target.GetComponentsInChildren<Text>());}
         private static void PreserveButton(RectTransform rect){
-            var button=rect.GetComponent<Button>();var source=rect.GetComponent<Image>();var art=ServerListView.Rect("Artwork",rect,0,0,1,1).gameObject.AddComponent<Image>();art.sprite=source.sprite;art.preserveAspect=true;art.raycastTarget=false;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchorMin=Vector2.zero;art.rectTransform.anchorMax=Vector2.one;art.rectTransform.offsetMin=art.rectTransform.offsetMax=Vector2.zero;art.transform.SetAsFirstSibling();source.color=Color.clear;button.targetGraphic=art;
+            var button=rect.GetComponent<Button>();var source=rect.GetComponent<Image>();var art=ServerListView.Rect("Artwork",rect,0,0,1,1).gameObject.AddComponent<Image>();art.sprite=source.sprite;art.color=source.color;art.preserveAspect=true;art.raycastTarget=false;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchorMin=Vector2.zero;art.rectTransform.anchorMax=Vector2.one;art.rectTransform.offsetMin=art.rectTransform.offsetMax=Vector2.zero;art.transform.SetAsFirstSibling();source.color=Color.clear;button.targetGraphic=art;
         }
         private static void ReferenceLabel(Text label,int size,float baseline,bool bold){
             label.fontSize=size;label.font=Resources.Load<Font>(bold?"GameUI/LobbyChineseBold":"GameUI/LobbyChineseRegular");label.fontStyle=FontStyle.Normal;
@@ -68,7 +68,7 @@ namespace CivilizationReset
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void Open(string title,string body,string version,bool development)
         {
-            Save();isDialog=false;policyStatus=!development;back.GetComponentInChildren<Text>().text="返回登录";retry.GetComponentInChildren<Text>().text="重试";Reading reading;if(!positions.TryGetValue(title,out reading)||reading.Body!=body||reading.Version!=version){reading=new Reading{Body=body,Version=version};positions[title]=reading;}
+            Save();layoutDirty=true;isDialog=false;policyStatus=!development;back.GetComponentInChildren<Text>().text="返回登录";retry.GetComponentInChildren<Text>().text="重试";Reading reading;if(!positions.TryGetValue(title,out reading)||reading.Body!=body||reading.Version!=version){reading=new Reading{Body=body,Version=version};positions[title]=reading;}
             failed=!development;retry.gameObject.SetActive(failed);document=title;heading.text=title;subtitle.text=development?"仅本地测试 · 非正式协议":"正式协议尚未配置";Body.text=body??"";
             Root.gameObject.SetActive(true);Root.SetAsLastSibling();Reflow();Scroll.StopMovement();Scroll.verticalNormalizedPosition=reading.Position;SyncBar();
         }
@@ -78,7 +78,7 @@ namespace CivilizationReset
         {
             Root.anchoredPosition=Vector2.zero;Root.localScale=Vector3.one;Root.sizeDelta=canvasSize;
             var next=new Vector2(w,h);float position=Scroll.verticalNormalizedPosition;
-            bool changed=size!=next||compact!=small||lastDialog!=isDialog;lastDialog=isDialog;size=next;compact=small;
+            bool changed=layoutDirty||size!=next||compact!=small||lastDialog!=isDialog;layoutDirty=false;lastDialog=isDialog;size=next;compact=small;
             float pw=small?w-16:Mathf.Min(isDialog?960:1196,w-32),ph=small?h-16:Mathf.Min(isDialog?575:864,h-32);
             panelImage.sprite=small?null:panelSprite;panelImage.type=small?Image.Type.Simple:Image.Type.Sliced;panelImage.color=small?new Color(.96f,.98f,1,1):Color.white;
             panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);

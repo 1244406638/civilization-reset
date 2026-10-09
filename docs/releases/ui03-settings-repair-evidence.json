@@ -1,0 +1,20 @@
+{
+  "baseline": "a7abe9c0ae915d6ed53e128be842c38875d0212f",
+  "input": "用户反馈设置右侧白块，要求再次验收功能",
+  "result": "2026-10-09 UI03设置白块修复：用户截图显示右侧操作白块和短文滚动条。PolicyReader在缺PolicyRetry时复用UI03 ListRetry蓝色紧凑按钮，PreserveButton保留源颜色，防止无图时退成白色；打开/配置弹窗显式刷新布局，解决同尺寸长短文切换滚动范围残留。增加按钮素材/透明度、短文无滚动条和长文切回短文回归，以及4尺寸设置截图。隔离团结UI02阅读器4×4与生命周期、UI04桌面11/紧凑11×3及恢复、UI03 8×4和13 HTTP场景通过，无C#编译错误或异常。AI查看1920桌面及390竖屏截图。首次复用主进入按钮缩得过小，改紧凑原资源后重测通过。当前用户项目桌面捕获两次超时（FrameArrived/window capture timed out），没有执行无画面点击，不能宣称真人操作验收或全功能完善。未重新构建Windows/微信包、部署或验收完整比赛。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/PolicyReader.cs": "3c1e485e483cf595ac5ae3f151f88c6500b59afaa2b66f39a3488b25ca9e3c1e",
+    "tools/ServerListChecks.cs": "d0ff49574ae38b8d765df2888361f6cb2af95f3c2e4181b70662ae3cf2a3cc87",
+    "docs/tasks/UI03-settings-repair.md": "444e77d07b47eb506b23b5ae8740e72a3f3371e90de9b7ea1dc10d3df3102fba",
+    "docs/tasks/ui-function-visual-acceptance.md": "c55be8a9c79330fa0190eaf77bce89a47e31b1c0f79d98b74a0237b39222360f",
+    "docs/AI_USAGE.md": "c6c658ea4f9c56cb30ef2cc93a6f1cc9e4de2528771afdec71e6344e7030454b",
+    "docs/releases/BuildManifest.md": "4c374c917471718e59926d817c8f8cd5f35f838f94b69ec0895f9f4895821e86",
+    "docs/THIRD_PARTY_NOTICES.md": "9cad4a65e542e5c2f2a361c1f64696ee57453f6656032dfc17cfae3030cbf71f",
+    ".artifacts/ui03-settings-final.log": "43b59c558627c860567ff363566cd3b30a729e011fe2abbf84f2ea4f7a1212a8",
+    ".artifacts/ui03-list/settings-1920.png": "39c9ecda8bdf05db3c236c085d9400bca1784cdbf06d47d5b4e50162e8814a1c",
+    ".artifacts/ui03-list/settings-640.png": "a2da0071c79bf7869d56f688e54aeb50d39dd0b61d90cd960251799e3a212630",
+    ".artifacts/ui03-list/settings-844.png": "1f24c668fbde5a2ea60377f1397977b4c71f283dac587107ea3d7f3430ae3e35",
+    ".artifacts/ui03-list/settings-390.png": "c34f17043bed4a504d38bef2a746b43701eb2a1b99be21b6de4bb125066c7e65"
+  }
+}
