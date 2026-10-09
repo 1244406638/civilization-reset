@@ -19,8 +19,7 @@
   "limits": [
     "正式entry_handle未实现",
     "未知入队期间返回取消交互未实现",
-    "未微信/人工验收",
-    "部署待后续记录"
+    "未微信/人工验收"
   ],
   "sha256": {
     "client/Assets/Game/UI/MatchJoinJournal.cs": "77ef0ee18fcaea3b8267700ed86534742854693b20e0059119659b5e374dea36",
@@ -43,12 +42,12 @@
     "tools/README.md": "3b0b894348fb2a70a3e361a459b8bf281592e286d8eecc7dda511c3229ff1f81",
     "README.md": "3f798c6307187ac04049f55ed6e3d50ced2a58e7c9b61063df0b26eb277d26f0",
     "docs/THIRD_PARTY_NOTICES.md": "ee8fb55b39a8fb91ef710a4e2326360b3f28669cfc5a97401def791f676de631",
-    "docs/tasks/UI07-join-receipts.md": "4488712d019cad7bc875465a6b4e72f028c991da2909bf350a6656608411a3bc",
-    "docs/tasks/UI07-runtime-integration.md": "e7bf707fc7d5a1fea9c47d6b774608d8b202ec03fd863c0852993e9a475ae9ce",
-    "docs/tasks/remaining-work.md": "7e369aab51581b7d13ca248b31d173d9c6e304e7308e0a1b72e7d9111aa75885",
+    "docs/tasks/UI07-join-receipts.md": "22903f8c5a8b79872af4fbd5acfbdbd2b5e825cd609fcc5696711d242254fc9f",
+    "docs/tasks/UI07-runtime-integration.md": "ad0658fd7a4214747bd7b6416e6b1fdd1e85a55159219d40e2e8175f19dd149d",
+    "docs/tasks/remaining-work.md": "c3a993d141443e52699a39b01b0f4cc99c1ab21b63f9f93893952d2eb54986a4",
     "docs/tasks/ui-function-visual-acceptance.md": "ca25e1f568badecc763f64cdc734e76c2a8d53a0d5c063df062c1e5a229eb03f",
-    "docs/AI_USAGE.md": "6f106c0b41b74a05e77897d2c62e259fedf990de16f91bd1fe12988193f03514",
-    "docs/releases/BuildManifest.md": "7a4c7f811daceba346e124c0ec4a3feedc34e90b69894eabd8d5ca2f90b38b62"
+    "docs/AI_USAGE.md": "2cff79928003e4851db7e18d0ccbb2f08099dbdae383ae5050f50313790f5e07",
+    "docs/releases/BuildManifest.md": "a10f4991d4525085dc5f60296aecd37d14253fbceec81bacb838a50e2faca0d3"
   },
   "raw_logs": {
     ".artifacts/ui07-join-api-final.log": "2b1d1d3a4647a4c965db3cc7e7e0c54f19e78d4954b235cea7c8a48a30bd1c84",
@@ -68,5 +67,11 @@
     ".artifacts/ui07-join-restore-player.log": "ae99bf1c09952520431319131a7348465dcab3cf4de2634593fb3f52a2ff8611",
     ".artifacts/ui07-join-server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     ".artifacts/ui07-join-stage-player.log": "9794921ce8748a99b5c159a7f69f6d262aa4ad7585358ec2eedb1cb2773dd33d"
+  },
+  "deployment": {
+    "status": "passed",
+    "run_id": "947dba0c06e44f80acd2bdb7eb58d288",
+    "code_commit": "66ff59d390512d43743e8a3b75d5c888cc5a8fac",
+    "tunnel_health": "local-test/protocol0/room_available=true"
   }
 }
