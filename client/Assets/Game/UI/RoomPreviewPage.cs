@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
 using System.Net.WebSockets;
 #endif
 
@@ -42,7 +42,7 @@ namespace CivilizationReset
         private struct Incoming {public int generation;public string text;}
         private int socketGeneration;
         private readonly ConcurrentQueue<Incoming> incoming=new ConcurrentQueue<Incoming>();
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         private ClientWebSocket socket;
 #endif
         public static void Open(TutorialEntryPage owner,string token,string roleName="",string appearance="")
@@ -102,13 +102,13 @@ namespace CivilizationReset
             }
             var uri=new UriBuilder(endpoint);uri.Scheme=uri.Scheme=="https"?"wss":"ws";
             message="正在建立房间连接…";connectingMatch=true;matchConnectAt=Time.realtimeSinceStartup;cancellation=new CancellationTokenSource();
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             socket=new ClientWebSocket();_ = Receive(socket,uri.Uri,ticket.room_ticket,cancellation.Token,socketGeneration);
 #else
             message="当前平台房间传输尚未接入。";
 #endif
         }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         private async Task Receive(ClientWebSocket client,Uri uri,string grant,CancellationToken cancel,int generation)
         {
             try{
@@ -154,7 +154,7 @@ namespace CivilizationReset
                 message=next.room.status=="finished"?"服务端300秒已冻结，请查看下方权威结算结果。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
             if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!sending&&Time.realtimeSinceStartup>=nextInput){
                 nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;_ = SendMove(direction,socketGeneration);
@@ -163,7 +163,7 @@ namespace CivilizationReset
             if(Application.isFocused&&connected&&!details&&!confirmLeave){if(Input.GetKeyDown(KeyCode.E))QueueInteract();if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
             if(connected&&Time.realtimeSinceStartup-received>5){CloseSocket();message="5秒未收到服务器快照，已停止显示推进。请重试连接。";}
         }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         [Serializable] private sealed class MoveInput {public string type="move";public long seq;public float x,y;}
         private async Task SendMove(Vector2 direction,int generation){
             sending=true;
@@ -196,7 +196,7 @@ namespace CivilizationReset
             if(!CanAct())return;var self=mapView.Gameplay.self;if(self.role!="pursuer")return;
             queuedAction=JsonUtility.ToJson(new AttackAction{seq=++actionSeq,payload=new AttackPayload{role_epoch=self.role_epoch,aim_x=aim.x*1000,aim_y=aim.y*1000}});awaitingAction=true;
         }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         private async Task SendAction(string command,int generation){
             sending=true;try{var bytes=Encoding.UTF8.GetBytes(command);await socket.SendAsync(new ArraySegment<byte>(bytes),WebSocketMessageType.Text,true,cancellation.Token);}
             catch{incoming.Enqueue(new Incoming{generation=generation,text="disconnected"});}finally{if(generation==socketGeneration)sending=false;}
@@ -376,7 +376,7 @@ namespace CivilizationReset
             GUI.enabled=wasEnabled;
         }
         private void CloseSocket(){connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(socket!=null){socket.Abort();socket.Dispose();socket=null;}
 #endif
             Incoming ignored;while(incoming.TryDequeue(out ignored)){}

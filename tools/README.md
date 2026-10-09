@@ -194,3 +194,5 @@ UI05检查点专项：新建独立SQLite，使用同一RunTrainingValidation开�
 UI05网络专项：使用RunTrainingValidation隔离开发包。以Python -B运行`tools/tutorial_network_fault_server.py .artifacts/<全新目录>`，仅监听127.0.0.1:8790并新建独立SQLite；拒绝已存在目录或.artifacts外目录。客户端参数`--cr-entry-smoke --cr-network-smoke`，期望ENTRY NETWORK PASS。工具在第5次训练action响应断连、首次已提交save响应丢失、前两次status响应断连；保存计数与查询计数留在指定目录fault-counts.json，不记录令牌。需再只读核对SQLite单条training-save及in_progress；结束后停止自己启动的服务。不能对真实存档或正式服务注入故障。
 
 UI05跨进程待确认：故障工具加`--hold-status`，首次客户端用`--cr-entry-smoke --cr-pending-save`，退出后保留QA目录pending-journal-path.txt及其指向的日志；同服务同存档重开客户端用`--cr-entry-smoke --cr-pending-restore`。确认查询仍被丢弃且日志保留后，在该隔离服务输出目录创建空文件release-status，允许查询返回。超过30秒的日志需要手动查询，脚本每2秒触发已有ModalPrimary按钮，90秒超时。应有ENTRY PENDING RESTORE PASS、原日志清除、save_requests仍为1且open_requests不增加。所有路径记录和存档仅留.artifacts/QA产品，不提交。
+
+Windows房间联调：RunTrainingValidation构建时同步RoomPreviewPage与TutorialEntryPage最新代码。独立8790 LocalServer须通过CR_ROOM_NODE指向既有Node24.16.0、CR_ROOM_SCRIPT指向server/room/host.ts启用房间桥，使用新SQLite及现有ws8.22.0。运行`--cr-entry-smoke --cr-room-smoke`验证UI07真实排队/取消/再次匹配/started交接/心跳/确认放弃。该专项跳过教学以到达大厅，不替代完整教学验收。结束后清理本轮API及其房间子进程；不操作用户现有服务。仅Windows开发包且CR_DESKTOP_LOCAL_TEST宏启用，正式包和微信仍走原平台边界。

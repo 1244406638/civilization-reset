@@ -146,6 +146,7 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-network-smoke")>=0)throw new Exception("Incomplete tutorial incorrectly routed to lobby");
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-training")>=0&&!fullTrainingCompleted)throw new Exception("Full training was not exercised; use a fresh isolated store");
   if(fullTrainingCompleted||restoreCheck){
@@ -180,6 +181,25 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lost response reconciled lobby",()=>FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   CheckLobbyKind("in_progress");if(System.IO.File.Exists(journalPath))throw new Exception("Confirmed journal not cleared");
+ }
+ IEnumerator RoomFlow(){
+  var lobby=FindObjectOfType<TutorialEntryPage>();Action(lobby,"LobbyEvent","MatchPrepareRequested");
+  yield return Until("Windows UI07 waiting",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null);
+  var page=FindObjectOfType<RoomPreviewPage>();var ticket=Field(page,"ticket");
+  if((string)ticket.GetType().GetField("status").GetValue(ticket)!="waiting"||Field(page,"matchingView")==null)throw new Exception("UI07 waiting view missing");
+  Action(page,"MatchingEvent","CancelConfirmed");
+  yield return Until("Windows matching cancelled",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  Action(FindObjectOfType<TutorialEntryPage>(),"LobbyEvent","MatchPrepareRequested");
+  yield return Until("Windows room started",()=>FindObjectOfType<RoomPreviewPage>()&&(bool)Field(FindObjectOfType<RoomPreviewPage>(),"enteredWorld"));
+  page=FindObjectOfType<RoomPreviewPage>();var map=(RoomMapView)Field(page,"mapView");
+  if(map.State==null||map.Gameplay==null||!map.Gameplay.self.alive||Field(page,"matchingView")!=null)throw new Exception("Invalid room handoff");
+  yield return new WaitForSeconds(7);
+  if(!(bool)Field(page,"connected")||Time.realtimeSinceStartup-(float)Field(page,"received")>1)throw new Exception("Room heartbeat or snapshots stopped");
+  Debug.Log("ENTRY STEP PASS Windows WebSocket heartbeat and authoritative snapshots");
+  typeof(RoomPreviewPage).GetField("confirmLeave",Flags).SetValue(page,true);
+  yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",Flags).Invoke(page,null));
+  yield return Until("Windows confirmed abandon returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  Debug.Log("ENTRY ROOM PASS: Windows matching cancellation, start, heartbeat, confirmed leave");
  }
 }
 #endif

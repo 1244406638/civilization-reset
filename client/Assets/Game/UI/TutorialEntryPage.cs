@@ -113,7 +113,7 @@ namespace CivilizationReset
         }
         private IEnumerator CheckMatch()
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(snapshot!=null&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role==null?"":snapshot.role.display_name,snapshot.role==null?"":snapshot.role.appearance_id);yield break;}
 #endif
             if(admissionBusy||snapshot==null||lobbyView==null||!connected||!foreground)yield break;
