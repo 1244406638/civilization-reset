@@ -35,7 +35,16 @@ namespace CivilizationReset
             normalized=uri.GetLeftPart(UriPartial.Authority);return true;
         }
         public static bool TryCombine(string normalizedOrigin,string path,out string url){
-            url=null;if(string.IsNullOrEmpty(normalizedOrigin)||string.IsNullOrEmpty(path)||!Regex.IsMatch(path,@"^/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"))return false;
+            url=null;if(string.IsNullOrEmpty(normalizedOrigin)||string.IsNullOrEmpty(path)||path.Length>2048)return false;
+            string route=path;int question=path.IndexOf('?');
+            if(question>=0){
+                route=path.Substring(0,question);if(route!="/v1/announcements"&&route!="/v1/notifications")return false;
+                var names=new System.Collections.Generic.HashSet<string>();
+                foreach(string pair in path.Substring(question+1).Split('&')){
+                    var parts=pair.Split('=');if(parts.Length!=2||!names.Add(parts[0])||(parts[0]!="cursor"&&!(route=="/v1/announcements"&&parts[0]=="client_build"))||!Regex.IsMatch(parts[1],@"^(?:[A-Za-z0-9_.~+-]|%[0-9A-Fa-f]{2})+$"))return false;
+                }
+            }
+            if(!Regex.IsMatch(route,@"^/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"))return false;
             url=normalizedOrigin+path;return true;
         }
     }

@@ -199,3 +199,6 @@ Windows房间联调：RunTrainingValidation构建时同步RoomPreviewPage与Tuto
 
 
 UI06开发通知迁移：服务启动自动创建development_notification_reads（match_id/player_id联合主键），不修改奖励/outbox。旧版本忽略此新增表；回退时保留表以保留已读状态。按部署流程备份SQLite后升级；本轮只在隔离8790验收，未部署。协议见tools/protocols/notifications-v1.md。
+
+
+UI06公告：CR_ANNOUNCEMENTS_CONFIG为可选UTF-8 JSON数组文件，字段/限制见tools/protocols/announcements-v1.md，未配置不伪造内容。新announcement_reads按账号、公告ID、版本持久已读；服务自动建表，回退保留。deploy.py白名单已含announcements.py/test_announcements.py，并加入升级备份/回滚和部署前测试；本轮未部署。实包专项--cr-entry-smoke --cr-announcement-smoke须用独立8790测试配置，详见docs/tasks/UI06-announcements.md。

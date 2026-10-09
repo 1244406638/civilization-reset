@@ -5,7 +5,11 @@ using UnityEngine;
 using UnityEngine.UI;
 public static class LobbyRenderChecks
 {
-    public static void Run(){CheckMissingRankingView();CheckAdmissionCancel();CheckReconnect();RenderAtScale(1);RenderAtScale(.65f);}
+    public static void Run(){
+        string endpoint;
+        foreach(string query in new[]{"/v1/announcements?client_build=1","/v1/announcements?client_build=1&cursor=abc%3A20","/v1/notifications?cursor=21"})if(!ServiceEndpoint.TryCombine("https://api.example.com",query,out endpoint)||endpoint!="https://api.example.com"+query)throw new Exception("Valid pagination URL blocked");
+        foreach(string query in new[]{"/v1/announcements?url=https://other.example.com","/v1/announcements?cursor=%","/v1/notifications?cursor=1&cursor=2","/a?token=x","/v1/notifications?cursor=1#x","//other.example.com"})if(ServiceEndpoint.TryCombine("https://api.example.com",query,out endpoint))throw new Exception("Invalid query accepted");
+        Debug.Log("Announcement/notification URL query guards PASS");CheckMissingRankingView();CheckAdmissionCancel();CheckReconnect();RenderAtScale(1);RenderAtScale(.65f);}
     private static void CheckMissingRankingView()
     {
         var go=new GameObject("Missing view regression",typeof(RectTransform));
@@ -43,7 +47,7 @@ public static class LobbyRenderChecks
         var folder=Path.GetFullPath("../ui06-states");Directory.CreateDirectory(folder);
         var camera=new GameObject("QA camera",typeof(Camera)).GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=540*scale;
         var rt=new RenderTexture(Mathf.RoundToInt(1920*scale),Mathf.RoundToInt(1080*scale),24);camera.targetTexture=rt;
-        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older"};
+        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older","message_menu","announcement_long","announcement_read","announcement_empty","announcement_error","announcement_page"};
         for(int i=0;i<cases.Length;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;canvas.scaleFactor=scale;
             var content=new GameObject("Content",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one;
@@ -55,14 +59,22 @@ public static class LobbyRenderChecks
                 view.Handle(i==20?"RoleSwitchRequested":i==23?"CodexRequested":"DevelopmentResultsRequested");
                 if(i==22)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
             }
-            if(i>=24){
+            if(i>=24&&i<29){
                 int kind=i-24;
                 var n=new LobbyView.Notification{notification_id="11111111-1111-4111-8111-111111111111",match_id="11111111-1111-4111-8111-111111111111",type="development.result_committed",collection_coin_delta="9",score=60,read=kind==1||kind==4};
                 var data=new LobbyView.Notifications{available=true,scope="development",items=kind==2?new LobbyView.Notification[0]:new[]{n},unread_count=n.read||kind==2?0:1,next_cursor=kind==4?"1":null};
                 if(!data.Valid())throw new Exception("Valid notification rejected");
-                view.SetNotifications(data);view.Handle("NoticeRequested");
+                view.SetNotifications(data);view.Handle("NotificationsRequested");
                 if(kind==0){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="NotificationRead:"+n.notification_id||n.read)throw new Exception("Notification read bypassed server");}
                 if(kind==3)view.NotificationRequest(false,"通知读取失败，请重试。");
+            }
+            if(i>=29){
+                int kind=i-29;
+                var a=new LobbyView.Announcement{announcement_id="qa",title="公告展示测试：维护信息与版本说明",body="第一段测试正文，只用于排版验收。\n第二段支持换行，并将长文本分成多页供阅读。\n<script>仅按文字显示</script>\n这是下一页，不应在上一页被截断。",version=1,read=kind==2};
+                view.SetAnnouncements(new LobbyView.Announcements{configured=true,items=kind==3?new LobbyView.Announcement[0]:new[]{a},unread_count=a.read||kind==3?0:1});
+                if(kind==0)view.Handle("NoticeRequested");else view.Handle("AnnouncementsRequested");
+                if(kind==4)view.AnnouncementRequest(false,"公告读取失败，请重试。");
+                if(kind==5){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(a.read)throw new Exception("Announcement read without server");}
             }
             foreach(var text in content.GetComponentsInChildren<Text>(true))if(text.text.Contains("68%")||text.text.Contains("9,860")||text.text=="晴川"||text.text=="Lv.8")throw new Exception("Preview sample leaked: "+text.name);
             if(i>=2&&i<=6||i==8){var scrim=content.Find("Lobby modal/ModalScrim").GetComponent<Image>();if(!scrim.raycastTarget)throw new Exception("Modal input is not blocked");}
@@ -116,6 +128,6 @@ public static class LobbyRenderChecks
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,cases[i]+(scale==1?"":"-scaled")+".png"),png.EncodeToPNG());RenderTexture.active=previous;
             view.Dispose();UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(png);
         }
-        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 29-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
+        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 35-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
     }
 }

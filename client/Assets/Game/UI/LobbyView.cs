@@ -20,6 +20,36 @@ namespace CivilizationReset
             }
             private static bool Amount(string value){if(string.IsNullOrEmpty(value)||value.Length>40||(value.Length>1&&value[0]=='0'))return false;foreach(char c in value)if(c<'0'||c>'9')return false;return true;}
         }
+        [Serializable] public sealed class Announcement {public string announcement_id,title,body,starts_at,ends_at;public int priority,min_client_build,version;public bool read;}
+        [Serializable] public sealed class Announcements {
+            public bool configured;public Announcement[] items;public string next_cursor;public int unread_count;
+            public bool Valid(){if(items==null||items.Length>20||unread_count<0)return false;foreach(var a in items)if(a==null||string.IsNullOrEmpty(a.announcement_id)||a.announcement_id.Length>64||string.IsNullOrEmpty(a.title)||a.title.Length>80||string.IsNullOrEmpty(a.body)||a.body.Length>8000||a.version<1)return false;return true;}
+        }
+        private Announcements announcements;private int announcementIndex,announcementPage;private bool announcementBusy;private string announcementError;
+        public void SetAnnouncements(Announcements data,bool reset=true){announcements=data!=null&&data.Valid()?data:null;if(reset){announcementIndex=0;announcementPage=0;}announcementError=null;if(modalState=="announcements")ShowAnnouncements();}
+        public void AnnouncementRequest(bool busy,string error=null){announcementBusy=busy;announcementError=error;if(modalState=="announcements")ShowAnnouncements();}
+        private static string[] AnnouncementPages(string value){
+            var lines=new List<string>();var line="";int length=0;var elements=System.Globalization.StringInfo.GetTextElementEnumerator(value.Replace("\r","").Replace("\t"," "));
+            while(elements.MoveNext()){string c=(string)elements.Current;if(c=="\n"){lines.Add(line);line="";length=0;continue;}if(length==28){lines.Add(line);line="";length=0;}line+=c;length++;}lines.Add(line);
+            var pages=new List<string>();for(int i=0;i<lines.Count;i+=3)pages.Add(string.Join("\n",lines.GetRange(i,Math.Min(3,lines.Count-i))));return pages.ToArray();
+        }
+        private void ShowAnnouncements(){
+            var items=announcements==null?null:announcements.items;int count=items==null?0:items.Length;if(count>0)announcementIndex=Math.Min(announcementIndex,count-1);
+            var a=count>0?items[announcementIndex]:null;string title="公告",body=announcements==null?"公告暂不可用。":announcements.configured?"暂无有效公告。":"尚未发布公告。",detail="公告不会阻挡进入游戏。",label="刷新";
+            var bodyPages=a==null?new string[0]:AnnouncementPages(a.body);int pages=bodyPages.Length;announcementPage=Math.Max(0,Math.Min(announcementPage,Math.Max(0,pages-1)));
+            if(a!=null){title="公告 "+(announcementIndex+1)+" / "+count+" · "+(a.read?"已读":"未读");body=a.title;detail=bodyPages[announcementPage];label=announcementPage+1<pages?"下一页":!a.read?"标为已读":announcementIndex+1<count?"下一条":!string.IsNullOrEmpty(announcements.next_cursor)?"更多公告":"返回大厅";}
+            if(announcementError!=null){detail=announcementError;label="重试";}
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",title},{"ModalBody1",body},{"ModalBody2",announcementBusy?"正在读取公告…":detail},{"ModalPrimaryLabel",label}});modalState="announcements";
+            foreach(string name in new[]{"ModalBody1","ModalBody2"}){var t=modal.transform.Find(name).GetComponent<Text>();t.text=name=="ModalBody1"?body:announcementBusy?"正在读取公告…":detail;t.supportRichText=false;t.fontSize=25;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;var r=t.rectTransform;r.sizeDelta=new Vector2(800,100);r.anchoredPosition=new Vector2(560,name=="ModalBody1"?-480:-580);t.alignment=TextAnchor.UpperCenter;}
+            var primary=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();primary.onClick.RemoveAllListeners();primary.interactable=!announcementBusy;
+            primary.onClick.AddListener(()=>{if(announcementError!=null||a==null)dispatch("AnnouncementsRefresh");else if(announcementPage+1<pages){announcementPage++;ShowAnnouncements();}else if(!a.read)dispatch("AnnouncementRead:"+a.announcement_id+":"+a.version);else if(announcementIndex+1<count){announcementIndex++;announcementPage=0;ShowAnnouncements();}else if(!string.IsNullOrEmpty(announcements.next_cursor))dispatch("AnnouncementsPage:"+announcements.next_cursor);else CloseModal();});
+        }
+        private void ShowMessageMenu(){
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle","公告与通知"},{"ModalBody1","查看公告，或查看已保存的结算通知。"},{"ModalBody2","公告和通知不会重复发放奖励。"},{"ModalPrimaryLabel","查看公告"},{"ModalSecondaryLabel","结算通知"}});
+            var buttons=modal.GetComponentsInChildren<Button>();foreach(var button in buttons){if(button.name=="ModalPrimary touch"){button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>Handle("AnnouncementsRequested"));}else if(button.name=="ModalSecondary touch"){button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>Handle("NotificationsRequested"));}}
+            var r=RectNode("MessageClose touch",modal.transform,new float[]{750,610,420,60});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");var close=r.gameObject.AddComponent<Button>();close.onClick.AddListener(()=>Handle("ModalClosed"));
+            var text=RectNode("MessageCloseLabel",modal.transform,new float[]{750,610,420,60}).gameObject.AddComponent<Text>();text.font=font;text.fontSize=25;text.color=new Color(.07f,.23f,.39f);text.alignment=TextAnchor.MiddleCenter;text.text="返回大厅";text.raycastTarget=false;
+        }
         private DevelopmentSummary development;private int resultIndex,codexIndex;
         [Serializable] public sealed class Notification {public string notification_id,type,match_id,collection_coin_delta;public int score;public bool read;}
         [Serializable] public sealed class Notifications {
@@ -34,7 +64,7 @@ namespace CivilizationReset
         public void NotificationRequest(bool busy,string error=null){notificationBusy=busy;notificationError=error;if(modalState=="development_notifications")ShowNotifications();}
         private void ShowNotifications(){
             var items=notifications==null?null:notifications.items;int count=items==null?0:items.Length;if(count>0)notificationIndex=Math.Min(notificationIndex,count-1);
-            var item=count>0?items[notificationIndex]:null;string label="刷新",body="通知暂不可用。",detail="公告内容尚未配置；这里展示开发结算通知。";
+            var item=count>0?items[notificationIndex]:null;string label="刷新",body="通知暂不可用。",detail="这里展示开发结算通知，公告请从公告入口查看。";
             if(notifications!=null){body=item==null?"暂无结算通知。":(item.read?"已读":"未读")+" · 奖励已入账 · 测试币 +"+item.collection_coin_delta;detail=item==null?detail:"本局 "+item.score+"分；点击已读不会再次发奖。";label=item==null?"刷新":!item.read?"标为已读":notificationIndex+1<count?"下一条":!string.IsNullOrEmpty(notifications.next_cursor)?"更早通知":"返回大厅";}
             if(notificationError!=null){detail=notificationError;label="重试";}
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle","测试通知"+(notifications==null?"":" · 未读 "+notifications.unread_count)},{"ModalBody1",body},{"ModalBody2",notificationBusy?"正在查询服务器…":detail},{"ModalPrimaryLabel",label}});modalState="development_notifications";
@@ -129,7 +159,9 @@ namespace CivilizationReset
         public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
         public void Handle(string evt)
         {
-            if(evt=="NoticeRequested"){notificationIndex=0;ShowNotifications();dispatch("NotificationsRefresh");return;}
+            if(evt=="NoticeRequested"){ShowMessageMenu();return;}
+            if(evt=="AnnouncementsRequested"){announcementIndex=announcementPage=0;ShowAnnouncements();dispatch("AnnouncementsRefresh");return;}
+            if(evt=="NotificationsRequested"){notificationIndex=0;ShowNotifications();dispatch("NotificationsRefresh");return;}
             if(evt=="DevelopmentResultsRequested"){resultIndex=0;ShowDevelopment(false);return;}
             if(evt=="CodexRequested"&&development!=null){codexIndex=0;ShowDevelopment(true);return;}
             if(evt=="ModalClosed"||evt=="PrepareCancelled"){if(checking){checking=false;dispatch("MatchCancelled");}CloseModal();TryReleaseNotice();return;}

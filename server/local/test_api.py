@@ -9,6 +9,27 @@ from contextlib import closing
 import os
 
 class ApiTests(unittest.TestCase):
+    def test_announcements_auth_reads_and_errors(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from datetime import datetime, timezone, timedelta
+        token=self.auth_login('d')['token'];other=self.auth_login('e')['token']
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'news.json';now=datetime.now(timezone.utc)
+            item={'announcement_id':'test-1','title':'测试','body':'正文','priority':1,'starts_at':(now-timedelta(days=1)).isoformat(),'ends_at':(now+timedelta(days=1)).isoformat(),'version':1,'min_client_build':1}
+            path.write_text(json.dumps([item]),encoding='utf-8')
+            with patch.dict(os.environ,{'CR_ANNOUNCEMENTS_CONFIG':str(path)}):
+                self.assertEqual(self.request('/v1/announcements')[0],401)
+                self.assertEqual(self.request('/v1/announcements',token=token)[1]['data']['unread_count'],1)
+                for query in ['?cursor=','?client_build=0','?client_build=1&client_build=2','?owner=other','?cursor=nope']:
+                    self.assertEqual(self.request('/v1/announcements'+query,token=token)[0],400)
+                for _ in range(2):self.assertEqual(self.request('/v1/announcements/test-1/read',{'version':1,'client_build':1},token)[0],200)
+                self.assertEqual(self.request('/v1/announcements',token=other)[1]['data']['unread_count'],1)
+                self.assertEqual(self.request('/v1/announcements/test-1/read',{'version':2,'client_build':1},token)[0],409)
+                self.assertEqual(self.request('/v1/announcements/missing/read',{'version':1,'client_build':1},token)[0],404)
+                path.write_text('invalid',encoding='utf-8')
+                self.assertEqual(self.request('/v1/announcements',token=token)[0],503)
+
     def test_server_selection_survives_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             state=os.path.join(directory,'state.sqlite3')

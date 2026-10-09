@@ -135,3 +135,6 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 
 
 2026-10-09：按用户要求将双文档与UI01—UI07资源统一为[功能与视觉验收基线](docs/tasks/ui-function-visual-acceptance.md)。后续页面必须关联效果图，分别记录功能、文字/布局、适配与构建验收；原有功能通过不代表视觉通过。
+
+
+2026-10-09：UI06公告已接入配置、有效期/版本筛选、分页及账号已读保存，结算通知独立；Windows实包验收通过，未部署。真实公告文案待提供，详见[公告接入记录](docs/tasks/UI06-announcements.md)。此项完成不代表UI05/UI06其余地图/装扮/正文/动画全部完成。

@@ -18,6 +18,7 @@ from room_bridge import configured_bridge, RoomError
 from result_inbox import ResultInbox
 from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
+from announcements import Announcements
 import socket
 import select
 
@@ -285,6 +286,7 @@ class LocalServer(ThreadingHTTPServer):
             self.result_inbox=ResultInbox(self.db)
             self.contribution_eligibility=ContributionEligibility(self.db)
             self.development_settlement=DevelopmentSettlement(self.db)
+            self.announcements=Announcements(self.db)
             self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
         except Exception:
@@ -461,6 +463,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def announcement_request(self,method,data):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+        try:
+            if method=='GET':
+                if set(query)-{'client_build','cursor'} or any(len(v)!=1 for v in query.values()):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                build=query.get('client_build',['1'])[0];cursor=query.get('cursor',[None])[0]
+                if not re.fullmatch(r'[0-9]{1,10}',build) or not 1<=int(build)<=2147483647 or cursor=='':return self.auth_reply(400,code='INVALID_ARGUMENT')
+                if cursor is not None and not re.fullmatch(r'[a-f0-9]{24}:[0-9]{1,3}',cursor):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                try:result=self.server.announcements.page(account,int(build),time.time(),cursor)
+                except LookupError:return self.auth_reply(409,code='CURSOR_EXPIRED')
+            else:
+                parts=urlsplit(self.path).path.split('/')
+                if query or len(parts)!=5 or parts[4]!='read' or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',parts[3]) or not isinstance(data,dict) or set(data)!={'version','client_build'} or any(type(data[k]) is not int or not 1<=data[k]<=2147483647 for k in data):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                try:result=self.server.announcements.mark_read(account,parts[3],data['version'],data['client_build'],time.time())
+                except LookupError:return self.auth_reply(409,code='ANNOUNCEMENT_CHANGED')
+                if result is None:return self.auth_reply(404,code='ANNOUNCEMENT_NOT_FOUND')
+            return self.auth_reply(200,result)
+        except (OSError,sqlite3.Error,ValueError,TypeError,KeyError,OverflowError):return self.auth_reply(503,code='ANNOUNCEMENTS_UNAVAILABLE')
+
     def notification_request(self,method,data):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
@@ -479,6 +502,8 @@ class Handler(BaseHTTPRequestHandler):
         except (sqlite3.Error,ValueError,TypeError,KeyError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/announcements':
+            with self.server.lock:return self.announcement_request('GET',None)
         if urlsplit(self.path).path=='/v1/notifications':
             with self.server.lock:return self.notification_request('GET',None)
         if self.path=='/room':return self.room_socket()
@@ -697,6 +722,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path.startswith('/v1/announcements/'):return self.announcement_request('POST',data)
         if urlsplit(self.path).path.startswith('/v1/notifications/'):return self.notification_request('POST',data)
         if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):return self.match_request('POST',data)
         if self.path in ('/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip'):return self.tutorial_progress(data)

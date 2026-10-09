@@ -147,11 +147,22 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-announcement-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("NoticeRequested");
+   var menu=host.GetComponentsInChildren<Button>();bool opened=false;foreach(var b in menu)if(b.name=="ModalPrimary touch"){b.onClick.Invoke();opened=true;break;}if(!opened)throw new Exception("Announcement menu missing");
+   yield return Until("announcement HTTP",()=>!(bool)Field(host,"announcementBusy")&&Field(view,"announcements")!=null);
+   var data=(LobbyView.Announcements)Field(view,"announcements");if(!data.Valid()||data.items.Length!=1||data.items[0].read)throw new Exception("Expected unread test announcement");
+   foreach(var b in host.GetComponentsInChildren<Button>())if(b.name=="ModalPrimary touch"){b.onClick.Invoke();break;}
+   yield return Until("announcement read persisted",()=>!(bool)Field(host,"announcementBusy")&&((LobbyView.Announcements)Field(view,"announcements")).items[0].read);
+   view.Handle("ModalClosed");view.Handle("AnnouncementsRequested");yield return Until("announcement reopened",()=>!(bool)Field(host,"announcementBusy"));
+   if(!((LobbyView.Announcements)Field(view,"announcements")).items[0].read||Field(view,"announcementError")!=null)throw new Exception("Announcement read lost");view.Handle("ModalClosed");
+   Debug.Log("ENTRY ANNOUNCEMENT PASS: menu, real HTTP unread, mark read, close and reopen persisted");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-notification-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");
-   view.Handle("NoticeRequested");yield return Until("notifications HTTP",()=>!(bool)Field(host,"notificationBusy")&&Field(view,"notifications")!=null);
+   view.Handle("NotificationsRequested");yield return Until("notifications HTTP",()=>!(bool)Field(host,"notificationBusy")&&Field(view,"notifications")!=null);
    var notices=(LobbyView.Notifications)Field(view,"notifications");if(!notices.Valid())throw new Exception("Invalid notification response");
-   view.Handle("ModalClosed");view.Handle("NoticeRequested");yield return Until("notifications reopen HTTP",()=>!(bool)Field(host,"notificationBusy"));
+   view.Handle("ModalClosed");view.Handle("NotificationsRequested");yield return Until("notifications reopen HTTP",()=>!(bool)Field(host,"notificationBusy"));
    if(Field(view,"notificationError")!=null)throw new Exception("Notification reload failed");view.Handle("ModalClosed");
    Debug.Log("ENTRY NOTIFICATIONS PASS: real HTTP list, close and reopen; items="+notices.items.Length);
   }
