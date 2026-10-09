@@ -9,6 +9,30 @@ namespace CivilizationReset
     public sealed partial class LobbyView : IDisposable
     {
         [Serializable] public sealed class Feature {public string module,reason;public bool enabled;}
+        [Serializable] public sealed class DevelopmentResult {public string match_id,state,outcome,collection_coin_delta;public int score;}
+        [Serializable] public sealed class DevelopmentSummary {
+            public bool available;public string scope,balance;public string[] codex_ids;public DevelopmentResult[] results;
+            public bool Valid(){
+                if(!available||scope!="development"||!Amount(balance)||codex_ids==null||results==null||results.Length>20)return false;
+                foreach(var id in codex_ids)if(string.IsNullOrEmpty(id)||id.Length>80)return false;
+                foreach(var r in results)if(r==null||string.IsNullOrEmpty(r.match_id)||(r.state!="pending"&&r.state!="committed")||(r.outcome!="victory"&&r.outcome!="survived_unqualified"&&r.outcome!="eliminated")||r.score<0||r.score>100||!Amount(r.collection_coin_delta)||(r.state=="pending"&&r.collection_coin_delta!="0"))return false;
+                return true;
+            }
+            private static bool Amount(string value){if(string.IsNullOrEmpty(value)||value.Length>40||(value.Length>1&&value[0]=='0'))return false;foreach(char c in value)if(c<'0'||c>'9')return false;return true;}
+        }
+        private DevelopmentSummary development;private int resultIndex,codexIndex;
+        public void SetDevelopment(DevelopmentSummary value){development=value!=null&&value.Valid()?value:null;}
+        private void ShowDevelopment(bool codex){
+            string title=codex?"测试图鉴":"测试结算",body="资料暂不可用，请重新连接大厅。",detail="开发记录不计入正式排行与世界进度。";
+            int count=development==null?0:codex?development.codex_ids.Length:development.results.Length;
+            if(development!=null){
+                if(count==0)body=codex?"尚未解锁图鉴。":"暂无已保存的对局结果。";
+                else if(codex){codexIndex%=count;title+=" "+(codexIndex+1)+" / "+count;body="已解锁："+development.codex_ids[codexIndex];detail="解锁记录已保存；故事正文与正式展示资源待接入。";}
+                else {resultIndex%=count;var r=development.results[resultIndex];title+=" "+(resultIndex+1)+" / "+count;body=(r.state=="pending"?"结算待确认":"结算已保存")+" · "+(r.outcome=="victory"?"胜利":r.outcome=="eliminated"?"已淘汰":"存活但目标未完成")+" · "+r.score+"分";detail=r.state=="pending"?"奖励尚未确认，返回大厅刷新后再查看。":"本局测试币 +"+r.collection_coin_delta+"；余额 "+development.balance;}
+            }
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",title},{"ModalBody1",body},{"ModalBody2",detail},{"ModalPrimaryLabel",count>1?"下一条":"返回大厅"}});
+            var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>{if(count>1){if(codex)codexIndex++;else resultIndex++;ShowDevelopment(codex);}else CloseModal();});
+        }
         private readonly Dictionary<string,Feature> features=new Dictionary<string,Feature>();
         public void SetFeatures(Feature[] values)
         {
@@ -85,6 +109,8 @@ namespace CivilizationReset
         public void Failed(string message){Show("load_failed",new Dictionary<string,string>{{"ModalBody1","大厅资料未读取完成"},{"ModalBody2",message}});}
         public void Handle(string evt)
         {
+            if(evt=="DevelopmentResultsRequested"){resultIndex=0;ShowDevelopment(false);return;}
+            if(evt=="CodexRequested"&&development!=null){codexIndex=0;ShowDevelopment(true);return;}
             if(evt=="ModalClosed"||evt=="PrepareCancelled"){if(checking){checking=false;dispatch("MatchCancelled");}CloseModal();TryReleaseNotice();return;}
             if(evt=="ReconnectRequested"){dispatch(evt);return;}
             if(!online&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;
@@ -93,7 +119,13 @@ namespace CivilizationReset
                 Show("help",new Dictionary<string,string>{{"HelpTitle","设置 · 新手训练"},{"HelpRule0","三组私人训练"},{"HelpExplanation0","探索、攻击与危险、目标与生存。"},{"HelpRule1","按组保存进度"},{"HelpExplanation1","中途离开，下次从当前组起点继续。"},{"HelpRule2","再次练习"},{"HelpExplanation2","保留历史完成记录，不发放比赛奖励。"},{"SkippedTutorialHint",!online?"当前离线，重新连接后可开始训练。":completion=="in_progress"?"训练尚未完成，可以继续上次进度。":"可以随时再次练习。"},{"TutorialReplayLabel",completion=="in_progress"?"继续训练":"再次训练"}});return;
             }
             if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
-            if(evt=="RoleSwitchRequested"){Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2","收藏币：暂不可用。返回角色列表不会删除角色。"}});return;}
+            if(evt=="RoleSwitchRequested"){
+                Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2",development==null?"测试币：暂不可用。返回角色列表不会删除角色。":"测试币余额："+development.balance+"。与正式钱包隔离。"}});
+                var identity=modal.transform.Find("ModalBody1").GetComponent<RectTransform>();identity.anchoredPosition+=new Vector2(0,20);
+                var r=RectNode("DevelopmentResults touch",modal.transform,new float[]{750,590,420,60});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle("DevelopmentResultsRequested"));
+                var label=RectNode("DevelopmentResultsLabel",modal.transform,new float[]{750,590,420,60}).gameObject.AddComponent<Text>();label.font=font;label.fontSize=26;label.alignment=TextAnchor.MiddleCenter;label.color=new Color(.07f,.23f,.39f);label.text="查看测试结算";label.raycastTarget=false;
+                return;
+            }
             if(evt=="RankingRequested"){ShowRanking();dispatch("RankingRequested");return;}
             if(evt=="GrowthRequested"){
                 ShowGrowth();return;

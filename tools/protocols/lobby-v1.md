@@ -10,3 +10,5 @@ data：server_id、profile（开发角色展示快照含role_id/player_id/world_
 
 
 FD09兼容扩展：room_preview_available为房间子进程存活标志，编辑器可进入非计奖房间联调；正式matching_available和match_access.allowed仍false。此标志不代表正式资源、玩法或胜负服务就绪。
+
+开发账本增量：可选development_summary={available,scope:"development",balance:string,codex_ids:string[],results:[{match_id,state:"pending"|"committed",outcome,score,collection_coin_delta:string}]}。只查询Bearer所属player_id；结果按持久化接收顺序倒序，最多20条，未提交结果delta为"0"且必须显示待确认，不展示拟发奖励为到账。余额无账本行表示已确认尚无开发入账、返回"0"，不创建钱包。失败只返回available=false/scope，其他模块仍可用。旧wallet/wallet_available等正式字段保持不变，旧客户端忽略新增字段；新客户端仅消费scope=development且字段有效的摘要。角色返回大厅与前台恢复刷新摘要，读取不标已读、不写奖励或正式进度。图鉴ID仅表示已持久化解锁，不凭空提供故事内容。

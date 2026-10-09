@@ -1,0 +1,32 @@
+{
+  "baseline": "cdc99fb818d81526e6ef4705c9658486d25f07ed",
+  "input": "先补UI05/UI06缺项：优先接入既有开发账本真实数据",
+  "result": "2026-10-09 UI06开发账本接入：GET /v1/lobby新增可选development_summary，只读本人测试余额、已解锁图鉴ID和最近20条持久结果；pending不显示拟发奖励为到账，读取失败局部不可用。旧正式wallet等字段不变，老客户端兼容。大厅角色资料显示测试币并新增查看测试结算入口，复用UI06弹窗逐条浏览；图鉴显示已解锁ID及正文资源待接提示，不编造故事。角色资料UID/余额原间距过紧，截图复核后上移身份块20px。60项Python测试通过（账本只读/本人隔离/pending与committed/失败不阻断大厅），团结桌面24态x2、小屏13态x2通过；AI检查640角色/结算及1920角色图。Windows构建Succeeded errors=0，真实HTTP大厅摘要及角色/结算/图鉴页面打开通过；实包使用新存档空账本，非零奖励由真实API测试与渲染fixture覆盖，未声称实包整局获奖。独立8790服务已停止，无生产部署或用户数据修改。正式钱包/通知/地图目录/装扮背包/图鉴正文、UI05正式地图动画和全状态人工视觉验收仍未完成。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/LobbyView.cs": "afec13cb2ecbd14cfd110dbf7b483155d86e7dafe0887fb8d72bfa2624643198",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "b3c112eb63ca674ffebabf1848f81c8e4e26a9d8a3edab88174f6a6f27dd768b",
+    "server/local/app.py": "8dfc789a27316170929568a99e63b833d0f8d8b792c88cbfc71f6f92cb87e5d8",
+    "server/local/development_settlement.py": "360ef15e315b4d92255a75931220363c3d58071683be87c04a3e02c71c2bb91b",
+    "server/local/test_api.py": "8232306091b5ac5b2b68066b6b288eb40fe9a7aaea756b733f13e96c80eee766",
+    "server/local/test_development_settlement.py": "83c4c2b723305ba763cf29362e955a53bc2bce74d7c576dc8b97697ff043a943",
+    "tools/LobbyCompactChecks.cs": "2ce01e986f37b0c5005378e6b7c4b1073a2e607f82e53eb31820d5888cd81f28",
+    "tools/LobbyRenderChecks.cs": "938006053e0c60de404528e0d61a8eaf1115db1d676eac3b24cac2fcb0342d3c",
+    "tools/DesktopEntrySmoke.cs": "35fe734edbfc0b653ddfbae242e7bcd789ca2445b39015fdb3899f60ebc28d0b",
+    "tools/protocols/lobby-v1.md": "60d3e744ab85f1bc3f1b60c16b470268a11fd0b55a085647f146a12b96ac98a2",
+    "docs/tasks/UI06-development-ledger.md": "bc9786db84149f89d05cf7453ba4743de524631ba73adaab9767a80db71fcbf8",
+    "docs/tasks/remaining-work.md": "1f0238a82ffedb95808776be39231978d48d86ab11d8c086bc3ff341d835b58e",
+    "docs/tasks/ui-function-visual-acceptance.md": "457c6c44e4760ed539abca40553be628e998f5e1149b6c1722f7bbe2ac14c59c",
+    "docs/AI_USAGE.md": "009cc9e82846bd1f1f1864a0babd56ba2c06519f3c1b66c76d314d82d053616e",
+    "docs/releases/BuildManifest.md": "bcc57bd3e65bcd1dd03718a87b9f39b3f8a771a34c6ee484cc7ab694ba7dfb46",
+    "docs/THIRD_PARTY_NOTICES.md": "d5e8ecb8c0090532eb24755f014ce82f322d799f2efcaf45129cfd4eccdfde3d",
+    ".artifacts/ui06-ledger-python-final.log": "a251c86098d97c8f5ca149500a418a822b879bbaaaee0aa0d005b94fb941dfce",
+    ".artifacts/ui06-ledger-render.log": "86be8d4b252cbb868da2bc0e9309a0ce5eebd58a91b86bd05d6db128f4f7955f",
+    ".artifacts/ui06-ledger-desktop-final.log": "9973d2247d79a73a0d87b42335602477a84f2145259cb73ae5ff08998b8b1c17",
+    ".artifacts/ui06-ledger-build.log": "711025c61beb20deed7d6675721579ef22821ebebf344e1dc865ef91b7b9b660",
+    ".artifacts/ui06-ledger-player.log": "653c817e9af74be0d748b929b9ab20350df02090546b756f28482b81e3d9e84e",
+    ".artifacts/ui06-states/ledger_profile.png": "9c8e7488b94467ebeafdc63353adf0e1121dd3ad8f013f2ac0a41df3577b8d60",
+    ".artifacts/ui06-compact/10-640.png": "b2072b753ed795274c2fe02c8285174344abfb980aa0f8e02dca4183fc9ce459",
+    ".artifacts/desktop-training-check/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "68d68c7a778780e7a1049177fb18b6503d93baa723d9647d4c99c2e4744617d6"
+  }
+}

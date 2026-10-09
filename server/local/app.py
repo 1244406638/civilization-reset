@@ -477,7 +477,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not tutorial_complete(role) and role.get('fd07_tutorial',{}).get('status')!='in_progress':return self.auth_reply(409,code='TUTORIAL_REQUIRED')
                 view=copy.deepcopy(role)
                 if isinstance(role.get('fd07_tutorial'),dict):view['onboarding_completion_kind']=role['fd07_tutorial']['status']
+                try:development_summary=self.server.development_settlement.lobby_summary(role['player_id'])
+                except (sqlite3.Error,ValueError,TypeError,KeyError):development_summary={'available':False,'scope':'development'}
                 return self.auth_reply(200,{'server_id':role['server_id'],'profile':view,'wallet':None,'wallet_available':False,
+                    'development_summary':development_summary,
                     'selected_map_id':None,'available_maps':[],'maps_available':False,'world_summary':lobby_summary('campaign',role['role_id']),
                     'leaderboard_summary':lobby_summary('ranking',role['role_id']),'unread_count':None,'notifications_available':False,
                     'pending_results':[],'results_available':False,'match_status_available':False,

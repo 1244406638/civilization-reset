@@ -7,13 +7,13 @@ using UnityEngine.UI;
 public static class LobbyCompactChecks
 {
     private static void Require(bool value,string message){if(!value)throw new Exception(message);}
-    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 9 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
+    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 13 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
     private static void Render(int width,int height,int inset)
     {
         string folder=Path.GetFullPath("../ui06-compact");Directory.CreateDirectory(folder);
         var cameraObject=new GameObject("Camera",typeof(Camera));var camera=cameraObject.GetComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.015f,.065f,.13f,1);camera.orthographic=true;camera.orthographicSize=height/2f;var rt=new RenderTexture(width,height,24);camera.targetTexture=rt;
         float scale=Mathf.Min((width-inset*2)/1920f,height/1080f);
-        for(int i=0;i<9;i++){
+        for(int i=0;i<13;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var content=new GameObject("Reference",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one*scale;content.anchoredPosition=new Vector2((width-1920*scale)/2,-(height-1080*scale)/2);
             string dispatched=null;var view=new LobbyView(content,Resources.Load<Font>("GameUI/PrototypeChinese"),evt=>dispatched=evt);view.Render("测试角色",1,"本地联调服","appearance_female_01","skipped",false);
@@ -26,6 +26,12 @@ public static class LobbyCompactChecks
             if(i==6){view.SetConnection(false,"12:00",false);view.Handle("HelpRequested");}
             if(i==7)view.Handle("SettingsRequested");
             if(i==8){view.SetConnection(false,"12:00",false);view.Handle("SettingsRequested");}
+            if(i>=9){
+                var data=new LobbyView.DevelopmentSummary{available=true,scope="development",balance="9",codex_ids=new[]{"C001"},results=new[]{new LobbyView.DevelopmentResult{match_id="qa",state="committed",outcome="victory",score=60,collection_coin_delta="9"},new LobbyView.DevelopmentResult{match_id="pending",state="pending",outcome="eliminated",score=0,collection_coin_delta="0"}}};
+                Require(data.Valid(),"Valid ledger rejected");data.scope="formal";Require(!data.Valid(),"Formal ledger accepted");data.scope="development";
+                view.SetDevelopment(data);view.Handle(i==9?"RoleSwitchRequested":i==12?"CodexRequested":"DevelopmentResultsRequested");
+                if(i==11)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
+            }
             view.ApplyCompact(scale);var compact=content.Find("Compact lobby");Require(compact!=null,"Compact view missing");
             Require(compact.Find("Role").GetComponent<Text>().text.Contains("测试角色"),"Compact inherited desktop nickname truncation");
             foreach(var button in compact.GetComponentsInChildren<Button>(false)){var rect=button.GetComponent<RectTransform>();Require(rect.rect.width>=44&&rect.rect.height>=44,"Small touch target "+button.name);}
@@ -34,7 +40,7 @@ public static class LobbyCompactChecks
             if(i==1){Require(!compact.Find("Match").GetComponent<Button>().interactable,"Offline match active");compact.Find("Reconnect").GetComponent<Button>().onClick.Invoke();Require(dispatched=="ReconnectRequested","Reconnect did not reach controller");}
             if(view.HasModal){Require(compact.Find("Compact modal scrim").GetComponent<Image>().raycastTarget,"Modal background unblocked");var scroll=compact.GetComponentInChildren<ScrollRect>();Require(scroll&&scroll.viewport.GetComponent<RectMask2D>(),"Modal body does not scroll/clip");}
             if(i==6){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();bool found=false;foreach(var button in buttons)if(button.GetComponentInChildren<Text>().text=="新手训练"){found=true;Require(!button.interactable,"Offline training active");}Require(found,"Training action missing");}
-            if(i>=7){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();bool found=false;foreach(var button in buttons)if(button.GetComponentInChildren<Text>().text=="再次训练"){found=true;Require(button.interactable==(i==7),"Settings training offline gate");if(i==7){button.onClick.Invoke();Require(dispatched=="TrainingRequested","Settings training not dispatched");}}Require(found,"Settings training action missing");}
+            if(i==7||i==8){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();bool found=false;foreach(var button in buttons)if(button.GetComponentInChildren<Text>().text=="再次训练"){found=true;Require(button.interactable==(i==7),"Settings training offline gate");if(i==7){button.onClick.Invoke();Require(dispatched=="TrainingRequested","Settings training not dispatched");}}Require(found,"Settings training action missing");}
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(width,height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,width,height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,i+"-"+width+".png"),png.EncodeToPNG());RenderTexture.active=previous;UnityEngine.Object.DestroyImmediate(png);
             if(i==5){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();foreach(var button in buttons)button.onClick.Invoke();Require(dispatched=="MatchCancelled"&&!view.HasModal,"Compact cancellation did not reach original controller");view.ApplyCompact(scale);}
             view.ApplyCompact(1);Require(content.Find("Compact lobby")==null&&content.Find("MatchStart touch").localScale==Vector3.one,"Desktop layout not restored");view.Dispose();UnityEngine.Object.DestroyImmediate(root);

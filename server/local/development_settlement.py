@@ -77,3 +77,15 @@ class DevelopmentSettlement:
     def read(self,match,player):
         row=self.db.execute('SELECT body FROM development_results WHERE match_id=? AND player_id=?',(match,player)).fetchone()
         return json.loads(row[0]) if row else None
+
+    def lobby_summary(self,player):
+        balance=self.db.execute('SELECT balance FROM development_wallets WHERE player_id=?',(player,)).fetchone()
+        amount=balance[0] if balance else '0'
+        if not isinstance(amount,str) or not amount.isascii() or not amount.isdigit() or str(int(amount))!=amount:raise ValueError('INVALID_BALANCE')
+        codex=[r[0] for r in self.db.execute('SELECT codex_id FROM development_codex WHERE player_id=? ORDER BY codex_id',(player,))]
+        rows=self.db.execute('SELECT i.match_id,i.body,r.body FROM result_inbox i LEFT JOIN development_results r ON r.match_id=i.match_id AND r.player_id=i.player_id WHERE i.player_id=? AND i.world_id=? ORDER BY i.rowid DESC LIMIT 20',(player,'development-main')).fetchall()
+        results=[]
+        for match,preview,committed in rows:
+            value=json.loads(committed or preview)
+            results.append(dict(match_id=match,state='committed' if committed else 'pending',outcome=value['outcome'],score=value['score'],collection_coin_delta=value['collection_coin_delta'] if committed else '0'))
+        return dict(available=True,scope='development',balance=amount,codex_ids=codex,results=results)

@@ -675,6 +675,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         data=self.request('/v1/lobby',token=token)[1]['data']
         self.assertEqual(data['profile']['role_id'],created['role']['role_id'])
         self.assertIsNone(data['wallet']);self.assertFalse(data['wallet_available'])
+        self.assertEqual(data['development_summary'],{'available':True,'scope':'development','balance':'0','codex_ids':[],'results':[]})
         self.assertFalse(data['match_access']['allowed']);self.assertIsNone(data['match_access']['world_eligible_remaining'])
         self.assertFalse(data['results_available']);self.assertFalse(data['maps_available']);self.assertIsNone(data['unread_count'])
         self.assertEqual(self.request('/v1/lobby?role_id='+created['role']['role_id'],token=other)[0],400)
@@ -683,6 +684,22 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertEqual(self.server.roles,before);self.assertEqual(self.server.mutations,mutations)
         self.server.profiles[(self.server.accounts[token],'development-main')]['player_id']='wrong'
         self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'PROFILE_UNAVAILABLE')
+
+    def test_fd08_development_ledger_ownership_and_failure(self):
+        from unittest.mock import patch
+        from test_development_settlement import handoff,start,sample
+        token=self.login();other=self.login('cd')
+        for t in (token,other):
+            self.request('/characters',self.create_payload(t),t)
+            self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},t)
+        player=self.request('/v1/lobby',token=token)[1]['data']['profile']['player_id']
+        rows=handoff(sample(player));self.server.development_settlement.started(start(rows));self.server.result_inbox.receive(rows);self.server.development_settlement.commit(rows['match_id'])
+        own=self.request('/v1/lobby',token=token)[1]['data']['development_summary']
+        self.assertEqual(own['balance'],'9');self.assertEqual(own['results'][0]['state'],'committed')
+        self.assertEqual(self.request('/v1/lobby',token=other)[1]['data']['development_summary']['results'],[])
+        with patch.object(self.server.development_settlement,'lobby_summary',side_effect=ValueError('bad data')):
+            status,reply=self.request('/v1/lobby',token=token)
+            self.assertEqual(status,200);self.assertFalse(reply['data']['development_summary']['available'])
 
     def test_fd08_optional_summary_failures_are_independent(self):
         from unittest.mock import patch

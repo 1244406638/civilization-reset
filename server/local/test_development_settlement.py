@@ -63,4 +63,14 @@ class SettlementTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.s.commit(MATCH)
         self.assertEqual(self.count('development_results'),0);self.assertEqual(self.count('development_wallet_entries'),0)
 
+    def test_lobby_summary_is_scoped_read_only_and_distinguishes_pending(self):
+        empty=self.s.lobby_summary('p');self.assertEqual(empty['balance'],'0');self.assertEqual(empty['results'],[])
+        self.assertEqual(self.count('development_wallets'),0)
+        self.prepare();pending=self.s.lobby_summary('p')
+        self.assertEqual(pending['results'][0]['state'],'pending');self.assertEqual(pending['results'][0]['collection_coin_delta'],'0')
+        self.assertEqual(self.s.lobby_summary('q')['results'],[])
+        self.s.commit(MATCH);value=self.s.lobby_summary('p')
+        self.assertEqual(value['balance'],'9');self.assertEqual(value['codex_ids'],['C001']);self.assertEqual(value['results'][0]['state'],'committed')
+        self.assertEqual(self.s.lobby_summary('p'),value);self.assertEqual(self.count('development_wallet_entries'),1)
+
 if __name__=='__main__':unittest.main()

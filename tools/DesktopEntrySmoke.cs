@@ -147,6 +147,12 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-ledger-smoke")>=0){
+   var aggregate=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");var summary=(LobbyView.DevelopmentSummary)aggregate.GetType().GetField("development_summary").GetValue(aggregate);
+   if(summary==null||!summary.Valid())throw new Exception("Development ledger not received");
+   var view=(LobbyView)Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView");view.Handle("RoleSwitchRequested");yield return new WaitForSeconds(.5f);view.Handle("DevelopmentResultsRequested");yield return new WaitForSeconds(.5f);view.Handle("CodexRequested");yield return new WaitForSeconds(.5f);view.Handle("ModalClosed");
+   Debug.Log("ENTRY LEDGER PASS: real aggregate and profile/result/codex views");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-network-smoke")>=0)throw new Exception("Incomplete tutorial incorrectly routed to lobby");
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-training")>=0&&!fullTrainingCompleted)throw new Exception("Full training was not exercised; use a fresh isolated store");
   if(fullTrainingCompleted||restoreCheck){
