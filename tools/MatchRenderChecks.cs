@@ -7,7 +7,29 @@ using UnityEngine.UI;
 public static class MatchRenderChecks
 {
     private static void Require(bool ok,string message){if(!ok)throw new Exception(message);}
-    public static void Run(){Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 9 cases x 2 sizes)");}
+    public static void Run(){Journal();Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 9 cases x 2 sizes)");}
+    private static void Journal(){
+        string folder=Path.Combine(Application.temporaryCachePath,"match-journal-"+Guid.NewGuid().ToString("N"));
+        try{
+            var journal=new MatchCancelJournal(folder,"api|server|role-a");string ticket;
+            Require(journal.Read(out ticket)&&ticket==null,"no pending cancellation");
+            Require(journal.Save("ticket-a"),"durable cancel write");
+            Require(new MatchCancelJournal(folder,"api|server|role-a").Read(out ticket)&&ticket=="ticket-a","new journal instance recovers original ticket");
+            Require(!journal.Save("ticket-b"),"pending ticket cannot be replaced");
+            Require(journal.Save("ticket-a"),"same intent write is idempotent");
+            Require(new MatchCancelJournal(folder,"api|server|role-b").Read(out ticket)&&ticket==null,"role isolated");
+            Require(new MatchCancelJournal(folder,"other-api|server|role-a").Read(out ticket)&&ticket==null,"origin isolated");
+            Require(!journal.Save("../ticket"),"path injection rejected");
+            string file=Directory.GetFiles(folder,"*.json")[0];var original=File.ReadAllText(file);
+            File.WriteAllText(file,original.Replace("role-a","role-z"));Require(!journal.Read(out ticket),"wrong scope rejected");
+            File.WriteAllText(file,"{broken");Require(!journal.Read(out ticket)&&!journal.Save("ticket-a"),"corrupt record blocks overwrite");
+            File.WriteAllText(file,original.Replace("\"version\":1","\"version\":9"));Require(!journal.Read(out ticket),"future version rejected");
+            File.WriteAllText(file,original.Replace("\"version\":1,",""));Require(!journal.Read(out ticket),"missing version rejected");
+            Require(journal.Clear()&&journal.Read(out ticket)&&ticket==null,"confirmed cleanup");
+            File.WriteAllText(Path.Combine(folder,"blocked"),"file");Require(!new MatchCancelJournal(Path.Combine(folder,"blocked"),"scope").Save("ticket-a"),"storage failure rejects cancellation");
+            Debug.Log("UI07 cancel journal PASS: durable reload, scope, immutable ticket, invalid records, storage failure");
+        }finally{if(Directory.Exists(folder))Directory.Delete(folder,true);}
+    }
     private static void Transport(){
         var parent=new GameObject("Runtime adapter QA",typeof(RectTransform));int cancels=0,retries=0,returns=0;
         var view=new MatchView(parent.transform,"","",action=>{if(action=="CancelConfirmed")cancels++;if(action=="RetryRequested")retries++;if(action=="LobbyRequested")returns++;});

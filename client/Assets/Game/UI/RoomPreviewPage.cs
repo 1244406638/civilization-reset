@@ -52,7 +52,7 @@ namespace CivilizationReset
             root.GetComponent<Image>().color=Color.clear;
             var page=root.AddComponent<RoomPreviewPage>();
             page.mapView=new RoomMapView();page.spectatorMap=new RoomMapView{Spectating=true};page.owner=owner;page.token=token;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
-            page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
+            owner.BeginChildFlow();page.InitializeCancelRecovery();page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
         }
         private IEnumerator Request(string path,string method,string body,Action<long,Envelope> done)
         {
@@ -69,7 +69,12 @@ namespace CivilizationReset
             }
         }
         private const string Versions="\"map_id\":\"M001\",\"protocol_version\":\"local-test-v0\",\"content_version\":\"local-bundled-v1\"";
-        private IEnumerator Enter(){enteringMatch=true;try{yield return EnterCore();}finally{enteringMatch=false;}}
+        private IEnumerator Enter(){
+            if(!cancelRecoveryReady){message="匹配恢复记录不可读，请检查本机存储后重试。";InitializeCancelRecovery();if(!cancelRecoveryReady)yield break;}
+            if(cancelMatchIntent){yield return CancelWaitingMatch();yield break;}
+            enteringMatch=true;try{yield return EnterCore();}finally{enteringMatch=false;}
+        }
+        private bool observedMatch;
         private IEnumerator EnterCore()
         {
             if(resultPreview!=null&&ticket!=null){yield return QueryResult();yield break;}
@@ -77,10 +82,13 @@ namespace CivilizationReset
             long status=0;Envelope reply=null;
             yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;reply=r;});
             if(status==200&&reply!=null&&(reply.data==null||string.IsNullOrEmpty(reply.data.ticket_id)))
+                {
+                if(observedMatch){busy=false;ticket=new Ticket{status="expired"};message="服务器确认原匹配已结束，请返回大厅。";yield break;}
                 yield return Request("/v1/match/tickets","POST","{"+Versions+"}",(s,r)=>{status=s;reply=r;});
+            }
             busy=false;
             if(status!=200||reply==null||reply.data==null){message="匹配查询失败："+(reply==null?"连接不可用":reply.code)+"。可重试查询原申请。";yield break;}
-            ticket=reply.data;
+            ticket=reply.data;observedMatch=true;
             while(ticket.status=="waiting"){
                 message="正在寻找玩家，请稍候…";yield return new WaitForSecondsRealtime(.5f);
                 if(busy)yield break;

@@ -55,6 +55,18 @@ public sealed class RoomHttpRunner:MonoBehaviour
         matchView.Handle("HelpRequested");Check(matchView.HasModal,"runtime help opens");matchView.Handle("ModalClosed");matchView.Handle("CancelRequested");Check(matchView.HasModal,"runtime cancellation requires confirmation");matchView.Handle("CancelConfirmed");
         queueDeadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<queueDeadline&&page!=null)yield return null;
         Check(page==null&&owner.gameObject.activeSelf,"server-confirmed cancellation returns to lobby and destroys UI07");
+        // Persist intent, destroy the page without sending DELETE, then reconstruct from disk.
+        RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");page=FindObjectOfType<RoomPreviewPage>();
+        queueDeadline=Time.realtimeSinceStartup+10;
+        while(Time.realtimeSinceStartup<queueDeadline&&Field(page,"ticket")==null)yield return null;
+        var recoveryTicket=Field(page,"ticket");Check(recoveryTicket!=null,"second queue created");
+        string recoveryId=(string)recoveryTicket.GetType().GetField("ticket_id").GetValue(recoveryTicket);
+        Check(((MatchCancelJournal)Field(page,"cancelJournal")).Save(recoveryId),"cancel intent saved before transport");
+        Destroy(page.gameObject);yield return null;
+        RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");page=FindObjectOfType<RoomPreviewPage>();
+        queueDeadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<queueDeadline&&page!=null)yield return null;
+        Check(page==null&&owner.gameObject.activeSelf,"persisted cancellation restored after page recreation");
+        string pending;Check(new MatchCancelJournal(Application.persistentDataPath,owner.MatchRecoveryScope).Read(out pending)&&pending==null,"confirmed recovery clears record");
         RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");page=FindObjectOfType<RoomPreviewPage>();
         float deadline=Time.realtimeSinceStartup+15;string first=null;
         while(Time.realtimeSinceStartup<deadline){yield return null;var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}

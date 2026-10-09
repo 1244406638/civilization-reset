@@ -21,3 +21,5 @@ FD10增量：ready新增必填map_version=fd10-development-1，缺字段400、�
 
 
 FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；快照seed不再公开，gameplay及动作协议见room-actions-v1.md。移动受藏匿/石化/前摇/淘汰约束，可见角色同时按规则及藏匿裁剪。
+
+2026-10-10客户端恢复补充（HTTP结构不变）：本地取消记录v1只含version/scope/ticket；scope由服务地址+已认证角色所属服/角色组成，不存token/room_ticket。取消前持久化，恢复优先GET原票，仅waiting可DELETE；404再GET current，明确为空则结束，不重排，不同票据不可沿用旧取消意图。未知结果保留原记录，终态/已分配权威响应后清除。旧客户端不受新增本地文件影响。该记录不是服务端operation_id收据，也不提供正式入队幂等操作查询。

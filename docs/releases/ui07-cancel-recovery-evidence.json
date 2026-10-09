@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-10",
+  "baseline": "7dd48cd26c69da0bc652ec4a511b937392658bb1",
+  "input_summary": "完成项目，按UI01-UI07说明与正式规格继续开发，先完成匹配取消恢复块",
+  "human_review": "待审核",
+  "human_edits": "未发生",
+  "results": {
+    "journal_and_views": "PASS (9 states x 2 sizes)",
+    "http_websocket": "45 assertions PASS",
+    "final_windows_build": "Succeeded errors=0",
+    "player_and_service_restart": "PASS (no automatic requeue)",
+    "repeat_matching_and_return": "PASS"
+  },
+  "limits": [
+    "未部署远端",
+    "未微信或人工验收",
+    "不等同完整UI07入队收据/导航凭据/28态实现"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/MatchCancelJournal.cs": "72e625ab9783553948886d40bbc8cb70b3144b04440ef46184b9adc6802fe3c0",
+    "client/Assets/Game/UI/MatchCancelJournal.cs.meta": "1458e25f1bbc2406a3f26bb506d07ef6a60c68c0ef55a115bfad586506465aa3",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "c35d224c48e0591c0aa0ac365568879acc7e3a186019c3b595beb099749ec572",
+    "client/Assets/Game/UI/RoomPreviewPage.Matching.cs": "ecd65a069f0018cee989b441131a2c2dbc81846d974f6cb7dad5345b852f49f3",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "43737168db0561fe965bf39b03cc072ccf238b93709256ccd3acb38b6e680afa",
+    "tools/MatchRenderChecks.cs": "4cd5b123b0a53d3b0b99bcf9491414b9eae27c73a924acbfda6c6616a04737f6",
+    "tools/RoomHttpChecks.cs": "efd8369ae4c85ff03959370c91033002d5beea77073f52b3031dede93530f589",
+    "tools/DesktopEntrySmoke.cs": "b015834d1b6c77ee479bcfc76d6e1d0c012ba19ba22f787c3c1c76c48ee8c719",
+    "docs/tasks/UI07-cancel-recovery.md": "426cc141d39a89ac30b4cc5bc993ecca5554d40262a42d6744a5915c0bb196d8",
+    "docs/tasks/UI07-runtime-integration.md": "1ea1b8c51c1ec65f61ea74aedfe32bc91900944d319338529d9c02d39c0f2ba5",
+    "docs/tasks/remaining-work.md": "1ba14d7f788350f9d1bb701a9b7a2d86195d119a9738b3582b3ec2f68c920021",
+    "docs/tasks/ui-function-visual-acceptance.md": "7664b3c0c37a6614640d8fa2da422d854668ae38065fccb8018d95149555c415",
+    "docs/AI_USAGE.md": "6d01155089792df5d6b6f78ea5eeded475e6c881181b5578108be9306b2a1fcc",
+    "docs/releases/BuildManifest.md": "54bca0ab315aac0c71b39c009de32c885e01e96cf400bb07772206276e5357ad",
+    "tools/protocols/match-v1.md": "5897a72a6bea2c8236e43c6c7ceff75563d55669e1e9f0f5168f4b25097e40f0",
+    "tools/README.md": "4e3e7a61592973beb395488af0c15c5f418ad10f6656d96a3b71afcba4a6ff43",
+    "docs/THIRD_PARTY_NOTICES.md": "34c7b55d647ceee7d9db438548646fb32328027ace13626cd91f96727fa8b9f8",
+    "README.md": "656df22c7a2df94cf33b6105dc42738708615a7f0bcb8182f1d7d6ddccd9867d"
+  },
+  "raw_logs": {
+    ".artifacts/ui07-cancel-build-final.log": "8c99b1084b1cd1fe931434fd0027cb5ed12ece20863d94e0727e129c9d4437a1",
+    ".artifacts/ui07-cancel-build.log": "631f23ecfeeceeb499e2372ccb8b95891001746e8e32d2c3a3425a052d96af58",
+    ".artifacts/ui07-cancel-http.log": "619491ee683da295779df38437d004ffa6556f34d64def241b941d34fb571856",
+    ".artifacts/ui07-cancel-player-server-restart.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts/ui07-cancel-player-server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts/ui07-cancel-render-accepted.log": "9ab41e3314a1071668989cbd6acd153c2f10834a82dcc42736330e71c164e85e",
+    ".artifacts/ui07-cancel-render-final.log": "2c7d044140c1c282ff311bb0a3d5dfade6f502efcaeac6d5bd1466995d28d9e5",
+    ".artifacts/ui07-cancel-render.log": "7766e3bdabd2d61a8c16de4c4fd7e689f96c3524a673edcd19cce690728e5b6e",
+    ".artifacts/ui07-cancel-restore-player.log": "638e4ed76820a3647592f1ee7acfb24c75ea8b6b778ab27275d9826742fbe9f0",
+    ".artifacts/ui07-cancel-server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".artifacts/ui07-cancel-stage-player.log": "703b3146b9a761d3ed4e75ce61f5d416a58df38528849c9acb99c7f94f97aff4"
+  }
+}

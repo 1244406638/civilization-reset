@@ -219,3 +219,5 @@ FD24设置存储：设置PYTHONPATH=server/local后运行 `python -B -m unittest
 UI05保存后大厅故障验收：隔离8790启动 `python -B tools/tutorial_network_fault_server.py .artifacts/<新目录> --lobby-after-save`，Windows QA程序运行 `--cr-entry-smoke --cr-skip-cancel-smoke`。应先验证预警中取消跳过，再在一次保存后两次大厅503、第三次恢复；fault-counts应open=1/save=1/lobby=3。该模式不注入旧训练action/save丢响应，原--hold-status保持原义。禁止使用玩家真实数据库。
 
 UI05几何生成：`python tools/codegen/generate_tutorial_geometry.py`；提交前运行同命令追加`--check`。源为tools/protocols/tutorial-geometry-v1.json，两端生成文件禁止手改。部署白名单已包含tutorial_geometry_generated.py。
+
+UI07取消恢复验证：隔离工程运行MatchRenderChecks.Run验证持久记录与9态；RoomHttpChecks.Run连接独立18793服务验证页面重建。Windows RunTrainingValidation构建后，独立8790/SQLite运行`--cr-entry-smoke --cr-room-cancel-stage`保存取消意图并退出；重启该测试服务保留SQLite，再运行`--cr-entry-smoke --cr-room-cancel-restore --cr-room-smoke`验证进程恢复不重排及完整匹配返回。不得对用户正式服务/存档运行故障注入。

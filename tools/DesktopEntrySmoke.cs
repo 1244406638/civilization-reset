@@ -158,6 +158,22 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-cancel-stage")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","MatchPrepareRequested");
+   yield return Until("cancel staging ticket",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null);
+   var room=FindObjectOfType<RoomPreviewPage>();var value=Field(room,"ticket");
+   if(!((MatchCancelJournal)Field(room,"cancelJournal")).Save((string)value.GetType().GetField("ticket_id").GetValue(value)))throw new Exception("Cannot persist cancel stage");
+   Debug.Log("ENTRY CANCEL STAGE PASS: intent persisted, no DELETE sent; exit actual player");finished=true;Application.Quit(0);yield break;
+  }
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-cancel-restore")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","MatchPrepareRequested");
+   yield return Until("cancel restore without requeue",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null&&(string)Field(FindObjectOfType<RoomPreviewPage>(),"ticket").GetType().GetField("status").GetValue(Field(FindObjectOfType<RoomPreviewPage>(),"ticket"))=="expired");
+   var room=FindObjectOfType<RoomPreviewPage>();string pending;
+   if(!((MatchCancelJournal)Field(room,"cancelJournal")).Read(out pending)||pending!=null||(bool)Field(room,"enteredWorld"))throw new Exception("Cancel restart not resolved");
+   Action(room,"MatchingEvent","LobbyRequested");
+   yield return Until("cancel restore returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+   Debug.Log("ENTRY CANCEL RESTORE PASS: player/service restart, original ticket missing, no automatic requeue");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("CodexRequested");

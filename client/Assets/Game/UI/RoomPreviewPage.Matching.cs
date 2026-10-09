@@ -11,6 +11,22 @@ namespace CivilizationReset
         private string matchRoleName,matchAppearance;
         private bool enteringMatch,connectingMatch,enteredWorld,cancelMatchIntent,cancelMatchBusy;
         private float matchConnectAt;
+        private MatchCancelJournal cancelJournal;
+        private bool cancelRecoveryReady;
+        private void InitializeCancelRecovery()
+        {
+            cancelRecoveryReady=false;
+            var scope=owner.MatchRecoveryScope;if(string.IsNullOrEmpty(scope))return;
+            cancelJournal=new MatchCancelJournal(Application.persistentDataPath,scope);
+            string original;if(!cancelJournal.Read(out original))return;
+            cancelRecoveryReady=true;cancelMatchIntent=original!=null;
+            if(original!=null){observedMatch=true;ticket=new Ticket{ticket_id=original,status="waiting"};}
+        }
+        private bool ConfirmCancelResolved()
+        {
+            if(cancelJournal==null||!cancelJournal.Clear()){message="取消结果已确认，但恢复记录清理失败，请重试。";return false;}
+            cancelMatchIntent=false;return true;
+        }
         private void CreateMatchingView()
         {
             matchOverlay=new GameObject("UI07 actual matching",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
@@ -22,7 +38,9 @@ namespace CivilizationReset
         private void DisposeMatchingView(){matchingView?.Dispose();matchingView=null;if(matchOverlay)Destroy(matchOverlay);matchOverlay=null;}
         private void MatchingEvent(string action)
         {
-            if(action=="CancelConfirmed"&&!cancelMatchBusy){cancelMatchIntent=true;StopAllCoroutines();active?.Abort();busy=false;enteringMatch=false;StartCoroutine(CancelWaitingMatch());}
+            if(action=="CancelConfirmed"&&!cancelMatchBusy){
+                if(ticket==null)return;
+                cancelMatchIntent=true;StopAllCoroutines();active?.Abort();busy=false;enteringMatch=false;StartCoroutine(CancelWaitingMatch());}
             else if(action=="RetryRequested"&&!busy&&!cancelMatchBusy){StopAllCoroutines();enteringMatch=false;StartCoroutine(cancelMatchIntent?CancelWaitingMatch():Enter());}
             else if(action=="LobbyRequested"&&ticket!=null&&TerminalMatch(ticket.status)){owner.TrainingReturn(true);Destroy(gameObject);}
         }
@@ -30,22 +48,23 @@ namespace CivilizationReset
         private IEnumerator CancelWaitingMatch()
         {
             if(ticket==null||cancelMatchBusy)yield break;
+            if(cancelJournal==null||!cancelJournal.Save(ticket.ticket_id)){message="无法保存取消记录，尚未发送取消，请检查存储后重试。";yield break;}
             cancelMatchBusy=true;message="正在确认取消结果…";
             long status=0;Envelope response=null;string original=ticket.ticket_id;
             yield return Request("/v1/match/tickets/"+original,"GET",null,(s,r)=>{status=s;response=r;});
             if(status==404){
                 yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;response=r;});
-                if(status==200&&response!=null&&(response.data==null||string.IsNullOrEmpty(response.data.ticket_id))){ticket.status="expired";cancelMatchBusy=false;cancelMatchIntent=false;message="服务器确认已无活动匹配，可返回大厅。";yield break;}
-                if(status==200&&response?.data!=null&&response.data.ticket_id!=original){cancelMatchBusy=false;cancelMatchIntent=false;yield return Enter();yield break;}
+                if(status==200&&response!=null&&(response.data==null||string.IsNullOrEmpty(response.data.ticket_id))){ticket.status="expired";cancelMatchBusy=false;if(ConfirmCancelResolved())message="服务器确认已无活动匹配，可返回大厅。";yield break;}
+                if(status==200&&response?.data!=null&&response.data.ticket_id!=original){cancelMatchBusy=false;if(ConfirmCancelResolved())yield return Enter();yield break;}
             }
             if(status==200&&response?.data!=null){
                 ticket=response.data;
                 if(ticket.status=="waiting")yield return Request("/v1/match/tickets/"+original,"DELETE",null,(s,r)=>{status=s;response=r;});
-                else if(!TerminalMatch(ticket.status)){cancelMatchBusy=false;cancelMatchIntent=false;yield return Enter();yield break;}
-                if(status==200&&response?.data!=null&&TerminalMatch(response.data.status)){ticket=response.data;cancelMatchIntent=false;cancelMatchBusy=false;CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);yield break;}
+                else if(!TerminalMatch(ticket.status)){cancelMatchBusy=false;if(ConfirmCancelResolved())yield return Enter();yield break;}
+                if(status==200&&response?.data!=null&&TerminalMatch(response.data.status)){ticket=response.data;cancelMatchBusy=false;if(!ConfirmCancelResolved())yield break;CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);yield break;}
             }
             cancelMatchBusy=false;
-            if(response!=null&&response.code=="MATCH_ALREADY_ASSIGNED"){cancelMatchIntent=false;yield return Enter();yield break;}
+            if(response!=null&&response.code=="MATCH_ALREADY_ASSIGNED"){if(ConfirmCancelResolved())yield return Enter();yield break;}
             message="取消结果未确认，请重试查询原票据。";
         }
         private void UpdateMatchingView()
