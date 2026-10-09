@@ -1,0 +1,24 @@
+{
+  "baseline": "966f346a2085e5790c3ac7bfcbc7a64f591fa7b3",
+  "input": "继续下一步：保存未确认时关闭游戏后恢复",
+  "result": "2026-10-09 UI05待确认保存跨进程：故障工具新增--hold-status，仅由隔离目录release-status文件恢复查询；Windows测试新增--cr-pending-save/--cr-pending-restore。保存响应丢失后退出，确认磁盘日志保留。首次恢复脚本只等自动重试，因日志超过30秒而超时；第二次错误按按钮子文本定位（实际文本为兄弟节点），停止后改用ModalPrimary按钮事件。最终团结构建Succeeded errors=0，真实包重开后在查询失败时保留日志，通过可见主按钮查询，通道恢复后进入大厅并清除日志PASS。总计open_requests=2（均重启前）、save_requests=1、status_requests=19/status_dropped=18；SQLite一条training-save且in_progress，未新建运行或重复保存。初次失败日志保留，不算通过。无运行时代码/协议改动，独立8790服务已停止、用户环境不变。此为自动功能验收，真实弱网、微信、人工视觉手感未执行；人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/DesktopEntrySmoke.cs": "776d5ce583da8f976027a8586680309f37164126ace8c30552dd5bcd012d0145",
+    "tools/tutorial_network_fault_server.py": "7a8dda7669258645c1fa9b28e6889a739275a1d413e310117b8d78e04b3b3891",
+    "tools/README.md": "757da3217759d10b736d62bba9e9289814c7c5133942535bf30d2c8477a88f59",
+    "docs/tasks/UI05-player-pending-restart.md": "edf7dcc2326dac7261e7da5db28e608effb9289a7bb7c2f90cfa6a6b30f13291",
+    "docs/tasks/ui-function-visual-acceptance.md": "73c08dce49b95f88c63b62c7b0df26e85a29882ccd0961d9c641abb3258fde94",
+    "docs/AI_USAGE.md": "dd9498b089ffff950120899145e32ab889a9983e104f5e9c2bd874cb09f1c368",
+    "docs/releases/BuildManifest.md": "3a59e3dd6508ba9f1dd12e1ee9e04576710de3967d710cfd04f976a444ef1855",
+    "docs/THIRD_PARTY_NOTICES.md": "3acc928f56bf24106abd980e387589202bba83419b760ec070d86c6bdfb36487",
+    ".artifacts/desktop-pending-build-verified.log": "31688f77e940c4ba9bc7342464aaed733efbfab1c504b86553825a48038ac369",
+    ".artifacts/desktop-pending-exit-player.log": "adae2ed7d9ceb61548c58ea86f503a266669a02ad4e91e9af0a6df680cf7e827",
+    ".artifacts/desktop-pending-restore-player.log": "0c091010f0428789f0e73986a93fa7c4d59ac4c4fdd592eba062f748836973a0",
+    ".artifacts/desktop-pending-restore-final-player.log": "0701333704cb9eb9d997ab26281cac0635c901398124c431f9c25a717c3a7188",
+    ".artifacts/desktop-pending-restore-verified-player.log": "661aca87df25c24139c34adadf76bb3c2ade3a93eb2f2d2869775710ff2955e7",
+    ".artifacts\\pending-restart-run1\\verification.json": "581e94f44ee3ba04652d687d36906cf029788939ad20d610bc6f01020a38956d",
+    ".artifacts\\pending-restart-run1\\blocked-final.json": "5080c9a9a0cdc38945848d3bae0e6604c3523040b38aed77dcc250f7a821e03b",
+    ".artifacts/desktop-training-check/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "552e1294f392c9a1216e17c05e3e125918085e0dee859b7306372097074bd5f6"
+  }
+}

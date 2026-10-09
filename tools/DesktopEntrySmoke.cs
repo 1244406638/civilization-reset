@@ -101,13 +101,30 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if(Field(role,"selected")==null){role.GetComponentInChildren<InputField>(true).text="构建验证";Click(role,"PrimaryAction");yield return Until("role created",()=>Field(role,"selected")!=null&&!(bool)Field(role,"busy"));}
   Click(role,"PrimaryAction");yield return Until("entry restored",()=>FindObjectOfType<TrainingPage>()||(FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")));
   var entry=FindObjectOfType<TutorialEntryPage>();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-pending-restore")>=0){
+   string pendingPath=System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../pending-journal-path.txt"));
+   stage="pending save restored lobby";deadline=Time.realtimeSinceStartup+90;float nextQuery=Time.realtimeSinceStartup+2;
+   while(!(FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"))){
+    // Old journals stop automatic retries after 30 seconds; exercise the visible query action.
+    var pending=FindObjectOfType<TrainingPage>();
+    if(pending&&!(bool)Field(pending,"busy")&&Time.realtimeSinceStartup>=nextQuery){
+     nextQuery=Time.realtimeSinceStartup+2;
+     foreach(var button in pending.GetComponentsInChildren<Button>()){
+      if(button.name=="ModalPrimary"&&Field(pending,"journal")!=null&&button.interactable){button.onClick.Invoke();Debug.Log("ENTRY STEP manual pending query");break;}
+     }
+    }
+    yield return null;
+   }
+   CheckLobbyKind("in_progress");if(System.IO.File.Exists(pendingPath))throw new Exception("Restored committed journal was not cleared");
+   Debug.Log("ENTRY PENDING RESTORE PASS: original save reconciled after player restart");finished=true;Application.Quit(0);yield break;
+  }
   bool restoreCheck=Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-completed-restore")>=0;
   if(restoreCheck&&(FindObjectOfType<TrainingPage>()||!entry||(string)Field(entry,"destination")!="lobby"))throw new Exception("Completed tutorial did not restore lobby");
   if(FindObjectOfType<TrainingPage>()||(entry&&(string)Field(entry,"destination")=="tutorial")){
    if(!FindObjectOfType<TrainingPage>())Action(entry,"StartTraining",false);yield return Until("tutorial loaded",()=>FindObjectOfType<TrainingPage>()&&Field(FindObjectOfType<TrainingPage>(),"state")!=null&&!(bool)Field(FindObjectOfType<TrainingPage>(),"busy"));
    var training=FindObjectOfType<TrainingPage>();
-   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-network-smoke")>=0){
-    yield return NetworkTraining(training);Debug.Log("ENTRY NETWORK PASS: disconnect and lost save response recovered");finished=true;Application.Quit(0);yield break;
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-network-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-pending-save")>=0){
+    yield return NetworkTraining(training);Debug.Log(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-pending-save")>=0?"ENTRY PENDING EXIT PASS: unresolved journal preserved":"ENTRY NETWORK PASS: disconnect and lost save response recovered");finished=true;Application.Quit(0);yield break;
    }
    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0){
     yield return CheckpointTraining(training);Debug.Log("ENTRY CHECKPOINT PASS: actual player save and group recovery");finished=true;Application.Quit(0);yield break;
@@ -158,6 +175,9 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   yield return new WaitForSeconds(1);
   if(stick.InputEnabled||Field(page,"journal")==null)throw new Exception("Unconfirmed save resumed or discarded journal");
   Debug.Log("ENTRY STEP PASS lost save response retained journal and input lock");
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-pending-save")>=0){
+   System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath,"../pending-journal-path.txt"),journalPath);yield break;
+  }
   yield return Until("lost response reconciled lobby",()=>FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   CheckLobbyKind("in_progress");if(System.IO.File.Exists(journalPath))throw new Exception("Confirmed journal not cleared");
  }

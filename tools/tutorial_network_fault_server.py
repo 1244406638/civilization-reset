@@ -20,6 +20,8 @@ class FaultHandler(Handler):
     def reply(self, status, data):
         counts = self.server.fault_counts
         drop = False
+        if self.path == '/training/open':
+            counts['open_requests'] += 1
         if self.path == '/training/action' and status == 200:
             counts['actions'] += 1
             if counts['actions'] == 5:
@@ -32,7 +34,7 @@ class FaultHandler(Handler):
                 drop = True
         if self.path == '/training/status':
             counts['status_requests'] += 1
-            if counts['status_requests'] <= 2:
+            if (self.server.hold_status and not (self.server.evidence.parent / 'release-status').exists()) or (not self.server.hold_status and counts['status_requests'] <= 2):
                 counts['status_dropped'] += 1
                 drop = True
         self.server.evidence.write_text(json.dumps(counts, indent=2), encoding='utf-8')
@@ -43,8 +45,8 @@ class FaultHandler(Handler):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit('Usage: tutorial_network_fault_server.py <new .artifacts directory>')
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != '--hold-status'):
+        raise SystemExit('Usage: tutorial_network_fault_server.py <new .artifacts directory> [--hold-status]')
     output = Path(sys.argv[1]).resolve()
     if not output.is_relative_to(ROOT / '.artifacts') or output.exists():
         raise SystemExit('Require a new directory inside this repository .artifacts')
@@ -52,5 +54,6 @@ if __name__ == '__main__':
     with LocalServer(('127.0.0.1', 8790), state_path=str(output / 'state.sqlite')) as server:
         server.RequestHandlerClass = FaultHandler
         server.evidence = output / 'fault-counts.json'
-        server.fault_counts = dict(actions=0, action_dropped=0, save_requests=0, save_dropped=0, status_requests=0, status_dropped=0)
+        server.hold_status = '--hold-status' in sys.argv
+        server.fault_counts = dict(open_requests=0, actions=0, action_dropped=0, save_requests=0, save_dropped=0, status_requests=0, status_dropped=0)
         server.serve_forever()
