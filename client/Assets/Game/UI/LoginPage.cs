@@ -14,7 +14,7 @@ namespace CivilizationReset
         public void ClearConsentAttention(){consentAttention=false;}
         public void SetConsentDisplay(bool value){consentAttention=false;var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>(true);if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}var t=Resources.Load<Texture2D>("UI02/checkbox_"+(value?"checked":"unchecked"));consentVisual=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);image.sprite=consentVisual;previewConsent=value;}
         private bool previewConsent;
-        private void OnDestroy(){if(attention){if(Application.isPlaying)Destroy(attention);else DestroyImmediate(attention);}if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}}
+        private void OnDestroy(){DisposeCompactArt();if(attention){if(Application.isPlaying)Destroy(attention);else DestroyImmediate(attention);}if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}}
         private string kind="用户协议";
         private void Start(){Prepare();
 #if UNITY_EDITOR

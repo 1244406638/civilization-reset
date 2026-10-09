@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-09",
+  "baseline": "28085366249810d4baec9e4cd81eb125c22de5d8",
+  "input": "进行下一步：UI02按两份规格及原资源校准",
+  "result": "2026-10-09 UI02紧凑登录：复用原背景、panel_celestial及主次按钮，保持比例/中心，限制面板400高，文字使用深蓝，保留勾选和忙碌锁定。AI已检查390×844和640×360截图。隔离团结2022.3.62t16最终LoginModuleChecks通过：10状态×3尺寸、阅读器4状态×4尺寸、生命周期回归。旧生命周期测试引用已删除Session类型导致首次失败，已更新至现有DevelopmentSession契约并补有效期/令牌一致性断言。未运行真实HTTP、客户端/微信构建、部署、真机或人工验收；桌面基线及阅读窗视觉继续待校准，正式协议/平台认证仍缺。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sources": {
+    "client/Assets/Game/UI/LoginPage.cs": "b79f2f6f3006c258090c155721abcc8646519594ea977109caed33a0fe539f53",
+    "client/Assets/Game/UI/LoginPage.Layout.cs": "6c222a1143b60d4e06c16af4f89373be78fc21ec60ff7d45e2cec452109a2093",
+    "tools/LoginLifecycleChecks.cs": "8338771cebb38646168487c1666c0769390a8a75d71e6f12b38a8719daec4b0f",
+    "tools/LoginModuleChecks.cs": "ddcf3911f31b6b136c93bf51b9bd9bbac6f7c1e40e8432131f59a815b3ed751f",
+    "docs/tasks/UI02-compact-visual-calibration.md": "1140c5c01c79e2b507f9bff94b854e18ea47b3a8756f385b34698d6b96823820"
+  },
+  "log": {
+    ".artifacts/ui02-compact-visual-verified.log": "1eb2790931aa2f6dfa2cde80a88a8504a140694a5e0ca917dd269d8219b4dfb5"
+  },
+  "screenshots": {
+    ".artifacts/ui02-module/0-390.png": "873dc23b753eeac804e16208b2a7c9ceb5fc029128071a9c065560a1b9d52ed3",
+    ".artifacts/ui02-module/0-640.png": "e2ead8b974e79ee2c868eef59163985ec85a49a69a6d00da352a1269efa5e0bc"
+  }
+}
