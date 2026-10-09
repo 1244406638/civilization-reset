@@ -1,0 +1,19 @@
+{
+  "baseline": "7d072eed25403d1f71658d45ebdfe9a44dae7df2",
+  "input": "用户确认选服修复并要求继续推进",
+  "result": "2026-10-09 UI05 HUD/三组提示：用户确认上一轮Windows选服布局正常，未据此标创建角色全程通过。阶段、生命、任务、引导、动作和身份文字使用原UI05基线与既有普通字体。G03提示优先检查complete/submitted，不因非collect/submit阶段就默认声称已提交；已完成不再提示继续存活。增加已提交/未提交/完成断言与桌面/640小屏截图。TrainingStatesRender 15状态渲染、FD07回血/采集/提交/地图竞争、输入阻断、保存恢复及坏快照/日志拒绝回归通过；AI查看桌面移动与小屏已提交生存截图，无C#错误或异常。没有构建/部署/真机或人工验收；地图仍开发关卡，动画与完整实时教学仍待核对。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "0ecc529e2141d57abb3951741aa584b590aae6fbd4ac02b0406b0c8534934918",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "662e10b55770c9b56cf41bd1e0d144c4c1baa6b322548e247b03fa0cd2a5aa7f",
+    "tools/TrainingStatesRender.cs": "e4caf1825cfa9fa852483188c9438d193944bde8c9b9e2a36fdb7b9da64c0aec",
+    "docs/tasks/UI05-hud-calibration.md": "56156a52c8479695832cc724930501ccd710486e8815d3dcdb7598795839ec7e",
+    "docs/tasks/ui-function-visual-acceptance.md": "f91e75a98ad2d8a39dca4b7fbecd01a30057e884975560fa03ae5bbf8c0b71b9",
+    "docs/AI_USAGE.md": "59dcc14def2f09b50785f401daa1eee60cde8416edc7d8623bb08b0cceffa912",
+    "docs/releases/BuildManifest.md": "6b673920209fcf1904ac6de81ec2bec8b29bb88833000a2ca54da18adea63fae",
+    "docs/THIRD_PARTY_NOTICES.md": "eb4fbe56b6357e7bfe6b5d373b529080ddab2494d9b8dd1fbc5aa1f238860c29",
+    ".artifacts/ui05-hud-final.log": "a239a22b3d870c4af7ecf20b95f4862060793b2e922397a45b43be2c5a488207",
+    ".artifacts/ui05-states/02-move.png": "f89788623c88e9add50c0fd15e4b1d6f9e5ac47356d7ab5476b12a25635c8c91",
+    ".artifacts/ui05-states/extra-submitted-survival-640.png": "f0a472993224e19bfd4678a5754583455a04d8b28e4815eda8bff86a82202342"
+  }
+}

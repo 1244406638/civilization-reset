@@ -154,6 +154,13 @@ public static class TrainingStatesRender
                     Call(page,"QueueAction");Check((string)Get(page,"queued")=="interact","group command: "+phase);Set(page,"queued","");
                     CaptureExtra(page,camera,rt,directory,"group-"+phase);
                 }
+                foreach(bool submitted in new[]{false,true}){
+                    state.step=6;state.stage_id="G03";state.phase="survive";state.submitted=submitted;state.complete=false;Call(page,"Accept",state);Call(page,"Refresh");
+                    var body=((Text)Get(page,"callout")).text;Check(body.Contains(submitted?"已经提交":"尚未提交"),"Survival hint contradicted submitted flag");
+                    Check(((Text)Get(page,"taskText")).text.Contains(submitted?"已提交":"尚未提交"),"Task hint contradicted submitted flag");
+                    CaptureExtra(page,camera,rt,directory,submitted?"submitted-survival":"unsubmitted-fallback");
+                }
+                state.complete=true;Call(page,"Accept",state);Call(page,"Refresh");Check(((Text)Get(page,"taskText")).text.Contains("已完成"),"Completed objective still asks survival");state.complete=false;state.submitted=false;state.phase="submit";Call(page,"Accept",state);Call(page,"Refresh");
                 Call(page,"ToggleMap");Check(Get(page,"mapOverlay")!=null&&(string)Get(page,"queued")=="map","map intent missing");
                 Check(!((PrototypeJoystick)Get(page,"joystick")).InputEnabled,"map movement still enabled");
                 Call(page,"ToggleMap");Check((string)Get(page,"queued")=="map","quick close lost map intent");

@@ -286,3 +286,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-09 UI05弹窗继续复用用户layout/preview/面板按钮和既有LobbyChineseRegular，无新增素材依赖；布局元数据由导入器生成，人工审核待审核。
 
 2026-10-09 Windows选服布局修复无新增素材/第三方依赖，继续复用原UI03资源。
+
+2026-10-09 UI05 HUD沿用交付layout元数据与既有字体/图片，无新增依赖或素材。人工审核待审核。

@@ -90,7 +90,16 @@ namespace CivilizationReset
             actionHint=Label(canvas,"",1570,738,340,38,23);recoveryHint=Label(canvas,"进入下一练习，生命已恢复",580,340,760,54,28);recoveryHint.gameObject.SetActive(false);
             diagnostics=Label(canvas,"",550,790,1000,45,22);diagnostics.gameObject.SetActive(false);
             var mapTouch=Box(canvas,1640,30,230,266,Color.clear);mapTouch.raycastTarget=true;mapTouch.gameObject.AddComponent<Button>().onClick.AddListener(ToggleMap);
+            CalibrateHud(hud,"StepCounter");CalibrateHud(stepTitle,"StepTitle");CalibrateHud(healthText,"HealthCount");CalibrateHud(taskText,"TaskCondition");
+            CalibrateHud(guideTitle,"GuideTitle");CalibrateHud(callout,"GuideBody");CalibrateHud(actionLabel,"ContextActionLabel");CalibrateHud(identityText,"IdentityLabel");
             Refresh();
+        }
+        private void CalibrateHud(Text label,string id)
+        {
+            var reference=visuals.Find("move",id);if(reference==null||reference.baseline<=0)return;
+            label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular")??font;label.fontStyle=FontStyle.Normal;
+            var baseline=label.gameObject.AddComponent<BootTextSpacing>();baseline.AlignBaseline=true;
+            baseline.BaselineFromTop=reference.baseline+label.rectTransform.anchoredPosition.y;
         }
         private Request Scope(){return new Request{server_id=server,role_id=role};}
         private IEnumerator Send(string path,string body,Action<long,string> callback)
