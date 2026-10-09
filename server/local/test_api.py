@@ -9,6 +9,30 @@ from contextlib import closing
 import os
 
 class ApiTests(unittest.TestCase):
+    def test_profile_settings_auth_partial_conflict_and_failure(self):
+        from unittest.mock import patch
+        import sqlite3
+        path='/v1/profile/settings'
+        token=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'})[1]['token']
+        other=self.request('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1'})[1]['token']
+        self.assertEqual(self.request(path)[0],401)
+        self.assertEqual(self.request(path,{'expected_revision':0,'changed_fields':{'music_volume':.5}},method='PATCH')[0],401)
+        self.assertEqual(self.request(path,token=token)[1]['data'],{'settings':{},'revision':0})
+        result=self.request(path,{'expected_revision':0,'changed_fields':{'music_volume':.5}},token,method='PATCH')
+        self.assertEqual(result[0],200);self.assertEqual(result[1]['data']['revision'],1)
+        self.assertEqual(self.request(path,{'expected_revision':0,'changed_fields':{'quality':'high'}},token,method='PATCH')[1]['code'],'VERSION_CONFLICT')
+        result=self.request(path,{'expected_revision':1,'changed_fields':{'quality':'high'}},token,method='PATCH')
+        self.assertEqual(result[1]['data']['settings'],{'music_volume':.5,'quality':'high'})
+        self.assertEqual(self.request(path,token=other)[1]['data']['settings'],{})
+        for data in ({'expected_revision':2,'changed_fields':{'vibration':1}},{'expected_revision':2,'changed_fields':{'music_volume':True}},{}):
+            self.assertEqual(self.request(path,data,token,method='PATCH')[0],400)
+        self.assertEqual(self.request(path+'?account_id=other',token=token)[0],400)
+        with patch.object(self.server.profile_settings,'patch',side_effect=sqlite3.OperationalError('test')):
+            self.assertEqual(self.request(path,{'expected_revision':2,'changed_fields':{'vibration':True}},token,method='PATCH')[1]['code'],'SETTINGS_UNAVAILABLE')
+        self.assertEqual(self.request(path,token=token)[1]['data']['revision'],2)
+        self.request('/v1/auth/session',token=token,method='DELETE')
+        self.assertEqual(self.request(path,token=token)[0],401)
+
     def test_announcements_auth_reads_and_errors(self):
         from unittest.mock import patch
         from pathlib import Path

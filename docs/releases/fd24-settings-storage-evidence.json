@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-09",
+  "task": "FD24 account settings persistence",
+  "baseline": "46d7cf0644b92e9c8a983d2d69853e984b70e6f7",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "api_and_storage": "61 passed",
+    "deployment_tools": "5 passed"
+  },
+  "not_run": [
+    "客户端构建",
+    "客户端设置控件/即时生效/合并保存",
+    "远端部署",
+    "微信真机",
+    "人工验收"
+  ],
+  "sha256": {
+    "server/local/app.py": "34b171560506a5beb887b44ccfcc3bc889751be2201d72b1a11dd33ee7badf44",
+    "server/local/profile_settings.py": "9e4baf72c31bbbce1c6ec9953fb5618e17929fef94a601fcf71ae7ff144c0d0f",
+    "server/local/test_api.py": "b68235ce1b17a75f1443cd205ad9354882c0ba377d92d42832ef28cdd6c94c85",
+    "server/local/test_profile_settings.py": "df38a0446a8991e42ba0c93a59b9e1a227be0bc87ff34f1279ece90cd3f3a934",
+    "tools/deploy.py": "a1de72370f8c0d5d1488f402c8b268f2a015953fedb8b1121e8bd6d78d637deb",
+    "tools/tests/test_deploy.py": "1f181bd78999f82e228c8966396b97da9b5b77883d0fb7f36fc70fc7942edfcd",
+    "tools/protocols/profile-settings-v1.md": "4d37c0ab1d1ba3361845884da58fc64e98f6b16c35efe913525845159167d56c",
+    "docs/tasks/FD24-settings-storage.md": "cbb53a3861d30d27bf738cf42e943a2a9583c9c5d1d3ad9231332f2fd1039cde",
+    "docs/tasks/remaining-work.md": "5358f361007aa6846fca0b44620bc3c17f2392ab69ad09b8009ad5674faeeb55",
+    "docs/AI_USAGE.md": "ae1938217178c30d02fe096eaf8db9d95302761c9bb984d7c4d9dccfe68579f5",
+    "docs/releases/BuildManifest.md": "7dea65c89a06d15c1ae73d8145be21cc0fe8e898109eef4b4fd490362da36449",
+    "docs/THIRD_PARTY_NOTICES.md": "adbc2d0de2fa931fcf9d6dc37e5414215d7b7d3b46537ce3168b659f28c70cea",
+    "tools/README.md": "0044971cc97a3277728cea5fc785a679f05c0bba75c43643f532c2622fd64ef6",
+    ".artifacts/fd24-settings-tests.log": "98e45c8c0196fbb44c8f73e15e4d60ac99d104eb70287c32cbd5ac0ca071fef5",
+    ".artifacts/fd24-settings-deploy-tests.log": "bf61dc65f12865b9cd9ab76d362abf5048786249d69d7786d60b6fd861ad9b23"
+  }
+}

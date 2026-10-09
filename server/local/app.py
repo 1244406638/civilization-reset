@@ -19,6 +19,7 @@ from result_inbox import ResultInbox
 from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
 from announcements import Announcements
+from profile_settings import ProfileSettings, VersionConflict
 from map_summary_generated import MAP_SUMMARY
 from codex_catalog_generated import CATALOG
 import socket
@@ -289,6 +290,7 @@ class LocalServer(ThreadingHTTPServer):
             self.contribution_eligibility=ContributionEligibility(self.db)
             self.development_settlement=DevelopmentSettlement(self.db)
             self.announcements=Announcements(self.db)
+            self.profile_settings=ProfileSettings(self.db)
             self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
         except Exception:
@@ -510,6 +512,23 @@ class Handler(BaseHTTPRequestHandler):
                     role.clear();role.update(before);return self.auth_reply(503,code='SAVE_FAILED')
         return self.auth_reply(200,{'scope':'development','role_id':role['role_id'],'player_id':role['player_id'],'base_avatar_id':role['base_avatar_id'],'slots':slots,'revision':revision,'entitlements':owned})
 
+    def settings_request(self, data=None):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        try:
+            result=self.server.profile_settings.read(account) if data is None else self.server.profile_settings.patch(account,data)
+            return self.auth_reply(200,result)
+        except VersionConflict:return self.auth_reply(409,code='VERSION_CONFLICT')
+        except ValueError:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        except (sqlite3.Error,RuntimeError):return self.auth_reply(503,code='SETTINGS_UNAVAILABLE')
+
+    def do_PATCH(self):
+        if urlsplit(self.path).path!='/v1/profile/settings':return self.auth_reply(404,code='NOT_FOUND')
+        data=self.body()
+        if data is None:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        with self.server.lock:return self.settings_request(data)
+
     def do_PUT(self):
         if urlsplit(self.path).path!='/v1/profile/appearance':return self.auth_reply(404,code='NOT_FOUND')
         data=self.body()
@@ -555,6 +574,8 @@ class Handler(BaseHTTPRequestHandler):
         except (sqlite3.Error,ValueError,TypeError,KeyError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/profile/settings':
+            with self.server.lock:return self.settings_request()
         if urlsplit(self.path).path=='/v1/profile/codex' or re.fullmatch(r'/v1/content/codex/[A-Za-z0-9_-]+',urlsplit(self.path).path):
             with self.server.lock:return self.codex_request()
         if urlsplit(self.path).path=='/v1/profile/appearance':
