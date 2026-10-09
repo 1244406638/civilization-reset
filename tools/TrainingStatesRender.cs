@@ -35,7 +35,7 @@ public static class TrainingStatesRender
         var safe=(RectTransform)Get(page,"canvas");
         foreach(bool compact in new[]{false,true}){
             int w=compact?640:1920,h=compact?360:1080;
-            Call(page,"ApplyCompact",compact?1f/3:1f);safe.localScale=Vector3.one*(compact?1f/3:1f);safe.anchoredPosition=Vector2.zero;
+            Call(page,"ApplyCompact",compact?1f/3:1f);Call(page,"LayoutTrainingMap");safe.localScale=Vector3.one*(compact?1f/3:1f);safe.anchoredPosition=Vector2.zero;
             var target=new RenderTexture(w,h,24);camera.targetTexture=target;Canvas.ForceUpdateCanvases();camera.Render();
             var prior=RenderTexture.active;RenderTexture.active=target;var png=new Texture2D(w,h,TextureFormat.RGB24,false);
             png.ReadPixels(new Rect(0,0,w,h),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,"extra-"+name+"-"+w+".png"),png.EncodeToPNG());
@@ -163,6 +163,11 @@ public static class TrainingStatesRender
                 state.complete=true;Call(page,"Accept",state);Call(page,"Refresh");Check(((Text)Get(page,"taskText")).text.Contains("已完成"),"Completed objective still asks survival");state.complete=false;state.submitted=false;state.phase="submit";Call(page,"Accept",state);Call(page,"Refresh");
                 Call(page,"ToggleMap");Check(Get(page,"mapOverlay")!=null&&(string)Get(page,"queued")=="map","map intent missing");
                 Check(!((PrototypeJoystick)Get(page,"joystick")).InputEnabled,"map movement still enabled");
+                Call(page,"LayoutTrainingMap");var geometry=(RectTransform)Get(page,"mapGeometry");Check(Mathf.Abs(geometry.rect.width/geometry.rect.height-1.5f)<.001f,"Map stretched world aspect");
+                state.x=1200;state.y=800;Call(page,"LayoutTrainingMap");var marker=(RectTransform)Get(page,"mapPlayer");Check(Mathf.Abs(marker.anchoredPosition.x+5-geometry.rect.width/2)<.01f&&Mathf.Abs(marker.anchoredPosition.y-5+geometry.rect.height/2)<.01f,"Map marker not updated from authority");
+                CaptureExtra(page,camera,rt,directory,"expanded-map");
+                state.submitted=true;Call(page,"LayoutTrainingMap");Check(!((RectTransform)Get(page,"mapTarget")).gameObject.activeSelf,"Submitted map retained old target");state.submitted=false;Call(page,"LayoutTrainingMap");
+
                 Call(page,"ToggleMap");Check((string)Get(page,"queued")=="map","quick close lost map intent");
                 state.map_opened=true;state.paused=true;Call(page,"Accept",state);
                 Check((string)Get(page,"queued")=="resume","map acknowledgment did not resume after quick close");

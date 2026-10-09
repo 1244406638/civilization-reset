@@ -5,26 +5,41 @@ namespace CivilizationReset
 {
     public sealed partial class TrainingPage
     {
-        private RectTransform mapOverlay;
+        private RectTransform mapOverlay,mapGeometry,mapPlayer,mapTarget,mapObstacleA,mapObstacleB,mapClose;
+        private Text mapCaption;
         private bool mapAwaiting, mapResume;
         private void ToggleMap()
         {
             if(mapOverlay){mapOverlay.gameObject.SetActive(false);Destroy(mapOverlay.gameObject);mapOverlay=null;if(mapAwaiting)mapResume=true;else queued="resume";modalKey="";Refresh();return;}
             if(!CanPlay())return;
             joystick.ResetInput();mapAwaiting=true;mapResume=false;queued="map";
-            float unit=compactMode?compactScale:1,w=1920*unit,h=1080*unit;
-            mapOverlay=Rect("Expanded training map",canvas,0,0,w,h);mapOverlay.localScale=Vector3.one/unit;
+            mapOverlay=Rect("Expanded training map",canvas,0,0,1920,1080);
             var background=mapOverlay.gameObject.AddComponent<Image>();background.color=new Color(.025f,.09f,.16f,.98f);background.raycastTarget=true;
-            Label(mapOverlay,"训练地图 · 黄色为你，蓝色为目标",12,8,w-136,40,compactMode?18:28);
-            float mw=w-48,mh=h-100;var geometry=Rect("Map geometry",mapOverlay,24,64,mw,mh);
-            Box(geometry,0,0,mw,mh,new Color(.25f,.4f,.5f));
-            Box(geometry,900f/2400*mw,300f/1600*mh,220f/2400*mw,300f/1600*mh,new Color(.07f,.14f,.2f));
-            Box(geometry,1400f/2400*mw,900f/1600*mh,240f/2400*mw,240f/1600*mh,new Color(.07f,.14f,.2f));
-            Box(geometry,state.x/2400*mw-5,state.y/1600*mh-5,10,10,Color.yellow);
-            Box(geometry,state.target_x/2400*mw-6,state.target_y/1600*mh-6,12,12,Color.cyan);
-            var close=Box(mapOverlay,w-112,8,100,44,new Color(.1f,.35f,.55f));close.raycastTarget=true;
+            mapCaption=Label(mapOverlay,"训练地图 · 黄色为你，蓝色为目标",12,8,1,40,28);
+            mapGeometry=Rect("Map geometry",mapOverlay,0,0,1,1);mapGeometry.gameObject.AddComponent<Image>().color=new Color(.25f,.4f,.5f);
+            mapObstacleA=Box(mapGeometry,0,0,1,1,new Color(.07f,.14f,.2f)).rectTransform;
+            mapObstacleB=Box(mapGeometry,0,0,1,1,new Color(.07f,.14f,.2f)).rectTransform;
+            mapPlayer=Box(mapGeometry,0,0,10,10,Color.yellow).rectTransform;mapPlayer.name="Player marker";
+            mapTarget=Box(mapGeometry,0,0,12,12,Color.cyan).rectTransform;mapTarget.name="Target marker";
+            var close=Box(mapOverlay,0,8,100,44,new Color(.1f,.35f,.55f));close.raycastTarget=true;mapClose=close.rectTransform;
             close.gameObject.AddComponent<Button>().onClick.AddListener(ToggleMap);Label(close.transform,"关闭",0,0,100,44,20);
+            LayoutTrainingMap();
             Refresh();
+        }
+        private void LayoutTrainingMap()
+        {
+            if(!mapOverlay||state==null)return;
+            float unit=compactMode?compactScale:1,w=1920*unit,h=1080*unit;
+            mapOverlay.localScale=Vector3.one/unit;mapOverlay.sizeDelta=new Vector2(w,h);mapOverlay.SetAsLastSibling();
+            mapCaption.fontSize=compactMode?18:28;mapCaption.rectTransform.sizeDelta=new Vector2(w-136,48);
+            mapClose.anchoredPosition=new Vector2(w-112,-8);
+            float mw=Mathf.Min(w-48,(h-100)*1.5f),mh=mw/1.5f;
+            mapGeometry.sizeDelta=new Vector2(mw,mh);mapGeometry.anchoredPosition=new Vector2((w-mw)/2,-64-(h-100-mh)/2);
+            mapObstacleA.anchoredPosition=new Vector2(900f/2400*mw,-300f/1600*mh);mapObstacleA.sizeDelta=new Vector2(220f/2400*mw,300f/1600*mh);
+            mapObstacleB.anchoredPosition=new Vector2(1400f/2400*mw,-900f/1600*mh);mapObstacleB.sizeDelta=new Vector2(240f/2400*mw,240f/1600*mh);
+            mapPlayer.anchoredPosition=new Vector2(state.x/2400*mw-5,-state.y/1600*mh+5);
+            mapTarget.anchoredPosition=new Vector2(state.target_x/2400*mw-6,-state.target_y/1600*mh+6);
+            mapTarget.gameObject.SetActive(!state.complete&&!(state.step==6&&state.submitted));
         }
         private void RefreshGroups()
         {

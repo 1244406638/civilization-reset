@@ -1,0 +1,19 @@
+{
+  "baseline": "e23957b42645f74e9b13fb4633b0cc71a7ca97d0",
+  "input": "下一步：教学地图与交互核对",
+  "result": "2026-10-09 UI05地图核对：大地图保持开发世界2400×1600比例，两个障碍与server/local/app.py一致；每帧按最新权威坐标更新玩家/目标，提交或完成隐藏旧目标；尺寸变化重排，Esc关闭地图使用既有暂停确认/resume流程。隔离15态及输入/保存/FD07交互回归通过，新增地图比例、坐标更新、提交后隐藏目标断言与桌面/640截图，保留快开快关等待暂停确认测试。AI查看640地图渲染，原始日志ui05-map-final.log无C#错误/异常。地图仍为开发示意，未替换正式美术/导航，未完成真机、真实键盘Esc、整段实时教学或构建验收；无部署。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "3d42cb0dc40f79306aa3357ac7d6e753c9ea270ff2e188a314e9da609aa1fe8c",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "85dbe8ac53e7e5834c609824c6c9008d0aec33cfe6c1ba8c2493a6d05ebd38d4",
+    "tools/TrainingStatesRender.cs": "2c89f81a17ee1d9e2c574e225786976e20baf0ece908548e6aecffaae8843d17",
+    "docs/tasks/UI05-map-review.md": "f83b737a74db2e0d0dc112c4887cb5482063b6c72635f8256d87ed43aaecfde0",
+    "docs/tasks/ui-function-visual-acceptance.md": "361cf92ac2d246b2382a136555d95c4555ac54812ca5c3d2302d8fd3a1ccf4e0",
+    "docs/AI_USAGE.md": "86ca14330f17032970dfa302e924855112177ada509a85e0b8e6d62cb0a35ec2",
+    "docs/releases/BuildManifest.md": "f01fe1a60bf9bc2fdd79de8fa4fc0c5f7d911ab38b50b1bb1fee9294c47729c0",
+    "docs/THIRD_PARTY_NOTICES.md": "3a21553bca0baf9588c280618ccc9adb80cd60fa8b8fc31eea9252e2894d531a",
+    ".artifacts/ui05-map-final.log": "69e3b1548b33283c3a09bd9f90d12d2444b6eaff140d1f03ed99b389f6359373",
+    ".artifacts/ui05-states/extra-expanded-map-640.png": "583c2fb97a0fec4b9ed9a35fbc03eeb10eaeccb2e39f3f0eb7d1172b4845b9cb",
+    ".artifacts/ui05-states/extra-expanded-map-1920.png": "c5cb8e267d959216e0251e9670b6747140e66a5c282373d5943c36c250da4e93"
+  }
+}
