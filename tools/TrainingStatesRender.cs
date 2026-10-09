@@ -43,8 +43,27 @@ public static class TrainingStatesRender
         }
         Call(page,"ApplyCompact",1f);safe.localScale=Vector3.one;
     }
+    static void CheckLocalMapAndJoystick(){
+        var method=typeof(TrainingPage).GetMethod("LocalMapRegion",BindingFlags.NonPublic|BindingFlags.Static);
+        foreach(var position in new[]{Vector2.zero,new Vector2(1200,800),new Vector2(2400,1600)}){
+            var region=(Rect)method.Invoke(null,new object[]{position});
+            Check(region.xMin>=0&&region.yMin>=0&&region.xMax<=2400&&region.yMax<=1600,"local map bounds");
+            Check(Mathf.Abs(region.width/region.height-174f/179)<.0001f&&region.width<2400,"local map distorted or whole world");
+            Check(position.x>=region.xMin&&position.x<=region.xMax&&position.y>=region.yMin&&position.y<=region.yMax,"player outside local map");
+        }
+        var go=new GameObject("Joystick QA",typeof(RectTransform),typeof(PrototypeJoystick));var stick=go.GetComponent<PrototypeJoystick>();
+        var knob=new GameObject("Knob",typeof(RectTransform)).GetComponent<RectTransform>();knob.SetParent(go.transform,false);stick.Knob=knob;stick.Center=(RectTransform)go.transform;
+        var first=new UnityEngine.EventSystems.PointerEventData(null){pointerId=1,position=RectTransformUtility.WorldToScreenPoint(null,stick.Center.TransformPoint(Vector3.right*50))};
+        var second=new UnityEngine.EventSystems.PointerEventData(null){pointerId=2,position=RectTransformUtility.WorldToScreenPoint(null,stick.Center.TransformPoint(Vector3.left*50))};
+        stick.OnPointerDown(first);Check(stick.Value.x>0,"joystick did not capture");var original=stick.Value;
+        stick.OnPointerDown(second);stick.OnDrag(second);stick.OnPointerUp(second);Check(stick.Value==original,"second pointer stole capture");
+        stick.OnCancel(new UnityEngine.EventSystems.BaseEventData(null));Check(stick.Value==Vector2.zero&&knob.anchoredPosition==Vector2.zero,"cancel retained input");
+        stick.OnPointerDown(second);Check(stick.Value.x<0,"cancel did not release pointer");stick.InputEnabled=false;Check(stick.Value==Vector2.zero,"disable retained input");
+        UnityEngine.Object.DestroyImmediate(go);Debug.Log("UI05 local-map bounds/aspect and joystick ownership/cancel PASS");
+    }
     public static void Run()
     {
+        CheckLocalMapAndJoystick();
         var read=typeof(TrainingPage).GetMethod("ReadJournal",BindingFlags.NonPublic|BindingFlags.Static);
         string valid="{\"server_id\":\"s\",\"role_id\":\"r\",\"tutorial_version\":\"1.0\",\"mutation_id\":\"m\",\"runtime_id\":\"run\",\"kind\":\"checkpoint\"}";
         foreach(var payload in new[]{valid,valid.Replace("checkpoint","finished"),valid.Replace("checkpoint","skipped")}){

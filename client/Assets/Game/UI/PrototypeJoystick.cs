@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 namespace CivilizationReset
 {
-    public sealed class PrototypeJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    public sealed class PrototypeJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler, ICancelHandler
     {
         public RectTransform Knob;
         public RectTransform Center;
@@ -21,6 +21,7 @@ namespace CivilizationReset
             Knob.anchoredPosition = Value * 75;
         }
         public void OnPointerUp(PointerEventData e) { if (pointer == e.pointerId) ResetInput(); }
+        public void OnCancel(BaseEventData e) { ResetInput(); }
         public void ResetInput() { pointer = int.MinValue; Value = Vector2.zero; if (Knob) Knob.anchoredPosition = Vector2.zero; }
         private void OnApplicationFocus(bool focus){if(!focus)ResetInput();}
         private void OnApplicationPause(bool paused){if(paused)ResetInput();}

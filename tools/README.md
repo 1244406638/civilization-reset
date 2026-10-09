@@ -215,3 +215,5 @@ FD22元数据唯一来源tools/protocols/codex-catalog-v1.json；运行tools/cod
 UI06账号注销验收：隔离DesktopDevelopmentBuild.RunTrainingValidation构建后，配套127.0.0.1:8790开发服务，运行Windows程序参数 `--cr-entry-smoke --cr-logout-smoke`；确认返回登录、清空运行期身份及旧令牌401。测试账号/SQLite及原始日志只保留在.artifacts。
 
 FD24设置存储：设置PYTHONPATH=server/local后运行 `python -B -m unittest test_profile_settings test_api`。协议见tools/protocols/profile-settings-v1.md，部署入口已包含设置模块及独立测试；本轮尚未实际部署。客户端设置效果与保存队列另行验收。
+
+UI05保存后大厅故障验收：隔离8790启动 `python -B tools/tutorial_network_fault_server.py .artifacts/<新目录> --lobby-after-save`，Windows QA程序运行 `--cr-entry-smoke --cr-skip-cancel-smoke`。应先验证预警中取消跳过，再在一次保存后两次大厅503、第三次恢复；fault-counts应open=1/save=1/lobby=3。该模式不注入旧训练action/save丢响应，原--hold-status保持原义。禁止使用玩家真实数据库。

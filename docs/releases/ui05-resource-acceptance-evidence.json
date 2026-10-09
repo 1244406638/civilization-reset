@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-10",
+  "task": "UI05 resource-backed local map, input cancellation and checklist audit",
+  "baseline": "c419d3cfbb24e970f5147ecc0ad847db80b73ba5",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "api": "55 passed",
+    "engine": "local-map aspect/bounds, pointer cancel/ownership, 15-state and extended regression PASS",
+    "windows_build": "Succeeded / 0 errors",
+    "real_full_training": "PASS, unaccelerated server clock",
+    "skip_cancel": "PASS, same stage and remaining warning time",
+    "lobby_failure": "PASS, 2 failures then recovery; training open=1/save=1/lobby=3",
+    "restart_restore": "PASS",
+    "runtime_qa_hash_match": true
+  },
+  "overall_document_acceptance": "PARTIAL; see docs/tasks/UI05-document-checklist.md",
+  "not_run": [
+    "微信真机",
+    "人工视觉与手感",
+    "远端部署"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "2a6834b18f507ffc0d9e8634cf7b5cc370c75f8151d2a2f04a45639ccc951ec8",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "8118541f0a5a5623ef3a975e235b1ffdb74144356137b83ed3215eeedec6bda7",
+    "client/Assets/Game/UI/PrototypeJoystick.cs": "0bfa9d0e5769afe988796bc811df01ea47e5112772ab60a565dfa9580ee42768",
+    "tools/TrainingStatesRender.cs": "c61bb058f461d90ded3e63d2eb105a03bf8a23f70a211e82197f76683ef91f0b",
+    "tools/DesktopEntrySmoke.cs": "d7c4d9f842401f829fe443d29112fb607d79a28bc5492ab288782a866d5a3f95",
+    "tools/tutorial_network_fault_server.py": "ae41596f08a5a0fba02324b8605e7ff013ec06fb45fb03370234d6335cb6f63e",
+    "docs/tasks/UI05-resource-acceptance.md": "9af16380055dbe4d0220f0b3668a3cdd73a00ad04e802f7e96979cdfa3dffca9",
+    "docs/tasks/UI05-document-checklist.md": "ae3d3e7f0b36b49378cd29bda760fa4e6e225abbde6d3ea74635167b7853ded8",
+    "docs/tasks/UI05-completeness-audit.md": "245bcf919d7be79d9db0f41ccd77ae0d23b86487dd6a56743cf486d812058dea",
+    "docs/tasks/remaining-work.md": "b09a9c8ba7171de889d5cddbc1eccff2479bac4379a6afe80c08d87f6ea6b5ae",
+    "docs/tasks/ui-function-visual-acceptance.md": "9a7eb276ed2d158c2b053d5727594cb4d16be20280eb89ec3ec9f51095828a6a",
+    "docs/AI_USAGE.md": "d91dde42353e177d94811c181dd3af87ea97bd1cb643d893265d7598707acf18",
+    "docs/releases/BuildManifest.md": "e5e0b07fa82b7632c49da95eea733ac989c69bf68d1e5d9fb7878aed231f0790",
+    "docs/THIRD_PARTY_NOTICES.md": "b810ae78c8b57257bfbf85ed0fb1cca936903d0e298cc2a1ad47bc9926070c0e",
+    "tools/README.md": "47aea7d07fcbdebb6615927428bc99be58d689f5470adacb9b50c0ba31116382",
+    ".artifacts/ui05-resource-api.log": "53584999091eb0adeb6634e80ec032c913f11d17ec5f2856dbccb4c970988483",
+    ".artifacts/ui05-resource-render.log": "601cba88db1829df44a12bc19e4a02edad0928671fbd95a9ad7a3f884b76f028",
+    ".artifacts/ui05-resource-build.log": "749a5de6ddaf4d9191e60b8775de2f51af545a9ea459d403717eceff9eba86e5",
+    ".artifacts/ui05-resource-fault-build.log": "982cc57422062f56aeac631490caef438418a2befebbad0c5850c97cd1149611",
+    ".artifacts/ui05-resource-full-player.log": "a297a4de69d955a8ff54eaa7ae1fadb0581a4199d79ba7e6fd1dae21792f00e5",
+    ".artifacts/ui05-resource-cancel-lobby-player.log": "7d918de900ababca2bb5b7641cb08e24759fd1e1b980c7d063ffe500ec307d58",
+    ".artifacts/ui05-resource-restore-player.log": "ef8a63270b9f96849bb77dfc37e257630a6a2e1368dbef0b671db970e39d0014",
+    ".artifacts/ui05-lobby-after-save/fault-counts.json": "e4bd3962b1cb25b19419f5e7129c4a9a744f9394feb79a178aa167998bc45c2a",
+    ".artifacts/ui05-states/02-move.png": "2adcd199df42b88559d94197c7f12cf8a63b832524d9f77a2e7031b6ace735ec",
+    ".artifacts/ui05-states/extra-expanded-map-640.png": "90bde6e2df283ea90a1412ae64c15de7f381c8868b70ac67c8e0743d31ab4804"
+  }
+}

@@ -132,6 +132,18 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0){
     CheckGroupCheckpoint(training);Debug.Log("ENTRY CHECKPOINT RESTORE PASS: actual player restart recovery");finished=true;Application.Quit(0);yield break;
    }
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-skip-cancel-smoke")>=0){
+    Action(training,"ModalAction","BeginRequested");yield return Until("cancel test resumed",()=>!Snapshot(training).paused);
+    Action(training,"ToggleMap");yield return Until("cancel test map",()=>Snapshot(training).map_opened&&Snapshot(training).paused);Action(training,"ToggleMap");yield return Until("cancel test map closed",()=>!Snapshot(training).paused);
+    yield return Walk(training,new Vector2(750,700));yield return Until("cancel test movement",()=>Snapshot(training).step==2);
+    yield return Walk(training,new Vector2(1250,700));Action(training,"QueueAction");yield return Until("cancel test warning",()=>Snapshot(training).step==3);
+    Action(training,"Pause");typeof(TrainingPage).GetField("skipConfirm",Flags).SetValue(training,true);Action(training,"Refresh");
+    yield return Until("skip confirmation paused",()=>Snapshot(training).paused&&!(bool)Field(training,"busy"));float pausedTimer=Snapshot(training).timer;
+    yield return new WaitForSeconds(1);if(Mathf.Abs(Snapshot(training).timer-pausedTimer)>.01f)throw new Exception("Skip confirmation advanced warning timer");
+    Action(training,"ModalAction","SkipCancelled");yield return Until("skip cancellation resumed",()=>!Snapshot(training).paused);
+    if(Snapshot(training).step!=3||Snapshot(training).timer>pausedTimer+.01f||Snapshot(training).timer<pausedTimer-2)throw new Exception("Cancel skip reset or skipped warning");
+    Debug.Log("ENTRY SKIP CANCEL PASS: confirmation froze timer, cancel resumed same step/time");
+   }
    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-map-smoke")>=0){
     Action(training,"ModalAction","BeginRequested");yield return Until("training resumed",()=>!((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"busy"));
     Action(training,"ToggleMap");yield return Until("map pause acknowledged",()=>((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"mapAwaiting"));
