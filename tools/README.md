@@ -188,3 +188,5 @@ Windows开发包（仅隔离验收）：在.artifacts下已有可用的团结QA�
 运行exe带--cr-entry-smoke会自动驱动测试协议、创建/恢复和允许的教学跳过，退出码0/PASS表示HTTP链路完成，非人工验收；不带参数可手工操作开发登录。构建宏CR_DESKTOP_LOCAL_TEST仅配合Windows Development有效，正式包不应添加该宏或测试驱动。自动截图在隐藏窗口可能黑屏，必须单独视觉验收；本轮黑屏未判通过。UI07开发匹配等仍有编辑器专用入口，本轮没有扩展它们，不代表整个游戏已可在Windows包比赛。
 
 UI05完整教学：使用RunTrainingValidation隔离构建和8790独立LocalServer，必须新建SQLite文件；运行参数`--cr-entry-smoke --cr-full-training`，脚本通过摇杆指针事件及页面既有操作走完三组训练，不跳过、不修改快照、不加速时钟。死亡、超时、未实际完成教学或大厅未确认completed均不算通过。服务和客户端都退出后，用同一SQLite重启服务，再运行`--cr-entry-smoke --cr-completed-restore`验证直接恢复大厅及completed状态。不要对真实玩家数据库执行自动验收。
+
+UI05检查点专项：新建独立SQLite，使用同一RunTrainingValidation开发包运行`--cr-entry-smoke --cr-checkpoint-smoke`，验证G01完成、G02中途保存回大厅和再次训练恢复。退出客户端并重启服务（保留该SQLite），运行`--cr-entry-smoke --cr-checkpoint-restore`核对G02起点。专用日志以ENTRY CHECKPOINT PASS或ENTRY CHECKPOINT RESTORE PASS为成功；错误路由至大厅或不符合组起点均失败。此专项不执行跳过，不覆盖全三组和网络断开测试。

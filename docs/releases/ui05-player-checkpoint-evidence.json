@@ -1,0 +1,20 @@
+{
+  "baseline": "1b4b563d834ac12516ea0a24ddf1be5fe1c9d22d",
+  "input": "继续：补齐UI05中途保存及进程重启恢复实包验收",
+  "result": "2026-10-09 UI05实包检查点：新增--cr-checkpoint-smoke和--cr-checkpoint-restore。团结构建Succeeded errors=0；实际Windows包正常计时完成G01、推进G02至攻击阶段，暂停保存返回大厅，确认in_progress，再次训练恢复G02/step3/paused/alive/health3。退出客户端并重启独立8790服务后，实际包恢复同组起点PASS。SQLite只读核对单角色G02/in_progress/revision2，未误记completed或skipped。未修改运行时玩法、协议、用户8789环境，测试服务已停止。本轮仅补自动验收工具；网络丢包及响应丢失实包验收、人工视觉手感、微信真机仍未执行。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/DesktopEntrySmoke.cs": "25c3faa089cd67edc621dd64e0ec5877fe980c358aae41e5e400274272e57893",
+    "tools/README.md": "568c7805659972bd6a33f33031ed526ef6cd2eca04a93e14499a9d2d239b9b63",
+    "docs/tasks/UI05-player-checkpoint.md": "7171a07ae33a9aa99cfc21b1806c541eb88e17e58ba34e8c3a2d72e7b855dcdf",
+    "docs/tasks/ui-function-visual-acceptance.md": "f71deb5e86835a9e897137f601af0e31297f847070cc43679d73a50d396e5e24",
+    "docs/AI_USAGE.md": "aa48e73b54aa7b060b15bc2ff548c0fc7a977e5af89e00e1c0646646f6cf598d",
+    "docs/releases/BuildManifest.md": "57e4006465c81d03af0877d377ff0103af65dee2b7fc5fb7d0229a0f3c9ccc22",
+    "docs/THIRD_PARTY_NOTICES.md": "33ac086007096c7f041325470db13bec17e179d90c30cc43e096eb4715c292aa",
+    ".artifacts/desktop-checkpoint-build.log": "f965e65db00ea38bc486d01e7e8cd5b336dfe41a8d3f0c326a82777957866d9b",
+    ".artifacts/desktop-checkpoint-player.log": "73d4aba95f154cf3682b53a7a094b28ff9b50ee8396b9f7315e423838582381c",
+    ".artifacts/desktop-checkpoint-restore-player.log": "05ef1c4b88db8f50e19cbc9b086274eec550c0c4b39a3379a715720835b3d64a",
+    ".artifacts/desktop-checkpoint-persistence.json": "a81e5df52aab3d1e0bf68e3e866e510c952983e1a8d9b80e9bf2481d6718d9ef",
+    ".artifacts/desktop-training-check/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "81f4ccde7517c2dea6826bbce64f302339e92b9e5da7a3ca7c1aac39c2021476"
+  }
+}

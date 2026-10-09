@@ -57,6 +57,31 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   Steer(page,Vector2.zero);fullTrainingCompleted=true;Debug.Log("ENTRY STEP PASS G03 authoritative survival complete");
   yield return Until("completion save ready",()=>!(bool)Field(page,"busy"));Action(page,"ModalAction","FinishRequested");
  }
+ static void CheckGroupCheckpoint(TrainingPage page){
+  var state=Snapshot(page);
+  if(state.stage_id!="G02"||state.step!=3||state.complete||!state.alive||!state.paused||state.health!=3)throw new Exception("Incomplete group did not restore G02 start");
+  Debug.Log("ENTRY STEP PASS incomplete G02 restored at group start");
+ }
+ static void CheckLobbyKind(string expected){
+  var snapshot=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");
+  var savedRole=snapshot.GetType().GetField("role").GetValue(snapshot);
+  if((string)savedRole.GetType().GetField("onboarding_completion_kind").GetValue(savedRole)!=expected)throw new Exception("Lobby tutorial state differs from "+expected);
+ }
+ IEnumerator CheckpointTraining(TrainingPage page){
+  Action(page,"ModalAction","BeginRequested");yield return Until("checkpoint training resumed",()=>!Snapshot(page).paused);
+  Action(page,"ToggleMap");yield return Until("checkpoint map",()=>Snapshot(page).paused&&Snapshot(page).map_opened);
+  Action(page,"ToggleMap");yield return Until("checkpoint map resumed",()=>!Snapshot(page).paused);
+  yield return Walk(page,new Vector2(750,700));yield return Until("checkpoint movement",()=>Snapshot(page).step==2);
+  yield return Walk(page,new Vector2(1250,700));Action(page,"QueueAction");yield return Until("checkpoint G01 completed",()=>Snapshot(page).step==3);
+  yield return Until("checkpoint G02 partially played",()=>Snapshot(page).step==4);
+  Action(page,"Pause");yield return Until("checkpoint paused",()=>Snapshot(page).paused&&!(bool)Field(page,"busy"));
+  Action(page,"ModalAction","LeaveRequested");
+  yield return Until("checkpoint lobby",()=>FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected")&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy"));
+  CheckLobbyKind("in_progress");Debug.Log("ENTRY STEP PASS checkpoint remains in_progress");
+  Action(FindObjectOfType<TutorialEntryPage>(),"StartTraining",false);
+  yield return Until("checkpoint reopened",()=>FindObjectOfType<TrainingPage>()&&Field(FindObjectOfType<TrainingPage>(),"state")!=null&&!(bool)Field(FindObjectOfType<TrainingPage>(),"busy"));
+  CheckGroupCheckpoint(FindObjectOfType<TrainingPage>());
+ }
  IEnumerator Start(){
   deadline=Time.realtimeSinceStartup+30;yield return new WaitForSeconds(1);
   var contextType=typeof(CharacterPage).GetField("context",Flags).FieldType;
@@ -81,6 +106,12 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if(FindObjectOfType<TrainingPage>()||(entry&&(string)Field(entry,"destination")=="tutorial")){
    if(!FindObjectOfType<TrainingPage>())Action(entry,"StartTraining",false);yield return Until("tutorial loaded",()=>FindObjectOfType<TrainingPage>()&&Field(FindObjectOfType<TrainingPage>(),"state")!=null&&!(bool)Field(FindObjectOfType<TrainingPage>(),"busy"));
    var training=FindObjectOfType<TrainingPage>();
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0){
+    yield return CheckpointTraining(training);Debug.Log("ENTRY CHECKPOINT PASS: actual player save and group recovery");finished=true;Application.Quit(0);yield break;
+   }
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0){
+    CheckGroupCheckpoint(training);Debug.Log("ENTRY CHECKPOINT RESTORE PASS: actual player restart recovery");finished=true;Application.Quit(0);yield break;
+   }
    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-map-smoke")>=0){
     Action(training,"ModalAction","BeginRequested");yield return Until("training resumed",()=>!((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"busy"));
     Action(training,"ToggleMap");yield return Until("map pause acknowledged",()=>((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"mapAwaiting"));
@@ -95,11 +126,10 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-checkpoint-restore")>=0)throw new Exception("Incomplete tutorial incorrectly routed to lobby");
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-training")>=0&&!fullTrainingCompleted)throw new Exception("Full training was not exercised; use a fresh isolated store");
   if(fullTrainingCompleted||restoreCheck){
-   var snapshot=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");
-   var savedRole=snapshot.GetType().GetField("role").GetValue(snapshot);
-   if((string)savedRole.GetType().GetField("onboarding_completion_kind").GetValue(savedRole)!="completed")throw new Exception("Lobby did not confirm completed tutorial");
+   CheckLobbyKind("completed");
    Debug.Log("ENTRY STEP PASS persisted completed tutorial in lobby");
   }
   ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../entry-lobby.png"));yield return new WaitForSeconds(2);Debug.Log("ENTRY SMOKE PASS: actual Windows player, real HTTP, UI intents, authoritative lobby");finished=true;Application.Quit(0);
