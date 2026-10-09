@@ -18,7 +18,11 @@ namespace CivilizationReset
         private Image stateIcon,divider,marker;
         private RectTransform primaryArt,helpArt,iconDisc;
         private Text[] referenceLabels,buttonLabels;
+        private Button[] utilityLinks;
         private void PrepareReferenceArt(){
+            string[] ids={"Toolbar_settings","Toolbar_notice","Footer_agreement","Footer_privacy"};
+            string[] captions={"设置","公告","用户协议","隐私政策"};utilityLinks=new Button[4];
+            for(int i=0;i<4;i++){string id=ids[i];Text label;var link=Button("Utility "+id,panel,()=>GetComponent<BootPage>().OpenBootUtility(id),out label);label.text=captions[i];Skin(link,"btn_secondary",new Color(.07f,.23f,.39f));var artwork=SeparateButtonArt(link);artwork.pivot=new Vector2(.5f,.5f);artwork.anchorMin=Vector2.zero;artwork.anchorMax=Vector2.one;artwork.offsetMin=artwork.offsetMax=Vector2.zero;utilityLinks[i]=link;}
             downloadIcon=Art("icon_download");networkIcon=Art("icon_network");
             referenceHint=Label("Status hint",panel,23);
             iconDisc=ServerListView.Rect("Icon disc",panel,0,0,62,62);var disc=iconDisc.gameObject.AddComponent<BootReferenceDisc>();disc.color=new Color32(242,232,206,255);disc.raycastTarget=false;
@@ -64,11 +68,16 @@ namespace CivilizationReset
             primaryArt.pivot=helpArt.pivot=new Vector2(.5f,.5f);
             primaryArt.anchorMin=helpArt.anchorMin=Vector2.zero;primaryArt.anchorMax=helpArt.anchorMax=Vector2.one;
             primaryArt.offsetMin=helpArt.offsetMin=Vector2.zero;primaryArt.offsetMax=helpArt.offsetMax=Vector2.zero;
+            for(int i=0;i<utilityLinks.Length;i++){
+                utilityLinks[i].gameObject.SetActive(helpOpen&&!noticeOpen);
+                Place(utilityLinks[i].GetComponent<RectTransform>(),20+(i%2)*(pw-32)/2,ph-184+(i/2)*56,(pw-48)/2,48);
+            }
             if(small||helpOpen){
                 Place(referenceHint.rectTransform,20,ph-160,pw-40,36);referenceHint.fontSize=16;
                 // Compact copy stays readable; the detailed message remains scrollable.
                 referenceHint.gameObject.SetActive(!helpOpen&&ph>=300);
                 if(referenceHint.gameObject.activeSelf)viewport.sizeDelta=new Vector2(viewport.rect.width,Mathf.Max(44,ph-248));
+                if(helpOpen&&!noticeOpen)viewport.sizeDelta=new Vector2(viewport.rect.width,Mathf.Max(44,ph-264));
                 UpdateMarker();return;
             }
             detail.color=referenceHint.color=new Color32(93,119,146,255);

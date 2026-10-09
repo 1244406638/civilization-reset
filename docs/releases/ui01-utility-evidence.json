@@ -1,0 +1,37 @@
+{
+  "baseline": "379dbbfe3ada12a0184e51898290781abf600a0b",
+  "date": "2026-10-09",
+  "input": "补全UI01整个板块可实现部分，功能与原图校准并行",
+  "human_review": "待审核",
+  "human_edits": "未发生",
+  "results": "隔离团结2022.3.62t16：四辅助入口×三尺寸、八态参考、文字两路径两尺寸、十状态五尺寸、15真实本地HTTP场景全部通过。AI查看最终390设置及此前640公告截图，修复过程中发现并修正安全区换算越界、按钮图层高度归零及美术中心点偏移；最终日志ui01-utility-complete.log无Exception或C#错误。",
+  "limitations": "未执行客户端/微信构建、部署、真机、人工审核或正式发布。正式协议文本/版本、正式公告接口与内容、平台更新器、签名发布配置及资源消费链路仍待接入；UI01不能标为正式热更新全链路完成。紧凑布局无批准原图，属于适配方案待人工审核。",
+  "sources": {
+    "client/Assets/Game/UI/BootPage.cs": "40dc17588ffba11b211d68a36fa198a2e07a738cc422939c834b40d8742b0b55",
+    "client/Assets/Game/UI/BootStatusPage.Reference.cs": "945f3d96656fb4045b4b2c5323906beab03c2de40033fbfd61cafca8efec9f53",
+    "tools/BootUtilityChecks.cs": "311d388f69e9f0c0e9a3d88b619ffaad64dfef2d2b520fcb8191494592d5febf",
+    "docs/tasks/UI01-utility-completion.md": "95addd951ffccf22c176093ba376a809483b05ac4c09db53ba9c5698c77f2757"
+  },
+  "log": {
+    ".artifacts/ui01-utility-complete.log": "01e6d859b1915f28556bdfe8cc481ae285921405ab3c0bd233f2d5c07b143ac1"
+  },
+  "screenshots": {
+    ".artifacts/ui01-utility-Footer_agreement-1920.png": "c768133b07ab81e26a85be81bfcdeb5d109ef066044821d965302a3164080a82",
+    ".artifacts/ui01-utility-Footer_agreement-390.png": "66f93b8c74c88cd62ec2e3cf4d7fa38f510b5ba81d159209ad4e54d48bc8df56",
+    ".artifacts/ui01-utility-Footer_agreement-640.png": "5efd0ca374fe5b8f4cf116c5b1f8192a965f6b27635696fdef9029ea634880f1",
+    ".artifacts/ui01-utility-Footer_privacy-1920.png": "b9628c4be470bf274af215f3e3f0016aef6696ea951c7dbaa18fa8230b44d25f",
+    ".artifacts/ui01-utility-Footer_privacy-390.png": "398476c404ea33308341b92a78168e4d210607a88f8dd175507fada930a40cf5",
+    ".artifacts/ui01-utility-Footer_privacy-640.png": "2ed46d5b0d2c2a59b6ef5449dde99c6599066435f083c09c99b6585d02fff2ef",
+    ".artifacts/ui01-utility-Toolbar_notice-1920.png": "7a0a562a3ebb9215bc5a96e461a6ea6359fe0125da9e51278b63f22376089d40",
+    ".artifacts/ui01-utility-Toolbar_notice-390.png": "188c8561c18969a6625f137146dae3f92cf7168ff07eec1d2d44dc61c11d7593",
+    ".artifacts/ui01-utility-Toolbar_notice-640.png": "1561dbb59c37c6ceb442d3c5bebacae7bb817b1c77d92a58ce688be77d41eb78",
+    ".artifacts/ui01-utility-Toolbar_settings-1920.png": "003b02c6be522e911ae6ed2a375fb898174ca8be2a17354ab98ef668e933f8ec",
+    ".artifacts/ui01-utility-Toolbar_settings-390.png": "caa02d75e46fada11f5bff93b1fd2ec290358183b91506e6bbb13ec2f6962827",
+    ".artifacts/ui01-utility-Toolbar_settings-640.png": "16c29e3f844fe4b14405d40b1a3f08c536033c75a7e20065c5f71058d9c1d9ee"
+  },
+  "earlier_findings": [
+    "safe-area scale overflow fixed after failing test",
+    "collapsed button art stretch anchors fixed after image inspection",
+    "preserve-aspect pivot centered after image inspection"
+  ]
+}

@@ -181,16 +181,17 @@ namespace CivilizationReset
             if(ResourceFolder=="UI01"||ResourceFolder=="UI02")b.gameObject.AddComponent<BootPressFeedback>().Bind(group.GetComponentsInChildren<Text>());
             b.onClick.AddListener(()=>Open(n.id));
         }
-        public void RefreshLayout(){foreach(var action in resize)action();}
+        public void RefreshLayout(){foreach(var action in resize)action();if(modal&&layoutUtility!=null)layoutUtility();}
         private void LateUpdate(){RefreshLayout();}
         private void Open(string id)
         {
+            if(modal)return;
             if(ResourceFolder=="UI01"&&GetComponent<BootStatusPage>()&&GetComponent<BootStatusPage>().Handle(id))return;
             if(ResourceFolder=="UI01"&&id=="EnterButton"){ShowLogin();return;}
             if(ResourceFolder=="UI02"&&GetComponent<LoginPage>().Handle(id))return;
             if(ResourceFolder=="UI03"&&GetComponent<ServerSelectPage>().Handle(id))return;
             if(ResourceFolder=="UI04"&&GetComponent<CharacterPage>().Handle(id))return;
-            if(modal)return;
+            if(ResourceFolder=="UI01"){OpenBootUtility(id);return;}
             string title="帮助中心",body="当前为本地开发版本，尚未连接登录和热更新服务。";
             if(id=="EnterButton"){title="登录流程待接入";body="启动页资源已就绪。下一步制作登录／协议页，当前不会执行真实登录。";}
             if(id=="Toolbar_settings"){title="设置";body="设置功能将在后续页面实现。";}
@@ -207,6 +208,56 @@ namespace CivilizationReset
                 var dev=Text(p,"本地演练（开发）",420,310,335,75,27,new Color(.07f,.23f,.39f));dev.raycastTarget=true;dev.gameObject.AddComponent<Button>().onClick.AddListener(()=>practice());
             }
         }
+        // UI01 utilities use existing artwork; production legal content is never invented.
+        private Action layoutUtility;
+        internal void OpenBootUtility(string id)
+        {
+            if(modal)return;
+            bool settings=id=="Toolbar_settings";
+            string heading=settings?"设置":id=="Toolbar_notice"?"公告":id=="Footer_agreement"?"用户协议":"隐私政策";
+            string copy=settings?"减少动态会关闭启动页淡入和进度插值动画。本次启动有效，不影响资源检查。":id=="Toolbar_notice"?"公告服务尚未接入，暂无缓存公告。维护说明会在收到服务器响应后显示。":id=="Footer_agreement"?"正式用户协议尚未提供，当前无法确认或接受协议。":"正式隐私政策尚未提供，当前无法确认或接受政策。";
+            modal=Rect("Modal",canvas,0,0,canvas.rect.width,canvas.rect.height);
+            modal.anchorMin=Vector2.zero;modal.anchorMax=Vector2.one;modal.offsetMin=modal.offsetMax=Vector2.zero;
+            modal.gameObject.AddComponent<Image>().color=new Color(0,0,0,.48f);
+            var panel=Rect("Dialog",modal,0,0,810,420);panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(.5f,.5f);panel.anchoredPosition=Vector2.zero;
+            var texture=Resources.Load<Texture2D>("UI01/panel_dialog");
+            var sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,Vector4.one*180);allocated.Add(sprite);
+            var plate=panel.gameObject.AddComponent<Image>();plate.sprite=sprite;plate.type=UnityEngine.UI.Image.Type.Sliced;
+            var title=Text(panel,heading,0,0,1,1,32,new Color(.07f,.23f,.39f));title.name="Title";
+            var view=Rect("Viewport",panel,0,0,1,1);view.gameObject.AddComponent<RectMask2D>();view.gameObject.AddComponent<Image>().color=Color.clear;
+            var body=Text(view,copy,0,0,1,1,24,new Color(.36f,.47f,.57f));body.name="Body";body.alignment=TextAnchor.UpperLeft;
+            title.font=body.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");
+            var scroll=view.gameObject.AddComponent<ScrollRect>();scroll.viewport=view;scroll.content=body.rectTransform;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=36;
+            var close=UtilityButton(panel,"返回",()=>{var old=modal;modal=null;layoutUtility=null;old.gameObject.SetActive(false);if(Application.isPlaying)Destroy(old.gameObject);else DestroyImmediate(old.gameObject);});close.name="Close";
+            Button toggle=null;
+            if(settings){toggle=UtilityButton(panel,"",()=>{var status=GetComponent<BootStatusPage>();if(status){status.ReduceMotion=!status.ReduceMotion;status.TickMotion(0);}UpdateMotionLabel(toggle);});toggle.name="Reduce motion";UpdateMotionLabel(toggle);}
+            layoutUtility=()=>{
+                float scale=Mathf.Min(Screen.width/Mathf.Max(1,canvas.rect.width),Screen.height/Mathf.Max(1,canvas.rect.height));
+                float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;
+                float sx=canvas.rect.width/Mathf.Max(1,Screen.width),sy=canvas.rect.height/Mathf.Max(1,Screen.height);
+                float unit=Mathf.Max(1,Mathf.Min(sx,sy)*density);var safe=Screen.safeArea;
+                float w=safe.width*sx/unit,h=safe.height*sy/unit;
+                bool compact=canvas.rect.width<810||24*scale/density<16;float pw=Mathf.Min(810,w-24),ph=Mathf.Min(420,h-32);
+                if(!compact){unit=1;pw=Mathf.Min(810,canvas.rect.width-32);ph=Mathf.Min(420,canvas.rect.height-32);}
+                panel.localScale=Vector3.one*unit;panel.sizeDelta=new Vector2(pw,ph);
+                panel.anchoredPosition=compact?new Vector2((safe.center.x-Screen.width/2f)*sx,(safe.center.y-Screen.height/2f)*sy):Vector2.zero;
+                UtilityPlace(title.rectTransform,24,20,pw-48,44);title.fontSize=compact?24:32;
+                UtilityPlace(view,24,78,pw-48,Mathf.Max(44,ph-(settings?214:156)));body.fontSize=compact?16:24;
+                body.rectTransform.sizeDelta=new Vector2(view.rect.width,Mathf.Max(view.rect.height,body.preferredHeight+12));
+                UtilityPlace(close.GetComponent<RectTransform>(),24,ph-68,pw-48,48);
+                if(toggle)UtilityPlace(toggle.GetComponent<RectTransform>(),24,ph-128,pw-48,48);
+            };
+            layoutUtility();
+        }
+        private void UpdateMotionLabel(Button button){var status=GetComponent<BootStatusPage>();button.GetComponentInChildren<Text>().text="减少动态："+(status&&status.ReduceMotion?"开启":"关闭");}
+        private Button UtilityButton(Transform parent,string caption,Action action){
+            var hit=Rect("Button",parent,0,0,1,48);hit.gameObject.AddComponent<Image>().color=Color.clear;var button=hit.gameObject.AddComponent<Button>();
+            var art=Image(hit,"btn_secondary_normal.png",0,0,1,48);art.preserveAspect=true;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchorMin=Vector2.zero;art.rectTransform.anchorMax=Vector2.one;art.rectTransform.offsetMin=art.rectTransform.offsetMax=Vector2.zero;
+            button.targetGraphic=art;button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Load("btn_secondary_pressed.png")};
+            var label=Text(hit,caption,0,0,1,48,18,new Color(.07f,.23f,.39f));label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
+            button.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{label});button.onClick.AddListener(()=>action());return button;
+        }
+        private static void UtilityPlace(RectTransform rect,float x,float y,float w,float h){rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(w,h);}
         private void OnDestroy(){foreach(var s in allocated)if(s)Destroy(s);}
     }
 }

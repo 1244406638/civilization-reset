@@ -248,3 +248,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-09 UI01紧凑高度修复复用现有资源，无新增第三方素材或依赖，来源及权利状态沿用原记录。
+
+
+2026-10-09 UI01辅助弹窗复用已有panel_dialog、btn_secondary及LobbyChineseRegular；无新增美术、字体、第三方依赖。原资源来源与权利状态沿用现有记录。
