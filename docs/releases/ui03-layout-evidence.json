@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-09",
+  "baseline": "b15c943ae92fa4a2e1ec01ebeaab6a93a1c4a4b6",
+  "input": "继续推进整个UI03板块",
+  "summary": "2026-10-09 UI03布局收尾：紧凑工具栏、标签、进入及桌面刷新复用原主次按钮且保持比例，背景保留原插画；修复推荐/最近有数据时的错误空态覆盖；缺世界字段不添加前导空格，避免跳过基线校准；滚动条视觉12但触点44；UI03信息窗返回按钮保持比例。AI查看640横屏、390竖屏，卡片状态文字恢复同一基线。",
+  "checks": "隔离团结2022.3.62t16：8状态×4尺寸及13实际本地HTTP场景通过，含推荐/最近非空切换、1000卡片虚拟列表、拖拽/键盘导航、长文字边界、维护/删除/过期/暂停/返回/准入拒绝及单次UI04路由。最终日志ui03-layout-final.log无Exception或C#错误。",
+  "limits": "未执行客户端/微信构建、云端部署、真机触控或人工验收。原稿旧登录排队不符合FD04，不实现；正式多服务器目录及跨环境验收不由测试列表替代。紧凑布局无独立批准效果图，视觉方案与桌面完整逐像素校准不标为人工通过。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sources": {
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "93bf592651d7dffaf394385c99541eb98732842a68e172804e52196dc96f36f0",
+    "client/Assets/Game/UI/ServerListView.cs": "93d710553be9331b0a824d994fb730a495caa743184fd0c0b36330143723a2f5",
+    "client/Assets/Game/UI/PolicyReader.cs": "46d8ff9b87974b8c959535674e6e0ee51418b8e90090423c2c6109ba6aa48580",
+    "tools/ServerListChecks.cs": "bb22a951fd6fc3883c94156e61965a1fba91faac76f7caefd0343ff6d420a15b",
+    "docs/tasks/UI03-layout-completion.md": "b00238191bd3368b4d5e731cc71a0c7fb50778ef105878d08a80c2e04e9eccb9"
+  },
+  "log": {
+    ".artifacts/ui03-layout-final.log": "08e1572a4ed8562f0fb1f57d713092befd25a60f6c273240088357e7c6160239"
+  },
+  "screenshots": {
+    ".artifacts/ui03-list/0-1920.png": "3a2b1abaa1e6d7a881efb9a920315b71466058749441889685df987d0735ceba",
+    ".artifacts/ui03-list/0-390.png": "218a4c7fee46d4bbb6af1600c696d59624a732689972ba759b2a6a8021d69ee6",
+    ".artifacts/ui03-list/0-640.png": "e9643c363677c8de6e65b1942d52df15b77b8226426ea8deb1f1d5202a0bd3c5",
+    ".artifacts/ui03-list/0-844.png": "dbcf33de3f15e63ea6816fbd5719e07c084de06a3de1d708e1da63f3f467e46f",
+    ".artifacts/ui03-list/1-1920.png": "33f12709821ff8d35703858213f91f927cc9131ed934be2a3e9a19a79782898d",
+    ".artifacts/ui03-list/1-390.png": "5dd06dd1f8764cadf796f1048193583aa4fdcb6bc0d9ce491f89290c61f98d48",
+    ".artifacts/ui03-list/1-640.png": "4363d06b7a66d79789301041acbd22c238b7195b8b0e165efb8228cee8605885",
+    ".artifacts/ui03-list/1-844.png": "680a2a822600463230c94679d93b5ab083190807284d337d1c07f82179b3ec41",
+    ".artifacts/ui03-list/2-1920.png": "24b2b510f94e697cd86df2aa34ac6204958be35c09a1185eefa282d17a45d363",
+    ".artifacts/ui03-list/2-390.png": "7c34f847350dd26508f07bfb7fb6d53bea8aa5c7e6ba0c72374b8a0117aed7ee",
+    ".artifacts/ui03-list/2-640.png": "11b16ad4d34db99fc849295e51e5d4bc495ba94e47910efb3d39b36b3eea2338",
+    ".artifacts/ui03-list/2-844.png": "5f106a0cacf7c058f8722cda5e3e96133004c103ff491957dc63fe2a8a255bd0",
+    ".artifacts/ui03-list/3-1920.png": "75598a3dc948710e914bf23732e46a6b8196ec00e417b0f029d1f491ca4721bb",
+    ".artifacts/ui03-list/3-390.png": "d1f3d7a90512940206e5e7f81d26bbbff3a63927657e13ab59301f812461d4f3",
+    ".artifacts/ui03-list/3-640.png": "bfbf3162d86b9df85c5cd5e9ffcac600ce785c38ba603119ebc9829fc6c98332",
+    ".artifacts/ui03-list/3-844.png": "58afc78f467e8ba8d8bb091dd0f43002965715106da221be78e0e8f0c252d187",
+    ".artifacts/ui03-list/4-1920.png": "7b8d85970f896c427ec2cf03bb6e5b44b8095a37d3f6fc3c0083e13a995866ea",
+    ".artifacts/ui03-list/4-390.png": "9082d08bfd9658084aca2bed6d1e17d0174c12908bace64be807720e76964a1b",
+    ".artifacts/ui03-list/4-640.png": "edc03c39de2ff3721a0ee0f0db46a50ddc18b52cb0cc3472c27389a898877919",
+    ".artifacts/ui03-list/4-844.png": "27d3fab9b85eab2209eeb7a6357d26eb23f478e801cbb18c0c59e8af558ee251",
+    ".artifacts/ui03-list/5-1920.png": "c307808ad0389c8fd7799a1338afff0a949ada465b698377da727b43acf5cf6d",
+    ".artifacts/ui03-list/5-390.png": "fc9af0051b44306489a4b23f526c7c9c971b4b4a601532ee8400c9c637d03f8c",
+    ".artifacts/ui03-list/5-640.png": "253e6659e610967c1ae5cfa6863e6638f888edf8afe994ebe4261fbab5b3e7de",
+    ".artifacts/ui03-list/5-844.png": "a77bbfe6173a9d1e4291dfce793273f3ec98242cdd7a0d115412818ecdd95177",
+    ".artifacts/ui03-list/6-1920.png": "4575407fc1282b3d74b50459515651aa63ce9d65dcaeb44ccced52f627a7e1c8",
+    ".artifacts/ui03-list/6-390.png": "f24801ba6e9a8370be02a244ca483a0df7cc30c6659596a8464fdd880a4157c0",
+    ".artifacts/ui03-list/6-640.png": "8473a8b63483dae1bf3414a832083225176d6fc541b83a9b64443b9007323801",
+    ".artifacts/ui03-list/6-844.png": "52b9884988e88f24dfd2db6707b21b9519a00c8c8e92b58d500712b10e034629",
+    ".artifacts/ui03-list/7-1920.png": "3df18d83b97d569f886d4a6ee56aea5f82e5fcf42026e995f7535ab89c5074ce",
+    ".artifacts/ui03-list/7-390.png": "b664fef68d7072e84bab0e5f3302b35cc8eb2eb714fc6832707b72fdd7b776b2",
+    ".artifacts/ui03-list/7-640.png": "719708ad5c3fb60399e733847ab14bf68b1dd0eaa52e683f9746ebd90f03f012",
+    ".artifacts/ui03-list/7-844.png": "e5af054b8d8a640e5abc2e36ccdf1aa4917baaea2556a0d2017cb53bc21d09b5"
+  }
+}

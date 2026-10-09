@@ -33,8 +33,12 @@ namespace CivilizationReset
             Scroll=Root.gameObject.AddComponent<ScrollRect>();Scroll.viewport=viewport;Scroll.content=content;Scroll.horizontal=false;Scroll.movementType=ScrollRect.MovementType.Clamped;Scroll.scrollSensitivity=40;
             var track=Rect("Scrollbar",Root,750,0,44,302);var background=track.gameObject.AddComponent<Image>();background.color=new Color(.1f,.25f,.4f,.25f);
             var handle=Rect("Handle",track,0,0,44,302);handle.anchorMin=Vector2.zero;handle.anchorMax=Vector2.one;handle.sizeDelta=Vector2.zero;var thumb=handle.gameObject.AddComponent<Image>();thumb.color=new Color(.55f,.7f,.85f,1);
-            scrollbar=track.gameObject.AddComponent<Scrollbar>();scrollbar.handleRect=handle;scrollbar.targetGraphic=thumb;scrollbar.direction=Scrollbar.Direction.BottomToTop;Scroll.verticalScrollbar=scrollbar;Scroll.onValueChanged.AddListener(_=>RefreshCells());
+            background.color=Color.clear;thumb.color=Color.clear;
+            var rail=Rect("Visual rail",track,16,0,12,1).gameObject.AddComponent<Image>();rail.color=new Color(.1f,.25f,.4f,.25f);StretchRail(rail);
+            var grip=Rect("Visual thumb",handle,16,0,12,1).gameObject.AddComponent<Image>();grip.color=new Color(.55f,.7f,.85f,1);StretchRail(grip);
+            scrollbar=track.gameObject.AddComponent<Scrollbar>();scrollbar.handleRect=handle;scrollbar.targetGraphic=grip;scrollbar.direction=Scrollbar.Direction.BottomToTop;Scroll.verticalScrollbar=scrollbar;Scroll.onValueChanged.AddListener(_=>RefreshCells());
         }
+        private static void StretchRail(Image image){image.raycastTarget=false;image.rectTransform.anchorMin=Vector2.zero;image.rectTransform.anchorMax=new Vector2(0,1);image.rectTransform.offsetMin=new Vector2(16,0);image.rectTransform.offsetMax=new Vector2(28,0);}
         public static RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
         {var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(w,h);return rect;}
         private Text TextNode(string name,Transform parent)
@@ -86,7 +90,7 @@ namespace CivilizationReset
                 Position(cell.Title,inset,compact?(columns==1?36:27):40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.name+(entry.recommended?" [荐]":"")+(entry.recent?" [近]":"");
                 FitText(cell.Title,titleWidth);
                 float statusWidth=Mathf.Max(1,cardWidth-108-12-inset);
-                Position(cell.Status,inset,baseline,statusWidth,100);cell.Status.fontSize=compact?13:18;cell.Status.text=(entry.world_id=="development-main"?"开发世界":entry.world_id)+" · "+(entry.compatible?ServerListCatalog.StatusLabel(entry.status):"需更新");
+                Position(cell.Status,inset,baseline,statusWidth,100);cell.Status.fontSize=compact?13:18;cell.Status.text=(string.IsNullOrWhiteSpace(entry.world_id)?"":(entry.world_id=="development-main"?"开发世界":entry.world_id)+" · ")+(entry.compatible?ServerListCatalog.StatusLabel(entry.status):"需更新");
                 FitText(cell.Status,statusWidth);
                 Position(cell.Latency,cardWidth-108,baseline,72,100);cell.Latency.fontSize=compact?13:18;cell.Latency.alignment=TextAnchor.UpperRight;cell.Latency.text=ServerListCatalog.CanEnter(entry)?"延迟 —":"查看说明";
             }

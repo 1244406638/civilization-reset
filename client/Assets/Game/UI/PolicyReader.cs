@@ -53,6 +53,7 @@ namespace CivilizationReset
                 var source=parent.Find("PolicyClose");var images=source.GetComponentsInChildren<Image>(true);var baseImage=ServerListView.Rect("Artwork",headerClose,14,13,76,76).gameObject.AddComponent<Image>();baseImage.sprite=images[0].sprite;baseImage.preserveAspect=true;baseImage.raycastTarget=false;x.targetGraphic=baseImage;x.transition=Selectable.Transition.SpriteSwap;x.spriteState=source.GetComponentInChildren<Button>(true).spriteState;
                 var cross=ServerListView.Rect("Icon",headerClose,35,34,34,34).gameObject.AddComponent<Image>();cross.sprite=images[1].sprite;cross.preserveAspect=true;cross.raycastTarget=false;
             }
+            if(boot&&boot.ResourceFolder=="UI03"){PreserveButton(back);PreserveButton(retry);}
             Root.gameObject.SetActive(false);
         }
         private static void Skin(RectTransform target,Transform source){if(!source)return;var image=target.GetComponent<Image>();image.sprite=source.GetComponentInChildren<Image>(true).sprite;image.color=Color.white;var button=target.GetComponent<Button>();var original=source.GetComponentInChildren<Button>(true);if(original){button.transition=Selectable.Transition.SpriteSwap;button.spriteState=original.spriteState;}target.GetComponentInChildren<Text>().color=new Color(.07f,.23f,.39f);target.gameObject.AddComponent<BootPressFeedback>().Bind(target.GetComponentsInChildren<Text>());}

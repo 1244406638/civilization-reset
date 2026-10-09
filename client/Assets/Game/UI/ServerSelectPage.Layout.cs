@@ -18,13 +18,16 @@ namespace CivilizationReset
         }
         private void CompactButton(string id,string title,float x,float y,float w,float h)
         {
-            var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);var image=rect.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);var button=rect.gameObject.AddComponent<ServerActionButton>();button.onClick.AddListener(()=>Handle(id));
-            var text=CompactLabel(id+" label",rect,title,4,0,w-8,h,18);text.alignment=TextAnchor.MiddleCenter;rect.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});compactButtons[id]=button;
+            var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);var image=rect.gameObject.AddComponent<Image>();image.color=Color.clear;var button=rect.gameObject.AddComponent<ServerActionButton>();button.onClick.AddListener(()=>Handle(id));
+            var text=CompactLabel(id+" label",rect,title,4,0,w-8,h,18);text.alignment=TextAnchor.MiddleCenter;rect.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});compactButtons[id]=button;SkinCompact(button,id=="EnterServer");
+        }
+        private void SkinCompact(Button button,bool primary){
+            var image=ServerListView.Rect("Artwork",button.transform,0,0,1,1).gameObject.AddComponent<Image>();image.sprite=Art(primary?"btn_compact_normal":"btn_secondary_normal");image.preserveAspect=true;image.raycastTarget=false;image.rectTransform.pivot=new Vector2(.5f,.5f);image.rectTransform.anchorMin=Vector2.zero;image.rectTransform.anchorMax=Vector2.one;image.rectTransform.offsetMin=image.rectTransform.offsetMax=Vector2.zero;image.transform.SetAsFirstSibling();button.GetComponent<Image>().color=Color.clear;button.targetGraphic=image;button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Art(primary?"btn_compact_pressed":"btn_secondary_pressed")};button.GetComponentInChildren<Text>().color=primary?Color.white:new Color(.07f,.23f,.39f);
         }
         private void CreateRefreshButton()
         {
             refreshRoot=ServerListView.Rect("Refresh list",transform,1490,360,152,44);var image=refreshRoot.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);refreshRoot.gameObject.AddComponent<Button>().onClick.AddListener(()=>Handle("ListRetry"));
-            var text=ServerListView.Rect("Label",refreshRoot,0,0,152,44).gameObject.AddComponent<Text>();text.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=22;text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;text.text="刷新列表";refreshRoot.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});
+            var text=ServerListView.Rect("Label",refreshRoot,0,0,152,44).gameObject.AddComponent<Text>();text.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=22;text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;text.text="刷新列表";refreshRoot.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});SkinCompact(refreshRoot.GetComponent<Button>(),false);
         }
         private void RefreshLayout()
         {
@@ -55,7 +58,7 @@ namespace CivilizationReset
                 if(compactRoot){compactRoot.gameObject.SetActive(false);DestroyNode(compactRoot.gameObject);}
                 compactLabels.Clear();compactButtons.Clear();compactSize=new Vector2(w,h);
                 compactRoot=ServerListView.Rect("Compact server select",transform,0,0,w,h);
-                var backdrop=compactRoot.gameObject.AddComponent<Image>();backdrop.color=new Color(.025f,.095f,.18f,1);backdrop.raycastTarget=false;
+                var backdrop=compactRoot.gameObject.AddComponent<Image>();backdrop.color=new Color(.025f,.095f,.18f,.85f);backdrop.raycastTarget=false;
                 CompactButton("BackToLogin","返回",8,8,88,44);if(w>=520)CompactLabel("Heading",compactRoot,"选择服务器",108,8,w-336,44,22);
                 CompactButton("ListRetry","刷新列表",w-220,8,124,44);CompactButton("Help","帮助",w-88,8,80,44);
                 float tabWidth=(w-32)/3;
@@ -66,10 +69,10 @@ namespace CivilizationReset
                 CompactLabel("Message",compactRoot,"",12,h-62,w-224,54,13);
                 CompactButton("EnterServer","进入角色页",w-204,h-56,196,48);
             }
-            foreach(Transform child in transform){if(child==compactRoot||child==list.Root||information!=null&&child==information.Root)continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
+            foreach(Transform child in transform){if(child==compactRoot||child==list.Root||child.name=="Background"||child.name=="FooterShade"||information!=null&&child==information.Root)continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
             compactRoot.anchoredPosition=origin;compactRoot.localScale=Vector3.one*unit;
             list.Root.SetParent(compactRoot,false);list.Root.localScale=Vector3.one;list.Root.anchoredPosition=new Vector2(8,-112);list.Layout(w-16,Mathf.Max(120,h-216),true);
-            bool hasRows=!busy&&listReady&&tab=="all"&&catalog.Entries.Length>0;
+            bool hasRows=!busy&&listReady&&catalog.Visible(tab).Length>0;
             compactLabels["Empty"].gameObject.SetActive(!hasRows);
             compactLabels["Empty"].text=busy||!listReady?message:tab=="recent"?"暂无成功进入记录":tab=="recommended"?"暂无推荐，请查看全部服务器":"暂无服务器";
             compactLabels["Selected"].text=SelectionSummary;compactLabels["Selected"].horizontalOverflow=HorizontalWrapMode.Overflow;compactLabels["Selected"].verticalOverflow=VerticalWrapMode.Truncate;while(compactLabels["Selected"].preferredWidth>w-24&&compactLabels["Selected"].text.Length>5)compactLabels["Selected"].text=compactLabels["Selected"].text.Substring(0,compactLabels["Selected"].text.Length-2)+"…";
@@ -77,7 +80,7 @@ namespace CivilizationReset
             compactButtons["EnterServer"].interactable=CanEnter();compactButtons["ListRetry"].interactable=foreground&&!modalOpen&&!routeIssued&&!busy&&!string.IsNullOrEmpty(token);
             compactButtons["Help"].interactable=compactButtons["BackToLogin"].interactable=foreground&&!modalOpen&&!routeIssued;
             if(modalOpen)information.Root.SetAsLastSibling();
-            foreach(var id in new[]{"recommended","recent","all"}){var button=compactButtons["Tab_"+id];button.interactable=foreground&&!modalOpen&&!busy;button.GetComponent<Image>().color=tab==id?new Color(.14f,.4f,.61f,1):new Color(.065f,.2f,.34f,1);}
+            foreach(var id in new[]{"recommended","recent","all"}){var button=compactButtons["Tab_"+id];button.interactable=foreground&&!modalOpen&&!busy;var selected=tab==id;((Image)button.targetGraphic).sprite=Art(selected?"btn_compact_normal":"btn_secondary_normal");button.spriteState=new SpriteState{pressedSprite=Art(selected?"btn_compact_pressed":"btn_secondary_pressed")};button.GetComponentInChildren<Text>().color=selected?Color.white:new Color(.07f,.23f,.39f);}
         }
         private static void DestroyNode(GameObject node){if(Application.isPlaying)Destroy(node);else DestroyImmediate(node);}
     }
