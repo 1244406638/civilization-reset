@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-09",
+  "baseline": "50ed379bd26d48f289eb64e6b27d5e26592bb766",
+  "input": "继续把UI02整个板块推进完",
+  "human_review": "待审核",
+  "summary": "2026-10-09 UI02收尾：动态/已有预制体共用桌面单行基线校准，状态提示居中、实际字体替代合成粗体；阅读器恢复原参考面板偏移、标题/说明/按钮基线，保持按钮比例、补关闭按钮和网络图标，加载/失败居中展示；短错误不显示多余滚动条，小屏返回字号恢复18，滚动条视觉12/点击区44。登录设置可减少旋转动效，公告为空态，帮助可返回，均不伪造正式资料。SVG粗体与交付PNG表现差异按PNG常规字重适配，人工确认待审核。",
+  "validation": "最终隔离团结2022.3.62t16通过：10状态×3尺寸、4阅读态×4尺寸、生命周期回归；7个实际本地HTTP场景（冲突、断连、超时、暂停、成功中断、关闭协议后迟到响应、成功单次导航），无激活层级错误或C#错误。最终日志ui02-closure-final.log。AI对照查看原登录失败/协议失败图以及实际桌面错误、正文、协议失败与竖屏正文；保留引擎字体栅格化、开发测试文案及紧凑重排差异，不宣称像素一致。",
+  "limitations": "未执行客户端/微信构建、真机触控/平台授权、部署或人工验收；正式协议正文/版本、正式公告、平台身份交换与跨启动安全凭证存储仍未完成。当前开发版UI02交互可进入下一页联调，不等于正式发布验收。人工修改未发生，人工审核待审核。",
+  "sources": {
+    "client/Assets/Game/UI/BootPage.cs": "bf6a67215e18a4c235b5086729b3b015a4efcede0095a852f8f9560c1d3c50a3",
+    "client/Assets/Game/UI/PolicyReader.cs": "b002bfde753f24bfc139f64799ba536487167bdd8708d476801a2dc9c640158f",
+    "client/Assets/Game/UI/LoginPage.cs": "d01301fb20a98cd60b4ca57bea67e5b19949ae52190a2ac2c55573ae69a6c5ec",
+    "client/Assets/Game/UI/LoginPage.Layout.cs": "c3e180c66f3ab3105bd6d5e25ff7fbdc103d41141747c351d07dd09a26cb525b",
+    "tools/LoginModuleChecks.cs": "f7236771bb1b6c6a8542a89451331662e9d5f8eba7a660f900479c58fcbc2fcb",
+    "docs/tasks/UI02-desktop-completion.md": "5e9812c618dd05ff3e66c324550f0069889a2ee279306e63f044f232b3283956"
+  },
+  "log": {
+    ".artifacts/ui02-closure-final.log": "6f770e2436d970e5740dca40e79f4eccfbbd01182e970aceb5450e16e0a8f127"
+  },
+  "screenshots": {
+    ".artifacts/ui02-module/0-1920.png": "bdd74aa9d3620c3d73b922e2bad7bb7daacbba9d2b2919f3c82120247e6a65a1",
+    ".artifacts/ui02-module/0-390.png": "873dc23b753eeac804e16208b2a7c9ceb5fc029128071a9c065560a1b9d52ed3",
+    ".artifacts/ui02-module/0-640.png": "e2ead8b974e79ee2c868eef59163985ec85a49a69a6d00da352a1269efa5e0bc",
+    ".artifacts/ui02-module/1-1920.png": "0dd00cccdea68a753696854e961a8bbc69b12cd693841f5821d705b96af13dc6",
+    ".artifacts/ui02-module/1-390.png": "43409f4d02c2f80e52644aa7e310c8bd4c10f686b6f6c9c7d8fd9b0c043df6cc",
+    ".artifacts/ui02-module/1-640.png": "b9e76de264f772b1905cccb040410e74ff24e0f612e5e85274ac58c0e47d9e6f",
+    ".artifacts/ui02-module/2-1920.png": "fd80991ba6b7176c59e1a383f6ebf318d709465385c99930608816601cb11cc4",
+    ".artifacts/ui02-module/2-390.png": "366133d41399b4fd58ad498d7d7cf754dacaa6e023c6f6b9f387c23ad376dbf5",
+    ".artifacts/ui02-module/2-640.png": "7dc0147caef1ae87825a4725f50174004dcbb19d33b162df4c51890a824aa067",
+    ".artifacts/ui02-module/3-1920.png": "c0070e4444d48e5c9b36ffd06850285692a6adb4f9618ff8a2eb8aefce6b3abf",
+    ".artifacts/ui02-module/3-390.png": "bda5ea36f8ac00ced0a61e19029685c72a3a296217d1216cc789df56679142ea",
+    ".artifacts/ui02-module/3-640.png": "d26bcfba964beb8cc5d3a3913b86903b2a29a7f69d01ddd66d8865bd7db6f35d",
+    ".artifacts/ui02-module/4-1920.png": "93f930aa5e180462d9fd4884fe37c181809f21c4648ada0f425e7e3dc366e264",
+    ".artifacts/ui02-module/4-390.png": "d0d5c7eef0285ae4ae3f50981f0c1cf32d3bc2979f069e4a64dd2f5ea000e470",
+    ".artifacts/ui02-module/4-640.png": "5da84c5f4d6b726206207fbdce98920b6376cecd7402ebe4419862c6c3091612",
+    ".artifacts/ui02-module/5-1920.png": "54829ef15d435a27a6910bb2b8ab170bbccd637189531c040db11e58efbe3af1",
+    ".artifacts/ui02-module/5-390.png": "b4d316e6051f5dae80e9cfd326917487ad198b50824442cd7859a83368d12c51",
+    ".artifacts/ui02-module/5-640.png": "ead8758495841e302248eb6fb3270e90ca95520055ec183a28684a1d6ba67fbe",
+    ".artifacts/ui02-module/6-1920.png": "3588d6e8d076c4e68ff301798d4fde97d512ba0195e7d4be128d2dab8c4979e5",
+    ".artifacts/ui02-module/6-390.png": "07846f5bff7c4ca4df920973d7f6489f3079462ff6261114379ed11bc984c9f3",
+    ".artifacts/ui02-module/6-640.png": "7e969f29dcf758af0d7a4f264736b4a67aac34d952892bb7fe88917af84d760a",
+    ".artifacts/ui02-module/7-1920.png": "dbf594e014653faaf0178b46ee42052582f1d406b169e28f76505fd4f3dab760",
+    ".artifacts/ui02-module/7-390.png": "47ee54e626308707a3f77e7a3b7776e97c627fb831a08f5a8595a6dbc5b17883",
+    ".artifacts/ui02-module/7-640.png": "d48f60947f1ef1fa514913c8c24de78961d6fc0430770fa798bc7f55ff7fabe5",
+    ".artifacts/ui02-module/8-1920.png": "742e12e372484c950149e46f35fe1b41720329bfb4e3614f4a811ca4430eeccd",
+    ".artifacts/ui02-module/8-390.png": "7c82739100b9941358e0e0d1a569f1f4dc0b361d80461025e2ba27cd108ec4f7",
+    ".artifacts/ui02-module/8-640.png": "c144b86349f30b7f2eec78363928d4b39928acbdf746685f84c5c0c059873438",
+    ".artifacts/ui02-module/9-1920.png": "2140b1c66017d32cf3dbae2ea5c077aa0337940369f05bf16a545c8df46abf00",
+    ".artifacts/ui02-module/9-390.png": "0c9d4bbdbefea78fc8205d59681f9609bb7a0d9422c034e2eb3c7591a64eafba",
+    ".artifacts/ui02-module/9-640.png": "708bc50d4c89b3766e793fe4fd86173821daec6ca7660b7de5b653cfd07c303c"
+  }
+}

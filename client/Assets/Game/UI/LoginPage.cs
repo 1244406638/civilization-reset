@@ -6,6 +6,8 @@ namespace CivilizationReset
     public sealed partial class LoginPage : MonoBehaviour
     {
         private bool prepared, policyOpen;
+        private string utilityKind;
+        public bool ReduceMotion {get;private set;}
         private bool errorOpen,waiting;private string errorCode;
         public bool IsWaiting=>waiting;
         public bool PolicyVisible=>policyOpen;
@@ -24,7 +26,7 @@ namespace CivilizationReset
         public void Prepare(){if(prepared)return;prepared=true;reader=new PolicyReader(transform,()=>Handle("PolicyBack"),()=>Handle("PolicyRetry"));SetPolicy(false);}
         private void SetText(string id,string value){var child=transform.Find(id);if(child){var text=child.GetComponentInChildren<Text>(true);if(text)text.text=value;}}
         private void SetPolicy(bool visible){
-            policyOpen=visible;
+            policyOpen=visible;if(!visible)utilityKind=null;
             foreach(Transform child in transform){
                 if(child==reader.Root||child==compactRoot)continue;
                 if(child.name=="ModalScrim"||child.name.StartsWith("Policy")&&child.name!="PolicyConjunction")child.gameObject.SetActive(false);
@@ -43,7 +45,7 @@ namespace CivilizationReset
             SyncInput();
         }
         private void SyncInput(){foreach(Transform child in transform){if(child==reader.Root||child==compactRoot)continue;foreach(var button in child.GetComponentsInChildren<Button>(true))button.interactable=!waiting&&!policyOpen;}}
-        public void ShowPolicyStatus(string title,bool loading){Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus("仅本地测试 · 非正式协议",!loading);RefreshLayout();}
+        public void ShowPolicyStatus(string title,bool loading){Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus("仅本地测试 · 非正式协议",!loading,"返回登录","重新加载",false,true);RefreshLayout();}
         public void ShowFailure(string code){
             Prepare();errorOpen=false;SetPolicy(false);SetWaiting(false);errorCode=code;
             if(code=="CANCELLED"){TestHint("已取消登录，可重新尝试。");return;}
@@ -53,6 +55,11 @@ namespace CivilizationReset
         }
         public bool Handle(string id){
             Prepare();
+            if(utilityKind!=null){
+                if(id=="PolicyBack"||id=="PolicyClose"){utilityKind=null;SetPolicy(false);}
+                else if(id=="PolicyRetry"&&utilityKind=="Toolbar_settings"){ReduceMotion=!ReduceMotion;reader.ConfigureStatus("仅本次登录页生效",true,"返回登录","减少动态："+(ReduceMotion?"开启":"关闭"));RefreshLayout();}
+                return true;
+            }
             if(errorOpen){if(id=="PolicyBack"||id=="PolicyClose"){errorOpen=false;SetPolicy(false);}else if(id=="PolicyRetry"){errorOpen=false;SetPolicy(false);if(errorCode=="ACCOUNT_RESTRICTED"||errorCode=="UNSUPPORTED_PLATFORM"){TestPolicy("登录帮助","请检查当前平台是否支持登录。账号问题请通过项目官方支持渠道处理。","help");}else Handle("LoginButton");}return true;}
             if(waiting&&id!="PolicyBack"&&id!="PolicyClose")return true;
             if(PreviewAction!=null&&(!policyOpen||id=="PolicyRetry")&&id!="PolicyBack"&&id!="PolicyClose"){PreviewAction(id);return true;}
@@ -65,6 +72,11 @@ namespace CivilizationReset
             if(id=="PolicyClose"||id=="PolicyBack"){SetPolicy(false);return true;}
             if(id=="PolicyRetry"){reader.Open(kind,"正式协议尚未配置，当前无法加载。请返回登录。","",false);RefreshLayout();return true;}
             if(policyOpen)return true;
+            if(id=="Toolbar_settings"||id=="Toolbar_notice"||id=="Toolbar_help"){
+                utilityKind=id;SetPolicy(true);bool settings=id=="Toolbar_settings";
+                reader.Open(settings?"登录设置":id=="Toolbar_notice"?"公告":"登录帮助",settings?"减少动态可停止登录等待指示的旋转，不会停止登录请求。":id=="Toolbar_notice"?"公告服务尚未接入，暂无缓存公告。":"请先阅读协议并显式勾选，再进行登录。连接失败可重试；取消授权后可重新登录。当前测试身份不代表正式平台认证。","",false);
+                reader.ConfigureStatus(settings?"仅本次登录页生效":"",settings,"返回登录","减少动态："+(ReduceMotion?"开启":"关闭"));RefreshLayout();return true;
+            }
             if(id=="TermsLink"||id=="PrivacyLink"||id=="ConsentCheckbox"){
                 kind=id=="PrivacyLink"?"隐私政策":"用户协议";SetPolicy(true);reader.Open(kind,"正式协议尚未配置，当前无法加载。请返回登录。","",false);RefreshLayout();return true;
             }

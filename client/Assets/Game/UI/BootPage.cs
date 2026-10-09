@@ -64,6 +64,7 @@ namespace CivilizationReset
                 var b=group.GetComponentInChildren<Button>();if(b)b.onClick.AddListener(()=>Open(n.id));
             }
             CalibrateBootText(layout);
+            CalibrateLoginText(layout);
             if(ResourceFolder=="UI02"){foreach(var control in GetComponentsInChildren<Button>(true)){if(!control.GetComponent<BootPressFeedback>())control.gameObject.AddComponent<BootPressFeedback>().Bind(control.transform.parent.GetComponentsInChildren<Text>(true));}var hit=transform.Find("LoginButton").GetComponentInChildren<Button>(true);var feedback=hit.GetComponent<BootPressFeedback>();if(!feedback)feedback=hit.gameObject.AddComponent<BootPressFeedback>();feedback.Bind(transform.Find("LoginLabel").GetComponentsInChildren<Text>(true));}
             if(ResourceFolder=="UI01"&&Application.isPlaying){var status=GetComponent<BootStatusPage>();if(!status)status=gameObject.AddComponent<BootStatusPage>();status.Prepare();var bootstrap=GetComponent<BootstrapClient>();if(!bootstrap)bootstrap=gameObject.AddComponent<BootstrapClient>();bootstrap.Initialize();}
         }
@@ -93,6 +94,15 @@ namespace CivilizationReset
             var enter=transform.Find("EnterButton").GetComponentInChildren<Button>(true);
             var feedback=enter.GetComponent<BootPressFeedback>();if(!feedback)feedback=enter.gameObject.AddComponent<BootPressFeedback>();
             feedback.Bind(transform.Find("EnterLabel").GetComponentsInChildren<Text>(true));
+        }
+        private void CalibrateLoginText(Layout layout){
+            if(ResourceFolder!="UI02")return;
+            var baselines=new Dictionary<string,float>{{"LoginTitle",553},{"LoginSubtitle",592},{"LoginLabel",740},{"StatusHint",839},{"ConsentLabel",885},{"TermsLink",885},{"PolicyConjunction",885},{"PrivacyLink",885},{"FooterTagline",1038},{"Toolbar_settings",150},{"Toolbar_notice",278},{"Toolbar_help",406}};
+            foreach(var node in layout.nodes){float baseline;if(!baselines.TryGetValue(node.id,out baseline))continue;var group=transform.Find(node.id);if(!group)continue;var label=group.GetComponentInChildren<Text>(true);if(!label)continue;
+                label.font=Resources.Load<Font>(node.id=="LoginLabel"?"GameUI/LobbyChineseBold":"GameUI/LobbyChineseRegular");label.fontStyle=FontStyle.Normal;
+                if(node.id=="StatusHint"){label.rectTransform.anchoredPosition=new Vector2(1155,-807);label.fontSize=22;}
+                var effect=label.GetComponent<BootTextSpacing>();if(!effect)effect=label.gameObject.AddComponent<BootTextSpacing>();effect.AlignBaseline=true;effect.BaselineFromTop=baseline+label.rectTransform.anchoredPosition.y;effect.Spacing=node.letter_spacing_px;effect.Skew=node.skew_x_degrees;effect.Centered=node.align!="left";label.SetVerticesDirty();
+            }
         }
         public void ShowLogin()
         {

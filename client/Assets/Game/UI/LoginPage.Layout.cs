@@ -17,7 +17,7 @@ namespace CivilizationReset
         private void DisposeCompactArt(){foreach(var sprite in compactArt.Values)if(sprite)Remove(sprite);compactArt.Clear();}
         private static void Remove(Sprite sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}
 
-        public void TickActivity(float time){if(spinner)spinner.localRotation=Quaternion.Euler(0,0,-time*360);}
+        public void TickActivity(float time){if(spinner)spinner.localRotation=Quaternion.Euler(0,0,ReduceMotion?0:-time*360);}
         private void LateUpdate(){if(prepared){RefreshLayout();TickActivity(Time.unscaledTime);}}
         private void RefreshLayout(){
             if(reader==null||!isActiveAndEnabled)return;var parent=(RectTransform)transform;var safe=Screen.safeArea;
