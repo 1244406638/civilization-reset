@@ -1,5 +1,7 @@
 # 工具
 
+Windows教学地图专项：隔离工程复制DesktopDevelopmentBuild到Assets/Editor、DesktopEntrySmoke到Assets/Game后，以-executeMethod DesktopDevelopmentBuild.RunTrainingValidation构建。该方法只在.artifacts工程可执行，使用8790回环地址、TrainingFlowQA产品存储及desktop-training-check输出，不覆盖用户desktop-entry包。独立LocalServer使用独立SQLite；运行包时传--cr-entry-smoke --cr-map-smoke，验证真实HTTP地图暂停/恢复和窗口缩放，再跳过进入大厅。此自动验证不代表真人完整教学验收。
+
 - protocols/：协议定义唯一来源；格式待架构规范确认。
 - codegen/：从协议生成客户端 C# 和服务器 TypeScript 类型。
 - dev/：开发环境检查和启动。

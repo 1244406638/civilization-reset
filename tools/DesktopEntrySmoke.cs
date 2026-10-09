@@ -35,7 +35,18 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   var entry=FindObjectOfType<TutorialEntryPage>();
   if(FindObjectOfType<TrainingPage>()||(entry&&(string)Field(entry,"destination")=="tutorial")){
    if(!FindObjectOfType<TrainingPage>())Action(entry,"StartTraining",false);yield return Until("tutorial loaded",()=>FindObjectOfType<TrainingPage>()&&Field(FindObjectOfType<TrainingPage>(),"state")!=null&&!(bool)Field(FindObjectOfType<TrainingPage>(),"busy"));
-   var training=FindObjectOfType<TrainingPage>();Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");
+   var training=FindObjectOfType<TrainingPage>();
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-map-smoke")>=0){
+    Action(training,"ModalAction","BeginRequested");yield return Until("training resumed",()=>!((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"busy"));
+    Action(training,"ToggleMap");yield return Until("map pause acknowledged",()=>((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"mapAwaiting"));
+    if(((PrototypeJoystick)Field(training,"joystick")).InputEnabled)throw new Exception("Map allowed movement");
+    Screen.SetResolution(640,360,false);yield return new WaitForSeconds(1);
+    var geometry=(RectTransform)Field(training,"mapGeometry");if(Mathf.Abs(geometry.rect.width/geometry.rect.height-1.5f)>.001f)throw new Exception("Resized map distorted");
+    Action(training,"ToggleMap");yield return Until("map closed and resumed",()=>!((TrainingPage.State)Field(training,"state")).paused);
+    Action(training,"ToggleMap");Action(training,"ToggleMap");yield return Until("quick map close resumed",()=>!((TrainingPage.State)Field(training,"state")).paused&&!(bool)Field(training,"mapAwaiting")&&!(bool)Field(training,"mapResume"));
+    Screen.SetResolution(1280,720,false);yield return new WaitForSeconds(1);Debug.Log("ENTRY STEP PASS actual map resize and pause/resume HTTP");
+   }
+   Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../entry-lobby.png"));yield return new WaitForSeconds(2);Debug.Log("ENTRY SMOKE PASS: actual Windows player, real HTTP, UI intents, authoritative lobby");finished=true;Application.Quit(0);

@@ -1,0 +1,19 @@
+{
+  "baseline": "14b66fb5fc87899ba2dc99685395370e5aca878e",
+  "input": "继续：教学地图实际构建验证",
+  "result": "2026-10-09 Windows教学地图专项：新增隔离RunTrainingValidation构建入口，8790服务/独立SQLite、TrainingFlowQA存储和独立输出，不覆盖用户手工创建包。团结Windows开发构建Succeeded errors=0；实际player真实HTTP通过启动/登录/选服/创建/进入教学、地图暂停确认、640窗口比例与输入阻断、关闭恢复、快速开关恢复、跳过保存进入大厅。原始desktop-training-build.log和desktop-training-player.log留.artifacts；专项服务已停止，用户8789环境未改。首条合并写入/启动命令被策略拒绝且未执行，改补丁写入与单独构建后成功。没有真人完整教学、行走手感、300秒比赛或微信验收，不宣称隐藏窗口视觉通过。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "tools/DesktopDevelopmentBuild.cs": "0c22364f83aa4fab03d102a5b9a80c7fa84ac2c64f073a39af709bf26888b02b",
+    "tools/DesktopEntrySmoke.cs": "2d8315b2ccfe2f13897acf8e7675116a4e9b1dc8698a0f810e692b5f58c761c1",
+    "tools/README.md": "9efbc05f2a35c56d0c6c69069d453fc398bf294d895dbc887d6da51e99a9f758",
+    "docs/tasks/UI05-player-map-check.md": "1ded37de49a8903e21997af8444dedd211643a1a4fa0af068831451e53306bee",
+    "docs/tasks/ui-function-visual-acceptance.md": "4a0d827bbc789735cf32f10c41b1f83fb642c89d8d5e4dcf4a46af147dc3c982",
+    "docs/AI_USAGE.md": "93ecf49e224b109befacc7ed3fe60c472fe57e84c14197d98fec4dfb92f86b84",
+    "docs/releases/BuildManifest.md": "f7811240f9c10bd451b56035fa7ee6a9e2a6d109f55f52947cb8c2b457b915d8",
+    "docs/THIRD_PARTY_NOTICES.md": "b8c0c18eff8594e38eac46dfe3756b9177fa4d64d68c0379cfbefe225cd4f280",
+    ".artifacts/desktop-training-build.log": "d27e882e8f38bf4655bbbe0998095828f6586cac60d9d22dbdf50614e2ce2d46",
+    ".artifacts/desktop-training-player.log": "254f2b6f939a4cddde80af922d9a2e45429bed50866f734048c9a1c5da8bae7a",
+    ".artifacts/desktop-training-check/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll": "df45a4c8bb9024514a42c7ccd5ace470ac404e0ff24cd900b8696e24a560161c"
+  }
+}
