@@ -19,6 +19,7 @@ class DevelopmentSettlement:
             db.execute('CREATE TABLE IF NOT EXISTS development_scores (match_id TEXT NOT NULL, player_id TEXT NOT NULL, score INTEGER NOT NULL, PRIMARY KEY(match_id,player_id))')
             db.execute('CREATE TABLE IF NOT EXISTS development_contributions (match_id TEXT NOT NULL, world_id TEXT NOT NULL, points INTEGER NOT NULL CHECK(points=0), PRIMARY KEY(match_id,world_id))')
             db.execute('CREATE TABLE IF NOT EXISTS development_outbox (match_id TEXT NOT NULL, player_id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(match_id,player_id))')
+        self.ensure_notifications()
 
     def started(self,event):
         if set(event)!={'event','match_id','world_id','started_ms','players'} or event['event']!='match.started' or event['world_id']!='development-main':raise ValueError('INVALID_START')
@@ -73,6 +74,24 @@ class DevelopmentSettlement:
 
     def recover(self):
         for (match,) in self.db.execute('SELECT match_id FROM development_starts').fetchall():self.commit(match)
+
+    def ensure_notifications(self):
+        with self.db:self.db.execute('CREATE TABLE IF NOT EXISTS development_notification_reads (match_id TEXT NOT NULL, player_id TEXT NOT NULL, PRIMARY KEY(match_id,player_id))')
+
+    def notifications(self,player,cursor=None):
+        unread=self.db.execute('SELECT count(*) FROM development_outbox o LEFT JOIN development_notification_reads r ON o.match_id=r.match_id AND o.player_id=r.player_id WHERE o.player_id=? AND r.match_id IS NULL',(player,)).fetchone()[0]
+        rows=self.db.execute('SELECT o.rowid,o.match_id,o.body,r.match_id FROM development_outbox o LEFT JOIN development_notification_reads r ON o.match_id=r.match_id AND o.player_id=r.player_id WHERE o.player_id=? AND (? IS NULL OR o.rowid<?) ORDER BY o.rowid DESC LIMIT 21',(player,cursor,cursor)).fetchall()
+        items=[]
+        for _,match,body,read in rows[:20]:
+            result=json.loads(body)['result']
+            items.append(dict(notification_id=match,type='development.result_committed',match_id=match,collection_coin_delta=result['collection_coin_delta'],score=result['score'],read=read is not None))
+        return dict(scope='development',items=items,unread_count=unread,next_cursor=str(rows[19][0]) if len(rows)>20 else None)
+
+    def read_notification(self,player,identity):
+        with self.db:
+            if not self.db.execute('SELECT 1 FROM development_outbox WHERE match_id=? AND player_id=?',(identity,player)).fetchone():return None
+            self.db.execute('INSERT OR IGNORE INTO development_notification_reads VALUES(?,?)',(identity,player))
+        return dict(notification_id=identity,read=True,unread_count=self.notifications(player)['unread_count'])
 
     def read(self,match,player):
         row=self.db.execute('SELECT body FROM development_results WHERE match_id=? AND player_id=?',(match,player)).fetchone()

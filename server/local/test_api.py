@@ -696,6 +696,15 @@ class CharacterRecoveryTests(unittest.TestCase):
         rows=handoff(sample(player));self.server.development_settlement.started(start(rows));self.server.result_inbox.receive(rows);self.server.development_settlement.commit(rows['match_id'])
         own=self.request('/v1/lobby',token=token)[1]['data']['development_summary']
         self.assertEqual(own['balance'],'9');self.assertEqual(own['results'][0]['state'],'committed')
+        notices=self.request('/v1/notifications',token=token)[1]['data']
+        self.assertEqual(notices['unread_count'],1);identity=notices['items'][0]['notification_id']
+        self.assertEqual(self.request('/v1/notifications/'+identity+'/read',{},other)[0],404)
+        for _ in range(2):self.assertEqual(self.request('/v1/notifications/'+identity+'/read',{},token)[1]['data']['unread_count'],0)
+        self.assertTrue(self.request('/v1/notifications',token=token)[1]['data']['items'][0]['read'])
+        for query in ('?cursor=','?cursor=-1','?cursor=1&cursor=2','?owner=other'):
+            self.assertEqual(self.request('/v1/notifications'+query,token=token)[0],400)
+        self.assertEqual(self.request('/v1/notifications')[0],401)
+
         self.assertEqual(self.request('/v1/lobby',token=other)[1]['data']['development_summary']['results'],[])
         with patch.object(self.server.development_settlement,'lobby_summary',side_effect=ValueError('bad data')):
             status,reply=self.request('/v1/lobby',token=token)

@@ -461,7 +461,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def notification_request(self,method,data):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
+        if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+        if len(roles)!=1 or not profile or profile.get('role_id')!=roles[0]['role_id'] or profile.get('player_id')!=roles[0].get('player_id'):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+        player=roles[0]['player_id'];query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+        try:
+            if method=='GET':
+                if set(query)-{'cursor'} or ('cursor' in query and (len(query['cursor'])!=1 or not query['cursor'][0].isascii() or not query['cursor'][0].isdigit() or not 0<int(query['cursor'][0])<9223372036854775808)):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                return self.auth_reply(200,self.server.development_settlement.notifications(player,int(query['cursor'][0]) if 'cursor' in query else None))
+            parts=urlsplit(self.path).path.split('/')
+            if query or data!={} or len(parts)!=5 or parts[4]!='read' or len(parts[3])!=36:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            result=self.server.development_settlement.read_notification(player,parts[3])
+            return self.auth_reply(200,result) if result else self.auth_reply(404,code='NOTIFICATION_NOT_FOUND')
+        except (sqlite3.Error,ValueError,TypeError,KeyError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
+
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/notifications':
+            with self.server.lock:return self.notification_request('GET',None)
         if self.path=='/room':return self.room_socket()
         if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):
             with self.server.lock:return self.match_request('GET',None)
@@ -479,8 +498,11 @@ class Handler(BaseHTTPRequestHandler):
                 if isinstance(role.get('fd07_tutorial'),dict):view['onboarding_completion_kind']=role['fd07_tutorial']['status']
                 try:development_summary=self.server.development_settlement.lobby_summary(role['player_id'])
                 except (sqlite3.Error,ValueError,TypeError,KeyError):development_summary={'available':False,'scope':'development'}
+                try:development_notifications={**self.server.development_settlement.notifications(role['player_id']),'available':True}
+                except (sqlite3.Error,ValueError,TypeError,KeyError):development_notifications={'available':False,'scope':'development'}
                 return self.auth_reply(200,{'server_id':role['server_id'],'profile':view,'wallet':None,'wallet_available':False,
                     'development_summary':development_summary,
+                    'development_notifications':development_notifications,
                     'selected_map_id':None,'available_maps':[],'maps_available':False,'world_summary':lobby_summary('campaign',role['role_id']),
                     'leaderboard_summary':lobby_summary('ranking',role['role_id']),'unread_count':None,'notifications_available':False,
                     'pending_results':[],'results_available':False,'match_status_available':False,
@@ -675,6 +697,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path.startswith('/v1/notifications/'):return self.notification_request('POST',data)
         if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):return self.match_request('POST',data)
         if self.path in ('/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip'):return self.tutorial_progress(data)
 

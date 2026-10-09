@@ -147,6 +147,14 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-notification-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");
+   view.Handle("NoticeRequested");yield return Until("notifications HTTP",()=>!(bool)Field(host,"notificationBusy")&&Field(view,"notifications")!=null);
+   var notices=(LobbyView.Notifications)Field(view,"notifications");if(!notices.Valid())throw new Exception("Invalid notification response");
+   view.Handle("ModalClosed");view.Handle("NoticeRequested");yield return Until("notifications reopen HTTP",()=>!(bool)Field(host,"notificationBusy"));
+   if(Field(view,"notificationError")!=null)throw new Exception("Notification reload failed");view.Handle("ModalClosed");
+   Debug.Log("ENTRY NOTIFICATIONS PASS: real HTTP list, close and reopen; items="+notices.items.Length);
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-ledger-smoke")>=0){
    var aggregate=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");var summary=(LobbyView.DevelopmentSummary)aggregate.GetType().GetField("development_summary").GetValue(aggregate);
    if(summary==null||!summary.Valid())throw new Exception("Development ledger not received");

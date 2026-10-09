@@ -1,7 +1,7 @@
 import hashlib,json,sqlite3,tempfile,unittest
 from pathlib import Path
 from result_inbox import ResultInbox
-from development_settlement import DevelopmentSettlement
+from development_settlement import DevelopmentSettlement,encoded
 from test_result_inbox import preview,MATCH
 
 OTHER='22222222-2222-4222-8222-222222222222'
@@ -72,5 +72,25 @@ class SettlementTests(unittest.TestCase):
         self.s.commit(MATCH);value=self.s.lobby_summary('p')
         self.assertEqual(value['balance'],'9');self.assertEqual(value['codex_ids'],['C001']);self.assertEqual(value['results'][0]['state'],'committed')
         self.assertEqual(self.s.lobby_summary('p'),value);self.assertEqual(self.count('development_wallet_entries'),1)
+
+    def test_notifications_scoped_idempotent_and_read_failure(self):
+        self.prepare();self.s.commit(MATCH)
+        self.assertEqual(self.s.notifications('p')['unread_count'],1);self.assertEqual(self.s.notifications('q')['items'],[])
+        self.assertIsNone(self.s.read_notification('q',MATCH))
+        self.db.execute("CREATE TRIGGER deny_read BEFORE INSERT ON development_notification_reads BEGIN SELECT RAISE(ABORT,'test'); END")
+        with self.assertRaises(sqlite3.Error):self.s.read_notification('p',MATCH)
+        self.assertEqual(self.s.notifications('p')['unread_count'],1)
+        self.db.execute('DROP TRIGGER deny_read')
+        for _ in range(3):self.assertEqual(self.s.read_notification('p',MATCH)['unread_count'],0)
+        self.assertTrue(DevelopmentSettlement(self.db).notifications('p')['items'][0]['read'])
+        self.assertEqual(self.count('development_wallet_entries'),1)
+
+    def test_notification_pagination_keeps_older_unread_accessible(self):
+        for i in range(23):
+            body=encoded({'result':{'collection_coin_delta':'0','score':0}})
+            self.db.execute('INSERT INTO development_outbox VALUES(?,?,?)',(str(i),'p',body))
+        self.db.commit();first=self.s.notifications('p');second=self.s.notifications('p',int(first['next_cursor']))
+        self.assertEqual(len(first['items']),20);self.assertEqual(len(second['items']),3)
+        self.assertEqual(first['unread_count'],23);self.assertIsNone(second['next_cursor'])
 
 if __name__=='__main__':unittest.main()

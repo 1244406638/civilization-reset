@@ -1,0 +1,33 @@
+{
+  "baseline": "bf5af558c9668c61703ae6a5df0b625e92d3211b",
+  "input": "补齐UI05/UI06剩余项，本轮实现已有结算源的开发通知",
+  "result": "2026-10-09 UI06开发结算通知：按FD1.0第24章新增GET /v1/notifications和POST /v1/notifications/{id}/read，读取既有开发结算outbox，独立已读表支持本人隔离、幂等、持久化与失败回滚；读取/已读不再发奖。大厅消息入口接真实HTTP、分页/未读/空态/错误重试，异步离页不重开弹窗。新增大厅可选development_notifications，原正式通知字段保持不可用。62项Python测试通过；团结桌面29态x2、小屏18态x2通过；AI检查桌面未读及640错误态截图。Windows构建Succeeded errors=0，实际包真实HTTP通知打开/关闭/重开通过（新账号空列表；非空与已读由API和渲染fixture覆盖，未声称实包整局入账）。无生产部署；微信真机、非空通知实包点击、人工视觉及代码审核未执行。正式公告/其他通知事件源、地图目录、装扮背包、图鉴正文和UI05正式动画仍未完成。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/LobbyView.cs": "ca50d75516e66e790c9408f001123cabfdcf332cd8660504cbba3e5f6de2e76d",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "4770fcf45c30842213e2b47ad6033fd730c15bd0b6c4906ef9d3168aa6e31cf5",
+    "server/local/app.py": "83c8d273d320b6290d69be8114e8722908b4ee44c04e474689ab93a2ab761dd0",
+    "server/local/development_settlement.py": "3a3b7edd5ddfdd8302a47aee3ac397ee64d08f5334f7a6f0c7f43df9f131889d",
+    "server/local/test_api.py": "269000f56da042993f3fc61ee8e9ad9bd3da1133258383dbe2fcd8f69018af5d",
+    "server/local/test_development_settlement.py": "57fd02ba01f046a88c3583a272b11ba9c4a8bd94b54a04fb258caef3c0638c59",
+    "tools/LobbyCompactChecks.cs": "792e5e88f53f11561bef5ca2bb18d90da08e860086c369ad41df6cbc4536c011",
+    "tools/LobbyRenderChecks.cs": "11358d0cdc16cd76752b3a5288352b1a860599a753ba9e484770e6b60bc96525",
+    "tools/DesktopEntrySmoke.cs": "2d18d86b51fa4529bb58022aa82ba762f99b623d57e2196269b3a805f7accc3c",
+    "tools/protocols/notifications-v1.md": "f1ec26f146b8b27269f4bd4d8f11828b81c6031407169e86f67dd62b83ba0fd4",
+    "tools/protocols/lobby-v1.md": "e39272a727776478af59a868eef61aa999b6c6d2a4cfba932a3098e11da7e5fe",
+    "tools/README.md": "7d0e65b3c2cf8bdf15953ba430b89cbea96b108de3e79476a87fd0d3ac19de38",
+    "docs/tasks/UI06-development-notifications.md": "8c669eb15a71c7085af4ef47a470c6ffa38755fd042ff737ae61bd9a229f6d76",
+    "docs/tasks/remaining-work.md": "8de7fe54b5d4eb387274f537cac3a6609c8b7364067b3ce500f2b765c295be34",
+    "docs/tasks/ui-function-visual-acceptance.md": "de2a8f2cbbd809d1c3dfa270fba54354f07129bf7f86377df779f1f859bf9262",
+    "docs/AI_USAGE.md": "a57b587fb22526726a5bf5a04ed2006a63bb735972c57326c9949750f302ddf3",
+    "docs/releases/BuildManifest.md": "c5f2aec1f825e0866c27e51a138ef34bfb69bd71af190c95ddfbf526496b22e9",
+    "docs/THIRD_PARTY_NOTICES.md": "b008736b2df49f85e75f2f9954e1ac1a213d12b3bc62d7bb1f32eef7984e8a8a",
+    ".artifacts/ui06-notification-api.log": "1752e6b92df61889fdc0d5df06bc42f3d3db17f9bcae7ff5f72a4bdcad2dda85",
+    ".artifacts/ui06-notification-compact.log": "d49cb86d82d3a45df757c63ea41b88c44d422c55d69f195c3591f61bc73a83d1",
+    ".artifacts/ui06-notification-render.log": "05f5e6f9da0f4480db69f1a7062415983ac8a64fc357349adc92e66fe1968ee1",
+    ".artifacts/ui06-notification-build.log": "4cd23e39f82ad8f9c5777144da1eebdde2a2fb867a4ce92b40b67dbfc891c898",
+    ".artifacts/ui06-notification-player.log": "02874c703e1d8fb7f5f2aeecd0330c5a9b249e8f7768358fb6a8c4d7abbda074",
+    ".artifacts/ui06-states/notice_unread.png": "f4a7f07d658586f2da1860515b58a13a5db0fa3badadf78464237159cc49362e",
+    ".artifacts/ui06-compact/16-640.png": "aefaceb7dc95b9f8ba93713e011946c3ed0a2912d5bd9c6d9b48218ac4d0c823"
+  }
+}

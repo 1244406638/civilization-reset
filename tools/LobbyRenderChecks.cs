@@ -43,17 +43,26 @@ public static class LobbyRenderChecks
         var folder=Path.GetFullPath("../ui06-states");Directory.CreateDirectory(folder);
         var camera=new GameObject("QA camera",typeof(Camera)).GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=540*scale;
         var rt=new RenderTexture(Mathf.RoundToInt(1920*scale),Mathf.RoundToInt(1080*scale),24);camera.targetTexture=rt;
-        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex"};
+        string[] cases={"female","male","help","growth","switch","match","inventory","loading","failed","campaign","admission_failed","offline","stale","preparing","published","rank_empty","rank_unlisted","rank_self","rank_failed","rank_season","ledger_profile","ledger_result","ledger_pending","ledger_codex","notice_unread","notice_read","notice_empty","notice_error","notice_older"};
         for(int i=0;i<cases.Length;i++){
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;canvas.scaleFactor=scale;
             var content=new GameObject("Content",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one;
             string dispatched=null;var view=new LobbyView(content,Resources.Load<Font>("GameUI/PrototypeChinese"),evt=>dispatched=evt);
             view.Render("测试角色",1,"local-1",i==1?"appearance_male_01":"appearance_female_01","skipped",i==7||i==8);
             if(i==2)view.Handle("HelpRequested");if(i==3)view.Handle("GrowthRequested");if(i==4)view.Handle("RoleSwitchRequested");if(i==5)view.Handle("MatchPrepareRequested");if(i==6)view.Handle("InventoryRequested");if(i==8)view.Failed("连接失败，请重试。");
-            if(i>=20){
+            if(i>=20&&i<24){
                 view.SetDevelopment(new LobbyView.DevelopmentSummary{available=true,scope="development",balance="9",codex_ids=new[]{"C001"},results=new[]{new LobbyView.DevelopmentResult{match_id="qa",state="committed",outcome="victory",score=60,collection_coin_delta="9"},new LobbyView.DevelopmentResult{match_id="pending",state="pending",outcome="eliminated",score=0,collection_coin_delta="0"}}});
                 view.Handle(i==20?"RoleSwitchRequested":i==23?"CodexRequested":"DevelopmentResultsRequested");
                 if(i==22)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
+            }
+            if(i>=24){
+                int kind=i-24;
+                var n=new LobbyView.Notification{notification_id="11111111-1111-4111-8111-111111111111",match_id="11111111-1111-4111-8111-111111111111",type="development.result_committed",collection_coin_delta="9",score=60,read=kind==1||kind==4};
+                var data=new LobbyView.Notifications{available=true,scope="development",items=kind==2?new LobbyView.Notification[0]:new[]{n},unread_count=n.read||kind==2?0:1,next_cursor=kind==4?"1":null};
+                if(!data.Valid())throw new Exception("Valid notification rejected");
+                view.SetNotifications(data);view.Handle("NoticeRequested");
+                if(kind==0){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="NotificationRead:"+n.notification_id||n.read)throw new Exception("Notification read bypassed server");}
+                if(kind==3)view.NotificationRequest(false,"通知读取失败，请重试。");
             }
             foreach(var text in content.GetComponentsInChildren<Text>(true))if(text.text.Contains("68%")||text.text.Contains("9,860")||text.text=="晴川"||text.text=="Lv.8")throw new Exception("Preview sample leaked: "+text.name);
             if(i>=2&&i<=6||i==8){var scrim=content.Find("Lobby modal/ModalScrim").GetComponent<Image>();if(!scrim.raycastTarget)throw new Exception("Modal input is not blocked");}
@@ -107,6 +116,6 @@ public static class LobbyRenderChecks
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,cases[i]+(scale==1?"":"-scaled")+".png"),png.EncodeToPNG());RenderTexture.active=previous;
             view.Dispose();UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(png);
         }
-        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 24-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
+        rt.Release();UnityEngine.Object.DestroyImmediate(camera.gameObject);Debug.Log("UI06 29-state render PASS scale="+scale+": reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks");
     }
 }
