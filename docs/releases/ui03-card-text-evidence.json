@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-09",
+  "baseline": "4f825dcf5bb96eaa59b05256146928713afddbdf",
+  "input": "继续下一步，UI03按规格与原资源校准",
+  "result": "2026-10-09 UI03卡片文字：世界/状态与右侧延迟或说明之间保留12像素间隔，按真实宽度截断；使用文本元素边界避免截断代理字符/组合字符。8状态×4尺寸及13实际本地HTTP场景通过，覆盖虚拟列表/选择/拖拽/维护拒绝/删除/暂停/单次UI04路由。最终日志ui03-card-calibration.log。AI查看640横屏截图，新增长世界字段无重叠。未执行客户端/微信构建、部署、真机或人工验收；小屏工具栏原素材接入及完整UI03视觉校准仍待继续。人工修改未发生，人工审核待审核。",
+  "human_review": "待审核",
+  "sources": {
+    "client/Assets/Game/UI/ServerListView.cs": "5b97312c3fe8544569edaef9decd20273d354a51e80ae6413487ad88daae1233",
+    "tools/ServerListChecks.cs": "514460e9725ad503b89b695753886b0cf32807b1ec7d72ffa929a34ca68d7349",
+    "docs/tasks/UI03-card-text-calibration.md": "e120ea1d82e91c4838dfd4e5ab68908c2622fd8580a97bd19a795ee3611606bf"
+  },
+  "log": {
+    ".artifacts/ui03-card-calibration.log": "35b52087ecdf59700d2b3a8ede56b59992d03af99c5b71eb41cb1482287b2ca3"
+  },
+  "screenshots": {
+    ".artifacts/ui03-list/0-640.png": "7ae9efd13475c87a902be27a93dc97f0922c45cad397e2b8bd5228e3eb0dcd6e"
+  }
+}

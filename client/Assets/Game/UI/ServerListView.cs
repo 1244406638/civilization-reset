@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -83,11 +84,18 @@ namespace CivilizationReset
                 cell.Button.BindVisual(art("server_card_normal"),art("server_card_selected"),cell.Marker.gameObject,entry.id==selected);cell.Marker.rectTransform.anchoredPosition=new Vector2(cardWidth-38,compact?-12:-18);
                 float inset=compact?28:41,titleWidth=cardWidth-inset-36,baseline=compact?cardHeight-(columns==1?25:17):73;
                 Position(cell.Title,inset,compact?(columns==1?36:27):40,titleWidth,100);cell.Title.font=bold;cell.Title.fontSize=compact?16:23;cell.Title.text=entry.name+(entry.recommended?" [荐]":"")+(entry.recent?" [近]":"");
-                string title=cell.Title.text;while(cell.Title.preferredWidth>titleWidth&&title.Length>1){title=title.Substring(0,title.Length-1);cell.Title.text=title+"…";}
-                Position(cell.Status,inset,baseline,cardWidth-inset-44,100);cell.Status.fontSize=compact?13:18;cell.Status.text=(entry.world_id=="development-main"?"开发世界":entry.world_id)+" · "+(entry.compatible?ServerListCatalog.StatusLabel(entry.status):"需更新");
-                string status=cell.Status.text;while(cell.Status.preferredWidth>cardWidth-inset-44&&status.Length>1){status=status.Substring(0,status.Length-1);cell.Status.text=status+"…";}
+                FitText(cell.Title,titleWidth);
+                float statusWidth=Mathf.Max(1,cardWidth-108-12-inset);
+                Position(cell.Status,inset,baseline,statusWidth,100);cell.Status.fontSize=compact?13:18;cell.Status.text=(entry.world_id=="development-main"?"开发世界":entry.world_id)+" · "+(entry.compatible?ServerListCatalog.StatusLabel(entry.status):"需更新");
+                FitText(cell.Status,statusWidth);
                 Position(cell.Latency,cardWidth-108,baseline,72,100);cell.Latency.fontSize=compact?13:18;cell.Latency.alignment=TextAnchor.UpperRight;cell.Latency.text=ServerListCatalog.CanEnter(entry)?"延迟 —":"查看说明";
             }
+        }
+        private static void FitText(Text label,float width){
+            string full=label.text;if(label.preferredWidth<=width)return;
+            var elements=StringInfo.ParseCombiningCharacters(full);
+            for(int count=elements.Length-1;count>=0;count--){label.text=(count==0?"":full.Substring(0,elements[count]))+"…";if(label.preferredWidth<=width)return;}
+            label.text="";
         }
         private static void Position(Text text,float x,float y,float w,float h){text.rectTransform.anchoredPosition=new Vector2(x,-y);text.rectTransform.sizeDelta=new Vector2(w,h);}
         public void Dispose(){Root.gameObject.SetActive(false);if(Application.isPlaying)UnityEngine.Object.Destroy(Root.gameObject);else UnityEngine.Object.DestroyImmediate(Root.gameObject);}
