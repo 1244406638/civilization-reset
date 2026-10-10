@@ -1,0 +1,90 @@
+{
+  "date": "2026-10-10",
+  "baseline": "c8d2064716e14f16ba76ae338cd247cd726de05e",
+  "input_summary": "继续FD24设置接入，完成左右手操作布局",
+  "human_review": "待审核",
+  "tests": {
+    "layout": 30,
+    "settings_http": 51,
+    "sync": 44,
+    "room": 51,
+    "room_screenshots": 48,
+    "training": "15-state regression PASS + 2 left-layout renders",
+    "windows": "Succeeded errors=0"
+  },
+  "not_executed": [
+    "真人触屏",
+    "微信真机",
+    "完整300秒比赛"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/ControlLayout.cs",
+      "sha256": "9adf1ecb7f937ddda65df0b9ce4d79d6c35b549a41a4b389f042f636a102030d"
+    },
+    {
+      "path": "client/Assets/Game/UI/TrainingPage.cs",
+      "sha256": "125a3baf72b8a281ce88b79bafbcf232141af32e0822ac6e9349b37ce3190c49"
+    },
+    {
+      "path": "client/Assets/Game/UI/TrainingPage.Compact.cs",
+      "sha256": "a8410d68f9c8040a20511dfa86254e1fc192e21fa9fed1db4f6b1bc23e56a42b"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "09e96da6836ebb1098ffeaaa832639e8540fab6d0f3947b5a5cfc4cc02f1aa8c"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "6ff6df4f7fa57c5846de61f31e4c509a0bc27c04babdb40beda455d457f8c48d"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs",
+      "sha256": "ed17149f0f7193b6b332ba8ed747151337744bec82e6b1b828a67792726a6ca0"
+    },
+    {
+      "path": "tools/ControlLayoutChecks.cs",
+      "sha256": "0a4cee66ae386ad9c49ba3cac58186b21d439e68e5d1fd9c125d6444b051c229"
+    },
+    {
+      "path": "tools/ProfileSettingsHttpChecks.cs",
+      "sha256": "2017d2bcfb66ad89932cf1c645e2474ffdbf9d7e20a8051a8f7ed73cc1d5182e"
+    },
+    {
+      "path": ".artifacts/control-layout-training.log",
+      "sha256": "a7fb0ca1cb2876a692171646c6f2b3e55b87c5b4c30d3f7f88f810f6dcde28ff"
+    },
+    {
+      "path": ".artifacts/control-layout-room.log",
+      "sha256": "49b4bf3b714654c628f40f58740b550f595d64eba631b1bfe6f5befbad87a7a2"
+    },
+    {
+      "path": ".artifacts/control-layout-settings-final.log",
+      "sha256": "8971ecbdcf2d639ad48a8c0300e65dc6dbdc205272e71e05a223ab72d4d4dee9"
+    },
+    {
+      "path": ".artifacts/control-layout-build.log",
+      "sha256": "0a527ae3bbd7bd2eb63d02160613a75c34ffdc6db0c696f2771eded2de9897d3"
+    },
+    {
+      "path": ".artifacts/ui05-states/extra-left-hand-640.png",
+      "sha256": "56ca313de6ba654a204fadd299623fb5acf6a8d4a350ce89ade777b58d4253b0"
+    },
+    {
+      "path": ".artifacts/ui05-states/extra-left-hand-1920.png",
+      "sha256": "97bb56f764653c34b9116607526e75dafd37c5ef25c9723b66f0b04d07183772"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-normal-layout-left.png",
+      "sha256": "1ab49dc6dc917c61774185ce95b395f2edbc57ae07ff272df6d3e531ac67ca55"
+    },
+    {
+      "path": ".artifacts/settings-layout.png",
+      "sha256": "58c9cb42c7293174b71db60e2cfaf2ccdf8bde02262267d0ff0e68dfb6b6204c"
+    },
+    {
+      "path": ".artifacts/desktop-training-check/CivilizationResetQA.exe",
+      "sha256": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f"
+    }
+  ]
+}

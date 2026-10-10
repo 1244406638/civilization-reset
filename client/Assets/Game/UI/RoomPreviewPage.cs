@@ -367,6 +367,7 @@ namespace CivilizationReset
             }
             GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
         }
+        private static Rect ActionRect(Rect rect,float width){return SettingsRuntime.LeftHanded?ControlLayout.Mirror(rect,width):rect;}
         private void DrawHud(float width,float viewHeight,GUIStyle label,GUIStyle button,bool observing)
         {
             if(width<180||mapView.Gameplay==null||mapView.Gameplay.self==null)return;
@@ -384,15 +385,15 @@ namespace CivilizationReset
             GUI.Label(new Rect(24,cardY+6,cardWidth-24,cardHeight-8),RoomGameplay.ObjectiveText(self.objective)+"\n记忆 "+self.memory+" · 公共进度 "+mapView.Gameplay.public_progress+" / 100",label);
             string status=!connected?"连接中断，操作已暂停":mapView.Gameplay.frozen?"对局结束，等待权威结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击前摇":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
             if(mapView.Gameplay.warning!=null&&mapView.Gameplay.warning.effective_tick>0)status+=" · 身份即将轮换";
-            var statusRect=new Rect(150,viewHeight-(compact?116:142),Mathf.Max(20,width-166),compact?32:56);var statusColor=GUI.color;GUI.color=new Color(.03f,.07f,.12f,.85f);GUI.DrawTexture(statusRect,Texture2D.whiteTexture);GUI.color=statusColor;
+            var statusRect=new Rect(150,viewHeight-(compact?116:142),Mathf.Max(20,width-166),compact?32:56);if(SettingsRuntime.LeftHanded)statusRect=ControlLayout.Mirror(statusRect,width);var statusColor=GUI.color;GUI.color=new Color(.03f,.07f,.12f,.85f);GUI.DrawTexture(statusRect,Texture2D.whiteTexture);GUI.color=statusColor;
             GUI.Label(statusRect,status,label);
             bool wasEnabled=GUI.enabled;
             GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
             string target=self.hide_state!="none"?"离开藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近目标交互":RoomGameplay.Target(self.context.kind);
             float actionWidth=Mathf.Min(200,(width-160)/2);
-            if(GUI.Button(new Rect(width-actionWidth-14,viewHeight-80,actionWidth,62),target,button))QueueInteract();
+            if(GUI.Button(ActionRect(new Rect(width-actionWidth-14,viewHeight-80,actionWidth,62),width),target,button))QueueInteract();
             GUI.enabled=CanAct()&&self.role=="pursuer"&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
-            if(GUI.Button(new Rect(width-actionWidth*2-24,viewHeight-80,actionWidth,62),self.role!="pursuer"?"求生者不可攻击":self.cooldown_remaining_ms>0?"冷却 "+(self.cooldown_remaining_ms/1000).ToString("0.0"):"攻击 · 空格",button))QueueAttack();
+            if(GUI.Button(ActionRect(new Rect(width-actionWidth*2-24,viewHeight-80,actionWidth,62),width),self.role!="pursuer"?"求生者不可攻击":self.cooldown_remaining_ms>0?"冷却 "+(self.cooldown_remaining_ms/1000).ToString("0.0"):"攻击 · 空格",button))QueueAttack();
             GUI.enabled=wasEnabled;
         }
         private void CloseSocket(){connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}

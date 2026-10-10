@@ -102,7 +102,9 @@ namespace CivilizationReset
 
         public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);playerAnimation=new PlayerAnimation(clock);floorArt=Resources.Load<Texture2D>("WorldArt/M001-floor-v1");mapArt=new MapArt();decorations=new DecorationView(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
-        public Vector2 Direction(bool enabled){
+        private bool leftLayout;
+        private void CheckControlLayout(){if(leftLayout==SettingsRuntime.LeftHanded)return;leftLayout=SettingsRuntime.LeftHanded;dragging=false;joystick=Vector2.zero;}
+        public Vector2 Direction(bool enabled){CheckControlLayout();
             if(!enabled||FullMap){dragging=false;joystick=Vector2.zero;return Vector2.zero;}
             var keys=new Vector2((Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)?1:0)-(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)?1:0),
                 (Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)?1:0)-(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)?1:0));
@@ -182,7 +184,7 @@ namespace CivilizationReset
             ShadowLabel(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
             if(!FullMap&&!Spectating){
-                var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);Picture(pad,"joystick_base",Color.white);
+                CheckControlLayout();var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);if(SettingsRuntime.LeftHanded)pad.x=viewport.xMax-132;Picture(pad,"joystick_base",Color.white);
                 ShadowLabel(new Rect(pad.x+30,pad.y-26,80,26),"移动",label);
                 var evt=Event.current;
                 if(enabled&&evt.type==EventType.MouseDown&&pad.Contains(evt.mousePosition)){dragging=true;evt.Use();}

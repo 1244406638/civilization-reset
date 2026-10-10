@@ -104,6 +104,7 @@ public static class TrainingStatesRender
             if(i==10){var type=typeof(TrainingPage).GetNestedType("Journal",BindingFlags.NonPublic);var j=Activator.CreateInstance(type);type.GetField("payload").SetValue(j,"{}");type.GetField("started").SetValue(j,DateTime.UtcNow.Ticks);Set(page,"journal",j);}
             Call(page,"Accept",state);Call(page,"Refresh");
             if(i==10){((TrainingSaveRetry)Get(page,"saveRetry")).Begin(Time.realtimeSinceStartup-31);Set(page,"busy",true);Call(page,"UpdateSaveRecovery");Check((bool)Get(page,"saveWaitShown")&&((string)Get(page,"notice")).Contains("30"),"30 second notice missing during request");Set(page,"busy",false);Call(page,"Refresh");}
+            if(i==4){ControlLayoutChecks.Training(page);SettingsRuntime.LeftHanded=true;CaptureExtra(page,camera,rt,directory,"left-hand");SettingsRuntime.LeftHanded=false;Call(page,"ApplyCompact",1f);}
             var renderedModal=(GameObject)Get(page,"modal");
             if(renderedModal)foreach(var label in renderedModal.GetComponentsInChildren<Text>()){
                 if(!label.name.StartsWith("Modal"))continue;

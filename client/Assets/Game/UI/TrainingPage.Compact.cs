@@ -19,8 +19,8 @@ namespace CivilizationReset
             foreach(var saved in desktopLayout)if(saved.rect){saved.rect.localScale=saved.scale;saved.rect.anchoredPosition=saved.position;}
             bool previous=compactMode;compactMode=scale<.64f;compactScale=Mathf.Max(.1f,scale);
             if(compactRoot){compactRoot.gameObject.SetActive(false);Destroy(compactRoot.gameObject);compactRoot=null;}
-            if(!compactMode){if(previous){modalKey="";Refresh();}return;}
             joystick.ResetInput();
+            if(!compactMode){MirrorTrainingControls();if(previous){modalKey="";Refresh();}return;}
             foreach(var saved in desktopLayout)if(saved.rect&&saved.rect.name!="Viewport")saved.rect.localScale=Vector3.zero;
             float w=1920*compactScale,h=1080*compactScale;
             compactRoot=Rect("Compact HUD",canvas,0,0,w,h);compactRoot.localScale=Vector3.one/compactScale;
@@ -37,9 +37,11 @@ namespace CivilizationReset
             var stick=joystick.Center;stick.localScale=Vector3.one*(100f/256/compactScale);stick.anchoredPosition=new Vector2(70,-h+66)/compactScale;
             var capture=(RectTransform)joystick.transform;capture.localScale=stick.localScale;capture.anchoredPosition=new Vector2(11.4f,-h+124.6f)/compactScale;
             var touch=(RectTransform)action.transform;touch.localScale=Vector3.one*(112f/250/compactScale);touch.anchoredPosition=new Vector2(w-128,-h+122)/compactScale;
+            MirrorTrainingControls();if(SettingsRuntime.LeftHanded){ControlLayout.Mirror(compactAction.rectTransform,w);ControlLayout.Mirror(compactActionIcon.rectTransform,w);}
             UpdateCompactText();
             modalKey="";Refresh();
         }
+        private void MirrorTrainingControls(){if(!SettingsRuntime.LeftHanded)return;foreach(var rect in new[]{joystick.Center,(RectTransform)joystick.transform,(RectTransform)action.transform,actionIcon.rectTransform,actionLabel.rectTransform,identityText.rectTransform,actionHint.rectTransform,movementLabel.rectTransform})ControlLayout.Mirror(rect,1920);}
         private void CompactButton(string text,float x,float y,float width,System.Action click)
         {
             var image=Picture("UI05/btn_secondary_normal",compactRoot,x,y,width,44);image.raycastTarget=true;
@@ -51,7 +53,7 @@ namespace CivilizationReset
             if(!compactMode||!compactStatus)return;
             compactStatus.text=state==null?"连接训练…":(state.rules_version=="fd07-v1"?state.stage_id+" / 3":"引导 "+state.step+"/6")+"  生命 "+state.health+"/3  "+(state.identity=="attacker"?"进攻":"防守");
             compactTask.text=state==null?"":"保持存活 · 记忆碎片 "+state.task_count+"/1";
-            compactGuide.text=state==null?"正在连接…":state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.timer>0?warningText.text:Time.unscaledTime<recoveryUntil?"进入下一练习\n生命已恢复":stepTitle.text+"\n"+(state.step==2||state.step==4?actionHint.text:state.step==1?"拖动左下摇杆":"避开危险范围");
+            compactGuide.text=state==null?"正在连接…":state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.timer>0?warningText.text:Time.unscaledTime<recoveryUntil?"进入下一练习\n生命已恢复":stepTitle.text+"\n"+(state.step==2||state.step==4?actionHint.text:state.step==1?(SettingsRuntime.LeftHanded?"拖动右下摇杆":"拖动左下摇杆"):"避开危险范围");
             if(state!=null&&state.rules_version=="fd07-v1"){compactTask.text=taskText.text;compactGuide.text=state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.step==3||state.phase=="reverse_warning"?warningText.text:callout.text;}
             compactAction.text=actionLabel.text;compactActionIcon.sprite=actionIcon.sprite;compactActionIcon.color=actionIcon.color;
         }

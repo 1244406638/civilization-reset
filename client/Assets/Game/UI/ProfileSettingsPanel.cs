@@ -18,12 +18,13 @@ namespace CivilizationReset {
    var background=panel.gameObject.AddComponent<Image>();background.sprite=plate;background.type=Image.Type.Sliced;
    Label("Title",panel,"设置",42,22,w-84,40,27);status=Label("Save status",panel,"",42,65,w-84,36,16);
    viewport=Rect("Viewport",panel,32,105,w-64,Mathf.Max(55,h-218));viewport.gameObject.AddComponent<RectMask2D>();var touch=viewport.gameObject.AddComponent<Image>();touch.color=Color.clear;
-   var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;body=Rect("Rows",viewport,0,0,w-64,560);scroll.content=body;float width=w-64;Label("Scroll hint",panel,"上下滑动查看更多",w-202,24,160,32,14);
+   var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;body=Rect("Rows",viewport,0,0,w-64,640);scroll.content=body;float width=w-64;Label("Scroll hint",panel,"上下滑动查看更多",w-202,24,160,32,14);
    Volume("music_volume","音乐音量",0,width);Volume("effects_volume","音效音量",80,width);
    Choice("quality","画质",160,width,new[]{"low","standard","high"},new[]{"低","标准","高"});
    Choice("text_size","设置页文字",240,width,new[]{"standard","large"},new[]{"标准","大"});
-   Label("Vibration",body,"振动：当前平台未接入，暂不可用",0,320,width,44,18);
-   Label("Scope",body,"音频素材尚未配置。文字大小当前仅适配本设置页。操作布局保持现有布局。",0,372,width,92,17);
+   Choice("control_layout","操作布局",320,width,new[]{"default","left_handed"},new[]{"默认：左摇杆","左手：右摇杆"});
+   Label("Vibration",body,"振动：当前平台未接入，暂不可用",0,400,width,44,18);
+   Label("Scope",body,"音频素材尚未配置。文字大小当前仅适配本设置页。左手布局将动作按钮移到左侧。",0,452,width,110,17);
    float bw=(w-88)/3;Button(panel,"重试保存",32,h-106,bw,()=>client.Retry());Button(panel,"账号与退出",44+bw,h-106,bw,()=>Route("AccountSettingsRequested"));training=Button(panel,"再次训练",56+bw*2,h-106,bw,()=>Route("TrainingRequested"));
    Button(panel,"返回大厅",32,h-56,w-64,()=>Destroy(gameObject));Refresh();
   }

@@ -78,6 +78,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
         typeof(RoomMapView).GetField("dragging",Flags).SetValue(map,true);typeof(RoomMapView).GetField("joystick",Flags).SetValue(map,Vector2.right);
         Check(map.Direction(false)==Vector2.zero&&!(bool)typeof(RoomMapView).GetField("dragging",Flags).GetValue(map),"disabled world input clears held joystick");
         foreach(var name in new[]{"sprite_male","sprite_female","sprite_sentry","health_full","health_empty","joystick_base","joystick_knob","target_ring","status_petrified","icon_attack","memory_fragment"})Check(map.Art(name)!=null,"missing art "+name);
+        foreach(bool leftHand in new[]{false,true}){SettingsRuntime.LeftHanded=leftHand;
         foreach(var dimensions in new[]{new Vector2Int(1280,720),new Vector2Int(640,360)}){
             Size(dimensions.x,dimensions.y);yield return new WaitForSecondsRealtime(.8f);
             foreach(var state in new[]{"normal","stone","hidden","left","attack","map","details","boss-charge","boss-search","boss-break","doors-intact","doors-broken"}){
@@ -90,10 +91,10 @@ public sealed class RoomVisualRunner:MonoBehaviour
                 map.Gameplay=map.Gameplay;
                 typeof(RoomMapView).GetProperty("FullMap").SetValue(map,state=="map",null);Set("details",state=="details");
                 if(state=="doors-broken")yield return new WaitForSecondsRealtime(.4f);
-                yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-feedback-"+dimensions.x+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;
+                yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-feedback-"+dimensions.x+"-"+state+(leftHand?"-layout-left":"")+".png");yield return new WaitForEndOfFrame();yield return null;
             }
         }
-        Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 24 synthetic captures; no build");EditorApplication.Exit(0);
+        }SettingsRuntime.LeftHanded=false;Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 48 synthetic captures; no build");EditorApplication.Exit(0);
     }
     void OnGUI(){if(page)typeof(RoomPreviewPage).GetMethod("OnGUI",Flags).Invoke(page,null);}
 }
