@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-11",
+  "baseline": "fb0b4946d219d60912fe72e75559426dbfe2ed7b",
+  "input_summary": "用户FD05角色创建与角色选择全文；按既有协议复核并补齐创建事务、昵称审核接入和外观公平性验证",
+  "human_review": "待审核",
+  "human_modifications": "未发生",
+  "tests": {
+    "api": 63,
+    "gameplay_movement": 24,
+    "engine": "CharacterRecoveryChecks PASS; 4 renders; not manually inspected"
+  },
+  "deployment": {
+    "run_id": "6ebf60d332694a31a164757d7975b967",
+    "status": "passed"
+  },
+  "limits": [
+    "正式昵称审核规则未配置，开发默认仅格式校验",
+    "正式世界创建及客户端正式档案页面未整体接入",
+    "未执行新Windows或微信构建、真机和人工验收"
+  ],
+  "sha256": {
+    "server/local/app.py": "2c8c41d63068134d2cbf0ff9fa67f9621955b6f2728a3a87e2b022990f7fa044",
+    "server/local/test_api.py": "38119a3abe8485a9e251db80153d96e79ec226708777d4eb4930422bf5b510b4",
+    "server/tests/gameplay.test.ts": "c859a73d5a7e7c12afd384a93a75f0160c515a6d46e857196f3f4d3aab02f769",
+    "client/Assets/Game/UI/CharacterPage.cs": "bf48107711343f4fba9654566b9797680584a83c71a18b4f66bb1ea9f78014d9",
+    "tools/protocols/profile-v1.md": "8da8d4fb22f8a0a9baab1bb9a747a6425beec2b50b7adc5415524f5f15760179",
+    "tools/README.md": "2c8d5a6bb407ef4d7e2a0ed0db32a8758631b081a225d183b107d553676d6e7a",
+    "tools/examples/nickname-rules.example.json": "9820489b22399c31dcf6c96004146287eca4d6e2cc8619aadaf943213fa15650",
+    "docs/tasks/FD05-creation-audit.md": "9a552c741b3cc45b1f839e5b28a375e7cd1050bee3af4db6b4abb7c2515052fa",
+    "docs/AI_USAGE.md": "ff66a8fd535e326dd44635455819104627f822f5fe946afd2b850ca2804ac305",
+    "docs/releases/BuildManifest.md": "f7790b8dc0702cd36b46d617db689c349308fb520a73e722f0317909c1fc9e2c",
+    "docs/tasks/FD05-profiles.md": "88d29142f23a3c0d692773294d0035a4579d51d9148cc20456c41040b72e1641",
+    "docs/tasks/fd1-development-plan.md": "92e2fa3ff4ed877c1f063576017b78ff6630746c2c9ae2109d114069ea72c5cb",
+    "docs/THIRD_PARTY_NOTICES.md": "d24acb3d26f206ae44e54a5ac319ddf990a75594ca3ba3964ae2920295116a9f",
+    ".artifacts/fd05-final-api.log": "0646a1eb23b0225f1c10498244c40d7c7fb5ef4af85bc738a8f13f9d1bbb736c",
+    ".artifacts/fd05-appearance-tests-final.log": "3d101a1715ec0c0c7f4c3a993792bc10e635546f8dfa4fb7b91af0c5d3fc0af3",
+    ".artifacts/fd05-character-checks.log": "dd7fcfc5e75f21a64e3074b740751c7660770f4045dd9b5a9350e125bf9c4e96",
+    ".artifacts/6ebf60d332694a31a164757d7975b967/evidence.json": "44936e199f3e2eab5ebbdc606c0dc3e584d3709b057222ee78777e10ae34fea3"
+  }
+}

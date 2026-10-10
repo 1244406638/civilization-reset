@@ -30,6 +30,29 @@ from tutorial_geometry_generated import OBSTACLES, walkable
 import socket
 import select
 
+class NicknameRulesUnavailable(Exception):pass
+
+def nickname_allowed(name):
+    filename=os.environ.get('CR_NICKNAME_RULES')
+    if not filename:return True
+    try:
+        path=Path(filename)
+        if path.is_symlink() or path.stat().st_size>1024*1024:raise ValueError()
+        rules=json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(rules,dict) or set(rules)!={'version','blocked_exact','blocked_contains'} or not isinstance(rules['version'],str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',rules['version']):raise ValueError()
+        normalized=unicodedata.normalize('NFKC',name).strip().casefold()
+        matches=False
+        for key in ('blocked_exact','blocked_contains'):
+            values=rules[key]
+            if not isinstance(values,list) or len(values)>10000:raise ValueError()
+            for value in values:
+                if not isinstance(value,str) or not 1<=len(value)<=64:raise ValueError()
+                value=unicodedata.normalize('NFKC',value).strip().casefold()
+                if not value:raise ValueError()
+                matches=matches or (normalized==value if key=='blocked_exact' else value in normalized)
+        return not matches
+    except (OSError,ValueError,TypeError,KeyError,UnicodeError):raise NicknameRulesUnavailable() from None
+
 def server_catalog():
     value={'status':'normal','min_client_build':1,'recommended':True}
     path=os.environ.get('CR_SERVER_CONFIG')
@@ -256,8 +279,13 @@ class GroupTutorial(TutorialSimulation):
     def snapshot(self,revision):
         return {**super().snapshot(revision),'rules_version':self.rules_version,'stage_id':self.stage_id,'map_opened':self.map_opened,'submitted':self.submitted,'training_config':self.config()}
 
-def tutorial_complete(role):
+def routing_tutorial(role):
     record=role.get('fd07_tutorial')
+    # A newly persisted, unstarted record must not reinterpret legacy completed saves.
+    return None if isinstance(record,dict) and record.get('status')=='not_started' and record.get('revision')==0 else record
+
+def tutorial_complete(role):
+    record=routing_tutorial(role)
     return record.get('status') in ('completed','skipped') if isinstance(record,dict) else role.get('onboarding_state')=='completed'
 
 class LocalServer(ThreadingHTTPServer):
@@ -330,7 +358,8 @@ class LocalServer(ThreadingHTTPServer):
         return {'role_id':'local-role-'+secrets.token_hex(12),'server_id':'local-1','world_id':world,'player_id':player,
                 'display_name':name,'level':1,'appearance_id':avatar,'base_avatar_id':avatar,'outfit_id':'local-initial',
                 'appearance':{'outfit_id':'local-initial'},'revision':1,'created_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),
-                'onboarding_state':'not_started','onboarding_checkpoint':'tutorial_intro'}
+                'onboarding_state':'not_started','onboarding_checkpoint':'tutorial_intro',
+                'fd07_tutorial':{'player_id':player,'tutorial_version':'fd07-v1','stage_id':'G01','status':'not_started','revision':0,'updated_at':None}}
 
     def world_roles(self,account,world):
         return [r for (owner,_),roles in self.roles.items() if owner==account for r in roles if r.get('world_id')==world]
@@ -701,7 +730,7 @@ class Handler(BaseHTTPRequestHandler):
                 role=roles[0]
                 if not tutorial_complete(role) and role.get('fd07_tutorial',{}).get('status')!='in_progress':return self.auth_reply(409,code='TUTORIAL_REQUIRED')
                 view=copy.deepcopy(role)
-                if isinstance(role.get('fd07_tutorial'),dict):view['onboarding_completion_kind']=role['fd07_tutorial']['status']
+                if isinstance(routing_tutorial(role),dict):view['onboarding_completion_kind']=role['fd07_tutorial']['status']
                 try:development_summary=self.server.development_settlement.lobby_summary(role['player_id'])
                 except (sqlite3.Error,ValueError,TypeError,KeyError):development_summary={'available':False,'scope':'development'}
                 try:development_notifications={**self.server.development_settlement.notifications(role['player_id']),'available':True}
@@ -838,7 +867,10 @@ class Handler(BaseHTTPRequestHandler):
         data=self.body()
         if data is None:return self.reply(400,{'error':'invalid_body'})
         # Session replacement and a business mutation must not interleave.
-        with self.server.lock:return self.dispatch_post(data)
+        with self.server.lock:
+            try:return self.dispatch_post(data)
+            except NicknameRulesUnavailable:
+                return self.auth_reply(503,code='NAME_REVIEW_UNAVAILABLE') if self.path.startswith('/v1/') else self.reply(503,{'error':'NAME_REVIEW_UNAVAILABLE'})
 
     def auth_reply(self,status,data=None,code=None):
         value={'request_id':'auth-'+secrets.token_hex(8)}
@@ -863,6 +895,7 @@ class Handler(BaseHTTPRequestHandler):
         if not error and avatar not in ('appearance_female_01','appearance_male_01'):error='APPEARANCE_UNAVAILABLE'
         if not error and (self.server.roles.get((account,'local-1')) or (account,'development-main') in self.server.profiles):error='ROLE_LIMIT'
         if not error and context_version is not None and context_version!=self.context(account,'local-1')['context_version']:error='CONTEXT_CHANGED'
+        if not error and not nickname_allowed(name):error='NAME_REJECTED'
         if error:return {'kind':'rejected','error':{'code':error,'retryable':error=='CONTEXT_CHANGED','outcome_unknown':False}}
         role=self.server.role_record(account,name,avatar)
         self.server.roles.setdefault((account,'local-1'),[]).append(role)
@@ -960,7 +993,7 @@ class Handler(BaseHTTPRequestHandler):
                 except (OSError,ValueError,KeyError,TypeError,AttributeError,RuntimeError):resource_compatible=False
             if data['client_build']<minimum or not resource_compatible or data['protocol_version']!='local-test-v0':
                 return self.auth_reply(200,{'entry_state':'update_required','required_client_build':minimum,'manifest_version':config['manifest_version'],'protocol_version':'local-test-v0','previous_match_absent':previous_match_absent})
-            record=role.get('fd07_tutorial')
+            record=routing_tutorial(role)
             state=('completed' if record.get('status') in ('completed','skipped') else record.get('status')) if isinstance(record,dict) else role.get('onboarding_state')
             checkpoint=record.get('stage_id') if isinstance(record,dict) else role.get('onboarding_checkpoint')
             if state not in ('not_started','in_progress','completed') or not isinstance(checkpoint,str) or not checkpoint:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
@@ -973,7 +1006,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/v1/profile/roles':
             account=self.session_token()
             if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
-            if set(data)!={'world_id','display_name','base_avatar_id','mutation_id'} or any(not isinstance(v,str) for v in data.values()) or not 1<=len(data['mutation_id'])<=64:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            if set(data) not in ({'world_id','display_name','base_avatar_id'},{'world_id','display_name','base_avatar_id','mutation_id'}) or any(not isinstance(v,str) for v in data.values()):return self.auth_reply(400,code='INVALID_ARGUMENT')
+            if 'mutation_id' not in data:data={**data,'mutation_id':hashlib.sha256(json.dumps(data,sort_keys=True,ensure_ascii=True).encode()).hexdigest()}
+            if not 1<=len(data['mutation_id'])<=64:return self.auth_reply(400,code='INVALID_ARGUMENT')
             if data['world_id']!='development-main':return self.auth_reply(404,code='WORLD_NOT_FOUND')
             try:entry=server_catalog()
             except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
@@ -1103,7 +1138,7 @@ class Handler(BaseHTTPRequestHandler):
                     if self.path=='/lobby/prepare':return self.reply(200,{**scope,'kind':'blocked','code':'MODE_LOCKED','message':'正式匹配服务尚未接入。'})
                     return self.reply(200,{**scope,**lobby_summary('ranking' if self.path=='/lobby/ranking' else 'campaign',role_id)})
                 view_role=copy.deepcopy(role)
-                if isinstance(role.get('fd07_tutorial'),dict):view_role['onboarding_completion_kind']=role['fd07_tutorial']['status']
+                if isinstance(routing_tutorial(role),dict):view_role['onboarding_completion_kind']=role['fd07_tutorial']['status']
                 snapshot={'role':view_role,'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),'completion_kind':role.get('onboarding_completion_kind',''),'matching_available':False}
                 if self.path=='/tutorial/open':return self.reply(200,snapshot)
                 if self.path=='/lobby/open':
@@ -1233,7 +1268,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.runtimes[scope]=(open_id,runtime)
             else:runtime=current[1]
             if getattr(runtime,'rules_version','legacy-six')!=data.get('rules_version','legacy-six'):return 409,{'error':'VERSION_CHANGED'}
-            if isinstance(runtime,GroupTutorial) and not runtime.replay and 'fd07_tutorial' not in role:
+            if isinstance(runtime,GroupTutorial) and not runtime.replay and ('fd07_tutorial' not in role or role['fd07_tutorial'].get('status')=='not_started'):
                 self.save_group(role,runtime,'in_progress')
             return 200,runtime.snapshot(role.get('progress_revision',0))
         mid=data.get('mutation_id');key=scope+('training-save',mid) if isinstance(mid,str) else None

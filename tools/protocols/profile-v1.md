@@ -1,5 +1,9 @@
 # FD05 世界角色档案开发契约
 
+2026-10-11原文三字段兼容：POST只提交world_id/display_name/base_avatar_id时，服务端按排序后的原始载荷SHA-256派生稳定mutation_id；同账号同世界相同请求可回放结果。显式mutation_id仍支持且保留异载荷冲突保护。客户端可继续使用原操作ID恢复。唯一约束仍是最终防重保障，派生摘要不是账号认证。
+
+2026-10-11创建补充：新角色同事务写入fd07_tutorial={player_id,tutorial_version:fd07-v1,stage_id:G01,status:not_started,revision:0,updated_at:null}。CR_NICKNAME_RULES可指定仓库外JSON `{version,blocked_exact:[],blocked_contains:[]}`；两数组各不超过10000项，每条1–64字符，经NFKC/trim/casefold比较。命中NAME_REJECTED，未配置开发模式仍仅格式校验；损坏/不可读规则503 NAME_REVIEW_UNAVAILABLE，不写幂等终态，原mutation_id可重试。新旧创建入口使用相同审核。空规则配置不等同人工批准正式审核；发布规则由项目提供。
+
 依据 FD1.0 第05章及 FD00 响应信封。本轮实现只支持目录内 development-main 世界、local-1 开发服；不提供任意世界创建。Bearer 开发会话必需；所有读取也校验所有权。正式文本审核未接入，不能作为正式发布接口。
 
 - GET /v1/profile/roles?world_id=development-main：data={world_id,profile,roles}。无角色时 profile=null、roles=[]；不创建空档案。

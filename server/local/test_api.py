@@ -1026,7 +1026,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token)
         role=self.server.roles[(self.server.accounts[token],'local-1')][0];before=copy.deepcopy(role);profiles=copy.deepcopy(self.server.profiles)
         version={'tutorial_version':'fd07-v1'}
-        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['status'],'not_started');self.assertNotIn('fd07_tutorial',role)
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['status'],'not_started');self.assertEqual(role['fd07_tutorial']['status'],'not_started');self.assertEqual(role['fd07_tutorial']['revision'],0)
         started=self.request('/v1/tutorial/start',version,token)[1]['data'];self.assertEqual(started['revision'],1)
         self.assertEqual(self.request('/v1/tutorial/start',version,token)[1]['data'],started)
         def complete(stage,revision):return self.request('/v1/tutorial/progress',{**version,'stage_id':stage,'status':'completed','expected_revision':revision},token)
@@ -1039,7 +1039,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         done=complete('G03',3)[1]['data'];self.assertEqual(done['status'],'completed');self.assertEqual(done['revision'],4)
         self.assertEqual(self.request('/v1/tutorial/skip',version,token)[1]['data'],done)
         self.assertEqual(self.request('/v1/tutorial/start',version,token)[1]['data'],done)
-        after=copy.deepcopy(self.server.roles[(self.server.accounts[token],'local-1')][0]);after.pop('fd07_tutorial')
+        after=copy.deepcopy(self.server.roles[(self.server.accounts[token],'local-1')][0]);after.pop('fd07_tutorial');before.pop('fd07_tutorial')
         self.assertEqual(after,before);self.assertEqual(self.server.profiles,profiles)
 
     def test_fd07_skip_errors_and_failed_save(self):
@@ -1057,7 +1057,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         role=self.server.roles[(self.server.accounts[token],'local-1')][0]
         with patch.object(self.server,'persist',side_effect=OSError('test failure')):
             self.assertEqual(self.request('/v1/tutorial/start',version,token)[0],503)
-        self.assertNotIn('fd07_tutorial',role)
+        self.assertEqual(role['fd07_tutorial']['status'],'not_started');self.assertEqual(role['fd07_tutorial']['revision'],0)
         role['can_skip']=False;self.assertEqual(self.request('/v1/tutorial/skip',version,token)[0],409);role['can_skip']=True
         skipped=self.request('/v1/tutorial/skip',version,token)[1]['data'];self.assertEqual(skipped['status'],'skipped')
         self.assertEqual(self.request('/v1/tutorial/skip',version,token)[1]['data'],skipped)
@@ -1158,9 +1158,38 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertEqual(next(r for r in results if r['kind']=='rejected')['error']['code'],'ROLE_LIMIT')
         snapshot=self.request('/v1/profile/roles?world_id=development-main',token=token)[1]['data']
         self.assertEqual(len(snapshot['roles']),1);self.assertEqual(snapshot['profile']['default_entitlements'],['local-initial'])
+        initial=snapshot['roles'][0]['fd07_tutorial']
+        self.assertEqual(initial,{'player_id':snapshot['profile']['player_id'],'tutorial_version':'fd07-v1','stage_id':'G01','status':'not_started','revision':0,'updated_at':None})
         import sqlite3
         with self.assertRaises(sqlite3.IntegrityError):
             with self.server.db:self.server.db.execute('INSERT INTO world_profiles SELECT * FROM world_profiles')
+
+    def test_nickname_config_rules_and_unavailable_retry(self):
+        from unittest.mock import patch
+        token=self.login();payload=self.profile_payload();legacy=self.create_payload(token)
+        with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'CR_NICKNAME_RULES':os.path.join(folder,'rules.json')}):
+            path=os.environ['CR_NICKNAME_RULES']
+            before=dict(self.server.mutations)
+            self.assertEqual(self.request('/v1/profile/roles',payload,token)[0],503)
+            self.assertEqual(self.request('/characters',legacy,token)[0],503)
+            self.assertEqual(self.server.mutations,before)
+            with open(path,'w',encoding='utf-8') as f:json.dump({'version':'qa-1','blocked_exact':['ＡＢ'],'blocked_contains':['测试禁词']},f)
+            rejected=self.request('/v1/profile/roles',{**payload,'display_name':' ab ','mutation_id':'blocked'},token)[1]['data']
+            self.assertEqual(rejected['error']['code'],'NAME_REJECTED')
+            rejected=self.request('/characters',{**legacy,'normalized_name':'测试禁词甲','mutation_id':'blocked-old'},token)[1]
+            self.assertEqual(rejected['error']['code'],'NAME_REJECTED')
+            self.assertIsNone(self.request('/v1/profile/roles?world_id=development-main',token=token)[1]['data']['profile'])
+            with open(path,'w') as f:f.write('{}')
+            self.assertEqual(self.request('/v1/profile/roles',payload,token)[0],503)
+            with open(path,'w') as f:json.dump({'version':'qa-2','blocked_exact':[],'blocked_contains':[]},f)
+            self.assertEqual(self.request('/v1/profile/roles',payload,token)[1]['data']['kind'],'created')
+
+    def test_profile_document_three_fields_are_retry_safe(self):
+        token=self.login();payload=self.profile_payload();payload.pop('mutation_id')
+        first=self.request('/v1/profile/roles',payload,token)
+        self.assertEqual(first[0],200);self.assertEqual(first[1]['data']['kind'],'created')
+        self.assertEqual(self.request('/v1/profile/roles',payload,token)[1]['data'],first[1]['data'])
+        self.assertEqual(self.server.db.execute('SELECT count(*) FROM world_profiles').fetchone()[0],1)
 
     def test_stale_writer_cannot_replace_world_role(self):
         import sqlite3

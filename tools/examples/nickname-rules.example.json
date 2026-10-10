@@ -1,0 +1,5 @@
+{
+  "version": "example-not-production",
+  "blocked_exact": ["示例禁用昵称"],
+  "blocked_contains": ["示例禁用片段"]
+}

@@ -6,6 +6,31 @@ import { RoomMap as map } from '../shared/map-generated.ts';
 import { roomOf } from '../room/objectives.ts';
 
 const ids=['a','b'];
+test('base appearance changes neither movement/collision nor attack reach',()=>{
+    function fixture(appearance:string,distance:number){
+        const movement=new Movement(ids,[{x:6000,y:6000},{x:6000+distance,y:6000}]);
+        const identities=Object.fromEntries(ids.map(id=>[id,{name:id,appearance,isBot:false}]));
+        return {movement,game:new Gameplay(ids,'appearance-parity',movement,{},undefined,ids,undefined,identities)};
+    }
+    for(const distance of [500,1100,1200,1300,2000]){
+        const male=fixture('appearance_male_01',distance),female=fixture('appearance_female_01',distance);
+        for(const item of [male,female]){
+            item.game.advance(22000);const who=pursuer(item.game);
+            assert.equal(attack(item.game,who,1,22000,who==='a'?1000:-1000),'OK');item.game.advance(22300);
+        }
+        for(const id of ids){
+            const a=male.game.view(id).gameplay.self,b=female.game.view(id).gameplay.self;
+            for(const key of ['health','alive','role','role_epoch','cooldown_remaining_ms','stone_remaining_ms','protection_remaining_ms','pending_attack'] as const)assert.deepEqual(a[key],b[key]);
+        }
+    }
+    const male=fixture('appearance_male_01',500),female=fixture('appearance_female_01',500);
+    for(let step=0;step<150;step++)for(const item of [male,female]){
+        item.game.input('a',{type:'move',seq:step+1,x:-1,y:0},step*50);item.game.advance(step*50);
+    }
+    assert.deepEqual(male.movement.position('a'),female.movement.position('a'));
+    assert.ok(male.movement.position('a').x<6000);
+    assert.ok(male.movement.position('a').x>=map.radius);
+});
 function game(seed='seed',points=[{x:6000,y:6000},{x:6500,y:6000}],inventory={}){return new Gameplay(ids,seed,new Movement(ids,points),inventory);}
 function interact(g:Gameplay,id:string,target:string,seq:number,now:number,phase='begin'){return g.action(id,{type:'action.interact',seq,payload:{target_id:target,phase}},now);}
 function attack(g:Gameplay,id:string,seq:number,now:number,x=1000,y=0){return g.action(id,{type:'action.attack',seq,payload:{role_epoch:g.view(id).gameplay.self.role_epoch,aim_x:x,aim_y:y}},now);}

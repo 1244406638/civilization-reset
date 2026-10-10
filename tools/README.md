@@ -1,5 +1,7 @@
 # 工具
 
+FD05昵称审核：CR_NICKNAME_RULES指向仓库外只读JSON，结构见tools/examples/nickname-rules.example.json（仅结构示例，不是正式词库，不自动部署）。精确词和包含词均NFKC/trim/casefold；配置损坏失败关闭、原创建操作ID可重试。没有配置时开发服务只做格式检查，不能作为正式内容审核。新角色显式保存G01新手初始记录；旧完成存档在新记录未启动时沿用旧路由。角色回归使用CharacterRecoveryChecks.Run；基础外观公平性用gameplay.test.ts和movement.test.ts的服务器行为检查。
+
 微信配置准备：`./tools/deploy.ps1 -Action wechat-config -ServerHost 193.112.177.60`从本机小游戏配置提取唯一AppID，在既有服务准备禁用配置及systemd路径；不生成、传输或重置AppSecret，已有配置不覆盖。服务器秘密另存`/etc/civilization-reset/wechat-appsecret`，ubuntu可读0600，不入Git/发布包。需真实密钥、已确认法律版本及客户端平台接入后再启用。`test_wechat_auth.py`已加入统一部署测试、源码白名单与回退备份；测试不访问真实微信。
 
 Windows教学地图专项：隔离工程复制DesktopDevelopmentBuild到Assets/Editor、DesktopEntrySmoke到Assets/Game后，以-executeMethod DesktopDevelopmentBuild.RunTrainingValidation构建。该方法只在.artifacts工程可执行，使用8790回环地址、TrainingFlowQA产品存储及desktop-training-check输出，不覆盖用户desktop-entry包。独立LocalServer使用独立SQLite；运行包时传--cr-entry-smoke --cr-map-smoke，验证真实HTTP地图暂停/恢复和窗口缩放，再跳过进入大厅。此自动验证不代表真人完整教学验收。

@@ -237,7 +237,7 @@ namespace CivilizationReset
             try{File.Delete(journalPath);}catch{Message("结果已返回，但日志清理失败，请继续查询原操作。");return false;}
             string role=pending.role;pending=null;retryBegun=false;
             if(created){selected=result.role;if(context!=null)context.roles=new[]{selected};CharacterRecovery.ClearDraft(account,serverId);Message("角色已创建，请进入游戏。");}
-            if(rejected){Message(result.error.code=="NAME_TAKEN"?"昵称已被使用，请换一个。":result.error.code=="CONTEXT_CHANGED"?"角色资料已变化，请重新进入角色页。":"操作未完成："+result.error.code);if(result.error.code=="CONTEXT_CHANGED")context=null;}
+            if(rejected){Message(result.error.code=="NAME_REJECTED"?"昵称未通过项目审核规则，请修改后重试。":result.error.code=="NAME_TAKEN"?"昵称已被使用，请换一个。":result.error.code=="CONTEXT_CHANGED"?"角色资料已变化，请重新进入角色页。":"操作未完成："+result.error.code);if(result.error.code=="CONTEXT_CHANGED")context=null;}
             Render();
             if(entered&&CharacterRecovery.ConsumeNavigation(account,serverId,result.entry.navigation_id)){if(context!=null&&context.profile_version==1)StartCoroutine(RestoreEntry());else TutorialEntryPage.Open(this,token,serverId,role,result.entry.destination);}
             return true;
