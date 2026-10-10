@@ -1,5 +1,7 @@
 # FD03 开发会话扩展
 
+2026-10-11加法兼容：开发登录/刷新增加account_state=active、required_action=select_server、agreement_versions（服务端已保存版本）、active_match=null、match_status_available=false。后两项明确表示登录接口不查询比赛，不表示确认无比赛；实际选服/角色/比赛恢复仍通过对应权威接口。已有运行期会话回登录页先刷新验证，再进入选服；失败不自动调用/dev/login。不持久化令牌，不宣称跨进程恢复。
+
 唯一接口源；沿用/dev/login明确开发身份和local-test-v0旧字段token/mode/account_id，新增session_id/access_token/refresh_token/expires_in=900/refresh_expires_in=604800。同resume_key映射同账号，新登录撤销该账号之前的访问及刷新权限。无resume_key的旧测试调用仍是独立临时账号。访问令牌和刷新令牌均随机opaque值；服务端刷新索引仅存SHA-256摘要，开发服务内存保存，重启失效。
 
 POST /v1/auth/refresh {refresh_token:string}，FD00成功信封request_id/server_time/data，data为上述会话字段。刷新原子轮换刷新令牌，重放/过期返回401 SESSION_EXPIRED；账号已建立其他会话返回401 SESSION_REPLACED。刷新不延长会话的7天绝对上限。已签发访问令牌在同会话内可用至原900秒期限，避免正在处理的请求因正常刷新瞬时失效；换账号会话/退出立即全部撤销。客户端只使用新访问令牌。

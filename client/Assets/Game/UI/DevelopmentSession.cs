@@ -17,6 +17,14 @@ namespace CivilizationReset
         readonly HashSet<string> aliases=new HashSet<string>();
         Data session;float expires;bool busy;int generation;UnityWebRequest request;string pendingError;
         public static string LastError {get;private set;}
+        public static bool HasSession=>instance&&instance.session!=null;
+        public static IEnumerator Restore(Action<string> done){
+            if(!HasSession){done(null);yield break;}
+            var current=instance;string sid=current.session.session_id;
+            if(!current.busy)current.StartCoroutine(current.Renew());
+            while(current&&current.busy)yield return null;
+            done(current&&current.session!=null&&current.session.session_id==sid?current.session.access_token:null);
+        }
         public static bool Valid(Data value)=>value!=null&&value.mode=="local-test"&&!string.IsNullOrEmpty(value.account_id)&&!string.IsNullOrEmpty(value.session_id)&&!string.IsNullOrEmpty(value.refresh_token)&&!string.IsNullOrEmpty(value.access_token)&&value.access_token==value.token&&value.expires_in>0&&value.expires_in<=900&&value.refresh_expires_in>0&&value.refresh_expires_in<=604800;
         public static void Accept(Data value){if(!Valid(value))throw new ArgumentException("Invalid development session");if(!instance){var go=new GameObject("Development session");DontDestroyOnLoad(go);instance=go.AddComponent<DevelopmentSession>();}instance.Reset();instance.session=value;instance.aliases.Add(value.token);instance.expires=Time.realtimeSinceStartup+value.expires_in;LastError=null;DevelopmentIdentity.AccountId=value.account_id;}
         public static void Authorize(UnityWebRequest target,string original){

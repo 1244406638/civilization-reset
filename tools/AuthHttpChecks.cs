@@ -11,6 +11,7 @@ using UnityEngine.Networking;
 {
     static AuthHttpChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("AuthHttpChecks",false)){SessionState.SetBool("AuthHttpChecks",false);new GameObject("Auth QA").AddComponent<AuthHttpRunner>();}};}
     public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="AuthHttpChecks";SessionState.SetBool("AuthHttpChecks",true);EditorApplication.isPlaying=true;}
+    public static void RunSession(){SessionState.SetBool("AuthSessionOnly",true);Run();}
 }
 public sealed class AuthHttpRunner:MonoBehaviour
 {
@@ -32,6 +33,24 @@ public sealed class AuthHttpRunner:MonoBehaviour
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18793");
         string key=Guid.NewGuid().ToString("N")+Guid.NewGuid().ToString("N");string login="{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\",\"resume_key\":\""+key+"\"}";
         yield return Call("/dev/login",login);Check(status==200,"real API login");var first=JsonUtility.FromJson<DevelopmentSession.Data>(body);Check(DevelopmentSession.Valid(first),"session contract");DevelopmentSession.Accept(first);
+        string restored=null;yield return DevelopmentSession.Restore(value=>restored=value);Check(restored!=null&&restored!=first.token,"existing session verified with rotated access");
+        if(SessionState.GetBool("AuthSessionOnly",false)){
+            SessionState.SetBool("AuthSessionOnly",false);
+            var canvas=new GameObject("Restore QA",typeof(RectTransform),typeof(Canvas));var previous=new GameObject("Previous",typeof(RectTransform),typeof(BootPage));previous.transform.SetParent(canvas.transform,false);
+            var boot=previous.GetComponent<BootPage>();boot.ResourceFolder="UI02";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);boot.ShowLogin();
+            float limit=Time.realtimeSinceStartup+12;while(Time.realtimeSinceStartup<limit&&canvas.GetComponentInChildren<ServerSelectPage>()==null)yield return null;
+            Check(canvas.GetComponentsInChildren<ServerSelectPage>().Length==1,"login page restores one server route");
+            var current=FindObjectOfType<DevelopmentSession>();var value=(DevelopmentSession.Data)typeof(DevelopmentSession).GetField("session",F).GetValue(current);
+            Check(value.session_id==first.session_id&&value.account_id==first.account_id,"restore keeps original session and account");
+            Destroy(canvas);yield return null;
+            yield return Call("/dev/login",login);Check(status==200,"replacement login");
+            restored="unexpected";yield return DevelopmentSession.Restore(v=>restored=v);
+            Check(restored==null&&!DevelopmentSession.HasSession&&DevelopmentSession.LastError=="SESSION_REPLACED","replaced session cannot restore");
+            var replacement=JsonUtility.FromJson<DevelopmentSession.Data>(body);DevelopmentSession.Accept(replacement);
+            bool loggedOut=false;yield return DevelopmentSession.Logout(replacement.token,ok=>loggedOut=ok);Check(loggedOut&&!DevelopmentSession.HasSession,"logout clears current session");
+            restored="unexpected";yield return DevelopmentSession.Restore(v=>restored=v);Check(restored==null,"logged out session cannot restore");
+            yield break;
+        }
         yield return Call("/character/context","{\"server_id\":\"local-1\"}",first.token);Check(status==200,"role context");var context=JsonUtility.FromJson<Context>(body);
         yield return Call("/characters","{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\"auth-qa\",\"appearance_id\":\"appearance_female_01\",\"normalized_name\":\"测"+key.Substring(0,8)+"\"}",first.token);Check(status==200&&JsonUtility.FromJson<Created>(body).kind=="created","create QA role");string role=JsonUtility.FromJson<Created>(body).role.role_id;
         yield return Call("/v1/profile/roles?world_id=development-main",null,first.token);var world=JsonUtility.FromJson<ProfileReply>(body).data;

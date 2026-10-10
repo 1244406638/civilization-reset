@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-11",
+  "baseline": "f0461646b584b88f7a0b220001fd82d99b50e985",
+  "input": "User supplied FD03 login, agreements, session contract; audit and fill development gaps.",
+  "human_review": "pending",
+  "human_modification": "none",
+  "tests": {
+    "api": 60,
+    "engine_session_http": 10,
+    "general_engine_suite": "failed: lobbyView null at settings, retained separately",
+    "windows_build": "not run",
+    "wechat": "not run"
+  },
+  "deployment": {
+    "run_id": "bd26578a9dfc49c5a35711a014f67c79",
+    "status": "passed"
+  },
+  "files": {
+    "README.md": "90c5a4b93f10f4803cd1085c67aff445646c8976eeb891d63cb291bd681286b0",
+    "client/Assets/Game/UI/DevelopmentSession.cs": "884b5f9590753d6d18f16e5fbfeae1f1b60d8aa4f30ea2d9e60c3869cdf3bc49",
+    "client/Assets/Game/UI/LocalApiTest.cs": "c5698decec8444c5dadc2446c45d40a86917e006d95e3013834851d491a4ac3f",
+    "server/local/app.py": "c894720ac09362847b599148f6eba8d9e1481c2ca2574dbf7228f4c861e98287",
+    "server/local/test_api.py": "20b2dd1e55ec304afa5d7fba2889ac87d542e84e3bb0317bb3faf3abb6f659b7",
+    "tools/AuthHttpChecks.cs": "444d37dd8622f09c3a9156e0e42e010dc9117a7a5ab4e709acdb6f0c6a70e1be",
+    "tools/README.md": "b49f661868f3fa8b5b0e689edea77f03e2f7832af39142345fd18290cdb2a782",
+    "tools/protocols/auth-session-v1.md": "5e68d39a7ebaabfcbfe945c30d2ee78f6b0c24254437263cea41ce017f84d07d",
+    "docs/tasks/FD03-session-audit.md": "78f9b3957e9edb79383c8784b98d48b83b7c4028df9542401c6ba2c36f28f77a",
+    "docs/tasks/FD03-auth.md": "f87cb5d3088a9d186ce3a68614c343bd4ed9c423c492792c957efe893f97154a",
+    "docs/tasks/fd1-development-plan.md": "f52fe648e2588e41039760b68d2751a6c0d2522a046191112afe40a5ee70e3a3",
+    "docs/AI_USAGE.md": "eb6e72e86c8442b314ea107f5344996bd5b6e17ad0749d1a12c41a7ffc3995ad",
+    "docs/releases/BuildManifest.md": "b825541f4f76a5d941cd570c96230f85c6877190c5817914ca85acab04bf8b4d",
+    "docs/THIRD_PARTY_NOTICES.md": "f8ce903b2fc944ca497043974ed7c9a97284e6704de18bdfac5d9c37dde921cd"
+  },
+  "logs": {
+    "fd03-audit-api.log": "cfb845832532c37306efb94a9c60b270b6b4eac7546e8dd37140657a3a3070d2",
+    "fd03-session-engine.log": "e22d49d89725d5953d3c61a87499ae1e4bb8ee9c67eeb1c243203bb82d00a3a0",
+    "fd03-audit-engine.log": "36013db05d3987e3d85c01f1d8e139bdfb27609cb0ed7064cc0a05a65f79758b",
+    "fd03-audit-deploy.log": "40dfd8cef0470724ee9e55c83142ba57bc0917cbc790a9b0c1ff071471d32593"
+  },
+  "remaining": [
+    "Production platform identity exchange",
+    "Formal legal texts/configuration",
+    "Secure credentials across process restart"
+  ]
+}

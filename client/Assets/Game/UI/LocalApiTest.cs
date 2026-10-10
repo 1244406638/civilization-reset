@@ -24,8 +24,15 @@ namespace CivilizationReset
             page=GetComponent<LoginPage>();
             transform.Find("LoginLabel").GetComponentInChildren<Text>().text="测试登录";
             uncheckedSprite=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite;
-            StartCoroutine(LoadPolicy());
+            if(DevelopmentSession.HasSession)StartCoroutine(RestoreSession());else StartCoroutine(LoadPolicy());
             if(!string.IsNullOrEmpty(DevelopmentSession.LastError))page.ShowFailure(DevelopmentSession.LastError);
+        }
+        private IEnumerator RestoreSession(){
+            int stamp=++generation;busy=true;page.SetWaiting(true,"restoring");string access=null;
+            yield return DevelopmentSession.Restore(value=>access=value);
+            if(!IsCurrent(stamp))yield break;busy=false;page.SetWaiting(false);
+            if(access!=null){routeIssued=true;ServerSelectPage.Open(GetComponent<BootPage>(),access);yield break;}
+            yield return LoadPolicy();if(IsCurrent(generation))page.ShowFailure(DevelopmentSession.LastError??"AUTH_EXPIRED");
         }
         private IEnumerator LoadPolicy(){
             if(!isActiveAndEnabled||busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
@@ -89,7 +96,7 @@ namespace CivilizationReset
         private void Suspend(){generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;consent=false;policy=null;if(page){page.SetWaiting(false);UpdateCheck();page.Handle("PolicyClose");}}
         private void OnApplicationPause(bool value){paused=value;ForegroundChanged();}
         private void OnApplicationFocus(bool value){focused=value;ForegroundChanged();}
-        private void ForegroundChanged(){bool next=focused&&!paused;if(next==foreground)return;foreground=next;Suspend();if(!page||routeIssued)return;if(!foreground)page.TestHint("登录已暂停，返回前台后重新读取测试协议。");else StartCoroutine(LoadPolicy());}
+        private void ForegroundChanged(){bool next=focused&&!paused;if(next==foreground)return;foreground=next;Suspend();if(!page||routeIssued)return;if(!foreground)page.TestHint("登录已暂停，返回前台后重新读取测试协议。");else if(DevelopmentSession.HasSession)StartCoroutine(RestoreSession());else StartCoroutine(LoadPolicy());}
         private void OnDisable(){Suspend();}
         private void OnDestroy(){if(check)Destroy(check);}
     }

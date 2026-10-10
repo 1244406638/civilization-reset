@@ -318,7 +318,9 @@ class LocalServer(ThreadingHTTPServer):
         access=secrets.token_urlsafe(32);refresh=secrets.token_urlsafe(48)
         self.sessions[access]=min(now+900,record['expires']);self.accounts[access]=record['account'];self.access_sessions[access]=sid
         self.refresh_sessions[hashlib.sha256(refresh.encode()).hexdigest()]=sid
-        return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':'local-test'}
+        return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':'local-test',
+                'account_state':'active','required_action':'select_server','agreement_versions':copy.deepcopy(self.agreements.get(record['account'],{})),
+                'active_match':None,'match_status_available':False}
 
     @staticmethod
     def role_record(account,name,avatar):

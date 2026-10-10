@@ -181,6 +181,35 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.server.agreements[first['account_id']],accepted)
         self.assertEqual(self.request('/v1/account/agreements',{'agreement_versions':accepted},'unknown')[0],401)
 
+    def test_auth_contract_concurrent_refresh_and_old_logout(self):
+        first=self.auth_login('9')
+        self.assertEqual(first['account_state'],'active')
+        self.assertEqual(first['required_action'],'select_server')
+        self.assertEqual(first['agreement_versions'],{'terms':'local-test-v1','privacy':'local-test-v1'})
+        self.assertIsNone(first['active_match']);self.assertFalse(first['match_status_available'])
+        results=[]
+        def refresh():results.append(self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']}))
+        threads=[threading.Thread(target=refresh) for _ in range(8)]
+        for thread in threads:thread.start()
+        for thread in threads:thread.join()
+        self.assertEqual(sorted(code for code,_ in results),[200]+[401]*7)
+        second=self.auth_login('9')
+        request=Request(self.base+'/v1/auth/session',method='DELETE',headers={'Authorization':'Bearer '+first['token']})
+        with urlopen(request) as response:self.assertEqual(response.status,200)
+        self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':second['refresh_token']})[0],200)
+
+    def test_auth_sensitive_data_not_logged(self):
+        import io
+        from contextlib import redirect_stdout,redirect_stderr
+        output=io.StringIO()
+        with redirect_stdout(output),redirect_stderr(output):
+            first=self.auth_login('a')
+            self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']})
+            self.request('/v1/auth/mini-session',{'platform_code':'sensitive-platform-probe'})
+            self.request('/v1/account/agreements',{'agreement_versions':{'terms':'sensitive-consent-probe'}},first['token'])
+        for secret in [first['access_token'],first['refresh_token'],'sensitive-platform-probe','sensitive-consent-probe']:
+            self.assertNotIn(secret,output.getvalue())
+
     def test_content_manifest_distribution(self):
         from unittest.mock import patch
         path='/v1/content/manifest?version=qa-v1'
