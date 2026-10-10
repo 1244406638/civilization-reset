@@ -1,0 +1,50 @@
+using System;
+using System.Collections;
+using CivilizationReset;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+[InitializeOnLoad] public static class BossAnimationChecks
+{
+    static BossAnimationChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("BossAnimationChecks",false)){SessionState.SetBool("BossAnimationChecks",false);new GameObject("Boss Animation QA").AddComponent<BossAnimationRunner>();}};}
+    public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/"))throw new Exception("Isolated project required");EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);var view=EditorWindow.GetWindow(typeof(Editor).Assembly.GetType("UnityEditor.GameView"));view.Show();SessionState.SetBool("BossAnimationChecks",true);EditorApplication.isPlaying=true;}
+}
+public sealed class BossAnimationRunner:MonoBehaviour
+{
+    BossAnimation player;int checks;bool flip;float now;RoomGameplay.Npc npc;
+    void Check(bool ok,string why){if(!ok)throw new Exception(why);checks++;}
+    void Receive(string state,float x=0,float aim=-1){npc=new RoomGameplay.Npc{id="boss",boss_id="B001",kind="boss",state=state,x=x,y=8000,aim_x=aim,telegraph_remaining_ms=400};player.Receive(new[]{npc});}
+    IEnumerator Start(){
+        player=new BossAnimation(()=>now);
+        foreach(var boss in new[]{"B001","B002","B003"}){var a=player.Load(boss);Check(a!=null&&a.frames.Length==8,"atlas "+boss);foreach(var f in a.frames)Check(f.pivot_x>=0&&f.pivot_x<=f.w&&f.pivot_y==f.h,"foot pivot bounds");}
+        Check(player.Load("unknown")==null,"missing candidate safe fallback");
+        Receive("enter");Check(player.Sample(npc).frame==0,"entry idle");
+        now=.2f;Receive("chase",100);Check(player.Sample(npc).frame>=2&&player.Sample(npc).frame<=3,"movement pose");
+        now=.3f;Receive("telegraph",100,1);Check(player.Sample(npc).frame==4&&player.Sample(npc).flip,"right-facing windup");
+        now=10;Check(player.Sample(npc).frame==4,"lost packets never invent attack release");
+        Receive("recover",100);Check(player.Sample(npc).frame==5,"authority releases ordinary attack");
+        player.SetActive(false);int held=player.Sample(npc).frame;now=11;Receive("chase",200);Check(player.Sample(npc).frame==held,"pause holds while snapshots arrive");
+        player.SetActive(true);Check(player.Sample(npc).frame==2,"resume uses fresh authority");
+        Receive("search",200,-1);Check(player.Sample(npc).frame==6&&!player.Sample(npc).flip,"search prepare");
+        now+=.2f;Receive("recover",200);Check(player.Sample(npc).frame==7,"search release on server completion");
+        Receive("break",200,-1);Check(player.Sample(npc).frame==6,"break prepare");
+        Receive("retarget",200);Check(player.Sample(npc).frame<2,"cancelled special no release");
+        Receive("charge_warning",200,-1);Check(player.Sample(npc).frame==6&&!player.Sample(npc).flip,"charge aim aligns left");
+        Receive("charge",250,-1);Check(player.Sample(npc).frame==7,"charge stride");
+        now+=.4f;var stale=player.Sample(npc);now+=2;Check(player.Sample(npc).frame==stale.frame,"stale animation holds");
+        player.Receive(null);Check(player.Sample(npc).frame==0,"invisible history cleared");
+        Debug.Log("BOSS ANIMATION ASSERTIONS PASSED: "+checks);
+        foreach(bool mirror in new[]{false,true}){flip=mirror;yield return new WaitForSecondsRealtime(.5f);ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../boss-animation-"+(flip?"right":"left")+".png");yield return new WaitForEndOfFrame();yield return null;}
+        Debug.Log("BOSS ANIMATION PASS: "+checks+" assertions, 24 frames in both orientations; no authoritative mutation");EditorApplication.Exit(0);
+    }
+    void OnGUI(){if(player==null)return;GUI.depth=-10000;GUI.color=new Color(.12f,.16f,.2f,1);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=Color.white;
+        var names=new[]{"B001","B002","B003"};var labels=new[]{"idle A","idle B","walk A","walk B","windup","strike","special prep","special action"};
+        float w=Screen.width/8f,h=Screen.height/3f;
+        for(int row=0;row<3;row++)for(int col=0;col<8;col++){float x=(col+.5f)*w,y=(row+1)*h-30;
+            GUI.Label(new Rect(col*w+5,row*h+4,w,26),names[row]+" "+labels[col]);
+            player.DrawFrame(names[row],col,flip,new Vector2(x,y),Mathf.Min(h-55,w*.45f));
+            GUI.color=Color.cyan;GUI.DrawTexture(new Rect(x-2,y-2,4,4),Texture2D.whiteTexture);GUI.color=Color.white;
+        }
+    }
+}

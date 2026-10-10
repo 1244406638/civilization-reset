@@ -341,3 +341,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-10新增docs/art/boss-concepts-v1四张图片为内置image_gen生成，以项目既有UI05/sprite_sentry为参考，参考素材来源与授权状态沿用既有记录。未引入外部下载素材或依赖；AI生成来源、提示词与内容哈希已归档，人工审核待审核。
+
+
+2026-10-10 BossAnimations三张8帧图集由内置image_gen基于项目三张Boss设计稿生成，提示词见docs/art/boss-animation-v1-prompts.json。未引入下载素材或运行时依赖；已有Pillow/NumPy只读alpha生成元数据，未编辑PNG。来源链继承UI05参考素材记录，人工审核待审核。

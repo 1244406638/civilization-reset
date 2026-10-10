@@ -22,9 +22,10 @@ namespace CivilizationReset
         private readonly Func<float> clock;
         private float lastSnapshot=-1;
         private bool smooth=true;
+        private readonly BossAnimation bossAnimation;
         public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
         private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
-        public void SetPresentationActive(bool active){smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
+        public void SetPresentationActive(bool active){bossAnimation.SetActive(active);smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
         private bool ClearDisplayPath(Vector2 from,Vector2 to){
             if(Map==null)return false;
             // Conservative visual guard around authoritative walls; never a gameplay collision decision.
@@ -63,7 +64,7 @@ namespace CivilizationReset
             }
             foreach(var id in new List<string>(npcDisplay.Keys))if(!current.Contains(id)){npcDisplay.Remove(id);npcLeft.Remove(id);}
             if(value?.self!=null&&value.self.pending_attack&&state?.self!=null){DisplayTrack own;if(display.TryGetValue(state.self.actor_id,out own)){own.from=own.to;own.duration=0;}if(Mathf.Abs(value.self.attack_aim_x)>.01f)facingLeft[state.self.actor_id]=value.self.attack_aim_x<0;}
-            gameplay=value;npcSnapshot=value==null?-1:now;
+            bossAnimation.Receive(value?.npcs);gameplay=value;npcSnapshot=value==null?-1:now;
         }}
         public static bool InSector(float x,float y,Vector2 direction,float radius,float degrees){float d=Mathf.Sqrt(x*x+y*y);return d<=radius&&(d==0||Vector2.Dot(new Vector2(x,y)/d,direction.normalized)>=Mathf.Cos(degrees*Mathf.Deg2Rad/2));}
         private static readonly Dictionary<string,Texture2D> cones=new Dictionary<string,Texture2D>();
@@ -95,7 +96,7 @@ namespace CivilizationReset
         private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
 
-        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
+        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         public Vector2 Direction(bool enabled){
             if(!enabled||FullMap){dragging=false;joystick=Vector2.zero;return Vector2.zero;}
@@ -135,9 +136,9 @@ namespace CivilizationReset
                             float range=npc.range*scale;var origin=point(npc.x,npc.y);GUI.DrawTexture(new Rect(origin.x-range,origin.y-range,range*2,range*2),ChargeBand(new Vector2(npc.aim_x,npc.aim_y),npc.width/Mathf.Max(1,npc.range)));
                         }
                         if(npc.kind=="boss"&&(npc.state=="search"||npc.state=="break")){var mark=point(npc.marker_x,npc.marker_y);Picture(new Rect(mark.x-30,mark.y-30,60,60),"target_ring",new Color(1,.25f,.1f));GUI.Label(new Rect(mark.x-70,mark.y-65,160,32),npc.state=="search"?"藏匿点搜查":"装饰门破坏",label);}
-                        float height=(npc.kind=="boss"?2900:2300)*scale;Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",npc.kind=="boss"?new Color(1,.75f,.5f):Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
-                        string caption=npc.kind=="boss"?(npc.boss_id=="B001"?"裂面陶卫":npc.boss_id=="B002"?"空面馆员":"青铜奔兽")+" · 临时外观":"巡逻者";
-                        GUI.Label(new Rect(p.x-90,Mathf.Max(44,p.y-height-28),240,28),npc.state=="telegraph"?"危险扇形":npc.state=="enter"?"Boss入场预警":caption,label);
+                        float height=(npc.kind=="boss"?2900:2300)*scale;if(npc.kind!="boss"||!bossAnimation.Draw(npc,p,height))Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",npc.kind=="boss"?new Color(1,.75f,.5f):Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
+                        string caption=npc.kind=="boss"?(npc.boss_id=="B001"?"裂面陶卫":npc.boss_id=="B002"?"空面馆员":"青铜奔兽")+" · 开发动画":"巡逻者";
+                        GUI.Label(new Rect(p.x-90,npc.kind=="boss"?Mathf.Clamp(p.y+4,44,viewport.height-28):Mathf.Max(44,p.y-height-28),240,28),npc.state=="telegraph"?"危险扇形":npc.state=="enter"?"Boss入场预警":caption,label);
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
                     foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}

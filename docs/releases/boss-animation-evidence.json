@@ -1,0 +1,89 @@
+{
+  "baseline": "43bcefe0c108c48ec666d0522cf1f472c5b93998",
+  "date": "2026-10-10",
+  "human_review": "待审核",
+  "input": "用户要求三种Boss动作按既有风格制作并接入",
+  "tool": "built-in image_gen",
+  "tests": {
+    "atlas": "24 separated frames, transparent alpha",
+    "engine": 43,
+    "room_visual": 51,
+    "real_http_socket": 18,
+    "windows_build": "Succeeded errors=0"
+  },
+  "not_tested": [
+    "微信",
+    "真人完整300秒验收",
+    "正式美术人工验收"
+  ],
+  "notes": [
+    "B003首稿重叠拒绝重生成",
+    "新脚本缓存导致中间编译重试，最终成功",
+    "有限8帧2D动作，非3D骨骼或八方向",
+    "B003未默认启用，缺地图白名单"
+  ],
+  "assets": [
+    {
+      "path": "client/Assets/Resources/BossAnimations/B001.png",
+      "sha256": "8f5adade3eccaaaab5585bfa10f163f84f9689b43e9fe4405471794cf7a9b4e8"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/B002.png",
+      "sha256": "808274f1982a19b98931bfdfd76b8d57455146b9f0dbf675c28ba4259af3768a"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/B003.png",
+      "sha256": "4f6cbc6d267aafe04d4cf52eeedbd02d108933ee13b8002f232bc3d3dc4f148e"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/B001.json",
+      "sha256": "811207d67c5c6f96e7d28a185639f4127175ce0b4f1d2de2154acbc25972f67c"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/B002.json",
+      "sha256": "1bf9cb49b31803d64f24a8c04f6fae568d84547d21c7ab485e1fd1280db0c2f7"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/B003.json",
+      "sha256": "ee0e0aa2323605a569b7b6f014c6ef0e166b8efa7c7d5aa2111ec6260efbfecb"
+    },
+    {
+      "path": "client/Assets/Game/UI/BossAnimation.cs",
+      "sha256": "a7fc10b11d4a8c4203c35046932a728d8d7f23f87fa2958ca38516f354eb0307"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "fb3f80471a54ff13188e44d9a45817a3534468fe84288e54832633a50deca238"
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".artifacts/boss-animation-accepted.log",
+      "sha256": "674eb646f3ec0d26e1e60ac6d170c8d3038d4fd4c5d69b6c8e4221f43ecbc9cb"
+    },
+    {
+      "path": ".artifacts/boss-animation-map-accepted.log",
+      "sha256": "95757d4b0f55485daed3680a5d02debfe4ffd969d694ba6678678544821830b0"
+    },
+    {
+      "path": ".artifacts/boss-animation-network.log",
+      "sha256": "bb571134187d78f784d9ad566a2ffaa3eee2f93db7ab8eabf6c8199b2e7f927e"
+    },
+    {
+      "path": ".artifacts/boss-animation-build.log",
+      "sha256": "2a590ba720da7708d9e4045ee7579009b360fdf8cce42daf78e2c58e920c24d5"
+    },
+    {
+      "path": ".artifacts/boss-animation-left.png",
+      "sha256": "31d5b677c9a2b8800966a0544731843685ccff73248e25795e921c2a736b310f"
+    },
+    {
+      "path": ".artifacts/boss-animation-right.png",
+      "sha256": "d041da570093d343d2d0ec6fb3960706488784445893e1f67e356d79382942a1"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-boss-search.png",
+      "sha256": "9b1151bd70498d8fab3b8db51c6ae13b38a7aaef2ce72e3734959a7bd6737705"
+    }
+  ]
+}

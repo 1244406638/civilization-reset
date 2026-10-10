@@ -226,3 +226,6 @@ UI07入队回执：部署新增match_operations.py及同名测试，SQLite新增
 
 
 FD14/23验收：`tools/tests/boss_bot_fixture.py`仅启动18794隔离服务，以.artifacts复制房间宿主和文件时钟做加速验收；不向开发服务加入时钟API。隔离引擎运行`BossBotHttpChecks.Run`检查机器人移动、终局入场/扫描/冻结。`RoomVisualChecks.Run`输出Boss冲锋/搜查/破门标记的合成截图（不代表三套正式美术）。Windows隔离构建运行`--cr-entry-smoke --cr-room-smoke --cr-full-room-smoke`在8790真实时间服务跑完整300秒并验证终局与权威结果；原`--cr-room-smoke`短流程不变。
+
+
+Boss动画检查：tools/inspect_boss_atlases.py只读PNG alpha生成UV/脚底元数据，使用已有Pillow/NumPy，不编辑像素。隔离工程同步BossAnimations、BossAnimation/RoomMapView与PrototypeAssetImporter，将BossAnimationChecks.cs放入Editor并执行BossAnimationChecks.Run，验证24帧资源及状态/朝向/暂停/失联；RoomVisualChecks.Run复验局内两尺寸。帧0/1待机、2/3行走、4/5普攻、6/7专属动作，网络协议未改。
