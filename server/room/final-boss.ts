@@ -14,6 +14,12 @@ export class FinalBoss {
     private destination:BossPoint|null=null;private path:BossPoint[]=[];private pathKey='';
     private nextSpecial=0;private charged=0;private marker:BossPoint|null=null;private markedId='';
     private scans=new Set<number>();private scanRooms:{room:string;count:number}[]=[];
+    private memoryRooms:string[]=[];
+    /** Demo: latest room-only sample is retained until investigated; never a player tracker. */
+    rememberRooms(rooms:readonly string[]){
+        if(this.now>=R.FinalStartsSeconds*1000||this.state==='frozen')return;
+        this.memoryRooms=[...new Set(rooms.filter(id=>map.rooms.some(r=>r.id===id)))].sort();
+    }
     private doors:(DecorativeDoor&{destroyed:boolean})[];
     constructor(seed:string,doors:readonly DecorativeDoor[]=[],candidate?:string){
         this.seed=seed;
@@ -87,7 +93,7 @@ export class FinalBoss {
         if(target)this.destination={x:target.x,y:target.y};
         if(this.special(seen))return;
         if(target&&this.distance(p,target)<=R.BossAttackRange){const d=this.distance(p,target);this.aim={x:d?(target.x-p.x)/d:1,y:d?(target.y-p.y)/d:0};this.state='telegraph';this.until=now+R.BossWindupMs;return;}
-        if(!this.destination||this.distance(p,this.destination)<100){const clue=this.scanRooms.shift();const room=clue?map.rooms.find(r=>r.id===clue.room)!:map.rooms[this.number('roam:'+Math.floor(now/1000))%map.rooms.length];this.destination={x:room.x+room.w/2,y:room.y+room.h/2};}
+        if(!this.destination||this.distance(p,this.destination)<100){const memory=this.memoryRooms.shift(),clue=memory??this.scanRooms.shift()?.room;const room=clue?map.rooms.find(r=>r.id===clue)!:map.rooms[this.number('roam:'+Math.floor(now/1000))%map.rooms.length];this.destination={x:room.x+room.w/2,y:room.y+room.h/2};}
         this.move(this.destination,dt);
     }
     publicPhase(){return {candidate_id:this.now>=225000?this.candidate:'',state:this.state,scan_warning_ms:Math.max(0,...[250,260,270,280,290].map(s=>s*1000>this.now&&s*1000-this.now<=R.BossScanWarningMs?s*1000-this.now:0))};}

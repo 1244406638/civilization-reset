@@ -4,6 +4,7 @@ namespace CivilizationReset.Protocol
     public static class RulesGenerated
     {
         public const string RulesVersion = "fd1-baseline-1";
+        public const int MemoryTrackingIntervalMs = 12000;
         public const int Seats = 50;
         public const int MinimumReadyHumans = 1;
         public const int DurationSeconds = 300;

@@ -1,4 +1,5 @@
 # Generated from tools/protocols/fd1-rules-v1.json; do not edit.
+MemoryTrackingIntervalMs = 12000
 Seats = 50
 MinimumReadyHumans = 1
 DurationSeconds = 300

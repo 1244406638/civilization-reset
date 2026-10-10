@@ -48,6 +48,7 @@ export class Gameplay {
     private closed=new Set<string>();
     private rule='R000';private epoch=0;private warning:Plan|null=null;private now=0;private lastBoundary=-1;private frozen=false;private serial=0;
     private seed:string;
+    private nextMemoryClue=Infinity;
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
     constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
@@ -68,8 +69,18 @@ export class Gameplay {
     private refreshObjectives(now:number){this.objectives.refresh(now,this.objectiveActors());}
     private hash(key:string){return createHash('sha256').update(this.seed+'|'+key).digest('hex');}
     private plan(effective:number):Plan {
-        const rule=effective===240000?'R000':['R000','R001','R002','R003'][parseInt(this.hash('rule:'+effective).slice(0,8),16)%4];
-        const closing=rule==='R003'?[...map.hiding].sort((a,b)=>compare(this.hash(effective+':'+a.id),this.hash(effective+':'+b.id))).slice(0,2).map(p=>p.id):[];
+        const rule=effective===240000?'R000':parseInt(this.hash('memory-rule:'+effective).slice(0,8),16)%5===0?'R004':['R000','R001','R002','R003'][parseInt(this.hash('rule:'+effective).slice(0,8),16)%4];
+        const closing:string[]=[];
+        if(rule==='R003'){
+            const remaining=new Map<string,number>();
+            for(const p of map.hiding){const room=roomOf(p);remaining.set(room,(remaining.get(room)??0)+1);}
+            for(const p of [...map.hiding].sort((a,b)=>compare(this.hash(effective+':'+a.id),this.hash(effective+':'+b.id))||compare(a.id,b.id))){
+                const room=roomOf(p),count=remaining.get(room)??0;
+                if(!room||count<=1)continue;
+                closing.push(p.id);remaining.set(room,count-1);
+                if(closing.length===2)break;
+            }
+        }
         return {effective,rule,closing};
     }
     private rotate(effective:number){
@@ -81,6 +92,7 @@ export class Gameplay {
             this.emit('role.changed',effective,[a.id],{role_epoch:a.epoch,effective_tick:effective/map.tick_ms,role:a.role,attack_enabled_tick:a.enabled/map.tick_ms});}
         if(effective===R.SafetyEndsSeconds*1000)this.objectives.assign(effective,this.objectiveActors());
         const plan=this.warning?.effective===effective?this.warning:this.plan(effective);this.rule=plan.rule;this.closed=new Set(plan.closing);this.warning=null;this.footprints=[];
+        this.nextMemoryClue=this.rule==='R004'?effective+R.MemoryTrackingIntervalMs:Infinity;
         this.emit('rule.changed',effective,[...this.actors.keys()],{rule_id:this.rule,effective_tick:effective/map.tick_ms});
         for(const a of this.actors.values())if(a.hide&&this.closed.has(a.hide)){this.exitHide(a,effective);a.protect=Math.max(a.protect,effective+R.ForcedExitProtectionMs);}
     }
@@ -105,6 +117,7 @@ export class Gameplay {
         if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
         for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
         this.refreshObjectives(now);
+
     }
     input(id:string,value:any,now:number):boolean {
         if(this.frozen||this.disconnected.has(id)||now>=R.DurationSeconds*1000)return true;
@@ -284,6 +297,10 @@ export class Gameplay {
             this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
         }
         this.refreshObjectives(now);
+        if(this.rule==='R004'&&now>=this.nextMemoryClue){
+            this.boss.rememberRooms([...this.actors.values()].filter(a=>a.health>0&&!this.disconnected.has(a.id)&&a.inventory.items.some(i=>i.kind==='story')).map(a=>roomOf(this.movement.position(a.id))));
+            this.nextMemoryClue+= (Math.floor((now-this.nextMemoryClue)/R.MemoryTrackingIntervalMs)+1)*R.MemoryTrackingIntervalMs;
+        }
         this.footprints=this.footprints.filter(p=>p.expires>now);
         for(const [id,item] of this.drops)if(item.expires<=now){this.drops.delete(id);this.instances.get(id)!.state='expired';}
     }

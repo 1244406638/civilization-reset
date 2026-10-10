@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Gameplay } from '../room/gameplay.ts';
 import { Movement } from '../room/movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
+import { roomOf } from '../room/objectives.ts';
 
 const ids=['a','b'];
 function game(seed='seed',points=[{x:6000,y:6000},{x:6500,y:6000}],inventory={}){return new Gameplay(ids,seed,new Movement(ids,points),inventory);}
@@ -59,6 +60,41 @@ test('R003 warning fixes at most two closure points and drives hidden player out
     g.advance(20000);assert.equal(g.view('a').gameplay.self.hide_state,'none');assert.equal(g.view('a').gameplay.self.protection_remaining_ms,500);
     assert.ok(g.view('a').gameplay.closed_hides.includes(point.id));
 });
+test('R003 preserves a hiding point in every room across seeds and ordinary rounds',()=>{
+    let checked=0;
+    for(let seed=0;seed<100;seed++){
+        const g=game(String(seed));
+        for(const effective of [20000,80000,140000,200000]){
+            g.advance(effective-15000);const warning=g.view('a').gameplay.warning!;
+            const planned=[...warning.closing_hides];
+            g.advance(effective);const state=g.view('a').gameplay;
+            assert.deepEqual(state.closed_hides,planned);
+            assert.ok(planned.length<=2);
+            if(state.rule_id==='R003'){
+                checked++;
+                for(const room of map.rooms){const points=map.hiding.filter(p=>roomOf(p)===room.id);assert.ok(points.some(p=>!planned.includes(p.id)));}
+            }else assert.equal(planned.length,0);
+        }
+        g.advance(240000);assert.equal(g.view('a').gameplay.rule_id,'R000');assert.deepEqual(g.view('a').gameplay.closed_hides,[]);
+    }
+    assert.ok(checked>50);
+});
+
+test('R003 sparse-map fixture never closes a sole hide or both hides in one room',()=>{
+    const original=[...map.hiding];
+    try{
+        // Keep only two hides in G,
+        // and a sole hide in A to exercise a legitimate sparse layout.
+        map.hiding.splice(0,map.hiding.length,...original.filter(p=>['G-4','G-3','A-1'].includes(p.id)));
+        const seed=seedFor('R003');const g=game(seed);g.advance(5000);
+        const planned=g.view('a').gameplay.warning!.closing_hides;
+        assert.equal(planned.length,1);assert.ok(['G-4','G-3'].includes(planned[0]));
+        g.advance(20000);assert.deepEqual(g.view('a').gameplay.closed_hides,planned);
+        map.hiding.splice(0,map.hiding.length,original.find(p=>p.id==='A-1')!);
+        const solo=game(seed);solo.advance(20000);assert.deepEqual(solo.view('a').gameplay.closed_hides,[]);
+    }finally{map.hiding.splice(0,map.hiding.length,...original);}
+});
+
 test('R002 narrows entity visibility; R001 footprints expire and clear on rule change',()=>{
     const g=game(seedFor('R002'),[{x:6000,y:6000},{x:13000,y:6000}]);g.advance(0);assert.equal(g.view('a').motion.visible.length,1);g.advance(20000);assert.equal(g.view('a').motion.visible.length,0);
     const foot=game(seedFor('R001'));foot.advance(20000);foot.input('a',{type:'move',seq:1,x:1,y:0},20199);foot.advance(20200);assert.equal(foot.view('a').gameplay.footprints.length,1);

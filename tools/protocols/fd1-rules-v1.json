@@ -2,6 +2,7 @@
   "rules_version": "fd1-baseline-1",
   "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23 and 26",
   "constants": {
+    "MemoryTrackingIntervalMs": 12000,
     "Seats": 50,
     "MinimumReadyHumans": 1,
     "DurationSeconds": 300,

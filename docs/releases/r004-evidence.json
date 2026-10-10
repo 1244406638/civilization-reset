@@ -1,0 +1,85 @@
+{
+  "baseline": "435bd28875970af5a5fbb9121bea60f1b5c6e570",
+  "date": "2026-10-10",
+  "human_review": "待审核",
+  "tests": {
+    "server": 118,
+    "codegen": 4,
+    "engine": "PASS; exit 0"
+  },
+  "not_executed": [
+    "Windows重新构建",
+    "微信",
+    "真人300秒验收"
+  ],
+  "files": [
+    {
+      "path": "server/room/gameplay.ts",
+      "sha256": "733e5c7c2d1f7db4fd6eb5f5ae9a9439d515312ed6a42ffd30a32641151fa8e5"
+    },
+    {
+      "path": "server/room/final-boss.ts",
+      "sha256": "5de4992430bccd30e2e0ad9e33ca0a91b66ae4ef5c386350acbd684740e5cc00"
+    },
+    {
+      "path": "server/tests/gameplay.test.ts",
+      "sha256": "926ff5cef3ee295d7e3654377e42c883859dadaf80f0854dc2ac1fe1b02a3017"
+    },
+    {
+      "path": "server/tests/memory-tracking.test.ts",
+      "sha256": "72456a4feff0b7936e2df08d04050afa412e02c293dc984fea981a5115b41c9c"
+    },
+    {
+      "path": "tools/protocols/fd1-rules-v1.json",
+      "sha256": "004605119834b6b69bb74b79432f00b2ab73755280a5da7aff396279159e9c8e"
+    },
+    {
+      "path": "tools/protocols/room-actions-v1.md",
+      "sha256": "f4a1a44a6b2efbcde98ef7f9d114310874db9105c25722b99320271ee74862a2"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomGameplay.cs",
+      "sha256": "7862ed688d0d5b1bbb68906f0bcf239d9eb8532ed174eaec066a63834acbaefa"
+    },
+    {
+      "path": "client/Assets/Game/Network/RulesGenerated.cs",
+      "sha256": "03ffab85e7f2edbc4c9b50c19536c58040df400d1e57c7e1f2c9318028b23bef"
+    },
+    {
+      "path": "server/shared/rules-generated.ts",
+      "sha256": "091d123ea0a8efb56900d3facdac1e9693e05c9ffbfccf56706235e01d4560b2"
+    },
+    {
+      "path": "server/local/rules_generated.py",
+      "sha256": "d6288b8a5b01a1e5201ea85ef8a3ef7e9ecf9ee23648c8a633ba8eefa29557cd"
+    },
+    {
+      "path": "tools/RulesBaselineChecks.cs",
+      "sha256": "b79f888aaab5c72b032f8f260bfc26506e7118599d1275b432808972846c7656"
+    },
+    {
+      "path": ".artifacts/r003-gameplay.log",
+      "sha256": "9dbfa93ebee8077c0485002296423aac4b7dd4e792917837e4743c70def8a9b7"
+    },
+    {
+      "path": ".artifacts/r003-server.log",
+      "sha256": "f4486d40d7158e46d7d3dd28a05c0a4ea448bfd0a655b32469500cc70fcf3465"
+    },
+    {
+      "path": ".artifacts/r004-server.log",
+      "sha256": "0e7f8ffad817280313944b5d77660343a5d91e042e4951f8df5197e5c836b283"
+    },
+    {
+      "path": ".artifacts/r004-focused.log",
+      "sha256": "0c081a1ee6da198b9a437cd68f71ac729ef1448106f35d7ef43931e8376c1a23"
+    },
+    {
+      "path": ".artifacts/r004-server-final.log",
+      "sha256": "83e4219adefe62cfd3eedaa251ec774a9009d20552bbd1e7b686fb3767af58a4"
+    },
+    {
+      "path": ".artifacts/r004-engine.log",
+      "sha256": "7ceb7f1a5896df29e94379cca3576dfab9078c328a749afcbd764dd455ac5ba9"
+    }
+  ]
+}

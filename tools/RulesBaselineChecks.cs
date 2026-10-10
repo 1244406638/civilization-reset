@@ -21,6 +21,8 @@ public static class RulesBaselineChecks
             throw new Exception("FD00 identity timeline differs");
         if (RulesGenerated.Events.Last().Kind != "round.frozen" || RulesGenerated.Events.Last().Second != 300)
             throw new Exception("FD00 freeze missing");
+        if (RulesGenerated.MemoryTrackingIntervalMs != 12000 || CivilizationReset.RoomGameplay.Rule("R004") != "记忆追踪（Demo）")
+            throw new Exception("R004 timing or client label differs");
         Debug.Log("FD00 RULES PASS: generated C# compiles, 50 seats, 300 seconds, identity warnings and freeze align");
     }
 }
