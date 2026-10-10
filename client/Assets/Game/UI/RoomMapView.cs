@@ -113,6 +113,7 @@ namespace CivilizationReset
         }
         private static void ShadowLabel(Rect r,string text,GUIStyle style){var previous=style.normal.textColor;style.normal.textColor=new Color(.02f,.04f,.08f,.95f);GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),text,style);style.normal.textColor=previous;GUI.Label(r,text,style);}
         private static void Fill(Rect r,Color color){var prior=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=prior;}
+        public static string LootCaption(RoomGameplay.Point item){switch(item.kind){case "memory":return "记忆碎片 +"+item.amount;case "health":return "生命包";case "relic":return "目标遗物";case "box":return "目标盲盒";case "story":return "故事收藏物";default:return "地面物品";}}
         public void Draw(Rect viewport,Font font,bool enabled){
             if(Map==null||State==null||State.self==null)return;
             var label=new GUIStyle(GUI.skin.label){font=font,fontSize=viewport.height<420?16:18,normal={textColor=Color.white}};
@@ -153,7 +154,7 @@ namespace CivilizationReset
                         }));
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
-                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
+                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-24,p.y-12,48,24),"target_ring",new Color(.4f,.85f,1,.85f));Picture(new Rect(p.x-22,p.y-48,44,44),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
                 }
                 if(!Spectating&&Gameplay?.self!=null&&Gameplay.self.alive&&Gameplay.self.role=="pursuer"){
                     var origin=Gameplay.self.pending_attack?new Vector2(State.self.x,State.self.y):DisplayPosition(State.self);var feet=point(origin.x,origin.y);float radius=Protocol.RulesGenerated.AttackRange*scale;
@@ -168,6 +169,7 @@ namespace CivilizationReset
                 foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);layers.Add(new KeyValuePair<float,Action>(p.y,()=>mapArt.Draw(5,screen,900*scale)));}
             }
             foreach(var layer in layers.OrderByDescending(item=>item.Key))layer.Value();
+            if(!FullMap&&Gameplay!=null)foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);var caption=new Rect(p.x-62,p.y+8,124,26);Fill(caption,new Color(.03f,.09f,.16f,.9f));ShadowLabel(caption,LootCaption(item),label);}
             if(FullMap)DrawActor(State.self.actor_id,point(State.self.x,State.self.y),scale,true,false,false,false);
             if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){
                 var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));

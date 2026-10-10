@@ -67,6 +67,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
         map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",x=7500,y=7000}};
         var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
         var allowed=typeof(RoomPreviewPage).GetMethod("HudCanAttack",Flags);Check((bool)allowed.Invoke(page,null),"pursuer attack allowed");map.Gameplay.self.cooldown_remaining_ms=500;Check(!(bool)allowed.Invoke(page,null),"cooldown disables HUD attack");map.Gameplay.self.cooldown_remaining_ms=0;map.Gameplay.self.stone_remaining_ms=1000;Check(!(bool)allowed.Invoke(page,null),"stone disables HUD attack");map.Gameplay.self.stone_remaining_ms=0;map.Gameplay.self.role="survivor";Check(!(bool)allowed.Invoke(page,null),"survivor cannot attack");map.Gameplay.self.role="pursuer";map.Gameplay.frozen=true;Check(!(bool)allowed.Invoke(page,null),"frozen cannot attack");map.Gameplay.frozen=false;Set("connected",false);Check(!(bool)allowed.Invoke(page,null),"disconnected cannot attack");Set("connected",true);Set("details",true);Check(!(bool)allowed.Invoke(page,null),"details blocks HUD attack");Set("details",false);
+        Check(RoomMapView.LootCaption(new RoomGameplay.Point{kind="memory",amount=7})=="记忆碎片 +7","memory label uses server amount, including transferred drops");
         Check(map.ActorArt("self")=="sprite_female"&&map.ActorArt("other")=="sprite_male","appearance mapping");
         var facing=new RoomMapView();
         facing.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=100},visible=new[]{new RoomMapView.Actor{actor_id="other",x=200}}};
@@ -83,10 +84,12 @@ public sealed class RoomVisualRunner:MonoBehaviour
         foreach(var bounds in new[]{new Vector2(640,360),new Vector2(1280,720)}){var method=typeof(RoomPreviewPage).GetMethod("HudActionRect",BindingFlags.Static|BindingFlags.NonPublic);var a=(Rect)method.Invoke(null,new object[]{bounds.x,bounds.y,true});var b=(Rect)method.Invoke(null,new object[]{bounds.x,bounds.y,false});Check(!a.Overlaps(b)&&a.width>=44&&b.width>=44&&a.xMin>=0&&b.xMin>=0&&a.xMax<=bounds.x&&b.xMax<=bounds.x&&a.yMax<=bounds.y-16,"HUD actions in bounds and separated");}
         foreach(var dimensions in new[]{new Vector2Int(1280,720),new Vector2Int(640,360)}){
             Size(dimensions.x,dimensions.y);yield return new WaitForSecondsRealtime(.8f);
-            foreach(var state in new[]{"normal","stone","hidden","left","attack","map","details","boss-charge","boss-search","boss-break","doors-intact","doors-broken"}){
+            foreach(var state in new[]{"memory-visible","memory-picked","normal","stone","hidden","left","attack","map","details","boss-charge","boss-search","boss-break","doors-intact","doors-broken"}){
                 map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=state=="left"?8900:9000,y=8000},visible=map.State.visible};
                 map.Gameplay.self.stone_remaining_ms=state=="stone"?1200:0;map.Gameplay.self.hide_state=state=="hidden"?"hidden":"none";
                 map.Gameplay.self.pending_attack=state=="attack";
+                map.Gameplay.items=state=="memory-picked"?new RoomGameplay.Point[0]:new[]{new RoomGameplay.Point{id="memory-demo",x=11000,y=9500,kind="memory",amount=2}};
+                map.Gameplay.self.memory=state=="memory-picked"?2:0;
                 if(state.StartsWith("boss-")){map.Bots.Add("other");map.Gameplay.boss_phase=new RoomGameplay.BossPhase{candidate_id="B001",state="chase",scan_warning_ms=1800};map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="boss:test",kind="boss",boss_id=state=="boss-charge"?"B001":state=="boss-search"?"B002":"B003",x=12500,y=9000,aim_x=-1,state=state=="boss-charge"?"charge_warning":state=="boss-search"?"search":"break",range=8000,width=2000,angle=100,marker_x=10500,marker_y=9500}};}
                 else {map.Gameplay.boss_phase=null;map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="patrol",kind="patrol",x=12500,y=10500,state="telegraph",aim_x=-1}};}
                 map.Gameplay.decorative_doors=new[]{new RoomGameplay.Decoration{id="demo-door",x=11500,y=8500,destroyed=state=="doors-broken"}};
@@ -96,7 +99,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
                 yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-feedback-"+dimensions.x+"-"+state+(leftHand?"-layout-left":"")+".png");yield return new WaitForEndOfFrame();yield return null;
             }
         }
-        }SettingsRuntime.LeftHanded=false;Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 48 synthetic captures; no build");EditorApplication.Exit(0);
+        }SettingsRuntime.LeftHanded=false;Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 56 synthetic captures; no build");EditorApplication.Exit(0);
     }
     void OnGUI(){if(page)typeof(RoomPreviewPage).GetMethod("OnGUI",Flags).Invoke(page,null);}
 }

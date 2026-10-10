@@ -370,3 +370,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-10 正式对局HUD：复用项目UI05面板/图标/按钮/小地图框及PrototypeChinese字体；AI编写布局、小地图和回归代码，无新增第三方素材或依赖。人工审核待审核。
+
+
+2026-10-10 物资显示复用UI05 memory_fragment/target_ring及既有物品图标、字体；AI实现显示与测试，无新增第三方素材或依赖，人工审核待审核。

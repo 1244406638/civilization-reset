@@ -76,3 +76,15 @@ test('story and relic capacity reject a second item without consuming the ground
         assert.equal(interact(g,'a',1,time,ground[0].id),'TARGET_CHANGED');assert.equal(g.itemAudit().ground.filter(i=>i.kind===kind).length,ground.length);
     }
 });
+
+
+test('memory appears only in visible snapshot and disappears after authoritative pickup',()=>{
+    const g=game(['a','far'],[{x:4500,y:9000},{x:67000,y:49000}]);g.advance(0);
+    const id=g.context('a')!.id;
+    assert.ok(g.view('a').gameplay.items.some(i=>i.id===id&&i.kind==='memory'&&i.amount===2));
+    assert.ok(!g.view('far').gameplay.items.some(i=>i.id===id));
+    assert.equal(interact(g,'a',1,0,id),'OK');g.advance(499);
+    assert.ok(g.view('a').gameplay.items.some(i=>i.id===id));
+    g.advance(500);assert.ok(!g.view('a').gameplay.items.some(i=>i.id===id));
+    assert.equal(g.view('a').gameplay.self.memory,2);assert.equal(g.view('far').gameplay.self.memory,0);
+});

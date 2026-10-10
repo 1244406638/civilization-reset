@@ -13,6 +13,7 @@ namespace CivilizationReset {
   void HudMiniMap(Rect rect){if(mapView.Map==null||mapView.State?.self==null)return;HudArt(rect,"minimap_frame");var own=mapView.State.self;var inner=new Rect(rect.x+10,rect.y+10,rect.width-20,rect.height-26);GUI.BeginGroup(inner);float sx=inner.width/18000,sy=inner.height/10000;float left=own.x-9000,bottom=own.y-5000;var color=GUI.color;
    foreach(var room in mapView.Map.rooms){GUI.color=new Color(.22f,.43f,.55f,.85f);GUI.DrawTexture(new Rect((room.x-left)*sx,inner.height-(room.y+room.h-bottom)*sy,room.w*sx,room.h*sy),Texture2D.whiteTexture);}
    foreach(var wall in mapView.Map.walls){GUI.color=new Color(.85f,.73f,.42f,.9f);GUI.DrawTexture(new Rect((wall.x-left)*sx,inner.height-(wall.y+wall.h-bottom)*sy,Mathf.Max(1,wall.w*sx),Mathf.Max(1,wall.h*sy)),Texture2D.whiteTexture);}
+   foreach(var item in mapView.Gameplay?.items??new RoomGameplay.Point[0]){float x=(item.x-left)*sx,y=inner.height-(item.y-bottom)*sy;if(x<3||y<3||x>inner.width-3||y>inner.height-3)continue;GUI.color=item.kind=="memory"?Color.cyan:Color.white;GUI.DrawTexture(new Rect(x-2,y-2,4,4),Texture2D.whiteTexture);}
    GUI.color=new Color(1,.85f,.32f);GUI.DrawTexture(new Rect(inner.width/2-3,inner.height/2-3,6,6),Texture2D.whiteTexture);GUI.color=color;GUI.EndGroup();GUI.Label(new Rect(rect.x,rect.yMax-22,rect.width,20),"局部地图",HudText(16,TextAnchor.MiddleCenter));
   }
   private void DrawHud(float width,float viewHeight,GUIStyle label,GUIStyle button,bool observing){
@@ -32,8 +33,10 @@ namespace CivilizationReset {
    float cardWidth=Mathf.Min(compact?258:340,width-24),cardHeight=compact?100:138;var card=new Rect(12,compact?130:142,cardWidth,cardHeight);HudArt(card,"hud_task");HudArt(new Rect(card.x+14,card.y+12,22,22),"icon_target");
    GUI.Label(new Rect(card.x+44,card.y+8,cardWidth-60,28),"个人目标 · 保持存活",HudText(textSize));
    GUI.Label(new Rect(card.x+16,card.y+36,cardWidth-32,compact?42:60),RoomGameplay.ObjectiveText(self.objective),HudText(compact?16:18));
-   GUI.Label(new Rect(card.x+16,card.yMax-25,cardWidth-32,22),"记忆 "+self.memory+" · 公共进度 "+game.public_progress+" / 100",HudText(16));
+   GUI.Label(new Rect(card.x+16,card.yMax-25,cardWidth-32,22),"随身记忆 "+self.memory+" · 公共进度 "+game.public_progress+" / 100",HudText(16));
    string status=!connected?"连接中断，操作已暂停":game.frozen?"对局结束，等待结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击准备中":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
+   int nearbyMemory=0;foreach(var item in game.items??new RoomGameplay.Point[0])if(item.kind=="memory")nearbyMemory++;
+   if(connected&&!game.frozen&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.interaction_remaining_ms<=0&&nearbyMemory>0&&actionMessage=="靠近藏匿柜、任务台或掉落物后交互。")status="附近记忆碎片 "+nearbyMemory+" 份 · 靠近后交互";
    if(game.warning!=null&&game.warning.effective_tick>0)status="身份即将轮换 · "+status;
    float statusWidth=Mathf.Max(80,width-(compact?400:560));var statusRect=new Rect((width-statusWidth)/2,viewHeight-(compact?116:94),statusWidth,compact?54:70);HudArt(statusRect,"tutorial_callout");GUI.Label(new Rect(statusRect.x+12,statusRect.y+7,statusRect.width-24,statusRect.height-14),status,HudText(compact?16:17));
    bool interact=HudCanInteract();
