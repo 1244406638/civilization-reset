@@ -78,7 +78,7 @@ public sealed class LoginHttpRunner:MonoBehaviour
                 Check(!page.PolicyVisible&&!api.HasConsent&&requests==0,"Policy response reopened modal or granted consent/login");
                 Debug.Log("UI02 HTTP case PASS: "+mode);Destroy(root);yield return null;continue;
             }
-            page.Handle("ConsentCheckbox");Check(api.HasConsent,"Consent not set");page.Handle("LoginButton");page.Handle("LoginButton");
+            page.Handle("ConsentCheckbox");Check(api.HasConsent,"Consent not set");for(int click=0;click<20;click++)page.Handle("LoginButton");
             if(mode=="pause"){
                 deadline=Time.realtimeSinceStartup+5;while(requests==0&&Time.realtimeSinceStartup<deadline)yield return null;
                 Check(requests==1&&api.IsBusy,"Delayed request not pending");string accountBefore=DevelopmentIdentity.AccountId;

@@ -218,6 +218,21 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.request(invalid)[1]['code'],'INVALID_ARGUMENT')
         self.assertFalse(self.request(path.replace('local-test-v0','unknown'))[1]['data']['feature_flags']['supported_environment'])
 
+    def test_match_admission_rechecks_maintenance(self):
+        from unittest.mock import patch, Mock
+        token=self.auth_login('f')['token']
+        with tempfile.TemporaryDirectory() as directory:
+            config=os.path.join(directory,'bootstrap.json')
+            bridge=Mock()
+            with patch.dict(os.environ,{'CR_BOOTSTRAP_CONFIG':config}), patch.object(self.server,'room_bridge',bridge):
+                for body,code in ((json.dumps({'maintenance':{'enabled':True,'message':'maintenance','estimated_end_at':''}}),'SERVER_MAINTENANCE'),('{broken','BOOTSTRAP_UNAVAILABLE')):
+                    with open(config,'w',encoding='utf-8') as f:f.write(body)
+                    for path in ('/v1/match/tickets','/v1/matches/11111111-1111-1111-1111-111111111111/ready'):
+                        status,result=self.request(path,{},token)
+                        self.assertEqual(status,503)
+                        self.assertEqual(result['code'],code)
+                bridge.call.assert_not_called()
+
     def test_bootstrap_configuration_and_maintenance_enforcement(self):
         from unittest.mock import patch
         path='/v1/bootstrap?platform=tuanjie-editor&channel=development&client_build=1&protocol_version=local-test-v0&locale=zh-CN'

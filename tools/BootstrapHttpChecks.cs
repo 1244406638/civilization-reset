@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Net;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
@@ -93,5 +94,23 @@ public sealed class BootstrapHttpRunner:MonoBehaviour
             }
             Check(engineError==null,"Engine error: "+engineError);Debug.Log("FD01 HTTP PASS: "+mode);Destroy(root);yield return null;
         }
+        var probe=new System.Net.Sockets.TcpListener(IPAddress.Loopback,0);probe.Start();int closedPort=((IPEndPoint)probe.LocalEndpoint).Port;probe.Stop();
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"http://127.0.0.1:"+closedPort);
+        var offlineRoot=new GameObject("Offline canvas",typeof(RectTransform),typeof(Canvas));
+        var offlineGo=Instantiate(Resources.Load<GameObject>("UI01/BootPage"));offlineGo.transform.SetParent(offlineRoot.transform,false);
+        offlineGo.GetComponent<BootPage>().Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
+        var offlineApi=offlineGo.GetComponent<BootstrapClient>();var offlinePage=offlineGo.GetComponent<BootStatusPage>();
+        float offlineDeadline=Time.realtimeSinceStartup+32;
+        while(offlineApi.IsBusy&&Time.realtimeSinceStartup<offlineDeadline)yield return null;
+        Check(!offlineApi.IsBusy&&offlineApi.Attempts==3&&offlinePage.Current==BootStatusPage.Stage.Offline,"Disconnected startup did not terminate");
+        Check(offlineGo.GetComponentsInChildren<Text>(true).Any(t=>t.text=="重新连接"),"Retry entry missing");
+        yield return new WaitForSecondsRealtime(1);
+        Check(!offlineApi.IsBusy&&offlineApi.Attempts==3,"Offline startup loops automatically");
+        scenario="success";requests=0;
+        typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"http://127.0.0.1:18791");
+        offlinePage.Handle("Primary");offlinePage.Handle("Primary");offlineDeadline=Time.realtimeSinceStartup+5;
+        while(offlineApi.IsBusy&&Time.realtimeSinceStartup<offlineDeadline)yield return null;
+        Check(offlinePage.Current==BootStatusPage.Stage.Ready&&requests==1,"Manual reconnect duplicated or failed");
+        Check(engineError==null,"Engine error: "+engineError);Destroy(offlineRoot);Debug.Log("FD01 HTTP PASS: disconnected endpoint and manual retry");
     }
 }

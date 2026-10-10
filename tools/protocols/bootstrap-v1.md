@@ -1,5 +1,7 @@
 # FD01 bootstrap 开发接入 v1
 
+2026-10-10 准入补充：已认证 POST /v1/match/tickets 与 POST /v1/matches/{match_id}/ready 每次读取维护配置，开启返回 503 SERVER_MAINTENANCE，配置损坏返回 503 BOOTSTRAP_UNAVAILABLE，不转发房间桥。旧票据不能绕过 ready 检查。既有对局查询、离开、重连保持原协议；响应结构不变。
+
 来源FD00/01/26。GET /v1/bootstrap，无认证；请求query为platform/channel/client_build/protocol_version/locale，均必填且不重复，不接受其他字段。当前开发支持platform=tuanjie-editor|tuanjie-player、channel=development、protocol_version=local-test-v0、locale=zh-CN；构建号为1..2147483647。unsupported作为成功响应feature_flags.supported_environment=false，由客户端阻断。
 
 200结构：request_id:string、server_time:UTC ISO、data:{maintenance:{enabled:bool,message:string,estimated_end_at:string},min_client_build:int,recommended_client_build:int,manifest_version:string,feature_flags:{supported_environment:bool,development_environment:bool,bundled_resources_allowed:bool,matching_available:bool},required_agreements:[{id:string,version:string}],server_time:string}。

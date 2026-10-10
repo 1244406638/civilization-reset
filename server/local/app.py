@@ -422,6 +422,13 @@ class Handler(BaseHTTPRequestHandler):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
         if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        # Recheck admission even for clients holding a ticket issued before maintenance.
+        if method=='POST' and (self.path=='/v1/match/tickets' or re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/ready',self.path)):
+            try:
+                if bootstrap_config()['maintenance']['enabled']:
+                    return self.auth_reply(503,code='SERVER_MAINTENANCE')
+            except (OSError,ValueError,TypeError):
+                return self.auth_reply(503,code='BOOTSTRAP_UNAVAILABLE')
         selected=self.server.server_selections.get(account,{}).get('last_server_id')
         formal=selected in self.server.formal_world.servers
         if formal:
