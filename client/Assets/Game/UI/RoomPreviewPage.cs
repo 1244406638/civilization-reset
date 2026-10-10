@@ -160,12 +160,13 @@ namespace CivilizationReset
                     foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
                 }
                 snapshot=next;
-                mapView.Appearances.Clear();spectatorMap.Appearances.Clear();
-                foreach(var seat in next.room.seats??new Seat[0])if(!string.IsNullOrEmpty(seat.actorId)&&seat.appearance!=null){mapView.Appearances[seat.actorId]=seat.appearance.base_avatar_id;spectatorMap.Appearances[seat.actorId]=seat.appearance.base_avatar_id;}
+                mapView.Appearances.Clear();spectatorMap.Appearances.Clear();mapView.Bots.Clear();spectatorMap.Bots.Clear();
+                foreach(var seat in next.room.seats??new Seat[0])if(!string.IsNullOrEmpty(seat.actorId)&&seat.appearance!=null){if(seat.isBot){mapView.Bots.Add(seat.actorId);spectatorMap.Bots.Add(seat.actorId);}
+                    mapView.Appearances[seat.actorId]=seat.appearance.base_avatar_id;spectatorMap.Appearances[seat.actorId]=seat.appearance.base_avatar_id;}
                 var watch=next.spectator;
                 if(watch!=null&&watch.motion!=null&&watch.motion.self!=null&&watch.world!=null&&watch.world.target!=null&&watch.motion.self.actor_id==watch.target_actor_id){
                     var world=watch.world;spectatorMap.State=watch.motion;
-                    spectatorMap.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{health=world.target.health,alive=world.target.alive,stone_remaining_ms=world.target.stone?1:0,pending_attack=world.target.pending_attack},visible=world.visible,items=world.items,nodes=world.nodes,npcs=world.npcs,submit_points=world.submit_points,public_progress=world.public_progress,rule_id=world.rule_id,closed_hides=world.closed_hides,frozen=world.frozen};
+                    spectatorMap.Gameplay=new RoomGameplay.State{boss_phase=world.boss_phase,decorative_doors=world.decorative_doors,self=new RoomGameplay.Self{health=world.target.health,alive=world.target.alive,stone_remaining_ms=world.target.stone?1:0,pending_attack=world.target.pending_attack},visible=world.visible,items=world.items,nodes=world.nodes,npcs=world.npcs,submit_points=world.submit_points,public_progress=world.public_progress,rule_id=world.rule_id,closed_hides=world.closed_hides,frozen=world.frozen};
                 }else{spectatorMap.State=null;spectatorMap.Gameplay=null;}connected=true;received=Time.realtimeSinceStartup;
                 message=next.room.status=="finished"?"服务端300秒已冻结，请查看下方权威结算结果。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
@@ -294,7 +295,7 @@ namespace CivilizationReset
             GUILayout.BeginArea(new Rect(showMap?viewWidth-width:(viewWidth-width)/2,showMap?0:40,width,viewHeight-(showMap?0:80)),GUI.skin.box);
             scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("对局与有限观战联调",style);GUILayout.Space(12);
             if(details&&GUILayout.Button("收起详情，返回对局",button,GUILayout.Height(44)))details=false;
-            GUILayout.Label("开发对局 · 测试账本\nBoss与正式结算待接。",style);
+            GUILayout.Label("开发对局 · 测试账本\nBoss临时外观 · 正式结算待接。",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);

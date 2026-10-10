@@ -90,6 +90,26 @@ export const DailyContributionLimit = 10;
 export const ContributionPublicCap = 100;
 export const ContributionPublicDivisor = 25;
 export const ContributionStoryCap = 2;
+export const BossSpeed = 6000;
+export const BossEntryMs = 2000;
+export const BossChaseMs = 8000;
+export const BossRetargetMs = 1000;
+export const BossAttackRange = 1200;
+export const BossAttackAngleDegrees = 100;
+export const BossWindupMs = 800;
+export const BossRecoveryMs = 1200;
+export const BossSpecialIntervalMs = 12000;
+export const BossChargeWindupMs = 1000;
+export const BossChargeRange = 8000;
+export const BossChargeSpeed = 10000;
+export const BossChargeWidth = 2000;
+export const BossSearchWindupMs = 1500;
+export const BossSearchRecoveryMs = 500;
+export const BossBreakWindupMs = 1000;
+export const BossScanWarningMs = 2000;
+export const BotDecisionMs = 250;
+export const BotReactionMinMs = 300;
+export const BotReactionMaxMs = 800;
 export interface ScheduledEvent { readonly second: number; readonly kind: string; }
 export const Events: readonly ScheduledEvent[] = Object.freeze([
     Object.freeze({ second: 0, kind: "round.started" }),

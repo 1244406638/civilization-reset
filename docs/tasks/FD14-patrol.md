@@ -22,3 +22,6 @@
 
 
 最终复验：fd14-room-engine-final.log再次18项通过，UTF-8测试昵称和旧侧栏提示已修正；AI检查最终预警截图。远端patrol.ts/gameplay.ts SHA-256与本地一致。
+
+
+2026-10-10状态更新：终局Boss与自主机器人已接入开发房间并完成Windows真实300秒验证；正式Boss美术/动画与装饰门白名单仍缺，详见FD14-23-boss-bots.md。先前“未接Boss/机器人”是历史状态，不代表当前版本。

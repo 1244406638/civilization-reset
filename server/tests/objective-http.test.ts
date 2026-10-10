@@ -10,6 +10,7 @@ import WebSocket from 'ws';
 import { route,clearPath } from '../room/patrol.ts';
 import { RoomMap } from '../shared/map-generated.ts';
 import { GameplayVersion } from '../room/gameplay.ts';
+import { RoundContent } from '../shared/rules-generated.ts';
 
 test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accepted -> frozen victory preview; isolated clock only',{timeout:100000},async(t)=>{
     // Accelerate scheduled boundaries in a copied host only. Production has no clock control API.
@@ -44,7 +45,7 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         await until(()=>clients.every(c=>c.state?.room.status==='started'));writeFileSync(clock,'20000');await until(()=>clients.every(c=>c.state?.gameplay?.self.objective?.type));
         const candidates=clients.filter(c=>c.state.gameplay.self.objective.type==='O002');assert.equal(candidates.length,16);
         let chosen=candidates.find(c=>c.state.gameplay.items.some((i:any)=>i.kind==='relic'&&i.variant===c.state.gameplay.self.objective.target_variant_id))??candidates[0];
-        writeFileSync(clock,'240000');await until(()=>chosen.state.timeline.elapsed_ms>=240000);assert.equal(chosen.state.gameplay.npcs.length,0);
+        writeFileSync(clock,'240000');await until(()=>chosen.state.timeline.elapsed_ms>=240000);assert.ok(chosen.state.gameplay.npcs.every((n:any)=>n.kind==='boss'));
         async function moveTo(destination:{x:number;y:number}){
             const deadline=Date.now()+30000;
             while(Math.hypot(chosen.state.motion.self.x-destination.x,chosen.state.motion.self.y-destination.y)>700&&Date.now()<deadline){
@@ -63,7 +64,12 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         await delay(500);assert.equal(chosen.state.gameplay.self.objective.state,'ready');await until(()=>chosen.state.gameplay.self.objective.state==='accepted',5000);assert.ok(!chosen.state.gameplay.self.items.some((i:any)=>i.id===item.id));
         const accepted=chosen.state.gameplay.self.objective.accepted_tick;chosen.socket.terminate();chosen.state=null;
         const ticket=(await call('/v1/match/current',chosen.token)).data;await connect(chosen,ticket);assert.equal(chosen.state.gameplay.self.objective.state,'accepted');assert.equal(chosen.state.gameplay.self.objective.accepted_tick,accepted);
-        const node=chosen.state.gameplay.nodes.find((n:any)=>!n.completed);assert.ok(node);await moveTo(node);
+        // Submission rooms need not contain a public node; travel to a configured public anchor first.
+        const anchors=RoundContent.nodes.map(n=>{const r=RoomMap.rooms.find(r=>r.id===n.room)!;return {...n,x:r.x+r.w/2,y:r.y+r.h/2};});
+        const p=chosen.state.motion.self;
+        const anchor=anchors.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+        await moveTo(anchor);
+        const node=chosen.state.gameplay.nodes.find((n:any)=>n.id===anchor.id&&!n.completed);assert.ok(node);
         assert.equal(chosen.state.gameplay.self.context.id,node.id);chosen.socket.send(JSON.stringify({type:'action.interact',seq:++chosen.seq,payload:{target_id:node.id,phase:'begin'}}));
         await until(()=>chosen.state.gameplay.nodes.some((n:any)=>n.id===node.id&&n.completed),5000);assert.ok(chosen.state.gameplay.self.memory>=4);
         const resultPath='/v1/matches/'+chosen.ticket.match_id+'/result';assert.equal((await call(resultPath,chosen.token)).data.preview,null);

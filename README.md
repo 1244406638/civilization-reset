@@ -1,5 +1,7 @@
 # 文明重置：逆转玩家
 
+2026-10-10新增：终局Boss/自主机器人开发接入及实际Windows300秒检查见[FD14/23记录](docs/tasks/FD14-23-boss-bots.md)。普通攻击使用用户批准的Demo临时参数；正式Boss美术动画与装饰门白名单仍缺。
+
 > 当前说明（2026-10-10）：下方日期段落保留历史进展，不可将旧“未接入”直接当作现状，也不可将开发链路通过视为完整发布验收。UI01–UI07仍有缺项，当前逐项状态见 docs/tasks/ui-function-visual-acceptance.md；最新UI07入队操作与重启恢复见 docs/tasks/UI07-join-receipts.md（取消恢复见 UI07-cancel-recovery.md）。
 
 已实现 M1 本地客户端原型：启动、外观选择、大厅、移动与藏匿、300秒演练和结算。进入 client 的 SampleScene 点击播放即可启动；正式联网玩法仍待开发。详见 docs/tasks/M1-local-prototype.md。

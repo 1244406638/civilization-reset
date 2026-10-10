@@ -94,6 +94,26 @@ namespace CivilizationReset.Protocol
         public const int ContributionPublicCap = 100;
         public const int ContributionPublicDivisor = 25;
         public const int ContributionStoryCap = 2;
+        public const int BossSpeed = 6000;
+        public const int BossEntryMs = 2000;
+        public const int BossChaseMs = 8000;
+        public const int BossRetargetMs = 1000;
+        public const int BossAttackRange = 1200;
+        public const int BossAttackAngleDegrees = 100;
+        public const int BossWindupMs = 800;
+        public const int BossRecoveryMs = 1200;
+        public const int BossSpecialIntervalMs = 12000;
+        public const int BossChargeWindupMs = 1000;
+        public const int BossChargeRange = 8000;
+        public const int BossChargeSpeed = 10000;
+        public const int BossChargeWidth = 2000;
+        public const int BossSearchWindupMs = 1500;
+        public const int BossSearchRecoveryMs = 500;
+        public const int BossBreakWindupMs = 1000;
+        public const int BossScanWarningMs = 2000;
+        public const int BotDecisionMs = 250;
+        public const int BotReactionMinMs = 300;
+        public const int BotReactionMaxMs = 800;
         public struct ScheduledEvent
         {
             public readonly int Second;

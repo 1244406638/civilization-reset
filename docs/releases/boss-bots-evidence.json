@@ -1,0 +1,65 @@
+{
+  "date": "2026-10-10",
+  "baseline": "751945f2a6c3229832c423f3ece23db63e986094",
+  "input_summary": "补终局Boss和自主机器人，用户批准普通攻击临时1.2格/100度/800ms/1200ms。",
+  "human_review": "待审核",
+  "human_modifications": "未发生",
+  "scope": "development",
+  "tests": {
+    "server_full": "112:111 pass,1 old fixture assumption failed; corrected affected test rerun 1/1 pass",
+    "spectating": "6/6",
+    "tools": "9/9",
+    "engine_http": "18 assertions",
+    "render": "51 assertions,20 synthetic captures",
+    "windows_build": "Succeeded errors=0",
+    "windows_300s": "PASS real time,49 bots,warning/entry/scan/freeze,eliminated result,return lobby"
+  },
+  "not_complete": [
+    "三套Boss正式美术动画",
+    "装饰门地图白名单/B003默认启用",
+    "微信与人工完整Demo验收",
+    "生产压力测试"
+  ],
+  "evidence": [
+    {
+      "path": ".artifacts/boss-bots-all.log",
+      "sha256": "c30a7c85994134268222fcfafae9883f6c225dc88a190c8d3f2ac04cd6dd8f19"
+    },
+    {
+      "path": ".artifacts/boss-bots-final-regression.log",
+      "sha256": "70dab6247faf28271ed44c96dbfc1849660f11c5c3997a0cedb7d6b186a4da87"
+    },
+    {
+      "path": ".artifacts/boss-objective-rerun.log",
+      "sha256": "7edec9dc993e99839e3c7b731d1343baf4032a1bc34d87584556eee63c057e45"
+    },
+    {
+      "path": ".artifacts/boss-spectate-final.log",
+      "sha256": "c3a9514613dff25260955390bf891b132e81b27441fd649013b418901d7953c6"
+    },
+    {
+      "path": ".artifacts/boss-tools-tests.log",
+      "sha256": "cf83222473e9b965ba5590c0237e90178d0b9fe5571b0873c766d1be0040b0a2"
+    },
+    {
+      "path": ".artifacts/boss-bot-http.log",
+      "sha256": "4ff98d41b0091a60c14dc998ef0bbbb0973a1fb5d1ca4a5704d062e828aff0b6"
+    },
+    {
+      "path": ".artifacts/boss-bot-visual-final.log",
+      "sha256": "c52ef6327092407e6419e62fa6cdb19a389e8999ce6d454d8217ebf0a8af44c4"
+    },
+    {
+      "path": ".artifacts/boss-bot-build-final.log",
+      "sha256": "f35b74a38254d6628431ae17136935c54a8eb80eca052d98ac056ac3bef73f80"
+    },
+    {
+      "path": ".artifacts/boss-windows-300s.log",
+      "sha256": "438f8aea6f98883f3fa36f9dca6d07c277c6fd193e42747ba05527f9b138cabb"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-boss-charge.png",
+      "sha256": "f7d46d88ebb0e6dee6a13bbf25461dbcb1ddca5f9014a12a6d36f1fa30c6b3b6"
+    }
+  ]
+}

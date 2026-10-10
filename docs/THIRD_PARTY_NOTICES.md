@@ -335,3 +335,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 UI07入队回执：项目自有Python/C#/TypeScript代码；复用现有UI07资源。无新增第三方素材，无引擎/Node/ws升级。
 
 2026-10-10 UI07展示修复：从既有UI07_Match_v1的loading/syncing SVG及layout导入布局，图像仍复用已登记UI06/UI07/UI05素材；扇形为代码生成，无新增外部素材、模型或依赖。
+
+
+2026-10-10 FD14/23：未引入第三方库或外部素材；Boss暂复用项目既有UI05 sprite_sentry（原始来源/授权状态沿用此前记录），机器人复用既有男女角色素材。未生成三套正式Boss美术。新增逻辑/验证脚本为AI辅助编写，人工审核待审核。

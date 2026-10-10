@@ -15,8 +15,9 @@ test('only eliminated authenticated actor can select same-room eligible target; 
 });
 test('projection contains public scene only, never target objective, identity, inventory, cooldown or input acknowledgements',()=>{
  const g=setup();assert.ok(g.view('target').gameplay.self.objective);watch(g);const s=g.spectatorView('observer')!;
- assert.deepEqual(Object.keys(s.world!).sort(),['closed_hides','frozen','items','nodes','npcs','public_progress','rule_id','submit_points','target','visible'].sort());
+ assert.deepEqual(Object.keys(s.world!).sort(),['boss_phase','decorative_doors','closed_hides','frozen','items','nodes','npcs','public_progress','rule_id','submit_points','target','visible'].sort());
  assert.deepEqual(Object.keys(s.motion!.self).sort(),['actor_id','x','y']);assert.equal(s.motion!.self.actor_id,'target');assert.equal(s.motion!.visible.some(p=>p.actor_id==='far'),false);
+ assert.deepEqual(Object.keys(s.world!.boss_phase).sort(),['candidate_id','scan_warning_ms','state']);
  const raw=JSON.stringify(s);for(const key of ['private-relic','objective','role_epoch','cooldown','hunt_hint','survey_points','events','protection','hide_id','action_ack'])assert.ok(!raw.includes(key),key);
  assert.equal(g.view('observer').motion.self.actor_id,'observer');assert.equal(g.spectatorView('target'),null);
 });

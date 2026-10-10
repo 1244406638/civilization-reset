@@ -223,3 +223,6 @@ UI05几何生成：`python tools/codegen/generate_tutorial_geometry.py`；提交
 UI07取消恢复验证：隔离工程运行MatchRenderChecks.Run验证持久记录与9态；RoomHttpChecks.Run连接独立18793服务验证页面重建。Windows RunTrainingValidation构建后，独立8790/SQLite运行`--cr-entry-smoke --cr-room-cancel-stage`保存取消意图并退出；重启该测试服务保留SQLite，再运行`--cr-entry-smoke --cr-room-cancel-restore --cr-room-smoke`验证进程恢复不重排及完整匹配返回。不得对用户正式服务/存档运行故障注入。
 
 UI07入队回执：部署新增match_operations.py及同名测试，SQLite新增match_operations表（角色+operation主键、角色+navigation唯一）。无令牌落库；工具在停服后备份原存档，启动由应用初始化兼容表，旧表不删除。固定Node下运行test_match_operations.py，真实API新用例单独开启CR_ROOM_NODE，旧无房间环境用例保持原环境。Windows同一独立SQLite用`--cr-entry-smoke --cr-room-join-stage`后重启测试服务，再运行`--cr-entry-smoke --cr-room-join-restore --cr-room-smoke`。不可在用户存档注入故障。新客户端需要支持/v1/match/operations的业务服务，不自动降级旧POST。
+
+
+FD14/23验收：`tools/tests/boss_bot_fixture.py`仅启动18794隔离服务，以.artifacts复制房间宿主和文件时钟做加速验收；不向开发服务加入时钟API。隔离引擎运行`BossBotHttpChecks.Run`检查机器人移动、终局入场/扫描/冻结。`RoomVisualChecks.Run`输出Boss冲锋/搜查/破门标记的合成截图（不代表三套正式美术）。Windows隔离构建运行`--cr-entry-smoke --cr-room-smoke --cr-full-room-smoke`在8790真实时间服务跑完整300秒并验证终局与权威结果；原`--cr-room-smoke`短流程不变。

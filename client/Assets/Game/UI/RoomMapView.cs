@@ -58,7 +58,7 @@ namespace CivilizationReset
             foreach(var npc in value?.npcs??new RoomGameplay.Npc[0]){if(npc==null||string.IsNullOrEmpty(npc.id))continue;current.Add(npc.id);var target=new Vector2(npc.x,npc.y);DisplayTrack track;
                 if(!npcDisplay.TryGetValue(npc.id,out track)){track=new DisplayTrack{from=target,to=target};npcDisplay[npc.id]=track;}
                 float horizontal=npc.state=="telegraph"?npc.aim_x:target.x-track.to.x;if(Mathf.Abs(horizontal)>.01f){if(horizontal<0)npcLeft.Add(npc.id);else npcLeft.Remove(npc.id);}
-                var from=Sample(track,now);bool blend=smooth&&npc.state!="telegraph"&&npc.state!="recover"&&interval>0&&interval<=.35f&&Vector2.Distance(from,target)<=1800&&ClearDisplayPath(from,target);
+                var from=Sample(track,now);bool blend=smooth&&(npc.state=="chase"||npc.state=="patrol"||npc.state=="investigate"||npc.state=="charge")&&interval>0&&interval<=.35f&&Vector2.Distance(from,target)<=(npc.kind=="boss"?3000:1800)&&ClearDisplayPath(from,target);
                 track.from=blend?from:target;track.to=target;track.start=now;track.duration=blend?Mathf.Clamp(interval,.05f,.25f):0;
             }
             foreach(var id in new List<string>(npcDisplay.Keys))if(!current.Contains(id)){npcDisplay.Remove(id);npcLeft.Remove(id);}
@@ -75,8 +75,16 @@ namespace CivilizationReset
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)pixels[y*96+x]=InSector((x-47.5f)/48,(y-47.5f)/48,direction,1,degrees)?new Color(1,.2f,.05f,.5f):Color.clear;
             texture.SetPixels(pixels);texture.Apply();cones[key]=texture;return texture;
         }
+        private static Texture2D ChargeBand(Vector2 direction,float ratio){
+            string key="charge:"+direction.x+":"+direction.y+":"+ratio;Texture2D texture;if(cones.TryGetValue(key,out texture))return texture;
+            if(cones.Count>=64){foreach(var old in cones.Values)UnityEngine.Object.Destroy(old);cones.Clear();}
+            texture=new Texture2D(96,96,TextureFormat.RGBA32,false){hideFlags=HideFlags.HideAndDontSave};var pixels=new Color[96*96];var aim=direction.normalized;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++){var p=new Vector2((x-47.5f)/48,(y-47.5f)/48);float along=Vector2.Dot(p,aim),side=Mathf.Abs(p.x*aim.y-p.y*aim.x);pixels[y*96+x]=along>=0&&along<=1&&side<=ratio/2?new Color(1,.2f,.05f,.45f):Color.clear;}
+            texture.SetPixels(pixels);texture.Apply();cones[key]=texture;return texture;
+        }
         public bool FullMap {get;private set;}
         public bool Spectating {get;set;}
+        public readonly HashSet<string> Bots=new HashSet<string>();
         public readonly Dictionary<string,string> Appearances=new Dictionary<string,string>();
         private readonly Dictionary<string,Texture2D> art=new Dictionary<string,Texture2D>();
         public Texture2D Art(string name){Texture2D value;if(!art.TryGetValue(name,out value)){value=Resources.Load<Texture2D>("UI05/"+name);art[name]=value;}return value;}
@@ -113,17 +121,23 @@ namespace CivilizationReset
             foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}}
             if(!FullMap){
                 if(Gameplay!=null){
+                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);Fill(new Rect(mark.x-5,mark.y-(door.destroyed?5:22),10,door.destroyed?5:44),door.destroyed?Color.gray:new Color(.8f,.55f,.2f));}
                     foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));
                         }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
                         var position=NpcPosition(npc);var p=point(position.x,position.y);
                         if(npc.state=="telegraph"){
                             // Texture coordinates are world +Y up. No GUI matrix rotation around a group-relative pivot.
-                            float radius=Protocol.RulesGenerated.PatrolAttackRange*scale;
-                            GUI.DrawTexture(new Rect(p.x-radius,p.y-radius,radius*2,radius*2),Sector(new Vector2(npc.aim_x,npc.aim_y),Protocol.RulesGenerated.PatrolAttackAngleDegrees));
+                            float radius=(npc.kind=="boss"?npc.range:Protocol.RulesGenerated.PatrolAttackRange)*scale;
+                            GUI.DrawTexture(new Rect(p.x-radius,p.y-radius,radius*2,radius*2),Sector(new Vector2(npc.aim_x,npc.aim_y),npc.kind=="boss"?npc.angle:Protocol.RulesGenerated.PatrolAttackAngleDegrees));
                         }
-                        float height=2300*scale;Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
-                        GUI.Label(new Rect(p.x-45,p.y-height-28,130,28),npc.state=="telegraph"?"危险扇形":npc.state=="recover"?"攻击恢复":"巡逻者",label);
+                        if(npc.kind=="boss"&&(npc.state=="charge_warning"||npc.state=="charge")){
+                            float range=npc.range*scale;var origin=point(npc.x,npc.y);GUI.DrawTexture(new Rect(origin.x-range,origin.y-range,range*2,range*2),ChargeBand(new Vector2(npc.aim_x,npc.aim_y),npc.width/Mathf.Max(1,npc.range)));
+                        }
+                        if(npc.kind=="boss"&&(npc.state=="search"||npc.state=="break")){var mark=point(npc.marker_x,npc.marker_y);Picture(new Rect(mark.x-30,mark.y-30,60,60),"target_ring",new Color(1,.25f,.1f));GUI.Label(new Rect(mark.x-70,mark.y-65,160,32),npc.state=="search"?"藏匿点搜查":"装饰门破坏",label);}
+                        float height=(npc.kind=="boss"?2900:2300)*scale;Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",npc.kind=="boss"?new Color(1,.75f,.5f):Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
+                        string caption=npc.kind=="boss"?(npc.boss_id=="B001"?"裂面陶卫":npc.boss_id=="B002"?"空面馆员":"青铜奔兽")+" · 临时外观":"巡逻者";
+                        GUI.Label(new Rect(p.x-90,Mathf.Max(44,p.y-height-28),240,28),npc.state=="telegraph"?"危险扇形":npc.state=="enter"?"Boss入场预警":caption,label);
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
                     foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
@@ -145,6 +159,7 @@ namespace CivilizationReset
                 foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);GUI.Label(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
                 foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);GUI.Label(new Rect(screen.x+8,screen.y-25,150,26),"调查 "+p.room,label);}
             }
+            if(Gameplay?.boss_phase!=null){var phase=Gameplay.boss_phase;string warning=phase.scan_warning_ms>0?"Boss扫描预警 · "+Mathf.CeilToInt(phase.scan_warning_ms/1000)+"秒":phase.state=="enter"?"终局Boss正在入场":phase.state=="waiting"&&!string.IsNullOrEmpty(phase.candidate_id)?"终局Boss即将入场":"";if(warning.Length>0){float width=Mathf.Min(420,viewport.width-24);var banner=new Rect((viewport.width-width)/2,48,width,32);Fill(banner,new Color(.3f,.05f,.03f,.95f));GUI.Label(banner,warning,label);}}
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,40),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
@@ -166,6 +181,7 @@ namespace CivilizationReset
             Picture(new Rect(feet.x-height*.34f,feet.y-height,height*.68f,height),ActorArt(id)??"icon_move",stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white,FacesLeft(id));
             int health=-1;if(Gameplay!=null){var other=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==id);health=own&&Gameplay.self!=null?Gameplay.self.health:other!=null?other.health:-1;}
             if(health>=0){float bar=Mathf.Clamp(height*.6f,26,54);Fill(new Rect(feet.x-bar/2-1,feet.y-height-10,bar+2,6),new Color(.03f,.06f,.1f));Fill(new Rect(feet.x-bar/2,feet.y-height-9,bar*Mathf.Clamp01(health/3f),4),own?new Color(.4f,.9f,.6f):new Color(.45f,.75f,1));}
+            if(Bots.Contains(id))GUI.Label(new Rect(feet.x-32,feet.y-height-32,70,24),"机器人",new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("GameUI/PrototypeChinese"),fontSize=12,normal={textColor=Color.cyan}});
             if(stone||attacking)Picture(new Rect(feet.x-12,feet.y-height-38,24,24),stone?"status_petrified":"icon_attack",Color.white);
         }
     }

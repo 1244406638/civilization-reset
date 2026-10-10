@@ -1,3 +1,6 @@
+import { FinalBoss } from './final-boss.ts';
+import { Bots } from './bots.ts';
+import { roomOf } from './objectives.ts';
 import { ContributionEvidence,calculateContribution } from './contribution.ts';
 import { RoundResults } from './results.ts';
 import { Objectives } from './objectives.ts';
@@ -9,7 +12,7 @@ import { Movement,lineOfSight } from './movement.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import * as R from '../shared/rules-generated.ts';
 
-export const GameplayVersion='fd18-result-development-1';
+export const GameplayVersion='fd23-boss-bots-development-1';
 export interface HeldItem {id:string;kind:'relic'|'box'|'story';variant?:string;}
 export interface Inventory {memory:number;items:HeldItem[];}
 type Drop=GroundItem;
@@ -33,7 +36,7 @@ export class Gameplay {
     private disconnected=new Map<string,number>();
     private eliminated=new Map<string,string>();
     private watching=new Map<string,string>();
-    private patrols:Patrols;
+    private patrols:Patrols;private boss:FinalBoss;private bots:Bots;
     private supply:RoundItems;
     private objectives:Objectives;private results:RoundResults;private contribution:ContributionEvidence;private contributionFrozen:ReturnType<ContributionEvidence['freeze']>|null=null;
     private identities:Record<string,{name:string;appearance:string;isBot:boolean}>;
@@ -48,7 +51,7 @@ export class Gameplay {
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
     constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
-        this.identities=structuredClone(identities);
+        this.identities=structuredClone(identities);this.boss=new FinalBoss(seed);this.bots=new Bots(ids.filter(id=>!humanIds.includes(id)),seed);
         this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
         this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);this.results=new RoundResults(this.matchId,humanIds);this.contribution=new ContributionEvidence(humanIds);
         if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');
@@ -197,11 +200,11 @@ export class Gameplay {
     }
     private npcEliminate(id:string,source:string,now:number){
         const a=this.actors.get(id);if(!a||a.health<=0||a.hidden||this.frozen)return;
-        this.eliminated.set(id,'patrol');
+        const reason=source.startsWith('boss:')?'boss':'patrol';this.eliminated.set(id,reason);
         const attacker=a.lastHit&&now-a.lastHit.time<=R.IndirectKillMs?a.lastHit.id:'';
         a.health=0;a.attack=null;a.stone=0;this.exitHide(a,now);this.movement.stop(id);this.movement.block(id,true);
         this.objectives.recordElimination(id,attacker);this.results.indirectKill(attacker,id);
-        this.emit('actor.eliminated',now,attacker?[id,attacker]:[id],{actor_id:id,attacker_id:attacker,source_id:source,reason:'patrol'});
+        this.emit('actor.eliminated',now,attacker?[id,attacker]:[id],{actor_id:id,attacker_id:attacker,source_id:source,reason});
         if(a.inventory.memory){this.spawn(a,'memory',a.inventory.memory,now);a.inventory.memory=0;}
         for(const item of a.inventory.items)this.spawn(a,item.kind,1,now,item.id,item.variant);a.inventory.items=[];
     }
@@ -222,7 +225,7 @@ export class Gameplay {
             else if(now-since>=R.ReconnectGraceMs)this.eliminate(id,'disconnect_timeout',now);
         }
         if(freeze||now>=R.DurationSeconds*1000)this.frozen=true;
-        if(this.frozen){this.contributionFrozen=this.contribution.freeze([...this.actors.values()].map(a=>({id:a.id,victory:a.health>0&&!this.disconnected.has(a.id)&&this.objectives.view(a.id,now).objective?.state==='accepted',stories:a.inventory.items.filter(i=>i.kind==='story').map(i=>i.id)})));this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
+        if(this.frozen){this.contributionFrozen=this.contribution.freeze([...this.actors.values()].map(a=>({id:a.id,victory:a.health>0&&!this.disconnected.has(a.id)&&this.objectives.view(a.id,now).objective?.state==='accepted',stories:a.inventory.items.filter(i=>i.kind==='story').map(i=>i.id)})));this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);this.boss.advance(now,[],[],[],()=>{},()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
         for(const effective of switches){
             const warning=effective-R.IdentityWarningSeconds*1000;
             if(warning>this.lastBoundary&&warning<=now){this.warning=this.plan(effective);this.emit('role.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms});this.emit('rule.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:this.warning.closing});}
@@ -231,6 +234,7 @@ export class Gameplay {
         this.lastBoundary=now;
         this.supply.advance(now,item=>{if(this.instances.has(item.id))throw Error('DUPLICATE_SUPPLY');this.drops.set(item.id,item);
             this.instances.set(item.id,{id:item.id,match_id:this.matchId,kind:item.kind,variant:item.variant,amount:item.amount,state:'ground',owner:'',position:{x:item.x,y:item.y},spawn_tick:Math.floor(now/map.tick_ms),expire_tick:Math.ceil(item.expires/map.tick_ms),pickup_lock_actor_id:'',pickup_lock_until_tick:0});});
+        this.bots.advance(now,{view:id=>this.view(id),position:id=>this.movement.position(id),input:(id,value,time)=>this.input(id,value,time),action:(id,value,time)=>this.action(id,value,time)});
         // Apply current input before locked attacks resolve, so moving out at the deadline can evade.
         for(const a of this.actors.values())this.movement.block(a.id,a.health<=0||a.stone>now||a.hidden||!!a.hide||!!a.attack);
         const before=[...this.actors.keys()].map(id=>this.movement.position(id));
@@ -242,6 +246,11 @@ export class Gameplay {
         for(const a of [...this.actors.values()].sort((a,b)=>compare(a.id,b.id)))if(a.attack&&a.attack.due<=now)this.resolveAttack(a,now);
         this.patrols.advance(now,[...this.actors.values()].filter(a=>a.health>0&&!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),
             this.footprints.filter(p=>p.expires>now),(id,source)=>this.npcEliminate(id,source,now),false,this.objectives.aiClues(now),id=>{if(this.isAlive(id))this.results.escape(id);});
+        const living=[...this.actors.values()].filter(a=>a.health>0),roomCounts=new Map<string,number>();
+        for(const a of living){const room=roomOf(this.movement.position(a.id));roomCounts.set(room,(roomCounts.get(room)??0)+1);}
+        this.boss.advance(now,living.filter(a=>!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),living.map(a=>this.movement.position(a.id)),[...roomCounts].map(([room,count])=>({room,count})),(id,source)=>this.npcEliminate(id,source,now),hide=>{
+            const id=this.occupied.get(hide),a=id?this.actors.get(id):null;if(a){this.exitHide(a,now);a.protect=Math.max(a.protect,now+R.ForcedExitProtectionMs);this.emit('boss.hide_opened',now,[a.id],{hide_id:hide});}
+        });
         this.objectives.advance(now,this.objectiveActors());
         for(const a of [...this.actors.values()].sort((a,b)=>(a.interaction?.due??Infinity)-(b.interaction?.due??Infinity)||compare(a.id,b.id))){
             if(a.stone>0&&a.stone<=now&&a.health>0){a.stone=0;this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:false});}
@@ -296,7 +305,7 @@ export class Gameplay {
         const point=(p:{actor_id:string;x:number;y:number})=>({actor_id:p.actor_id,x:p.x,y:p.y});
         return {candidates,target_actor_id:target,motion:{self:point(motion.self),visible:motion.visible.map(point)},world:{
             target:{actor_id:target,health:a.health,alive:true,stone:a.stone>this.now,pending_attack:!!a.attack},
-            visible:g.visible,items:g.items,nodes:g.nodes.map(({reserved,...node})=>node),npcs:g.npcs,
+            boss_phase:g.boss_phase,decorative_doors:g.decorative_doors,visible:g.visible,items:g.items,nodes:g.nodes.map(({reserved,...node})=>node),npcs:g.npcs,
             submit_points:g.submit_points,public_progress:g.public_progress,rule_id:g.rule_id,closed_hides:g.closed_hides,frozen:g.frozen}};
     }
     view(id:string){
@@ -307,7 +316,7 @@ export class Gameplay {
         const inView=(p:{x:number;y:number})=>Math.hypot(p.x-position.x,p.y-position.y)<=range&&lineOfSight(position.x,position.y,p.x,p.y);
         return {motion,gameplay:{
             submit_points:this.objectives.submitPoints(now),survey_points:this.objectives.surveyPoints(id),
-            npcs:this.patrols.view(position,range),public_progress:this.supply.progress,result_preview:this.results.preview(id),
+            boss_phase:this.boss.publicPhase(),decorative_doors:this.boss.decorativeDoors(),npcs:[...this.patrols.view(position,range),...this.boss.view(position,range)],public_progress:this.supply.progress,result_preview:this.results.preview(id),
             nodes:this.supply.nodes.filter(inView).map(n=>({...n,reserved:!this.supply.allowed(n.id,id,now)})),
             self:{...this.objectives.view(id,now),health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
                 cooldown_remaining_ms:Math.max(0,a.cooldown-now),stone_remaining_ms:Math.max(0,a.stone-now),protection_remaining_ms:Math.max(0,a.protect-now),

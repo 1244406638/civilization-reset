@@ -1,6 +1,6 @@
 {
   "rules_version": "fd1-baseline-1",
-  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17, 18, 19 and 26",
+  "source": "FD1.0 modules 00, 09, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23 and 26",
   "constants": {
     "Seats": 50,
     "MinimumReadyHumans": 1,
@@ -91,7 +91,27 @@
     "DailyContributionLimit": 10,
     "ContributionPublicCap": 100,
     "ContributionPublicDivisor": 25,
-    "ContributionStoryCap": 2
+    "ContributionStoryCap": 2,
+    "BossSpeed": 6000,
+    "BossEntryMs": 2000,
+    "BossChaseMs": 8000,
+    "BossRetargetMs": 1000,
+    "BossAttackRange": 1200,
+    "BossAttackAngleDegrees": 100,
+    "BossWindupMs": 800,
+    "BossRecoveryMs": 1200,
+    "BossSpecialIntervalMs": 12000,
+    "BossChargeWindupMs": 1000,
+    "BossChargeRange": 8000,
+    "BossChargeSpeed": 10000,
+    "BossChargeWidth": 2000,
+    "BossSearchWindupMs": 1500,
+    "BossSearchRecoveryMs": 500,
+    "BossBreakWindupMs": 1000,
+    "BossScanWarningMs": 2000,
+    "BotDecisionMs": 250,
+    "BotReactionMinMs": 300,
+    "BotReactionMaxMs": 800
   },
   "events": [
     {

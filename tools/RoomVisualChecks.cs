@@ -80,15 +80,17 @@ public sealed class RoomVisualRunner:MonoBehaviour
         foreach(var name in new[]{"sprite_male","sprite_female","sprite_sentry","health_full","health_empty","joystick_base","joystick_knob","target_ring","status_petrified","icon_attack","memory_fragment"})Check(map.Art(name)!=null,"missing art "+name);
         foreach(var dimensions in new[]{new Vector2Int(1280,720),new Vector2Int(640,360)}){
             Size(dimensions.x,dimensions.y);yield return new WaitForSecondsRealtime(.8f);
-            foreach(var state in new[]{"normal","stone","hidden","left","attack","map","details"}){
+            foreach(var state in new[]{"normal","stone","hidden","left","attack","map","details","boss-charge","boss-search","boss-break"}){
                 map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=state=="left"?8900:9000,y=8000},visible=map.State.visible};
                 map.Gameplay.self.stone_remaining_ms=state=="stone"?1200:0;map.Gameplay.self.hide_state=state=="hidden"?"hidden":"none";
                 map.Gameplay.self.pending_attack=state=="attack";
+                if(state.StartsWith("boss-")){map.Bots.Add("other");map.Gameplay.boss_phase=new RoomGameplay.BossPhase{candidate_id="B001",state="chase",scan_warning_ms=1800};map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="boss:test",kind="boss",boss_id=state=="boss-charge"?"B001":state=="boss-search"?"B002":"B003",x=12500,y=10500,aim_x=-1,state=state=="boss-charge"?"charge_warning":state=="boss-search"?"search":"break",range=8000,width=2000,angle=100,marker_x=10500,marker_y=9500}};}
+                else {map.Gameplay.boss_phase=null;map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="patrol",x=12500,y=10500,state="telegraph",aim_x=-1}};}
                 typeof(RoomMapView).GetProperty("FullMap").SetValue(map,state=="map",null);Set("details",state=="details");
                 yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-feedback-"+dimensions.x+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;
             }
         }
-        Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 14 synthetic captures; no build");EditorApplication.Exit(0);
+        Size(1280,720);Debug.Log("ROOM VISUAL PASS: "+checks+" resource/state assertions, 20 synthetic captures; no build");EditorApplication.Exit(0);
     }
     void OnGUI(){if(page)typeof(RoomPreviewPage).GetMethod("OnGUI",Flags).Invoke(page,null);}
 }

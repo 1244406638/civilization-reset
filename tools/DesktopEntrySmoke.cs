@@ -306,6 +306,18 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   yield return new WaitForSeconds(7);
   if(!(bool)Field(page,"connected")||Time.realtimeSinceStartup-(float)Field(page,"received")>1)throw new Exception("Room heartbeat or snapshots stopped");
   Debug.Log("ENTRY STEP PASS Windows WebSocket heartbeat and authoritative snapshots");
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-room-smoke")>=0){
+   stage="Windows 300 second room";deadline=Time.realtimeSinceStartup+315;bool entry=false,scan=false,warning=false;var phases=new System.Collections.Generic.HashSet<string>();
+   while(!map.Gameplay.frozen){
+    if(!(bool)Field(page,"connected")||Time.realtimeSinceStartup-(float)Field(page,"received")>5)throw new Exception("Full room disconnected");
+    var phase=map.Gameplay.boss_phase;if(phase!=null){entry|=phase.state=="enter";scan|=phase.scan_warning_ms>0;warning|=phase.state=="waiting"&&!string.IsNullOrEmpty(phase.candidate_id);if(phases.Add(phase.state))Debug.Log("ENTRY BOSS PHASE "+phase.state);}
+    yield return null;
+   }
+   if(!entry||!scan||!warning||map.Gameplay.result_preview==null||map.Bots.Count!=49)throw new Exception("Missing final boss phase or frozen result");
+   ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../boss-frozen.png"));
+   Debug.Log("ENTRY FULL ROOM PASS: actual Windows 300s, 49 bots, warning/entry/scan/freeze and authoritative result; outcome="+map.Gameplay.result_preview.outcome);
+  }
+
   typeof(RoomPreviewPage).GetField("confirmLeave",Flags).SetValue(page,true);
   yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",Flags).Invoke(page,null));
   yield return Until("Windows confirmed abandon returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
