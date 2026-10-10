@@ -1,0 +1,129 @@
+{
+  "run_id": "75c68388b6214a3f9d44214594e2c5a0",
+  "action": "deploy",
+  "started_utc": "2026-10-10T04:49:18.430495+00:00",
+  "status": "passed",
+  "steps": [
+    {
+      "name": "git-head",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:18.455412+00:00"
+    },
+    {
+      "name": "git-status",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:18.493627+00:00"
+    },
+    {
+      "name": "api-tests",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:49.281645+00:00"
+    },
+    {
+      "name": "result-inbox-tests",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:50.683937+00:00"
+    },
+    {
+      "name": "contribution-tests",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:51.479719+00:00"
+    },
+    {
+      "name": "settlement-tests",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:51.774567+00:00"
+    },
+    {
+      "name": "announcement-tests",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:52.126900+00:00"
+    },
+    {
+      "name": "settings-tests",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:52.290822+00:00"
+    },
+    {
+      "name": "remote-prepare",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:52.942161+00:00"
+    },
+    {
+      "name": "upload",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:49:53.652698+00:00"
+    },
+    {
+      "name": "remote-deploy",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:50:24.598023+00:00"
+    },
+    {
+      "name": "push-logs",
+      "exit_code": 0,
+      "utc": "2026-10-10T04:50:25.305041+00:00"
+    }
+  ],
+  "protocol": "local-test-v0",
+  "client_build": "not-run",
+  "human_review": "pending",
+  "rules_version": "fd1-baseline-1",
+  "room_runtime": {
+    "node": "24.16.0",
+    "ws": "8.22.0"
+  },
+  "database_migration": "fd05-world-profiles-v1 + fd18-result-inbox-v1 + fd19-contribution-core-v1 + fd18-development-settlement-v1; backup required; rollback must restore pre-deploy SQLite before old writes",
+  "git_commit": "8f73182791150e8bbd36881c6da78327c02f2e73",
+  "dirty": true,
+  "documentation_sha256": {
+    "README.md": "904c813fc45ec3a2d9739da9d18c169262923b0aa32a8c8a4a36027561f5e29c",
+    "AGENTS.md": "4474e50db169a4e9b0ce737e795c7112d348fc9f24b8a298e61285e137715c03",
+    "docs/tasks/deployment-tools.md": "d1543df47efbc9afe34972de6613ada1f8284abd1e643d24d423c7ebea1fa167",
+    "docs/AI_USAGE.md": "17ea3cc6dd0c04c3c1bf3b046457943b040db1f1be936c819da5584f1b27d2ba",
+    "docs/THIRD_PARTY_NOTICES.md": "2726a31e01e5847a2a0e4d3d3e062d3e1d8eba192b1c86643f9e1f7154340a56",
+    "docs/releases/BuildManifest.md": "4410f342b328cfb60c6ba00db5d54c6d58074e7917bab7858c80db39a5be0f0d",
+    "tools/protocols/local-test-v0.md": "585900d674252a23541ac6e7075ee7a1641565124114f39ad065c06d6dedc3bb"
+  },
+  "engine": "m_EditorVersion: 2022.3.62t16\nm_EditorVersionWithRevision: 2022.3.62t16 (ab17684acf1d)\nm_TuanjieEditorVersion: 1.10.4",
+  "files": {
+    "room/final-boss.ts": "de1a85a72fbe7663b3f15f129060d2269c529ee1bc705313c368baaaedbd41cd",
+    "room/bots.ts": "114abd289dbc3a7578648f70d39af59f3b9fd24056a746aab32b5e9a74aaf3d7",
+    "match_operations.py": "629bcf6e5d7f717acf773ce029202f3e37e7e5b1e306b676c2859a306c1005fa",
+    "test_match_operations.py": "4e47a35d0dc06b3726c6971821650d24bc81b7ca65f8a098f1ae06b377bebcff",
+    "tutorial_geometry_generated.py": "075232baebadb72c0009106e8089a41115ad57866a0ee3d5d2496c3be975c76a",
+    "profile_settings.py": "9e4baf72c31bbbce1c6ec9953fb5618e17929fef94a601fcf71ae7ff144c0d0f",
+    "test_profile_settings.py": "df38a0446a8991e42ba0c93a59b9e1a227be0bc87ff34f1279ece90cd3f3a934",
+    "codex_catalog_generated.py": "d9a72979b4fca58ab7ade5648fc8b970946c00bdab9bcf4c2786444d2b05eb37",
+    "map_summary_generated.py": "b8491f798ec0ceaedcda2848919c536d8deb5d79582d1eb340833988139b2069",
+    "announcements.py": "fc5d4fbbe916714718c8b238298bcfcf2faf519ef29e99441228ac670c936275",
+    "test_announcements.py": "498142efee9764333df3d85324a2fe233949daf8fc98902bd2f2edb03478c7f8",
+    "development_settlement.py": "3a3b7edd5ddfdd8302a47aee3ac397ee64d08f5334f7a6f0c7f43df9f131889d",
+    "test_development_settlement.py": "57fd02ba01f046a88c3583a272b11ba9c4a8bd94b54a04fb258caef3c0638c59",
+    "contribution_eligibility.py": "89a65545f5bf8dfe0d8e03fe96c18fd0accbc67112689bd921b2f367fa87d768",
+    "rules_generated.py": "c5fa79a437f6be415891b1cf2e637c406630d4c65cb6e7d11cfeb498bc49f41f",
+    "test_contribution.py": "0a65f8a3d65858d185ceb1b87d7853901d6e28f8c529c7b0315cfde3bb5fa1f2",
+    "room/contribution.ts": "0872635e66313753508cee58f96c75fb2ab2dd022a75c0c817742db5594020eb",
+    "app.py": "c2fa35f46dc14bc5f2177b1e4f47f17e2c2081803dfda4191cd06280ba2f56e5",
+    "test_api.py": "0c448501ceb156d0a9ed075d7b575eb68aadaf87f3c28876be70b22383e80e86",
+    "room_bridge.py": "21be61c35d9b8aff4b73bf6075c2609fdf8c6af414548bb1d5c7b2c9058afc2e",
+    "result_inbox.py": "8dc45b70814b438f8b23cf4915f77a9c9d37ec8d318c05e8886545ac507da137",
+    "test_result_inbox.py": "587812063891945ed87833bd8e4eb151e810164569374f6ea3b2a004a7b52640",
+    "install-room-runtime.py": "4f8e54d622764c9ad9fc1810e4e3fbf2a5f77262eac0b1dc44b38aca5c34bbb1",
+    "room/host.ts": "6841f59c2a5f0b8ccba789eaf47a55d0861acec590d7bb28daf88027114a8d9a",
+    "room/match-coordinator.ts": "4069daff36ba91941dfdbcbfe455506816730e3242d6cfa546b17962ffcceeaf",
+    "room/round-timeline.ts": "4b6698dc4da688b0c0d8361a470c96dbf47d26aeb09480eb7afb3c4db67e791e",
+    "shared/rules-generated.ts": "27192bcf02138f0cfd912a5707efc0e1325732c61810960fc0659c31d80da18f",
+    "room/movement.ts": "c7a3a27f88f0395aba62ea3365dd23fd5e676466acb80df858f91beff94bbb5d",
+    "shared/map-generated.ts": "c7fe8dcc77930d90a5a3155fd9eed2986487e0302ebf40a0b049e5af36fea246",
+    "room/gameplay.ts": "af21a497c0c8028c9072967549a02a3c5a9d8793aa38e2523530cee074e1403e",
+    "room/patrol.ts": "5d3a9408dd50867a0d14fa98487412334f1219b860478e406aec875f40dd9e15",
+    "room/round-items.ts": "661329a63737d9c9eaea8305ed27255ee858d9ff34362cd871b2bef09c7b44d2",
+    "room/objectives.ts": "300ddecb188256d93a4b960ab526184d1aed72189a07e6bf4e0ebc4361c8d25d",
+    "room/results.ts": "6746f07b53fe0df95957d78af32b55d4c70efa0bda6b33b6540fdf7954eeab04",
+    "package.json": "4b2062d098b8f735ba1adb5c9753010600704151120c78c4af011600b9efb71f",
+    "pnpm-lock.yaml": "0ef98a20a96a178394931f8f8085eac2072a26d79b924e43b04f1a785cc8f0c5"
+  },
+  "archive_sha256": "8e3fa7c8d8ae1c0c9a173fe36076a53fabfad10e166e6771414ad9b03077c847",
+  "finished_utc": "2026-10-10T04:50:24.600833+00:00"
+}
