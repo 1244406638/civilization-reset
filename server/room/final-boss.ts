@@ -17,7 +17,8 @@ export class FinalBoss {
     private doors:(DecorativeDoor&{destroyed:boolean})[];
     constructor(seed:string,doors:readonly DecorativeDoor[]=[],candidate?:string){
         this.seed=seed;
-        if(new Set(doors.map(d=>d.id)).size!==doors.length||doors.some(d=>d.kind!=='decoration'||!d.id||!walkable(d.x,d.y)))throw Error('INVALID_DECORATIVE_WHITELIST');
+        const protectedPoints=[...map.spawns,...map.hiding,...map.rooms.map(r=>({x:r.x+r.w/2,y:r.y+r.h/2}))];
+        if(new Set(doors.map(d=>d.id)).size!==doors.length||doors.some(d=>d.kind!=='decoration'||!d.id||!Number.isFinite(d.x)||!Number.isFinite(d.y)||!walkable(d.x,d.y)||protectedPoints.some(p=>Math.hypot(p.x-d.x,p.y-d.y)<2000)))throw Error('INVALID_DECORATIVE_WHITELIST');
         this.doors=doors.map(d=>({...d,destroyed:false}));
         const allowed=doors.length?['B001','B002','B003']:['B001','B002'];
         if(candidate&&!allowed.includes(candidate))throw Error('UNAVAILABLE_BOSS');
@@ -44,7 +45,7 @@ export class FinalBoss {
             const h=spots[this.number('search:'+this.now)%spots.length];this.marker={x:h.x,y:h.y};this.markedId=h.id;this.state='search';this.until=this.now+R.BossSearchWindupMs;
         }else{
             const doors=this.doors.filter(d=>!d.destroyed&&roomOf(d)===roomOf(p));if(!doors.length)return false;
-            const d=doors[this.number('door:'+this.now)%doors.length];this.marker={x:d.x,y:d.y};this.markedId=d.id;this.state='break';this.until=this.now+R.BossBreakWindupMs;
+            const d=doors[this.number('door:'+this.now)%doors.length];const distance=this.distance(p,d);if(distance>0)this.aim={x:(d.x-p.x)/distance,y:(d.y-p.y)/distance};this.marker={x:d.x,y:d.y};this.markedId=d.id;this.state='break';this.until=this.now+R.BossBreakWindupMs;
         }
         this.nextSpecial=this.now+R.BossSpecialIntervalMs;this.path=[];return true;
     }

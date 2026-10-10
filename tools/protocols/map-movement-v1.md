@@ -10,3 +10,6 @@ snapshot扩展motion:{self:{actor_id,x,y,ack},visible:[{actor_id,x,y,ack}]}。vi
 
 
 FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；快照seed不再公开，gameplay及动作协议见room-actions-v1.md。移动受藏匿/石化/前摇/淘汰约束，可见角色同时按规则及藏匿裁剪。
+
+
+2026-10-10 additive开发装饰门：JSON新增decorative_doors，12个DEV-DOOR坐标由用户批准用于开发地图。kind固定decoration，不参与碰撞；生成器拒绝墙内/保护点重叠与重复ID。原碰撞/出生/连接数据逐字段一致，map_version保持兼容；客户端动态破坏以服务器gameplay.decorative_doors为准。正式坐标待确认。此前“机器人静态”已由FD23自主机器人实现替代。

@@ -19,6 +19,10 @@ public sealed class BossAnimationRunner:MonoBehaviour
         player=new BossAnimation(()=>now);
         foreach(var boss in new[]{"B001","B002","B003"}){var a=player.Load(boss);Check(a!=null&&a.frames.Length==8,"atlas "+boss);foreach(var f in a.frames)Check(f.pivot_x>=0&&f.pivot_x<=f.w&&f.pivot_y==f.h,"foot pivot bounds");}
         Check(player.Load("unknown")==null,"missing candidate safe fallback");
+        var doors=new DecorationView(()=>now);var d=new RoomGameplay.Decoration{id="door",destroyed=false};
+        foreach(var name in new[]{"door_intact","door_broken"}){Check(Resources.Load<Texture2D>("BossAnimations/"+name)!=null,"door texture");Check(Resources.Load<TextAsset>("BossAnimations/"+name)!=null,"door crop");}
+        doors.Receive(new[]{d});Check(doors.Progress("door")==0,"intact state");d.destroyed=true;doors.Receive(new[]{d});now+=.125f;Check(Mathf.Abs(doors.Progress("door")-.5f)<.01f,"authoritative destruction fade");doors.SetActive(false);now+=1;Check(Mathf.Abs(doors.Progress("door")-.5f)<.01f,"paused fade");doors.SetActive(true);Check(doors.Progress("door")==1,"finished fade");doors.Receive(null);doors.Receive(new[]{d});Check(doors.Progress("door")==1,"reconnected destroyed door never replays");now=0;
+
         Receive("enter");Check(player.Sample(npc).frame==0,"entry idle");
         now=.2f;Receive("chase",100);Check(player.Sample(npc).frame>=2&&player.Sample(npc).frame<=3,"movement pose");
         now=.3f;Receive("telegraph",100,1);Check(player.Sample(npc).frame==4&&player.Sample(npc).flip,"right-facing windup");

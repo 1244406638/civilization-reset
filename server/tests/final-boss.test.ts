@@ -1,12 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FinalBoss } from '../room/final-boss.ts';
+import { Gameplay } from '../room/gameplay.ts';
 import { RoomMap as map } from '../shared/map-generated.ts';
 import { clearPath,route } from '../room/patrol.ts';
 import { walkable } from '../room/movement.ts';
 const locate=(b:FinalBoss)=>map.spawns.flatMap(p=>b.view(p,1e9))[0];
 const roomCounts=[{room:'A',count:1}];
 const noop=()=>{};
+test('development Gameplay uses approved doors, selects B003 and preserves destroyed snapshot state',()=>{
+ const doors=map.decorative_doors.map(d=>({...d,kind:'decoration' as const}));
+ const seed=Array.from({length:100},(_,i)=>'decoration-room-'+i).find(s=>new FinalBoss(s,doors).candidate==='B003')!;assert.ok(seed);
+ const g=new Gameplay(['human'],seed);g.advance(240000);assert.equal(g.view('human').gameplay.boss_phase.candidate_id,'B003');
+ assert.equal(g.view('human').gameplay.decorative_doors.length,12);g.advance(242000);g.advance(242950);assert.ok(g.view('human').gameplay.decorative_doors.every(d=>!d.destroyed));
+ g.advance(243000);const snapshot=g.view('human').gameplay.decorative_doors;assert.equal(snapshot.filter(d=>d.destroyed).length,1);
+ snapshot.forEach(d=>d.destroyed=false);assert.equal(g.view('human').gameplay.decorative_doors.filter(d=>d.destroyed).length,1);
+ g.advance(300000);assert.equal(g.view('human').gameplay.decorative_doors.filter(d=>d.destroyed).length,1);
+});
 function enter(kind='B001'){const b=new FinalBoss('boss-test',[],kind);b.advance(240000,[],[],roomCounts,noop,noop);return b;}
 function ray(p:{x:number;y:number},length=4500){return [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].find(d=>clearPath(p,{x:p.x+d.x*length,y:p.y+d.y*length}))!;}
 test('entry uses legal farthest spawn, 2s grace, room-only warnings and freeze',()=>{
@@ -40,9 +50,13 @@ test('search choice independent of occupancy; specials separated by 12s; chase c
 });
 test('B003 requires explicit noncollision decoration whitelist and destroys only selected decoration',()=>{
  assert.throws(()=>new FinalBoss('a',[],'B003'),/UNAVAILABLE_BOSS/);assert.throws(()=>new FinalBoss('a',[{id:'wall',kind:'wall' as any,x:9000,y:8000}]),/INVALID/);
- const probe=enter(),p=locate(probe);const doors=map.spawns.map((p,i)=>({id:'decoration'+i,kind:'decoration' as const,x:p.x,y:p.y}));const b=new FinalBoss('boss-test',doors,'B003');let kills=0;
- for(let n=240000;n<=243000;n+=50)b.advance(n,[],[],[],()=>kills++,noop);
+ const doors=map.decorative_doors.map(d=>({...d,kind:'decoration' as const}));const b=new FinalBoss('boss-test',doors,'B003');let kills=0;
+ for(let n=240000;n<=243000;n+=50){b.advance(n,[],[],[],()=>kills++,noop);if(n<243000)assert.equal(b.decorativeDoors().filter(d=>d.destroyed).length,0);}
  assert.equal(b.decorativeDoors().filter(d=>d.destroyed).length,1);assert.equal(kills,0);assert.ok(b.decorativeDoors().every(d=>walkable(d.x,d.y)));
+ const frozen=JSON.stringify(b.decorativeDoors());b.advance(300000,[],[],[],noop,noop);assert.equal(JSON.stringify(b.decorativeDoors()),frozen);
+ assert.throws(()=>new FinalBoss('a',[{id:'task',kind:'decoration',x:9000,y:9000}]),/INVALID/);
+ assert.throws(()=>new FinalBoss('a',[{id:'spawn',kind:'decoration',...map.spawns[0]}]),/INVALID/);
+ const candidates=new Set(Array.from({length:100},(_,i)=>new FinalBoss('candidate'+i,doors).candidate));assert.deepEqual([...candidates].sort(),['B001','B002','B003']);
 });
 test('all candidate navigation uses connected collision-safe map routes',()=>{
  for(const room of map.rooms){const from=map.spawns[0],to={x:room.x+room.w/2,y:room.y+room.h/2};const points=route(from,to);assert.ok(points.length);let last=from;for(const p of points){assert.ok(clearPath(last,p));last=p as any;}}

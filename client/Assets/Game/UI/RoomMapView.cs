@@ -23,9 +23,10 @@ namespace CivilizationReset
         private float lastSnapshot=-1;
         private bool smooth=true;
         private readonly BossAnimation bossAnimation;
+        private readonly DecorationView decorations;
         public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
         private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
-        public void SetPresentationActive(bool active){bossAnimation.SetActive(active);smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
+        public void SetPresentationActive(bool active){bossAnimation.SetActive(active);decorations.SetActive(active);smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
         private bool ClearDisplayPath(Vector2 from,Vector2 to){
             if(Map==null)return false;
             // Conservative visual guard around authoritative walls; never a gameplay collision decision.
@@ -64,7 +65,7 @@ namespace CivilizationReset
             }
             foreach(var id in new List<string>(npcDisplay.Keys))if(!current.Contains(id)){npcDisplay.Remove(id);npcLeft.Remove(id);}
             if(value?.self!=null&&value.self.pending_attack&&state?.self!=null){DisplayTrack own;if(display.TryGetValue(state.self.actor_id,out own)){own.from=own.to;own.duration=0;}if(Mathf.Abs(value.self.attack_aim_x)>.01f)facingLeft[state.self.actor_id]=value.self.attack_aim_x<0;}
-            bossAnimation.Receive(value?.npcs);gameplay=value;npcSnapshot=value==null?-1:now;
+            bossAnimation.Receive(value?.npcs);decorations.Receive(value?.decorative_doors);gameplay=value;npcSnapshot=value==null?-1:now;
         }}
         public static bool InSector(float x,float y,Vector2 direction,float radius,float degrees){float d=Mathf.Sqrt(x*x+y*y);return d<=radius&&(d==0||Vector2.Dot(new Vector2(x,y)/d,direction.normalized)>=Mathf.Cos(degrees*Mathf.Deg2Rad/2));}
         private static readonly Dictionary<string,Texture2D> cones=new Dictionary<string,Texture2D>();
@@ -96,7 +97,7 @@ namespace CivilizationReset
         private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
 
-        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
+        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);decorations=new DecorationView(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         public Vector2 Direction(bool enabled){
             if(!enabled||FullMap){dragging=false;joystick=Vector2.zero;return Vector2.zero;}
@@ -122,7 +123,7 @@ namespace CivilizationReset
             foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}}
             if(!FullMap){
                 if(Gameplay!=null){
-                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);Fill(new Rect(mark.x-5,mark.y-(door.destroyed?5:22),10,door.destroyed?5:44),door.destroyed?Color.gray:new Color(.8f,.55f,.2f));}
+                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);decorations.Draw(door,mark,scale);}
                     foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));
                         }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){

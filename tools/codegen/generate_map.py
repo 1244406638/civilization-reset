@@ -1,5 +1,6 @@
 """FD10 development layout from the sole protocol source."""
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -25,6 +26,17 @@ def generate(config):
                 wall(x,y+size-thick//2,size//2-half,thick);wall(x+size//2+half,y+size-thick//2,size//2-half,thick)
                 links.append(dict(a=label,b=chr(ord(label)+4),x=x+size//2,y=y+size))
     spawns.extend([dict(x=9000,y=6000),dict(x=63000,y=48000)])
+    decorations=config.get('decorative_doors',[])
+    ids=set()
+    protected=spawns+hiding+[dict(x=r['x']+size/2,y=r['y']+size/2) for r in rooms]
+    for door in decorations:
+        if set(door)!={'id','kind','x','y'} or door['kind']!='decoration' or not isinstance(door['id'],str) or not door['id'].startswith('DEV-DOOR-') or door['id'] in ids:raise ValueError('Invalid decorative door identity')
+        ids.add(door['id'])
+        x,y=door['x'],door['y']
+        if any(type(v) not in (int,float) or not math.isfinite(v) for v in (x,y)):raise ValueError('Invalid decorative door position')
+        if not (1500<x<width-1500 and 1500<y<height-1500):raise ValueError('Decorative door outside safe interior')
+        if any(w['x']-1500<x<w['x']+w['w']+1500 and w['y']-1500<y<w['y']+w['h']+1500 for w in walls+config['obstacles']):raise ValueError('Decorative door near structural wall')
+        if any(math.hypot(x-p['x'],y-p['y'])<2000 for p in protected):raise ValueError('Decorative door overlaps protected point')
     result=dict(config,rooms=rooms,links=links,spawns=spawns,hiding=hiding,walls=walls+config['obstacles'])
     body=json.dumps(result,ensure_ascii=False,separators=(',',':'))
     summary={k:config[k] for k in ('map_id','map_version','width','height','columns','rows')}

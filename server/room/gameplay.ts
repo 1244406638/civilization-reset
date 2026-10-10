@@ -51,7 +51,7 @@ export class Gameplay {
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
     constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
-        this.identities=structuredClone(identities);this.boss=new FinalBoss(seed);this.bots=new Bots(ids.filter(id=>!humanIds.includes(id)),seed);
+        this.identities=structuredClone(identities);this.boss=new FinalBoss(seed,map.decorative_doors as {id:string;kind:"decoration";x:number;y:number}[]);this.bots=new Bots(ids.filter(id=>!humanIds.includes(id)),seed);
         this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
         this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);this.results=new RoundResults(this.matchId,humanIds);this.contribution=new ContributionEvidence(humanIds);
         if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');

@@ -13,5 +13,79 @@
   "tick_ms": 50,
   "visibility": 8000,
   "input_timeout_ms": 300,
-  "obstacles": []
+  "obstacles": [],
+  "decorative_doors": [
+    {
+      "id": "DEV-DOOR-A",
+      "kind": "decoration",
+      "x": 9000,
+      "y": 14500
+    },
+    {
+      "id": "DEV-DOOR-B",
+      "kind": "decoration",
+      "x": 27000,
+      "y": 14500
+    },
+    {
+      "id": "DEV-DOOR-C",
+      "kind": "decoration",
+      "x": 45000,
+      "y": 14500
+    },
+    {
+      "id": "DEV-DOOR-D",
+      "kind": "decoration",
+      "x": 63000,
+      "y": 14500
+    },
+    {
+      "id": "DEV-DOOR-E",
+      "kind": "decoration",
+      "x": 9000,
+      "y": 32500
+    },
+    {
+      "id": "DEV-DOOR-F",
+      "kind": "decoration",
+      "x": 27000,
+      "y": 32500
+    },
+    {
+      "id": "DEV-DOOR-G",
+      "kind": "decoration",
+      "x": 45000,
+      "y": 32500
+    },
+    {
+      "id": "DEV-DOOR-H",
+      "kind": "decoration",
+      "x": 63000,
+      "y": 32500
+    },
+    {
+      "id": "DEV-DOOR-I",
+      "kind": "decoration",
+      "x": 9000,
+      "y": 50500
+    },
+    {
+      "id": "DEV-DOOR-J",
+      "kind": "decoration",
+      "x": 27000,
+      "y": 50500
+    },
+    {
+      "id": "DEV-DOOR-K",
+      "kind": "decoration",
+      "x": 45000,
+      "y": 50500
+    },
+    {
+      "id": "DEV-DOOR-L",
+      "kind": "decoration",
+      "x": 63000,
+      "y": 50500
+    }
+  ]
 }

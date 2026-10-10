@@ -229,3 +229,6 @@ FD14/23验收：`tools/tests/boss_bot_fixture.py`仅启动18794隔离服务，�
 
 
 Boss动画检查：tools/inspect_boss_atlases.py只读PNG alpha生成UV/脚底元数据，使用已有Pillow/NumPy，不编辑像素。隔离工程同步BossAnimations、BossAnimation/RoomMapView与PrototypeAssetImporter，将BossAnimationChecks.cs放入Editor并执行BossAnimationChecks.Run，验证24帧资源及状态/朝向/暂停/失联；RoomVisualChecks.Run复验局内两尺寸。帧0/1待机、2/3行走、4/5普攻、6/7专属动作，网络协议未改。
+
+
+开发装饰门：修改tools/protocols/map-movement-v1.json后运行generate_map.py及tools/tests/test_decorative_map.py；门必须为非碰撞装饰并避开保护点。BossAnimationChecks包含门淡出/暂停/重连断言，RoomVisualChecks包含完整/破坏两态与两尺寸。

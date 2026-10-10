@@ -1,0 +1,78 @@
+{
+  "baseline": "c48db92b69b0b22fad33e9643f156048cae3e48a",
+  "date": "2026-10-10",
+  "authorization": "用户批准开发地图测试门与B003接入；正式坐标待确认",
+  "human_review": "待审核",
+  "tests": {
+    "map": 3,
+    "server": "112:111pass,random objective scenario timeout; fixed fixture seed rerun8/8; new integration Boss8/8",
+    "animation": 52,
+    "render": "51 assertions,24 synthetic captures",
+    "http": 18,
+    "windows_build": "Succeeded errors=0"
+  },
+  "not_executed": [
+    "微信",
+    "真人完整Demo验收"
+  ],
+  "evidence": [
+    {
+      "path": ".artifacts/decoration-server.log",
+      "sha256": "b0cc0013cf6feca08afe6704985c2174d494530b7ba5c6afca3a6aeaecc0bdfd"
+    },
+    {
+      "path": ".artifacts/decoration-focused.log",
+      "sha256": "47f355942425fae9b00984ae00c502a0e35dcaad447bb70f9b85d3511475a4bd"
+    },
+    {
+      "path": ".artifacts/decoration-integrated.log",
+      "sha256": "6e402fb6e6afc9db322e8d56bed4cf933915fdf311f1123cb57fb41703c31bb5"
+    },
+    {
+      "path": ".artifacts/decoration-codegen.log",
+      "sha256": "7d4980533fb9ded4fe611c54f097468c3583a27125b4c3362d7bfb3a3b399d3c"
+    },
+    {
+      "path": ".artifacts/decoration-animation-final.log",
+      "sha256": "b191a1df17aa50dcf5dd370fd8864a91c09aff235bc9b44db683761b9983cee3"
+    },
+    {
+      "path": ".artifacts/decoration-visual-final.log",
+      "sha256": "1195e8ff28eeea736c4568540000c29706575a346f5de0affaa684d0b3d68f2c"
+    },
+    {
+      "path": ".artifacts/decoration-network.log",
+      "sha256": "3b5bf061882a6caed8775ac2e2d02c7c6f62fae6ae862a483d9130559267a858"
+    },
+    {
+      "path": ".artifacts/decoration-build.log",
+      "sha256": "5fe2d9e2b62cba363e873cf2a4f410f85d3081c866a6c59e05e6b7f0fdc6861f"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-doors-broken.png",
+      "sha256": "e0744fe5da706f3dcf0e83be77a3aad592b138a9b4177c48c109017b620ea5df"
+    }
+  ],
+  "assets": [
+    {
+      "path": "client/Assets/Resources/BossAnimations/door_broken.json",
+      "sha256": "a8408ead3050627da01af993ae8bfd7d0d2b2c7b298761ad7a6e41d7f04c9dd0"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/door_broken.png",
+      "sha256": "d19cc564b941723aecffdf75c6e36c74a9c0e4cae77f6aeada0a41edca2bedf3"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/door_intact.json",
+      "sha256": "09733fcacae69a574fba2fa4a62883d5bc48257597d26d8e6f764760d72df100"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/door_intact.png",
+      "sha256": "1095eae93821f2d0f20cba2b3c37008c5dde82c10146165c136bbb1d365d0700"
+    },
+    {
+      "path": "tools/protocols/map-movement-v1.json",
+      "sha256": "e29169bdc69a9eba63e4f7c8f64f7d7ddb32c3797eeab06e436f4039ea2296db"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Edit the supplied decorative museum door into its DESTROYED state for a game sprite. Preserve the exact ivory ceramic, royal blue enamel, gold compass ornament, outlined cel-shaded anime rendering and three-quarter camera. Show the same door collapsed into a LOW compact pile of broken panels and gold frame fragments, recognizable split compass medallion, two short broken frame stumps. No upright intact door, no characters, no explosion, no particles, no smoke, no scene or floor. Entire rubble pile centered with generous transparent margins, true transparent alpha background. This is the permanent aftermath sprite, not a destruction effects poster. No text or labels.",
+  "reference": "docs/art/boss-concepts-v1/decorative-door.png"
+}

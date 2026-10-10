@@ -21,6 +21,8 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
     source=source.replace("from 'ws'","from '"+new URL('../node_modules/ws/wrapper.mjs',import.meta.url).href+"'");
     assert.ok(source.includes('const clock=()=>performance.now(), epoch=Date.now()-clock();'));
     source="import { readFileSync } from 'node:fs';\n"+source.replace('const clock=()=>performance.now(), epoch=Date.now()-clock();',`let clockOffset=0;const clock=()=>{try{clockOffset=Math.max(clockOffset,Number(readFileSync(${JSON.stringify(clock)},'utf8'))||0);}catch{}return performance.now()+clockOffset;};const epoch=Date.now()-clock();`);
+    // Stable seeded scenario: random boss/loot layouts must not make this objective persistence check flaky.
+    source=source.replace("new MatchCoordinator(clock)","new MatchCoordinator(clock,()=>'objective-http-v1')");
     writeFileSync(script,source);
     const startApi=()=>spawn(process.env.CR_TEST_PYTHON||'python3',['-u','-B','-c',"import os; from app import LocalServer; s=LocalServer(('127.0.0.1',0),os.environ['CR_RESULT_TEST_DB']); print(s.server_port,flush=True); s.serve_forever()"],
         {cwd:fileURLToPath(new URL('../local/',import.meta.url)),env:{...process.env,CR_ROOM_NODE:process.execPath,CR_ROOM_SCRIPT:script,CR_RESULT_TEST_DB:join(temp,'state.db')}});

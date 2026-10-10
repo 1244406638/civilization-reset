@@ -1,6 +1,6 @@
 # 文明重置：逆转玩家
 
-2026-10-10新增：终局Boss/自主机器人开发接入及实际Windows300秒检查见[FD14/23记录](docs/tasks/FD14-23-boss-bots.md)。普通攻击使用用户批准的Demo临时参数；三套8帧开发动画已生成并接入，见[动画记录](docs/tasks/boss-animation-v1.md)。正式美术人工验收与装饰门白名单仍待完成。
+2026-10-10新增：终局Boss/自主机器人开发接入及实际Windows300秒检查见[FD14/23记录](docs/tasks/FD14-23-boss-bots.md)。普通攻击使用用户批准的Demo临时参数；三套8帧开发动画已生成并接入，见[动画记录](docs/tasks/boss-animation-v1.md)。开发地图12个装饰门已按用户授权接入，三种Boss可参与开发随机匹配；正式门位与美术人工验收待完成，见[装饰门记录](docs/tasks/boss-decoration-doors.md)。
 
 > 当前说明（2026-10-10）：下方日期段落保留历史进展，不可将旧“未接入”直接当作现状，也不可将开发链路通过视为完整发布验收。UI01–UI07仍有缺项，当前逐项状态见 docs/tasks/ui-function-visual-acceptance.md；最新UI07入队操作与重启恢复见 docs/tasks/UI07-join-receipts.md（取消恢复见 UI07-cancel-recovery.md）。
 
