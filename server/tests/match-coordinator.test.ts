@@ -2,7 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MatchCoordinator } from '../room/match-coordinator.ts';
 import type { Pool } from '../room/match-coordinator.ts';
+import { RoundTimeline } from '../room/round-timeline.ts';
 const pool: Pool={worldId:'world',mapId:'M001',clientCompatibility:'client-1',protocolVersion:'round-1',rulesVersion:'fd1-baseline-1',contentVersion:'content-1'};
+test('published content change cannot replace a running pool through authoritative 300 second freeze',()=>{
+ const x=setup(),oldPool={...pool,contentVersion:'release-old'},newPool={...pool,contentVersion:'release-new'};
+ const old=x.create('old-player',oldPool);x.at(5000);const oldRoom=x.service.read('old-player',old.id).matchId!;
+ x.service.markLoading('old-player',old.id);x.service.ready('old-player',old.id,oldPool);
+ let elapsed=0;const timeline=new RoundTimeline(()=>elapsed);
+ const next=x.create('new-player',newPool);x.at(10000);const newRoom=x.service.read('new-player',next.id).matchId!;
+ assert.notEqual(newRoom,oldRoom);assert.equal(x.service.room('new-player',newRoom).pool.contentVersion,'release-new');
+ assert.equal(x.service.room('old-player',oldRoom).pool.contentVersion,'release-old');
+ elapsed=300000;assert.equal(timeline.advance().phase,'frozen');x.at(305000);x.service.finish(oldRoom);
+ const finished=x.service.room('old-player',oldRoom);assert.equal(finished.status,'finished');assert.equal(finished.pool.contentVersion,'release-old');assert.equal(finished.pool.rulesVersion,oldPool.rulesVersion);
+});
 function setup(){let now=100;const service=new MatchCoordinator(()=>now,()=> 'server-seed');return {service,at(ms:number){now=100+ms;service.tick();},set(ms:number){now=ms;},create(id:string,p:Pool=pool){return service.create({playerId:id,pool:p,appearance:{outfit_id:'initial'}});}};}
 test('five second boundary and one human plus 49 explicitly marked bots',()=>{
  const x=setup(),t=x.create('a');x.at(4999);assert.equal(x.service.read('a',t.id).status,'waiting');

@@ -42,8 +42,8 @@ namespace CivilizationReset
         public MatchView(Transform parent, string roleName, string appearance, Action<string> dispatch)
         {
             this.roleName=roleName??""; this.appearance=appearance; this.dispatch=dispatch??throw new ArgumentNullException(nameof(dispatch));
-            regular=Resources.Load<Font>("GameUI/LobbyChineseRegular"); bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
-            var data=Resources.Load<TextAsset>("UI07/states");
+            regular=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular"); bold=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseBold");
+            var data=CivilizationReset.Content.ContentAssets.Load<TextAsset>("UI07/states");
             if(!regular || !bold || !data)throw new InvalidOperationException("UI07 resources are missing");
             catalog=JsonUtility.FromJson<Catalog>(data.text);
             root=RectNode("Match view",parent,new float[]{0,0,1920,1080});
@@ -155,7 +155,7 @@ namespace CivilizationReset
         private Sprite Art(string path)
         {
             Sprite sprite;if(sprites.TryGetValue(path,out sprite))return sprite;
-            var texture=Resources.Load<Texture2D>(path);if(!texture)throw new InvalidOperationException("Missing match art: "+path);
+            var texture=CivilizationReset.Content.ContentAssets.Load<Texture2D>(path);if(!texture)throw new InvalidOperationException("Missing match art: "+path);
             sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,path.EndsWith("panel_celestial")?new Vector4(300,240,320,220):Vector4.zero);
             sprites[path]=sprite;return sprite;
         }

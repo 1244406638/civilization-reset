@@ -5,3 +5,5 @@ GET /v1/profile/codex：Bearer当前development-main唯一角色，FD00信封。
 GET /v1/content/codex/{entry_id}：认证必需，仅返回已定义元数据与story_available:false、sources_available:false、media:[]，不把需求名称当故事正文。未知ID404 CODEX_NOT_FOUND，无查询参数。POST /v1/profile/codex/{entry_id}/ack：已知ID且仅{content_version:非空字符串}仍返回409 CONTENT_NOT_PUBLISHED，因为未发布任何可阅读版本；不写已读/英灵或奖励。未知ID404，非法载荷400。正式内容发布后必须扩展内容版本与人工来源审核，本轮不实现英灵发放或剧情触发。
 
 catalog元数据由codex-catalog-v1.json生成，目录名称、类别、阶段来自FD1.0第22章；旧大厅development_summary保持兼容，新增接口不改既有账本。
+
+2026-10-10客户端消费扩展：接受服务端story_available布尔值；仅unlocked且story_available为true，并存在可信video binding时显示视频入口。当前开发服务仍返回false，不新增权益、不发放奖励；正式发布元数据另行验收。

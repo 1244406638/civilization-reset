@@ -380,3 +380,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 FD01启动保护：补齐服务端 tickets/ready 维护准入检查，旧客户端直调与损坏配置均拒绝，不转发房间桥。断网启动及登录原有锁与取消机制保留。57项API回归无跳过通过；团结隔离工程16项启动HTTP场景、7项登录HTTP场景通过，含关闭端口、有限重试、手动重连和20次连点去重。首次API测试因Node相对路径错误跳过1项，改正路径后57项全部重跑通过。部署72cd84781fd24041b8b6bc0cfec4f360通过远端测试、健康检查和摘要上传。未执行Windows新构建、微信真机、人工验收。AI实现及自检，人工修改未发生，人工审核待审核；无新增第三方依赖或美术。原始日志仅存.artifacts。
 
 2026-10-10 FD02按需资源：依据用户热更新规格，补齐PlanResource与BeginResource/BeginRemoteResource，显式选中optional资源及递归依赖。索引新增resource_ids，旧索引缺省兼容空数组；累积激活、重开、摘要读取、pin与清理保护覆盖单独资源。视频失败不改已有大厅索引。隔离团结ContentChecks 106项断言通过，包括原94项回归、真实HTTP按需下载两份文件、视频三次失败、同大小篡改拒绝。Windows开发构建Succeeded errors=0；原始日志content-on-demand.log/content-on-demand-build.log保存在.artifacts。没有新增外部依赖或美术、没有服务端协议字段变更或部署；API及索引契约同步content-manifest-v1。人工修改未发生、人工审核待审核。正式实包、公钥、主流程消费/匹配pin、平台更新适配及微信真机构建尚未完成，不标FD02整章完成。
+
+2026-10-10 FD02：新增代码由AI编写、复用项目现有Unity API，无新增依赖或外部美术。微信getUpdateManager调用顺序参考官方示例 https://github.com/wechat-miniprogram/minigame-api-typings/blob/master/test/game.test.ts ，未复制库源码；仅模拟验证，实际平台待验收。

@@ -31,13 +31,13 @@ namespace CivilizationReset
         {
             var go=new GameObject("Tutorial and lobby entry",typeof(RectTransform),typeof(TutorialEntryPage));go.transform.SetParent(previous.transform.parent,false);
             var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
-            var page=go.GetComponent<TutorialEntryPage>();page.previous=previous;page.token=token;page.server=server;page.roleId=roleId;page.destination=destination;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
+            var page=go.GetComponent<TutorialEntryPage>();page.previous=previous;page.token=token;page.server=server;page.roleId=roleId;page.destination=destination;page.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
             previous.gameObject.SetActive(false);page.StartCoroutine(page.Load());
         }
         private RectTransform Rect(string name,float x,float y,float w,float h,Transform parent=null)
         {var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent?parent:content,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
         private Image Art(string key,float x,float y,float w,float h,bool sliced=false)
-        {Sprite s;if(!sprites.TryGetValue(key,out s)){var texture=Resources.Load<Texture2D>(key);if(!texture)throw new InvalidOperationException("Missing entry asset: "+key);s=Sprite.Create(texture,new UnityEngine.Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,sliced?new Vector4(300,240,320,220):Vector4.zero);sprites[key]=s;}var image=Rect(key,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=s;image.raycastTarget=false;if(sliced)image.type=Image.Type.Sliced;return image;}
+        {Sprite s;if(!sprites.TryGetValue(key,out s)){var texture=CivilizationReset.Content.ContentAssets.Load<Texture2D>(key);if(!texture)throw new InvalidOperationException("Missing entry asset: "+key);s=Sprite.Create(texture,new UnityEngine.Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,sliced?new Vector4(300,240,320,220):Vector4.zero);sprites[key]=s;}var image=Rect(key,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=s;image.raycastTarget=false;if(sliced)image.type=Image.Type.Sliced;return image;}
         private Text Label(string value,float x,float y,float w,float h,int size=30,Color? color=null)
         {var text=Rect("Label",x,y,w,h).gameObject.AddComponent<Text>();text.font=font;text.fontSize=size;text.color=color??new Color(.07f,.23f,.39f);text.text=value;text.alignment=TextAnchor.MiddleCenter;text.supportRichText=false;text.raycastTarget=false;return text;}
         private void Button(string title,float x,float y,float w,Action action,bool enabled=true)
@@ -84,7 +84,21 @@ namespace CivilizationReset
         private IEnumerator Send(string path,string payload,Action<long,string> done,string method=null)
         {string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}int generation=requestGeneration;using(var r=new UnityWebRequest(url,method??(payload==null?"GET":"POST"))){active=r;if(payload!=null)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(generation!=requestGeneration||!isActiveAndEnabled)yield break;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
         private IEnumerator Load()
-        {if(destination=="lobby"){reconnect.Reset();yield return RefreshLobby();yield break;}if(busy)yield break;busy=true;snapshot=null;Draw();string error=null;yield return Send(destination=="lobby"?"/lobby/open":"/tutorial/open",Payload(),(code,body)=>{if(body!=null){try{snapshot=JsonUtility.FromJson<Snapshot>(body);if(snapshot.role==null)snapshot=null;}catch{snapshot=null;}}if(snapshot==null)error=code==401?"登录已过期，请返回角色页重新登录。":(destination=="lobby"?"大厅加载失败，请重试连接。已保存的训练结果不会重复提交。":"加载失败，请重试。");});busy=false;Draw();if(error!=null){hint.text=error;if(lobbyView!=null){hint.text="";lobbyView.Failed(error);}}else if(destination=="tutorial"||TrainingPage.HasPending(server,roleId))StartTraining(false);else if(destination=="lobby"){nextCampaign=0;if(campaignLoop==null)campaignLoop=StartCoroutine(PollCampaign());}}
+        {yield return PrepareEntryResources();if(!CivilizationReset.Content.ContentRuntime.Instance.Success){ShowResourceFailure();yield break;}if(destination=="lobby"){reconnect.Reset();yield return RefreshLobby();yield break;}if(busy)yield break;busy=true;snapshot=null;Draw();string error=null;yield return Send(destination=="lobby"?"/lobby/open":"/tutorial/open",Payload(),(code,body)=>{if(body!=null){try{snapshot=JsonUtility.FromJson<Snapshot>(body);if(snapshot.role==null)snapshot=null;}catch{snapshot=null;}}if(snapshot==null)error=code==401?"登录已过期，请返回角色页重新登录。":(destination=="lobby"?"大厅加载失败，请重试连接。已保存的训练结果不会重复提交。":"加载失败，请重试。");});busy=false;Draw();if(error!=null){hint.text=error;if(lobbyView!=null){hint.text="";lobbyView.Failed(error);}}else if(destination=="tutorial"||TrainingPage.HasPending(server,roleId))StartTraining(false);else if(destination=="lobby"){nextCampaign=0;if(campaignLoop==null)campaignLoop=StartCoroutine(PollCampaign());}}
+        private IEnumerator PrepareEntryResources(){
+            var runtime=CivilizationReset.Content.ContentRuntime.Instance;
+            if(!runtime.Enabled){yield return runtime.Prepare("lobby");yield break;}
+            if(content)Destroy(content.gameObject);content=Rect("Content loading",0,0,1920,1080,transform);
+            var status=Label("正在准备页面资源…",360,400,1200,120);
+            var prepare=runtime.Prepare("lobby");
+            try{while(prepare.MoveNext()){var progress=runtime.Progress;status.text="正在准备页面资源 · "+progress.stage+"\n"+progress.received+" / "+progress.total+" 字节";yield return prepare.Current;}}
+            finally{(prepare as IDisposable)?.Dispose();}
+        }
+        private void ShowResourceFailure(){
+            if(content)Destroy(content.gameObject);content=Rect("Content retry",0,0,1920,1080,transform);
+            Label(CivilizationReset.Content.ContentRuntime.Instance.Error,360,400,1200,100);
+            Button("重新下载",650,550,600,()=>StartCoroutine(Load()));
+        }
         private IEnumerator RefreshLobby()
         {
             if(busy||!foreground)yield break;CancelAdmission();busy=true;connected=false;int generation=requestGeneration;
@@ -179,6 +193,9 @@ namespace CivilizationReset
         private IEnumerator CheckMatch()
         {
             if(admissionBusy||snapshot==null||lobbyView==null||!connected||!foreground)yield break;
+            admissionBusy=true;yield return CivilizationReset.Content.ContentRuntime.Instance.Prepare("map:M001");admissionBusy=false;
+            if(!foreground||!isActiveAndEnabled)yield break;
+            if(!CivilizationReset.Content.ContentRuntime.Instance.Success){lobbyView.AdmissionFailed(CivilizationReset.Content.ContentRuntime.Instance.Error);yield break;}
             if(snapshot.development_map!=null&&!snapshot.development_map.Compatible()){lobbyView.AdmissionFailed("地图资源与服务器版本不一致，请更新客户端后重试。未创建匹配队列。");yield break;}
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(snapshot!=null&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role==null?"":snapshot.role.display_name,snapshot.role==null?"":snapshot.role.appearance_id);yield break;}

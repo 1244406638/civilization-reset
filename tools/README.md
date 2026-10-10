@@ -234,3 +234,10 @@ Boss动画检查：tools/inspect_boss_atlases.py只读PNG alpha生成UV/脚底�
 开发装饰门：修改tools/protocols/map-movement-v1.json后运行generate_map.py及tools/tests/test_decorative_map.py；门必须为非碰撞装饰并避开保护点。BossAnimationChecks包含门淡出/暂停/重连断言，RoomVisualChecks包含完整/破坏两态与两尺寸。
 
 2026-10-10反馈模块：部署白名单新增feedback.py/test_feedback.py，随设置等模块一起备份/安装/回退；本机及远端执行反馈测试。客户端FeedbackHttpChecks使用隔离工程与18797回环QA服务，验证实际持久化及丢回执重试，不用于用户账号。
+
+
+FD02发布：在.artifacts内隔离工程将ContentReleaseBuild.cs放入Assets/Editor，按目标平台切换后以-executeMethod ContentReleaseBuild.Run -contentReleaseConfig <外部配置路径>执行；配置参照tools/examples/content-release.example.json，输出目录必须全新。RSA私钥XML仅放受控外部目录，禁止提交/上传私钥。输出资源、签名清单和公钥，按清单URL部署文件；服务端CR_CONTENT_MANIFEST_DIR包含不可变历史清单。将公钥及API/CDN HTTPS origins填入content-client.example.json，作为目标客户端Resources/ContentConfig.json构建，禁止使用QA回环配置上线。
+
+entry/lobby/map分组自动生成；optional支持asset_paths资源包或file视频，配合客户端bindings(kind/key/resource_id/asset_key/format)接入已有权益。ContentBaseBuild.Run仅在隔离工程执行，临时移出受管Resources、构建Windows基础包并finally恢复，检查BuildReport无受管资产泄漏；异常残留Assets/ContentBuildExcluded时先人工核对恢复，不重跑覆盖。微信基础包需使用平台构建工具单独验证。
+
+ContentReleaseChecks.Run与ContentRuntimeChecks.Run使用临时内存密钥，分别验证真实发布包与运行时。RoomHttpChecks.RunContent需要隔离签名服务18793/资源18794；ContentRuntimeChecks占用18793，不得并行。BootstrapHttpChecks/ContentChecks回归移走隔离工程QA ContentConfig并在结束后恢复。test_content_update_bridge.cjs只验证模拟SDK行为，不替代真机。

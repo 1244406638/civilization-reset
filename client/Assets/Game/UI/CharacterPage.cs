@@ -29,7 +29,7 @@ namespace CivilizationReset
         private string account,journalPath;private CharacterRecovery.Operation pending;private bool recoveryBlocked,foreground=true,retryBegun,waitShown,authExpired;
         private readonly TrainingSaveRetry recoveryRetry=new TrainingSaveRetry();private UnityWebRequest active;private int generation;
         private readonly System.Collections.Generic.Dictionary<string,Sprite> sprites=new System.Collections.Generic.Dictionary<string,Sprite>();
-        private Sprite Art(string key){Sprite s;if(sprites.TryGetValue(key,out s))return s;var t=Resources.Load<Texture2D>("UI04/"+key);if(!t)return null;s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=s;return s;}
+        private Sprite Art(string key){Sprite s;if(sprites.TryGetValue(key,out s))return s;var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI04/"+key);if(!t)return null;s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=s;return s;}
         private static int Count(string s){int n=0;for(int i=0;i<s.Length;i++,n++)if(char.IsHighSurrogate(s[i])&&i+1<s.Length&&char.IsLowSurrogate(s[i+1]))i++;return n;}
         private static int NicknameCount(string value)
         {
@@ -54,7 +54,7 @@ namespace CivilizationReset
         {
             var page=new GameObject("UI04 Character",typeof(RectTransform),typeof(BootPage),typeof(CharacterPage));
             page.transform.SetParent(previous.transform.parent,false);var r=page.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
-            var boot=page.GetComponent<BootPage>();boot.ResourceFolder="UI04";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
+            var boot=page.GetComponent<BootPage>();boot.ResourceFolder="UI04";boot.Initialize(CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese"),null);
             var character=page.GetComponent<CharacterPage>();character.token=session;character.serverId=server;character.account=DevelopmentIdentity.AccountId;character.Prepare();
             if(!string.IsNullOrEmpty(character.account)){var draft=CharacterRecovery.GetDraft(character.account,server);if(draft!=null){character.appearance=draft.Appearance;character.input.text=draft.Name;}}
             character.StartCoroutine(character.LoadContext());
@@ -70,7 +70,7 @@ namespace CivilizationReset
             ApplyTypography();
             var scrim=Node("ModalScrim");if(scrim)scrim.GetComponentInChildren<Image>(true).raycastTarget=true;
             foreach(var id in new[]{"ModalScrim","ModalPanel","ModalBadge","ModalIcon","ModalTitle","ModalBody1","ModalBody2","EnteringSpinner","SessionReturn","create_failed_left","create_failed_right","enter_failed_left","enter_failed_right","leave_confirm_left","leave_confirm_right"})Show(id,false);
-            var n=Node("NameInput");if(n){var value=Node("NameText").GetComponentInChildren<Text>(true);var field=new GameObject("NicknameField",typeof(RectTransform),typeof(Image),typeof(InputField));var r=field.GetComponent<RectTransform>();r.SetParent(n,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(1107,-659);r.sizeDelta=new Vector2(397,68);var hit=field.GetComponent<Image>();hit.color=Color.clear;value.transform.SetParent(r,false);value.rectTransform.anchorMin=Vector2.zero;value.rectTransform.anchorMax=Vector2.one;value.rectTransform.offsetMin=value.rectTransform.offsetMax=Vector2.zero;value.alignment=TextAnchor.MiddleLeft;value.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");value.fontStyle=FontStyle.Normal;value.supportRichText=false;input=field.GetComponent<InputField>();input.targetGraphic=hit;input.textComponent=value;input.lineType=InputField.LineType.SingleLine;input.onValueChanged.AddListener(_=>InputChanged());input.onEndEdit.AddListener(_=>{if(string.IsNullOrEmpty(Input.compositionString)){CompleteInput();}});var placeholder=Instantiate(value,r);placeholder.text="请输入昵称";placeholder.fontSize=28;placeholder.color=new Color(.35f,.45f,.55f);placeholder.fontStyle=FontStyle.Normal;input.placeholder=placeholder;}
+            var n=Node("NameInput");if(n){var value=Node("NameText").GetComponentInChildren<Text>(true);var field=new GameObject("NicknameField",typeof(RectTransform),typeof(Image),typeof(InputField));var r=field.GetComponent<RectTransform>();r.SetParent(n,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(1107,-659);r.sizeDelta=new Vector2(397,68);var hit=field.GetComponent<Image>();hit.color=Color.clear;value.transform.SetParent(r,false);value.rectTransform.anchorMin=Vector2.zero;value.rectTransform.anchorMax=Vector2.one;value.rectTransform.offsetMin=value.rectTransform.offsetMax=Vector2.zero;value.alignment=TextAnchor.MiddleLeft;value.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");value.fontStyle=FontStyle.Normal;value.supportRichText=false;input=field.GetComponent<InputField>();input.targetGraphic=hit;input.textComponent=value;input.lineType=InputField.LineType.SingleLine;input.onValueChanged.AddListener(_=>InputChanged());input.onEndEdit.AddListener(_=>{if(string.IsNullOrEmpty(Input.compositionString)){CompleteInput();}});var placeholder=Instantiate(value,r);placeholder.text="请输入昵称";placeholder.fontSize=28;placeholder.color=new Color(.35f,.45f,.55f);placeholder.fontStyle=FontStyle.Normal;input.placeholder=placeholder;}
             information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();
             Render();
         }
@@ -102,7 +102,7 @@ namespace CivilizationReset
         private void EnsureDetailRow(string id,string caption,string icon,float baseline){
             var root=Node(id);if(!root||root.Find("Detail value"))return;
             var badge=ServerListView.Rect("Detail icon",root,1078,baseline-27,32,32).gameObject.AddComponent<Image>();badge.sprite=Art(icon);badge.color=new Color(.07f,.23f,.39f);badge.raycastTarget=false;
-            foreach(var value in new[]{false,true}){var label=ServerListView.Rect(value?"Detail value":"Detail caption",root,value?1438:1130,baseline-31,value?200:300,43).gameObject.AddComponent<Text>();label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");label.fontSize=value?25:23;label.color=new Color(.07f,.23f,.39f);label.raycastTarget=false;label.supportRichText=false;label.alignment=value?TextAnchor.MiddleRight:TextAnchor.MiddleLeft;label.text=value?"":caption;ServerTypography.Baseline(label,baseline);}
+            foreach(var value in new[]{false,true}){var label=ServerListView.Rect(value?"Detail value":"Detail caption",root,value?1438:1130,baseline-31,value?200:300,43).gameObject.AddComponent<Text>();label.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");label.fontSize=value?25:23;label.color=new Color(.07f,.23f,.39f);label.raycastTarget=false;label.supportRichText=false;label.alignment=value?TextAnchor.MiddleRight:TextAnchor.MiddleLeft;label.text=value?"":caption;ServerTypography.Baseline(label,baseline);}
         }
         private void DetailValue(string id,string value){var node=Node(id);if(node){var label=node.Find("Detail value");if(label)label.GetComponent<Text>().text=value;}}
         private void ApplyTypography()
@@ -159,7 +159,7 @@ namespace CivilizationReset
             bool existing=context!=null&&context.roles!=null&&context.roles.Length>0;if(existing&&selected==null)selected=context.roles[0];
             bool create=selected==null;
             if(selected!=null)appearance=selected.appearance_id;
-            foreach(var sex in new[]{"male","female"}){bool chosen=appearance=="appearance_"+sex+"_01";var n=Node("Appearance_"+sex);var image=n.GetComponentInChildren<Image>(true);image.sprite=Art(chosen?"btn_compact_normal":"btn_secondary_normal");var size=image.rectTransform.sizeDelta;size.y=chosen?73:63;image.rectTransform.sizeDelta=size;var b=n.GetComponentInChildren<Button>(true);var state=b.spriteState;state.pressedSprite=Art(chosen?"btn_compact_pressed":"btn_secondary_pressed");b.spriteState=state;SetColor("Appearance_"+sex,chosen?Color.white:new Color(.07f,.23f,.39f));var label=n.GetComponentInChildren<Text>(true);label.fontStyle=FontStyle.Normal;label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");ServerTypography.Baseline(label,chosen?517:511);}
+            foreach(var sex in new[]{"male","female"}){bool chosen=appearance=="appearance_"+sex+"_01";var n=Node("Appearance_"+sex);var image=n.GetComponentInChildren<Image>(true);image.sprite=Art(chosen?"btn_compact_normal":"btn_secondary_normal");var size=image.rectTransform.sizeDelta;size.y=chosen?73:63;image.rectTransform.sizeDelta=size;var b=n.GetComponentInChildren<Button>(true);var state=b.spriteState;state.pressedSprite=Art(chosen?"btn_compact_pressed":"btn_secondary_pressed");b.spriteState=state;SetColor("Appearance_"+sex,chosen?Color.white:new Color(.07f,.23f,.39f));var label=n.GetComponentInChildren<Text>(true);label.fontStyle=FontStyle.Normal;label.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");ServerTypography.Baseline(label,chosen?517:511);}
             // The reference layout contains every visual state. Only the current state may remain visible.
             foreach(var id in new[]{"PortraitPlaceholder","PortraitLoadingSpinner","PortraitLoadingText","PortraitFailedText","PortraitRetry","CreatingSpinner","CreateAnother","OutfitCaption"})Show(id,false);
             foreach(var id in new[]{"AppearanceHeading","Appearance_male","Appearance_female","AppearanceHint","NameHeading","NameInput","NameText","RandomName","NameHint","NameCount"})Show(id,create);
@@ -190,7 +190,7 @@ namespace CivilizationReset
         [Serializable] private sealed class RestoreRequest {public string server_id,role_id,manifest_version,protocol_version;public int client_build;}
         [Serializable] private sealed class RestoreServer {public string server_id,world_id;}
         [Serializable] private sealed class RestoreTutorial {public string state,checkpoint_id;public int revision;}
-        [Serializable] private sealed class RestoreData {public string entry_state;public Role player_snapshot;public RestoreServer selected_server;public RestoreTutorial tutorial_state;public int profile_revision;public bool matching_available,match_status_available;}
+        [Serializable] private sealed class RestoreData {public string entry_state;public Role player_snapshot;public RestoreServer selected_server;public RestoreTutorial tutorial_state;public int profile_revision;public bool matching_available,match_status_available,previous_match_absent;}
         [Serializable] private sealed class RestoreReply {public RestoreData data;public string code;}
         private bool ValidRestore(RestoreData value)
         {
@@ -201,12 +201,14 @@ namespace CivilizationReset
         private IEnumerator RestoreEntry()
         {
             if(busy||selected==null||context==null||authExpired||!foreground)yield break;
-            BootstrapClient.Config config=null;try{var asset=Resources.Load<TextAsset>("BootstrapConfig");if(asset)config=JsonUtility.FromJson<BootstrapClient.Config>(asset.text);}catch{}
+            BootstrapClient.Config config=null;try{var asset=CivilizationReset.Content.ContentAssets.Load<TextAsset>("BootstrapConfig");if(asset)config=JsonUtility.FromJson<BootstrapClient.Config>(asset.text);}catch{}
             if(config==null||config.client_build<1||string.IsNullOrEmpty(config.bundled_manifest)||string.IsNullOrEmpty(config.protocol_version)){Message("进入配置缺失，请更新客户端。");Render();yield break;}
             busy=true;Message("正在恢复角色档案…");Render();RestoreReply reply=null;long status=0;
-            yield return Request("/v1/sessions/enter",JsonUtility.ToJson(new RestoreRequest{server_id=serverId,role_id=selected.role_id,client_build=config.client_build,manifest_version=config.bundled_manifest,protocol_version=config.protocol_version}),(code,body)=>{status=code;try{if(body!=null)reply=JsonUtility.FromJson<RestoreReply>(body);}catch{}});
+            yield return Request("/v1/sessions/enter",JsonUtility.ToJson(new RestoreRequest{server_id=serverId,role_id=selected.role_id,client_build=config.client_build,manifest_version=CivilizationReset.Content.ContentRuntime.Instance.Enabled?CivilizationReset.Content.ContentRuntime.Instance.ManifestVersion:config.bundled_manifest,protocol_version=config.protocol_version}),(code,body)=>{status=code;try{if(body!=null)reply=JsonUtility.FromJson<RestoreReply>(body);}catch{}});
             busy=false;
-            if(status==200&&reply!=null&&reply.data!=null&&reply.data.entry_state=="update_required"){Message("客户端或资源版本已更新，请返回启动页更新后再进入。");Render();yield break;}
+            if(status==200&&reply!=null&&reply.data!=null&&reply.data.entry_state=="update_required"){
+                if(reply.data.previous_match_absent){string endpoint;if(ServiceEndpoint.TryUrl("/v1/match/current",out endpoint)&&!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(endpoint+"|"+serverId+"|"+selected.role_id)){Message("原对局已结束，但资源引用清理失败，请重试。");Render();yield break;}}
+                Message("客户端或资源版本已更新，请重新打开游戏完成更新后再进入。");Render();yield break;}
             if(status!=200||reply==null||!ValidRestore(reply.data)){Message(authExpired?"登录已失效，请重新登录。":"档案恢复失败，原角色已保留，请重试。");Render();yield break;}
             selected.display_name=reply.data.player_snapshot.display_name;
             TutorialEntryPage.Open(this,token,serverId,selected.role_id,reply.data.entry_state);

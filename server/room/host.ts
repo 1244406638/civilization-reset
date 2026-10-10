@@ -38,7 +38,7 @@ function wire(player:string,id:string){const state=room(player,id);const {seed,.
 function stop(player:string){const c=connections.get(player);const ticket=c?coordinator.read(player,c.ticket):coordinator.current(player);if(ticket?.matchId){const state=coordinator.room(player,ticket.matchId);games.get(ticket.matchId)?.disconnect(player,clock()-(state.startedAt??clock()));}}
 function receipt(ticket:Ticket|null){
     if(!ticket)return null;
-    const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,
+    const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,content_version:ticket.pool.contentVersion,protocol_version:ticket.pool.protocolVersion,rules_version:ticket.pool.rulesVersion,
         created_at:Math.floor(epoch+ticket.createdAt),deadline_at:Math.floor(epoch+ticket.deadlineAt),queue:coordinator.summary(ticket.playerId,ticket.id)};
     if(ticket.matchId&&['assigned','loading','ready','started'].includes(ticket.status)){
         const state=room(ticket.playerId,ticket.matchId);

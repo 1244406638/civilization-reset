@@ -57,7 +57,7 @@ namespace CivilizationReset
         private void UpdateCheck(){
             page.ClearConsentAttention();
             var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>();
-            if(consent&&!check){var t=Resources.Load<Texture2D>("UI02/checkbox_checked");check=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}
+            if(consent&&!check){var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI02/checkbox_checked");check=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}
             image.sprite=consent?check:uncheckedSprite;
         }
         private IEnumerator Login(){

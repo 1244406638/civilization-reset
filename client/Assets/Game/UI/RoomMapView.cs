@@ -92,7 +92,7 @@ namespace CivilizationReset
         public readonly HashSet<string> Bots=new HashSet<string>();
         public readonly Dictionary<string,string> Appearances=new Dictionary<string,string>();
         private readonly Dictionary<string,Texture2D> art=new Dictionary<string,Texture2D>();
-        public Texture2D Art(string name){Texture2D value;if(!art.TryGetValue(name,out value)){value=Resources.Load<Texture2D>("UI05/"+name);art[name]=value;}return value;}
+        public Texture2D Art(string name){Texture2D value;if(!art.TryGetValue(name,out value)){value=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI05/"+name);art[name]=value;}return value;}
         public string ActorArt(string id){string value;return id!=null&&Appearances.TryGetValue(id,out value)?value=="appearance_male_01"?"sprite_male":value=="appearance_female_01"?"sprite_female":null:null;}
         private void Picture(Rect rect,string name,Color tint,bool flip=false){var texture=name==null?null:Art(name);if(!texture){Fill(rect,tint);return;}var old=GUI.color;GUI.color=tint;
             float fit=Mathf.Min(rect.width/texture.width,rect.height/texture.height);var image=new Rect(rect.center.x-texture.width*fit/2,rect.center.y-texture.height*fit/2,texture.width*fit,texture.height*fit);
@@ -100,7 +100,7 @@ namespace CivilizationReset
         private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
 
-        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);playerAnimation=new PlayerAnimation(clock);floorArt=Resources.Load<Texture2D>("WorldArt/M001-floor-v1");mapArt=new MapArt();decorations=new DecorationView(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
+        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);playerAnimation=new PlayerAnimation(clock);floorArt=CivilizationReset.Content.ContentAssets.Load<Texture2D>("WorldArt/M001-floor-v1");mapArt=new MapArt();decorations=new DecorationView(clock);var asset=CivilizationReset.Content.ContentAssets.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         private bool leftLayout;
         private void CheckControlLayout(){if(leftLayout==SettingsRuntime.LeftHanded)return;leftLayout=SettingsRuntime.LeftHanded;dragging=false;joystick=Vector2.zero;}
@@ -202,7 +202,7 @@ namespace CivilizationReset
             if(!playerAnimation.Draw(id,ActorArt(id),feet,height,FacesLeft(id),tint))Picture(new Rect(feet.x-height*.34f,feet.y-height,height*.68f,height),ActorArt(id)??"icon_move",stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white,FacesLeft(id));
             int health=-1;if(Gameplay!=null){var other=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==id);health=own&&Gameplay.self!=null?Gameplay.self.health:other!=null?other.health:-1;}
             if(health>=0){float bar=Mathf.Clamp(height*.6f,26,54);Fill(new Rect(feet.x-bar/2-1,feet.y-height-10,bar+2,6),new Color(.03f,.06f,.1f));Fill(new Rect(feet.x-bar/2,feet.y-height-9,bar*Mathf.Clamp01(health/3f),4),own?new Color(.4f,.9f,.6f):new Color(.45f,.75f,1));}
-            if(Bots.Contains(id))ShadowLabel(new Rect(feet.x-32,feet.y-height-32,70,24),"机器人",new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("GameUI/PrototypeChinese"),fontSize=12,normal={textColor=Color.cyan}});
+            if(Bots.Contains(id))ShadowLabel(new Rect(feet.x-32,feet.y-height-32,70,24),"机器人",new GUIStyle(GUI.skin.label){font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese"),fontSize=12,normal={textColor=Color.cyan}});
             if(stone||attacking)Picture(new Rect(feet.x-12,feet.y-height-38,24,24),stone?"status_petrified":"icon_attack",Color.white);
         }
     }

@@ -11,7 +11,7 @@ namespace CivilizationReset
         [Serializable] public sealed class DevelopmentMap {
             public string scope,map_id,map_version;public int width,height,columns,rows,room_count,link_count;public bool room_preview_available;
             public bool Valid(){return scope=="development"&&!string.IsNullOrEmpty(map_id)&&!string.IsNullOrEmpty(map_version)&&width>0&&height>0&&width<=1000000&&height<=1000000&&columns>0&&columns<=100&&rows>0&&rows<=100&&room_count==columns*rows&&link_count>=0&&link_count<=10000;}
-            public bool Compatible(){if(!Valid())return false;try{var source=Resources.Load<TextAsset>("RoomMap");var local=source?JsonUtility.FromJson<RoomMapView.Data>(source.text):null;return local!=null&&local.map_id==map_id&&local.map_version==map_version&&local.width==width&&local.height==height&&local.rooms!=null&&local.rooms.Length==room_count&&local.links!=null&&local.links.Length==link_count;}catch{return false;}}
+            public bool Compatible(){if(!Valid())return false;try{var source=CivilizationReset.Content.ContentAssets.Load<TextAsset>("RoomMap");var local=source?JsonUtility.FromJson<RoomMapView.Data>(source.text):null;return local!=null&&local.map_id==map_id&&local.map_version==map_version&&local.width==width&&local.height==height&&local.rooms!=null&&local.rooms.Length==room_count&&local.links!=null&&local.links.Length==link_count;}catch{return false;}}
         }
         private DevelopmentMap developmentMap;
         public void SetMap(DevelopmentMap value){
@@ -19,7 +19,7 @@ namespace CivilizationReset
             SetLabel("MapTitle",value!=null&&value.Valid()?"开发地图 · "+value.map_id:"逆转生存");
             SetLabel("MapZone",MapStatus());if(modalState=="map_details")ShowMap();
         }
-        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?"开发联调可用 · 正式准入未开放":"房间服务暂不可用";}
+        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!CivilizationReset.Content.ContentRuntime.Instance.GroupLoaded("map:M001")?"匹配前按需准备地图":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?"开发联调可用 · 正式准入未开放":"房间服务暂不可用";}
         private void ShowMap(){
             var value=developmentMap;bool valid=value!=null&&value.Valid();
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle",valid?"开发地图 · "+value.map_id:"地图详情"},{"ModalBody1",valid?(value.width/1000f)+" × "+(value.height/1000f)+" 格 · "+value.room_count+" 房间 · "+value.link_count+" 通道":"尚未取得地图资料，请刷新大厅。"},{"ModalBody2",valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。"},{"ModalPrimaryLabel","刷新大厅"}});modalState="map_details";
@@ -40,11 +40,12 @@ namespace CivilizationReset
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle",inventory?"背包 · 外观权益":"角色装扮"},{"ModalBody1",ownedAppearance==null?"装扮资料暂不可用":"初始旅装 · 已拥有 · "+(ownedAppearance.base_avatar_id=="appearance_male_01"?"男角色":"女角色")},{"ModalBody2",detail},{"ModalPrimaryLabel",appearanceError!=null||ownedAppearance==null||inventory?"刷新资料":"保存当前装扮"}});modalState=inventory?"owned_inventory":"owned_appearance";
             modal.transform.Find("ModalBody2").GetComponent<Text>().text=detail;
             var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.interactable=!appearanceBusy;button.onClick.AddListener(()=>dispatch(appearanceError!=null||ownedAppearance==null||inventory?"AppearanceRefresh":"AppearanceSave"));
+            if(ownedAppearance!=null)MediaButton("appearance","local-initial","预览已拥有外观",820);
         }
         [Serializable] public sealed class CodexEntry {public string entry_id,title,category,era_id;public bool unlocked,story_available;}
         [Serializable] public sealed class CodexCatalog {
             public string scope,catalog_version,next_cursor;public CodexEntry[] items;
-            public bool Valid(){if(scope!="development"||string.IsNullOrEmpty(catalog_version)||items==null||items.Length>100)return false;var ids=new HashSet<string>();foreach(var e in items)if(e==null||string.IsNullOrEmpty(e.entry_id)||!ids.Add(e.entry_id)||string.IsNullOrEmpty(e.title)||e.title.Length>80||string.IsNullOrEmpty(e.era_id)||e.story_available||(e.category!="MYTH"&&e.category!="RELIC"&&e.category!="LITERATURE"&&e.category!="ORIGINAL"))return false;return true;}
+            public bool Valid(){if(scope!="development"||string.IsNullOrEmpty(catalog_version)||items==null||items.Length>100)return false;var ids=new HashSet<string>();foreach(var e in items)if(e==null||string.IsNullOrEmpty(e.entry_id)||!ids.Add(e.entry_id)||string.IsNullOrEmpty(e.title)||e.title.Length>80||string.IsNullOrEmpty(e.era_id)||(e.category!="MYTH"&&e.category!="RELIC"&&e.category!="LITERATURE"&&e.category!="ORIGINAL"))return false;return true;}
         }
         private CodexCatalog codexCatalog;private int catalogIndex;private bool codexBusy;private string codexError;
         public void SetCodex(CodexCatalog value){codexCatalog=value!=null&&value.Valid()?value:null;catalogIndex=0;codexError=null;if(modalState=="codex_catalog")ShowCodex();}
@@ -57,6 +58,12 @@ namespace CivilizationReset
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle","图鉴目录"+(e==null?"":" · "+(catalogIndex+1)+" / "+count)},{"ModalBody1",e==null?codexCatalog==null?"图鉴资料暂不可用":"暂无该类条目":e.entry_id+" · "+e.title},{"ModalBody2",detail},{"ModalPrimaryLabel",codexError!=null||e==null?"刷新目录":count>1?"下一条":"返回大厅"}});modalState="codex_catalog";
             modal.transform.Find("ModalBody2").GetComponent<Text>().text=detail;var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.interactable=!codexBusy;
             button.onClick.AddListener(()=>{if(codexError!=null||e==null)dispatch("CodexRefresh");else if(count>1){catalogIndex++;ShowCodex();}else CloseModal();});
+            if(e!=null&&e.unlocked){MediaButton("codex",e.entry_id,"查看图鉴资源",660);if(e.story_available)MediaButton("video",e.entry_id,"播放故事视频",980);}
+        }
+        private void MediaButton(string kind,string key,string label,float x){
+            if(!Application.isPlaying||CivilizationReset.Content.ContentRuntime.Instance.FindBinding(kind,key)==null)return;
+            var r=RectNode("Media "+kind,modal.transform,new float[]{x,535,280,55});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");r.gameObject.AddComponent<Button>().onClick.AddListener(()=>CivilizationReset.Content.ContentMediaView.Open(kind,key));
+            var t=new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();t.transform.SetParent(r,false);t.rectTransform.anchorMin=Vector2.zero;t.rectTransform.anchorMax=Vector2.one;t.rectTransform.offsetMin=t.rectTransform.offsetMax=Vector2.zero;t.font=font;t.fontSize=22;t.alignment=TextAnchor.MiddleCenter;t.color=new Color(.07f,.23f,.39f);t.text=label;t.raycastTarget=false;
         }
         [Serializable] public sealed class Feature {public string module,reason;public bool enabled;}
         [Serializable] public sealed class DevelopmentResult {public string match_id,state,outcome,collection_coin_delta;public int score;}
@@ -156,8 +163,8 @@ namespace CivilizationReset
         private LobbyRanking ranking;private string rankingState="loading";
         private bool online=true,campaignStale;private string roleScope;private Func<string,bool> noticeRead;private Action<string> noticeRemember;
         private GameObject modal;private string appearance,completion,fullRoleName;private bool ready;
-        public LobbyView(Transform parent,Font font,Action<string> dispatch){this.parent=parent;this.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");boldFont=Resources.Load<Font>("GameUI/LobbyChineseBold");if(!this.font||!boldFont)throw new InvalidOperationException("Missing UI bold font");this.dispatch=dispatch;catalog=JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("UI06/states").text);}
-        private Sprite Art(string name){Sprite result;if(sprites.TryGetValue(name,out result))return result;var t=Resources.Load<Texture2D>("UI06/"+name);if(!t)throw new InvalidOperationException("Missing lobby asset: "+name);result=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,name=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);sprites[name]=result;return result;}
+        public LobbyView(Transform parent,Font font,Action<string> dispatch){this.parent=parent;this.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");boldFont=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseBold");if(!this.font||!boldFont)throw new InvalidOperationException("Missing UI bold font");this.dispatch=dispatch;catalog=JsonUtility.FromJson<Catalog>(CivilizationReset.Content.ContentAssets.Load<TextAsset>("UI06/states").text);}
+        private Sprite Art(string name){Sprite result;if(sprites.TryGetValue(name,out result))return result;var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI06/"+name);if(!t)throw new InvalidOperationException("Missing lobby asset: "+name);result=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,name=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);sprites[name]=result;return result;}
         private static RectTransform RectNode(string name,Transform parent,float[] rect){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(rect[0],-rect[1]);r.sizeDelta=new Vector2(rect[2],rect[3]);return r;}
         public void Render(string roleName,int level,string server,string appearance,string completion,bool loading)
         {
@@ -209,7 +216,7 @@ namespace CivilizationReset
                             var hit=RectNode(n.id+" touch",root,n.hit);var touch=hit.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;
                             var button=hit.gameObject.AddComponent<Button>();button.targetGraphic=image;button.interactable=(overlay||ready)&&(online||n.@event!="TrainingRequested");
                             string evt=n.@event;button.onClick.AddListener(()=>Handle(evt));
-                            if(!string.IsNullOrEmpty(n.asset)&&n.asset.EndsWith("_normal")){string pressed=n.asset.Replace("_normal","_pressed");if(Resources.Load<Texture2D>("UI06/"+pressed)){var ss=button.spriteState;ss.pressedSprite=Art(pressed);button.spriteState=ss;button.transition=Selectable.Transition.SpriteSwap;}}
+                            if(!string.IsNullOrEmpty(n.asset)&&n.asset.EndsWith("_normal")){string pressed=n.asset.Replace("_normal","_pressed");if(CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI06/"+pressed)){var ss=button.spriteState;ss.pressedSprite=Art(pressed);button.spriteState=ss;button.transition=Selectable.Transition.SpriteSwap;}}
                         }
                     }
                 }

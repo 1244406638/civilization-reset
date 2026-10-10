@@ -53,7 +53,7 @@ namespace CivilizationReset
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=30000;
             root.GetComponent<Image>().color=Color.clear;
             var page=root.AddComponent<RoomPreviewPage>();
-            page.mapView=new RoomMapView();page.spectatorMap=new RoomMapView{Spectating=true};page.owner=owner;page.token=token;page.font=Resources.Load<Font>("GameUI/PrototypeChinese");
+            page.owner=owner;page.token=token;page.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
             owner.BeginChildFlow();page.InitializeCancelRecovery();page.InitializeJoinRecovery();page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
         }
         private IEnumerator Request(string path,string method,string body,Action<long,Envelope> done)
@@ -71,12 +71,20 @@ namespace CivilizationReset
                 }finally{if(active==r)active=null;}
             }
         }
-        private const string Versions="\"map_id\":\"M001\",\"protocol_version\":\"local-test-v0\",\"content_version\":\"local-bundled-v1\"";
-        private IEnumerator Enter(){
+        private string Versions=>"\"map_id\":\"M001\",\"protocol_version\":\"local-test-v0\",\"content_version\":\""+CivilizationReset.Content.ContentRuntime.Instance.ContentVersion+"\"";
+        private IEnumerator Enter(){if(enteringMatch)yield break;enteringMatch=true;try{yield return PrepareAndEnter();}finally{enteringMatch=false;}}
+        private IEnumerator PrepareAndEnter(){
             if(!cancelRecoveryReady){message="匹配恢复记录不可读，请检查本机存储后重试。";InitializeCancelRecovery();if(!cancelRecoveryReady)yield break;}
-            if(cancelMatchIntent){yield return CancelWaitingMatch();yield break;}
+            if(cancelMatchIntent){yield return CancelWaitingMatch();if(!this||cancelMatchIntent||ticket!=null&&TerminalMatch(ticket.status))yield break;}
+
+            var contentRuntime=CivilizationReset.Content.ContentRuntime.Instance;
+            message="正在准备并校验地图资源…";
+            yield return contentRuntime.Prepare("map:M001");
+            if(!contentRuntime.Success||!contentRuntime.PinMatch(owner.MatchRecoveryScope)){message=contentRuntime.Error;yield break;}
+            if(mapView==null){mapView=new RoomMapView();spectatorMap=new RoomMapView{Spectating=true};}
+
             if(!joinRecoveryReady){InitializeJoinRecovery();if(!joinRecoveryReady){message="入队恢复记录不可读，请检查存储后重试。";yield break;}}
-            enteringMatch=true;try{yield return EnterCore();}finally{enteringMatch=false;}
+            yield return EnterCore();
         }
         private bool observedMatch;
         private IEnumerator EnterCore()
@@ -256,7 +264,7 @@ namespace CivilizationReset
             }
             busy=false;
             if(status!=200&&status!=404){message="退出结果未确认，请重试。";yield break;}
-            CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);
+            if(!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(owner.MatchRecoveryScope)){message="资源解锁失败，请重试。";yield break;}CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);
         }
         private void LateUpdate()
         {
@@ -307,7 +315,7 @@ namespace CivilizationReset
                 GUILayout.Label(RoomGameplay.ObjectiveText(self.objective),style);
                 if(self.objective!=null&&self.objective.type=="O001"){
                     var targetObjective=self.objective;
-                    if(huntAppearance!=targetObjective.target_appearance){huntAppearance=targetObjective.target_appearance;huntPortrait=string.IsNullOrEmpty(huntAppearance)?null:Resources.Load<Texture2D>("UI04/portrait_"+(huntAppearance.Contains("female")?"female":"male"));}
+                    if(huntAppearance!=targetObjective.target_appearance){huntAppearance=targetObjective.target_appearance;huntPortrait=string.IsNullOrEmpty(huntAppearance)?null:CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI04/portrait_"+(huntAppearance.Contains("female")?"female":"male"));}
                     GUILayout.BeginHorizontal();if(huntPortrait){var rect=GUILayoutUtility.GetRect(54,54,GUILayout.Width(54));GUI.DrawTexture(rect,huntPortrait,ScaleMode.ScaleToFit);}
                     GUILayout.Label(targetObjective.target_name+(targetObjective.target_is_bot?" [机器人]":""),style);GUILayout.EndHorizontal();
                 }

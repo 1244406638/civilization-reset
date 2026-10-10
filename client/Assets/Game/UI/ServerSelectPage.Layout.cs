@@ -14,7 +14,7 @@ namespace CivilizationReset
         private Vector2 compactSize;
         private Text CompactLabel(string id,Transform root,string value,float x,float y,float w,float h,int size)
         {
-            var text=ServerListView.Rect(id,root,x,y,w,h).gameObject.AddComponent<Text>();text.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=size;text.color=Color.white;text.supportRichText=false;text.raycastTarget=false;text.alignment=TextAnchor.MiddleLeft;text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Overflow;text.text=value;compactLabels[id]=text;return text;
+            var text=ServerListView.Rect(id,root,x,y,w,h).gameObject.AddComponent<Text>();text.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=size;text.color=Color.white;text.supportRichText=false;text.raycastTarget=false;text.alignment=TextAnchor.MiddleLeft;text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Overflow;text.text=value;compactLabels[id]=text;return text;
         }
         private void CompactButton(string id,string title,float x,float y,float w,float h)
         {
@@ -27,7 +27,7 @@ namespace CivilizationReset
         private void CreateRefreshButton()
         {
             refreshRoot=ServerListView.Rect("Refresh list",transform,1490,360,152,44);var image=refreshRoot.gameObject.AddComponent<Image>();image.color=new Color(.08f,.28f,.46f,1);refreshRoot.gameObject.AddComponent<Button>().onClick.AddListener(()=>Handle("ListRetry"));
-            var text=ServerListView.Rect("Label",refreshRoot,0,0,152,44).gameObject.AddComponent<Text>();text.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=22;text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;text.text="刷新列表";refreshRoot.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});SkinCompact(refreshRoot.GetComponent<Button>(),false);
+            var text=ServerListView.Rect("Label",refreshRoot,0,0,152,44).gameObject.AddComponent<Text>();text.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");text.fontSize=22;text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;text.text="刷新列表";refreshRoot.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{text});SkinCompact(refreshRoot.GetComponent<Button>(),false);
         }
         private void RefreshLayout()
         {

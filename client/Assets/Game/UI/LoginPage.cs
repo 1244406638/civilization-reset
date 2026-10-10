@@ -14,7 +14,7 @@ namespace CivilizationReset
         public System.Action<string> PreviewAction;
         private Sprite consentVisual,loginDisabled,attention;private bool consentAttention;
         public void ClearConsentAttention(){consentAttention=false;}
-        public void SetConsentDisplay(bool value){consentAttention=false;var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>(true);if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}var t=Resources.Load<Texture2D>("UI02/checkbox_"+(value?"checked":"unchecked"));consentVisual=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);image.sprite=consentVisual;previewConsent=value;}
+        public void SetConsentDisplay(bool value){consentAttention=false;var image=transform.Find("ConsentCheckbox").GetComponentInChildren<Image>(true);if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI02/checkbox_"+(value?"checked":"unchecked"));consentVisual=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);image.sprite=consentVisual;previewConsent=value;}
         private bool previewConsent;
         private void OnDestroy(){DisposeCompactArt();if(attention){if(Application.isPlaying)Destroy(attention);else DestroyImmediate(attention);}if(consentVisual){if(Application.isPlaying)Destroy(consentVisual);else DestroyImmediate(consentVisual);}}
         private string kind="用户协议";
@@ -38,7 +38,7 @@ namespace CivilizationReset
             Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,body,version,true);RefreshLayout();
         }
         public void TestHint(string value){SetText("StatusHint",value);var hint=transform.Find("StatusHint").GetComponentInChildren<Text>();hint.color=new Color(.34f,.46f,.56f);}
-        public void RequireConsent(){consentAttention=true;if(!attention){var t=Resources.Load<Texture2D>("UI02/checkbox_attention");attention=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite=attention;TestHint("请先勾选下方协议");transform.Find("StatusHint").GetComponentInChildren<Text>().color=new Color(.65f,.27f,.18f);}
+        public void RequireConsent(){consentAttention=true;if(!attention){var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI02/checkbox_attention");attention=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite=attention;TestHint("请先勾选下方协议");transform.Find("StatusHint").GetComponentInChildren<Text>().color=new Color(.65f,.27f,.18f);}
         public void SetWaiting(bool value,string phase="verifying",bool success=false){
             Prepare();waiting=value;var loginButton=transform.Find("LoginButton").GetComponentInChildren<Button>();var sprites=loginButton.spriteState;if(!loginDisabled)loginDisabled=sprites.disabledSprite;sprites.disabledSprite=value?((Image)loginButton.targetGraphic).sprite:loginDisabled;loginButton.spriteState=sprites;SetText("LoginLabel",success?"登录成功":value?"正在登录":"测试登录");
             if(value)TestHint(success?"登录成功，正在进入服务器选择…":phase=="awaiting_platform"?"请完成平台授权…":phase=="restoring"?"正在恢复登录，请稍候…":"正在验证账号，请稍候…");

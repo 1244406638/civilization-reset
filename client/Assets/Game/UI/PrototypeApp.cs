@@ -37,7 +37,7 @@ namespace CivilizationReset
         {
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.LandscapeLeft;
-            font = Resources.Load<Font>("GameUI/PrototypeChinese");
+            font = CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
             if (!font) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (!FindObjectOfType<EventSystem>()) new GameObject("Input", typeof(EventSystem), typeof(StandaloneInputModule));
             var canvas = new GameObject("Game Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -59,7 +59,7 @@ namespace CivilizationReset
         private Sprite Art(string key)
         {
             Sprite s; if (sprites.TryGetValue(key,out s)) return s;
-            var t = Resources.Load<Texture2D>("GameUI/" + key);
+            var t = CivilizationReset.Content.ContentAssets.Load<Texture2D>("GameUI/" + key);
             if (!t) { Debug.LogWarning("Missing UI asset: " + key); return null; }
             s = Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),100); sprites[key]=s; return s;
         }
@@ -97,7 +97,7 @@ namespace CivilizationReset
             content.SetParent(root, false);
             content.anchorMin=Vector2.zero; content.anchorMax=Vector2.one;
             content.offsetMin=content.offsetMax=Vector2.zero;
-            var prefab=Resources.Load<GameObject>("UI01/BootPage");
+            var prefab=CivilizationReset.Content.ContentAssets.Load<GameObject>("UI01/BootPage");
             if(prefab){var old=content;content=Instantiate(prefab,root,false).GetComponent<RectTransform>();Destroy(old.gameObject);content.anchorMin=Vector2.zero;content.anchorMax=Vector2.one;content.offsetMin=content.offsetMax=Vector2.zero;content.GetComponent<BootPage>().Initialize(font,()=>Show(Page.Character));}
             else content.gameObject.AddComponent<BootPage>().Initialize(font, ()=>Show(Page.Character));
         }

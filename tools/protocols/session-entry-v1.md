@@ -9,3 +9,6 @@ POST /v1/sessions/enter，Bearer 会话；JSON仅包含 server_id、role_id、cl
 当前只接开发教学/大厅；引导state=not_started|in_progress进入tutorial，completed进入lobby。未知状态或档案关联异常返回503，不创建空档案或清理旧角色。钱包未接入，不能展示0余额。正式reconnect/result/席位冲突检测尚待比赛服务，不能假造actor_id或宣称正式对局恢复已完成。
 
 客户端从随包BootstrapConfig提交真实构建/协议/清单值；只接收当前请求且角色、player、世界、服务器一致、profile_revision>0、路由与教学状态一致的恢复结果。失败/更新要求保留角色与页面，允许重试或返回。已有旧enter操作日志仍先确认提交终态，再调用新接口刷新路由；新开发进入不创建旧enter日志。profile_version=0旧服务仅保留既有兼容路径，不表示FD06支持。
+
+
+2026-10-10资源版本恢复：客户端提交实际运行时manifest_version。当前发布版本变化时，认证角色若存在活动比赛，且其原不可变清单content_version/protocol_version/rules_version与权威票据一致，可沿用旧资源进入恢复；最低构建仍强制检查。update_required可附previous_match_absent=true，仅在权威票据查询确认无比赛或终态时返回，客户端才可释放对应endpoint/server/role作用域pin并重启更新。查询失败、断网或未知状态不视作无比赛，不解锁。原版本清单必须保留到引用结束。

@@ -11,8 +11,8 @@ namespace CivilizationReset
         }
         public static void Apply(Transform root)
         {
-            var bold=Resources.Load<Font>("GameUI/PrototypeChineseBold");
-            var heavy=Resources.Load<Font>("GameUI/PrototypeChineseHeavy");
+            var bold=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold");
+            var heavy=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseHeavy");
             foreach(var text in root.GetComponentsInChildren<Text>(true)){
                 string id=text.transform.parent.name;
                 if(text.fontStyle==FontStyle.Bold&&bold){text.font=bold;text.fontStyle=FontStyle.Normal;}

@@ -61,10 +61,10 @@ namespace CivilizationReset
             var button=rect.GetComponent<Button>();var source=rect.GetComponent<Image>();var art=ServerListView.Rect("Artwork",rect,0,0,1,1).gameObject.AddComponent<Image>();art.sprite=source.sprite;art.color=source.color;art.preserveAspect=true;art.raycastTarget=false;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchorMin=Vector2.zero;art.rectTransform.anchorMax=Vector2.one;art.rectTransform.offsetMin=art.rectTransform.offsetMax=Vector2.zero;art.transform.SetAsFirstSibling();source.color=Color.clear;button.targetGraphic=art;
         }
         private static void ReferenceLabel(Text label,int size,float baseline,bool bold){
-            label.fontSize=size;label.font=Resources.Load<Font>(bold?"GameUI/LobbyChineseBold":"GameUI/LobbyChineseRegular");label.fontStyle=FontStyle.Normal;
+            label.fontSize=size;label.font=CivilizationReset.Content.ContentAssets.Load<Font>(bold?"GameUI/LobbyChineseBold":"GameUI/LobbyChineseRegular");label.fontStyle=FontStyle.Normal;
             var effect=label.GetComponent<BootTextSpacing>();if(!effect)effect=label.gameObject.AddComponent<BootTextSpacing>();effect.AlignBaseline=true;effect.BaselineFromTop=baseline;label.SetVerticesDirty();
         }
-        private static Text Label(string name,Transform parent,int fontSize){var t=ServerListView.Rect(name,parent,0,0,1,1).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=fontSize;t.color=new Color(.07f,.23f,.39f);t.supportRichText=false;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
+        private static Text Label(string name,Transform parent,int fontSize){var t=ServerListView.Rect(name,parent,0,0,1,1).gameObject.AddComponent<Text>();t.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=fontSize;t.color=new Color(.07f,.23f,.39f);t.supportRichText=false;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
         private static void Place(RectTransform r,float x,float y,float w,float h){r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
         public void Open(string title,string body,string version,bool development)
         {

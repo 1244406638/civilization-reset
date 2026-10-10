@@ -233,6 +233,36 @@ class ApiTests(unittest.TestCase):
                         self.assertEqual(result['code'],code)
                 bridge.call.assert_not_called()
 
+    def test_signed_content_pool_and_existing_ready(self):
+        from unittest.mock import patch, Mock
+        token=self.auth_login('8')['token']
+        context=self.request('/character/context',{'server_id':'local-1'},token)[1]
+        created=self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'signed-role','appearance_id':'appearance_male_01','normalized_name':'资源验证'},token)
+        self.assertEqual(created[0],200)
+        self.request('/v1/tutorial/skip',{'tutorial_version':'fd07-v1'},token)
+        with tempfile.TemporaryDirectory() as directory:
+            config=os.path.join(directory,'bootstrap.json')
+            with open(config,'w') as f:json.dump({'manifest_version':'signed-v1'},f)
+            manifest={'manifest_version':'signed-v1','content_version':'assets-v1','rules_version':'fd1-baseline-1','protocol_version':'local-test-v0','resources':[{'group':'map:M001','required':True}]}
+            with open(os.path.join(directory,'signed-v1.json'),'w') as f:json.dump(manifest,f)
+            bridge=Mock();bridge.call.return_value={}
+            with patch.dict(os.environ,{'CR_BOOTSTRAP_CONFIG':config,'CR_CONTENT_MANIFEST_DIR':directory}),patch.object(self.server,'room_bridge',bridge):
+                payload={'map_id':'M001','content_version':'assets-v1','protocol_version':'local-test-v0'}
+                self.assertEqual(self.request('/v1/match/tickets',payload,token)[0],200)
+                self.assertEqual(bridge.call.call_args.kwargs['pool']['contentVersion'],'assets-v1')
+                with open(config,'w') as f:json.dump({'manifest_version':'signed-v2'},f)
+                self.assertEqual(self.request('/v1/match/tickets',payload,token)[1]['code'],'CONTENT_NOT_READY')
+                ready={**payload,'rules_version':'fd1-baseline-1','map_version':'map-v1','gameplay_version':'game-v1'}
+                self.assertEqual(self.request('/v1/matches/11111111-1111-1111-1111-111111111111/ready',ready,token)[0],200)
+                self.assertEqual(bridge.call.call_args.kwargs['versions']['contentVersion'],'assets-v1')
+                bridge.call.return_value={'status':'started','content_version':'assets-v1','protocol_version':'local-test-v0','rules_version':'fd1-baseline-1'}
+                entry={'server_id':'local-1','role_id':created[1]['role']['role_id'],'client_build':1,'manifest_version':'signed-v1','protocol_version':'local-test-v0'}
+                self.assertEqual(self.request('/v1/sessions/enter',entry,token)[1]['data']['entry_state'],'lobby')
+                bridge.call.return_value={'status':'finished','content_version':'assets-v1','protocol_version':'local-test-v0','rules_version':'fd1-baseline-1'}
+                expired=self.request('/v1/sessions/enter',entry,token)[1]['data']
+                self.assertEqual(expired['entry_state'],'update_required')
+                self.assertTrue(expired['previous_match_absent'])
+
     def test_bootstrap_configuration_and_maintenance_enforcement(self):
         from unittest.mock import patch
         path='/v1/bootstrap?platform=tuanjie-editor&channel=development&client_build=1&protocol_version=local-test-v0&locale=zh-CN'

@@ -467,8 +467,21 @@ class Handler(BaseHTTPRequestHandler):
                 if not tutorial_complete(role):return self.auth_reply(409,code='TUTORIAL_REQUIRED')
                 config=bootstrap_config();catalog=server_catalog()
                 if catalog['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
-                if {k:data[k] for k in ('map_id','content_version','protocol_version')}!={'map_id':'M001','content_version':config['manifest_version'],'protocol_version':'local-test-v0'} or config['manifest_version']!='local-bundled-v1':return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
-                request=dict(pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':config['manifest_version']},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
+                content_version=config['manifest_version']
+                if content_version!='local-bundled-v1':
+                    try:
+                        version=config['manifest_version']
+                        if not re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}',version):raise ValueError()
+                        manifest_path=Path(os.environ['CR_CONTENT_MANIFEST_DIR'])/(version+'.json')
+                        if manifest_path.is_symlink() or manifest_path.stat().st_size>4*1024*1024:raise ValueError()
+                        manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
+                        if manifest['manifest_version']!=version or manifest['rules_version']!='fd1-baseline-1' or manifest['protocol_version']!='local-test-v0':raise ValueError()
+                        content_version=manifest['content_version']
+                        if not isinstance(content_version,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',content_version):raise ValueError()
+                        if not any(r.get('group')=='map:M001' and r.get('required') is True for r in manifest['resources']):raise ValueError()
+                    except (OSError,ValueError,KeyError,TypeError,AttributeError):return self.auth_reply(503,code='CONTENT_NOT_READY')
+                if {k:data[k] for k in ('map_id','content_version','protocol_version')}!={'map_id':'M001','content_version':content_version,'protocol_version':'local-test-v0'}:return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
+                request=dict(pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':content_version},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
                 try:result=self.server.match_operations.begin(player,data,bridge,request) if durable else bridge.call('create',player=player,**request)
                 except ValueError as error:return self.auth_reply(409,code=str(error))
             elif re.fullmatch(r'/v1/match/tickets/[a-f0-9-]{36}',path) and method in ('GET','DELETE'):
@@ -898,8 +911,24 @@ class Handler(BaseHTTPRequestHandler):
             profile=self.server.profiles.get((account,entry['world_id']))
             if not profile or profile.get('role_id')!=role['role_id'] or profile.get('player_id')!=role.get('player_id') or role.get('world_id')!=entry['world_id'] or profile.get('world_id')!=entry['world_id'] or type(profile.get('revision')) is not int or profile['revision']<1:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
             minimum=max(entry['min_client_build'],config['min_client_build'])
-            if data['client_build']<minimum or data['manifest_version']!=config['manifest_version'] or data['protocol_version']!='local-test-v0':
-                return self.auth_reply(200,{'entry_state':'update_required','required_client_build':minimum,'manifest_version':config['manifest_version'],'protocol_version':'local-test-v0'})
+            resource_compatible=data['manifest_version']==config['manifest_version'];previous_match_absent=False
+            if not resource_compatible and self.server.room_bridge:
+                try:
+                    current=self.server.room_bridge.call('current',player=role['player_id'])
+                    previous_match_absent=current is None or current.get('status') in ('finished','abandoned','cancelled','expired','failed','inactive')
+                    previous=data['manifest_version']
+                    if previous=='local-bundled-v1':previous_content=previous
+                    else:
+                        if not re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}',previous):raise ValueError()
+                        file=Path(os.environ['CR_CONTENT_MANIFEST_DIR'])/(previous+'.json')
+                        if file.is_symlink() or file.stat().st_size>4*1024*1024:raise ValueError()
+                        release=json.loads(file.read_text(encoding='utf-8'))
+                        if release['manifest_version']!=previous or release['protocol_version']!=data['protocol_version'] or release['rules_version']!='fd1-baseline-1':raise ValueError()
+                        previous_content=release['content_version']
+                    resource_compatible=bool(current and current.get('status') in ('waiting','assigned','loading','ready','started') and current.get('content_version')==previous_content and current.get('protocol_version')==data['protocol_version'] and current.get('rules_version')=='fd1-baseline-1')
+                except (OSError,ValueError,KeyError,TypeError,AttributeError,RuntimeError):resource_compatible=False
+            if data['client_build']<minimum or not resource_compatible or data['protocol_version']!='local-test-v0':
+                return self.auth_reply(200,{'entry_state':'update_required','required_client_build':minimum,'manifest_version':config['manifest_version'],'protocol_version':'local-test-v0','previous_match_absent':previous_match_absent})
             record=role.get('fd07_tutorial')
             state=('completed' if record.get('status') in ('completed','skipped') else record.get('status')) if isinstance(record,dict) else role.get('onboarding_state')
             checkpoint=record.get('stage_id') if isinstance(record,dict) else role.get('onboarding_checkpoint')

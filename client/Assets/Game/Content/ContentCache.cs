@@ -89,6 +89,9 @@ namespace CivilizationReset.Content
             foreach(var id in index.resource_ids??new string[0])foreach(var r in ManifestRules.PlanResource(index.manifest,id))if(seen.Add(r.resource_id))yield return r;
         }
         public Index ReadActive(){lock(gate)return ReadIndex(Owned("active.json"),true);}
+        public Index ReadPin(string id){lock(gate)return ReadIndex(PinPath(id),true);}
+        public ContentManifest ReadPinnedManifest(){lock(gate){ContentManifest found=null;foreach(string path in Directory.GetFiles(Owned("pins"))){var value=ReadIndex(path,true);if(value==null||found!=null&&!ManifestRules.Canonical(found).SequenceEqual(ManifestRules.Canonical(value.manifest)))throw new InvalidDataException("CONTENT_PIN_INVALID");found=value.manifest;}return found;}}
+        public string ResolveActive(string resourceId){lock(gate){var value=ReadActive();if(value!=null)foreach(var r in Selected(value))if(r.resource_id==resourceId)return BlobPath(r);throw new InvalidDataException("CONTENT_NOT_ACTIVE");}}
         public void Activate(ContentManifest manifest,string expectedVersion,string group)
             =>ActivateSelection(manifest,expectedVersion,group,null);
         public void ActivateResource(ContentManifest manifest,string expectedVersion,string resourceId)

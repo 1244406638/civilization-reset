@@ -13,7 +13,7 @@ namespace CivilizationReset
         private RectTransform spinner;
         private Text compactHint,compactConsent,compactLogin;
         private readonly Dictionary<string,Sprite> compactArt=new Dictionary<string,Sprite>();
-        private Sprite CompactArt(string key){Sprite sprite;if(compactArt.TryGetValue(key,out sprite))return sprite;var t=Resources.Load<Texture2D>("UI02/"+key);sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,key=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);compactArt[key]=sprite;return sprite;}
+        private Sprite CompactArt(string key){Sprite sprite;if(compactArt.TryGetValue(key,out sprite))return sprite;var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI02/"+key);sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,key=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);compactArt[key]=sprite;return sprite;}
         private void DisposeCompactArt(){foreach(var sprite in compactArt.Values)if(sprite)Remove(sprite);compactArt.Clear();}
         private static void Remove(Sprite sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}
 
@@ -26,7 +26,7 @@ namespace CivilizationReset
             float unit=Mathf.Min(parent.rect.width/Mathf.Max(1,Screen.width),parent.rect.height/Mathf.Max(1,Screen.height))*density;
             LayoutForSize(25*scale/density<14,safe.width/density,safe.height/density,new Vector2(safe.x*parent.rect.width/Mathf.Max(1,Screen.width),-(Screen.height-safe.yMax)*parent.rect.height/Mathf.Max(1,Screen.height)),unit);
         }
-        private static Text CompactText(Transform parent,string value,float x,float y,float w,float h,int size){var t=ServerListView.Rect("Label",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.text=value;t.supportRichText=false;t.raycastTarget=false;t.color=new Color(.07f,.23f,.39f);t.alignment=TextAnchor.MiddleCenter;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
+        private static Text CompactText(Transform parent,string value,float x,float y,float w,float h,int size){var t=ServerListView.Rect("Label",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.text=value;t.supportRichText=false;t.raycastTarget=false;t.color=new Color(.07f,.23f,.39f);t.alignment=TextAnchor.MiddleCenter;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;}
         private Text CompactButton(string id,string title,float x,float y,float w,float h){
             var rect=ServerListView.Rect(id,compactRoot,x,y,w,h);rect.gameObject.AddComponent<Image>().color=Color.clear;var b=rect.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle(id));compactButtons[id]=b;
             string key=id=="LoginButton"?"btn_compact":"btn_secondary";

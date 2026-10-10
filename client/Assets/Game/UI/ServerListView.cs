@@ -26,7 +26,7 @@ namespace CivilizationReset
         public void TickVisual(float delta,bool reduceMotion){foreach(var cell in cells){cell.Button.ReduceMotion=reduceMotion;cell.Button.TickVisual(delta);}}
         public ServerListView(Transform parent,Func<string,Sprite> art,Action<string> select)
         {
-            this.art=art;this.select=select;regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
+            this.art=art;this.select=select;regular=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");bold=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseBold");
             Root=Rect("Server scroll list",parent,0,0,746,302);
             viewport=Rect("Viewport",Root,0,0,726,302);viewport.gameObject.AddComponent<RectMask2D>();var hit=viewport.gameObject.AddComponent<Image>();hit.color=Color.clear;
             content=Rect("Content",viewport,0,0,726,302);

@@ -56,7 +56,7 @@ namespace CivilizationReset
         public Atlas Load(string boss){
             if(boss!="B001"&&boss!="B002"&&boss!="B003"&&boss!="P001"&&boss!="M001"&&boss!="F001")return null;
             Atlas atlas;if(atlases.TryGetValue(boss,out atlas))return atlas;
-            var folder=(boss=="M001"||boss=="F001")?"PlayerAnimations/":"BossAnimations/";var data=Resources.Load<TextAsset>(folder+boss);var tex=Resources.Load<Texture2D>(folder+boss);
+            var folder=(boss=="M001"||boss=="F001")?"PlayerAnimations/":"BossAnimations/";var data=CivilizationReset.Content.ContentAssets.Load<TextAsset>(folder+boss);var tex=CivilizationReset.Content.ContentAssets.Load<Texture2D>(folder+boss);
             if(!data||!tex)return null;
             try {atlas=JsonUtility.FromJson<Atlas>(data.text);}catch{return null;}
             if(atlas?.frames==null||atlas.frames.Length!=8||atlas.reference_height<=0)return null;

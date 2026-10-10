@@ -1,0 +1,10 @@
+{
+  "output": "C:/content-releases/release-001",
+  "cdn_origin": "https://res.likebing.asia",
+  "manifest_version": "release-001",
+  "content_version": "content-001",
+  "key_id": "release-key-001",
+  "private_key_file": "C:/offline-signing/replace-with-protected-key.xml",
+  "min_client_build": 1,
+  "optional": []
+}

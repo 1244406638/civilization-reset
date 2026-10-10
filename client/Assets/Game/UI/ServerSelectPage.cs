@@ -35,11 +35,11 @@ namespace CivilizationReset
         private UnityWebRequest active;
         private readonly Dictionary<string,Sprite> art=new Dictionary<string,Sprite>();
         public static void Open(BootPage previous,string session){
-            var prefab=Resources.Load<GameObject>("UI03/ServerSelectPage");
+            var prefab=CivilizationReset.Content.ContentAssets.Load<GameObject>("UI03/ServerSelectPage");
             var go=prefab?Instantiate(prefab,previous.transform.parent,false):new GameObject("UI03 Server Select",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));
             if(!prefab){go.transform.SetParent(previous.transform.parent,false);go.GetComponent<BootPage>().ResourceFolder="UI03";}
             var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
-            go.GetComponent<BootPage>().Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
+            go.GetComponent<BootPage>().Initialize(CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese"),null);
             var page=go.GetComponent<ServerSelectPage>();page.Prepare();page.token=session;page.account=DevelopmentIdentity.AccountId;page.StartCoroutine(page.Fetch());
             previous.gameObject.SetActive(false);Destroy(previous.gameObject);
         }
@@ -72,7 +72,7 @@ namespace CivilizationReset
             if(busy&&!modalOpen){spinnerAngle=ReduceMotion?0:Mathf.Repeat(spinnerAngle+Mathf.Max(0,delta)*360,360);var spinner=Node("ListSpinner");if(spinner&&spinner.gameObject.activeInHierarchy)spinner.localRotation=Quaternion.Euler(0,0,-spinnerAngle);}
         }
         private string SelectionSummary=>catalog.Current==null?"请选择服务器":"已选："+catalog.Current.name+(string.IsNullOrWhiteSpace(catalog.Current.world_id)?"":" · "+(catalog.Current.world_id=="development-main"?"开发世界":catalog.Current.world_id));
-        private Sprite Art(string key){Sprite sprite;if(art.TryGetValue(key,out sprite))return sprite;var t=Resources.Load<Texture2D>("UI03/"+key);if(!t)return null;sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);art[key]=sprite;return sprite;}
+        private Sprite Art(string key){Sprite sprite;if(art.TryGetValue(key,out sprite))return sprite;var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI03/"+key);if(!t)return null;sprite=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);art[key]=sprite;return sprite;}
         private void Message(string message,bool retry){
             this.message=message;this.retry=retry;
             foreach(var id in new[]{"ListSpinner","ListLoadingTitle","EmptyOrFailureIcon","GoRecommended"})Show(id,false);
@@ -82,7 +82,7 @@ namespace CivilizationReset
             if(!isActiveAndEnabled||busy||!foreground||routeIssued||modalOpen)yield break;
             if(string.IsNullOrEmpty(token)){listReady=false;Message("登录已失效，请返回登录",false);Render();yield break;}
             busy=true;listReady=false;message="正在获取服务器列表…";retry=false;Render();int requestGeneration=++generation;string requestAccount=account;
-            try{clientBuild=JsonUtility.FromJson<Build>(Resources.Load<TextAsset>("BootstrapConfig").text).client_build;}catch{clientBuild=0;}
+            try{clientBuild=JsonUtility.FromJson<Build>(CivilizationReset.Content.ContentAssets.Load<TextAsset>("BootstrapConfig").text).client_build;}catch{clientBuild=0;}
             string url;if(!ServiceEndpoint.TryUrl("/v1/servers",out url)){busy=false;message=ServiceEndpoint.ConfigurationError;retry=false;Render();yield break;}
             using(var r=UnityWebRequest.Get(url)){
                 active=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);

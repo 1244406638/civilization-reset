@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "trust": {
+    "client_build": 1,
+    "protocol_version": "local-test-v0",
+    "rules_version": "fd1-baseline-1",
+    "allow_editor_loopback": false,
+    "allowed_origins": ["https://res.likebing.asia", "https://replace-with-business-api.example"],
+    "keys": [{"key_id": "release-key-001", "modulus": "REPLACE_WITH_PUBLIC_MODULUS_BASE64", "exponent": "AQAB"}]
+  },
+  "bindings": []
+}

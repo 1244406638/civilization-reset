@@ -21,7 +21,7 @@ namespace CivilizationReset.Content
         IDisposable cacheUse;
 
         [Serializable] sealed class Envelope { public string request_id,server_time; public ContentManifest data; }
-        sealed class ManifestBody : DownloadHandlerScript
+        internal sealed class ManifestBody : DownloadHandlerScript
         {
             readonly MemoryStream body=new MemoryStream();
             protected override bool ReceiveData(byte[] data,int length){if(data==null||length<0||body.Length+length>4*1024*1024)return false;body.Write(data,0,length);return true;}

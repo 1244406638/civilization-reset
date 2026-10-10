@@ -41,17 +41,17 @@ namespace CivilizationReset
         {
             var go=new GameObject("UI05 Private training",typeof(RectTransform),typeof(TrainingPage));go.transform.SetParent(owner.transform.parent,false);
             var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
-            var p=go.GetComponent<TrainingPage>();p.owner=owner;p.token=token;p.server=server;p.role=role;p.appearance=appearance;p.replay=replay;p.openId=Guid.NewGuid().ToString("N");p.font=Resources.Load<Font>("GameUI/PrototypeChinese");
+            var p=go.GetComponent<TrainingPage>();p.owner=owner;p.token=token;p.server=server;p.role=role;p.appearance=appearance;p.replay=replay;p.openId=Guid.NewGuid().ToString("N");p.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
             p.journalPath=JournalPath(server,role);p.canSkip=canSkip;
             owner.gameObject.SetActive(false);p.Build();p.StartCoroutine(p.Initialize());
         }
         private RectTransform Rect(string name,Transform parent,float x,float y,float w,float h){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
         private Image Picture(string key,Transform parent,float x,float y,float w,float h)
-        {Sprite sprite;if(!sprites.TryGetValue(key,out sprite)){var t=Resources.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);sprite=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=sprite;}var image=Rect(key,parent,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=sprite;image.raycastTarget=false;return image;}
+        {Sprite sprite;if(!sprites.TryGetValue(key,out sprite)){var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);sprite=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=sprite;}var image=Rect(key,parent,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=sprite;image.raycastTarget=false;return image;}
         private Image Box(Transform parent,float x,float y,float w,float h,Color color){var i=Rect("Geometry",parent,x,y,w,h).gameObject.AddComponent<Image>();i.color=color;i.raycastTarget=false;return i;}
         private Text Label(Transform parent,string value,float x,float y,float w,float h,int size=28){var t=Rect("Text",parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.text=value;t.supportRichText=false;t.color=parent.name=="UI05/panel_celestial"?new Color(.06f,.2f,.33f):Color.white;t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;if(parent.name!="UI05/panel_celestial"){var shadow=t.gameObject.AddComponent<Shadow>();shadow.effectColor=new Color(0,.06f,.13f,.9f);shadow.effectDistance=new Vector2(1,-1);}return t;}
         private Button Button(Transform parent,string label,float x,float y,float w,Action click){var i=Picture("UI04/btn_compact_normal",parent,x,y,w,82);i.raycastTarget=true;var b=i.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>click());Label(i.transform,label,8,4,w-16,70,25).color=new Color(.06f,.2f,.33f);return b;}
-        private Sprite Cached(string key){Sprite result;if(sprites.TryGetValue(key,out result))return result;var t=Resources.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);result=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=result;return result;}
+        private Sprite Cached(string key){Sprite result;if(sprites.TryGetValue(key,out result))return result;var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);result=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=result;return result;}
         private Button ArtButton(string asset,float x,float y,float w,float h,Action click){var i=Picture("UI05/"+asset,canvas,x,y,w,h);i.raycastTarget=true;var b=i.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>click());return b;}
         private Text LeftLabel(Transform parent,string text,float x,float y,float w,float h,int size){var t=Label(parent,text,x,y,w,h,size);t.alignment=TextAnchor.MiddleLeft;return t;}
         private void Obstacle(float x,float y,float w,float h){var gold=new Color(1,.82f,.39f,.9f);Box(world,x+6,y+8,w,h,new Color(.02f,.06f,.12f,.08f));Box(world,x,y,w,h,new Color(.09f,.22f,.34f,.22f));Box(world,x,y,w,3,gold);Box(world,x,y+h-3,w,3,gold);Box(world,x,y,3,h,gold);Box(world,x+w-3,y,3,h,gold);Label(world,"展台 · 绕行",x,y+h/2-22,w,44,23);}
@@ -100,7 +100,7 @@ namespace CivilizationReset
         private void CalibrateHud(Text label,string id)
         {
             var reference=visuals.Find("move",id);if(reference==null||reference.baseline<=0)return;
-            label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular")??font;label.fontStyle=FontStyle.Normal;
+            label.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular")??font;label.fontStyle=FontStyle.Normal;
             var baseline=label.gameObject.AddComponent<BootTextSpacing>();baseline.AlignBaseline=true;
             baseline.BaselineFromTop=reference.baseline+label.rectTransform.anchoredPosition.y;
         }

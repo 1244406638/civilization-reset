@@ -42,7 +42,7 @@ namespace CivilizationReset
                 if(ticket==null)return;
                 cancelMatchIntent=true;StopAllCoroutines();active?.Abort();busy=false;enteringMatch=false;StartCoroutine(CancelWaitingMatch());}
             else if(action=="RetryRequested"&&!busy&&!cancelMatchBusy){StopAllCoroutines();enteringMatch=false;StartCoroutine(cancelMatchIntent?CancelWaitingMatch():Enter());}
-            else if(action=="LobbyRequested"&&ticket!=null&&TerminalMatch(ticket.status)){if(!ClearJoin())return;owner.TrainingReturn(true);Destroy(gameObject);}
+            else if(action=="LobbyRequested"&&ticket!=null&&TerminalMatch(ticket.status)){if(!ClearJoin())return;if(!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(owner.MatchRecoveryScope)){message="资源解锁失败，请重试。";return;}owner.TrainingReturn(true);Destroy(gameObject);}
         }
         private static bool TerminalMatch(string status){return status=="cancelled"||status=="expired"||status=="failed"||status=="abandoned"||status=="finished";}
         private IEnumerator CancelWaitingMatch()
@@ -61,7 +61,7 @@ namespace CivilizationReset
                 ticket=response.data;
                 if(ticket.status=="waiting")yield return Request("/v1/match/tickets/"+original,"DELETE",null,(s,r)=>{status=s;response=r;});
                 else if(!TerminalMatch(ticket.status)){cancelMatchBusy=false;if(ConfirmCancelResolved())yield return Enter();yield break;}
-                if(status==200&&response?.data!=null&&TerminalMatch(response.data.status)){ticket=response.data;cancelMatchBusy=false;if(!ConfirmCancelResolved())yield break;CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);yield break;}
+                if(status==200&&response?.data!=null&&TerminalMatch(response.data.status)){ticket=response.data;cancelMatchBusy=false;if(!ConfirmCancelResolved())yield break;CloseSocket();if(!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(owner.MatchRecoveryScope)){message="资源解锁失败，请重试。";yield break;}owner.TrainingReturn(true);Destroy(gameObject);yield break;}
             }
             cancelMatchBusy=false;
             if(response!=null&&response.code=="MATCH_ALREADY_ASSIGNED"){if(ConfirmCancelResolved())yield return Enter();yield break;}

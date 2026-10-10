@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source=fs.readFileSync('client/Assets/Plugins/WebGL/ContentCodeUpdate.jslib','utf8');
+let reports=[],applied=0,registrations=0,callbacks={};
+const manager={onCheckForUpdate:f=>callbacks.check=f,onUpdateReady:f=>callbacks.ready=f,onUpdateFailed:f=>callbacks.failed=f,applyUpdate:()=>applied++};
+const sandbox={LibraryManager:{library:{}},Module:{},UTF8ToString:x=>x,SendMessage:(_target,_method,status)=>reports.push(status),mergeInto:Object.assign};
+vm.createContext(sandbox);vm.runInContext(source,sandbox);const api=sandbox.LibraryManager.library;
+api.CR_UpdateCheck('qa');assert.equal(reports.pop(),'unsupported');api.CR_UpdateApply();assert.equal(applied,0);
+sandbox.wx={getUpdateManager:()=>{registrations++;return manager;}};
+api.CR_UpdateCheck('qa');api.CR_UpdateCheck('qa');assert.equal(registrations,1);api.CR_UpdateApply();assert.equal(applied,0);
+callbacks.check({hasUpdate:true});assert.equal(reports.pop(),'downloading');callbacks.failed();assert.equal(reports.pop(),'failed');api.CR_UpdateApply();assert.equal(applied,0);
+callbacks.ready();assert.equal(reports.pop(),'ready');api.CR_UpdateApply();api.CR_UpdateApply();assert.equal(applied,1);
+console.log('CONTENT UPDATE BRIDGE PASS: unsupported, singleton callbacks, failure, ready-only and single apply');

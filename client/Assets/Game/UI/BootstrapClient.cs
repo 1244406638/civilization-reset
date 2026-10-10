@@ -93,12 +93,25 @@ namespace CivilizationReset
             if(data.maintenance.enabled){Show(BootStatusPage.Stage.Maintenance,data.maintenance.message);return;}
             if(config.client_build<data.min_client_build){Show(BootStatusPage.Stage.UpgradeRequired,"当前版本过低，需要更新后再进入。");return;}
             if(!data.feature_flags.supported_environment){Show(BootStatusPage.Stage.Unsupported,"当前平台、渠道或协议版本暂不受支持。");return;}
+            if(CivilizationReset.Content.ContentRuntime.Instance.Enabled&&config.channel=="development"&&data.feature_flags.development_environment){busy=true;routine=StartCoroutine(PrepareContent(data,generation));return;}
             if(config.channel!="development"||!data.feature_flags.development_environment||!data.feature_flags.bundled_resources_allowed||data.manifest_version!=config.bundled_manifest)
             {Show(BootStatusPage.Stage.ContentRequired,"当前资源版本需要更新，请更新游戏资源后重新打开。");return;}
             // Existing UI02 can only acknowledge these development agreements.
             if(data.required_agreements.Length!=2||Array.Find(data.required_agreements,a=>a.id=="terms"&&a.version=="local-test-v1")==null||Array.Find(data.required_agreements,a=>a.id=="privacy"&&a.version=="local-test-v1")==null)
             {Show(BootStatusPage.Stage.ContentRequired,"协议版本已变化，需要同步登录模块后继续。");return;}
             canEnter=true;Show(BootStatusPage.Stage.Ready,"启动检查通过，开发资源已就绪。进入后完成测试登录。");
+        }
+        private IEnumerator PrepareContent(Data data,int epoch){
+            Show(BootStatusPage.Stage.Verifying,"正在校验签名资源清单…",true);
+            var content=CivilizationReset.Content.ContentRuntime.Instance;yield return content.Initialize(data.manifest_version);
+            if(!Current(epoch))yield break;busy=false;
+            if(!content.Success){Show(BootStatusPage.Stage.Offline,content.Error);yield break;}
+            if(data.required_agreements.Length!=2||Array.Find(data.required_agreements,a=>a.id=="terms"&&a.version=="local-test-v1")==null||Array.Find(data.required_agreements,a=>a.id=="privacy"&&a.version=="local-test-v1")==null){Show(BootStatusPage.Stage.ContentRequired,"协议版本已变化，需要同步登录模块后继续。");yield break;}
+            busy=true;var prepare=content.Prepare("entry");
+            try{while(prepare.MoveNext()){if(!Current(epoch))yield break;var progress=content.Progress;page.Apply(new BootStatusPage.Snapshot{State=progress.stage==CivilizationReset.Content.ContentDownloader.Stage.Verifying?BootStatusPage.Stage.Verifying:progress.stage==CivilizationReset.Content.ContentDownloader.Stage.Activating?BootStatusPage.Stage.Activating:BootStatusPage.Stage.Downloading,Downloaded=(ulong)Math.Max(0,progress.received),Total=(ulong)Math.Max(0,progress.total),RequestPending=true,Message="正在准备登录与选角资源…"});yield return prepare.Current;}}
+            finally{(prepare as IDisposable)?.Dispose();busy=false;routine=null;}
+            if(!Current(epoch))yield break;if(!content.Success){Show(BootStatusPage.Stage.Offline,content.Error);yield break;}
+            canEnter=true;Show(BootStatusPage.Stage.Ready,"签名清单已校验，进入页面时按需加载资源。");
         }
         private void Show(BootStatusPage.Stage stage,string message,bool pending=false)
         { if(page&&isActiveAndEnabled)page.Apply(new BootStatusPage.Snapshot{State=stage,CanEnter=canEnter,RequestPending=pending,Message=message,Version=config==null?"":"开发构建 "+config.client_build}); }
@@ -107,14 +120,14 @@ namespace CivilizationReset
             if(!isActiveAndEnabled||!Foreground||busy||routed)return;
             if(action=="RetryRequested"){Begin();return;}
             if(action=="AnnouncementsRequested"){page.ShowMaintenanceNotice();return;}
-            if(action=="PlatformUpdateRequested"){Show(BootStatusPage.Stage.UpgradeRequired,"当前开发环境没有平台更新适配，请安装新构建后重新打开。");return;}
+            if(action=="PlatformUpdateRequested"){var adapter=GetComponent<CivilizationReset.Content.PlatformCodeUpdate>()??gameObject.AddComponent<CivilizationReset.Content.PlatformCodeUpdate>();Show(BootStatusPage.Stage.UpgradeRequired,adapter.Request());return;}
             if(action=="EnterRequested"&&canEnter){routed=true;canEnter=false;GetComponent<BootPage>().ShowLogin();}
         }
         private void Suspend()
         {
             generation++;canEnter=false;LastBootstrap=null;busy=false;
             if(active!=null){active.Abort();active.Dispose();active=null;}
-            if(routine!=null){StopCoroutine(routine);routine=null;}
+            if(routine!=null){StopCoroutine(routine);routine=null;CivilizationReset.Content.ContentRuntime.Instance.CancelDownload();}
         }
         private void OnApplicationPause(bool value){bool before=Foreground;paused=value;Lifecycle(before);}
         private void OnApplicationFocus(bool value){bool before=Foreground;focused=value;Lifecycle(before);}

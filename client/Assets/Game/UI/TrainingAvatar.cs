@@ -5,7 +5,7 @@ namespace CivilizationReset {
     public sealed class TrainingAvatar {
         readonly Func<float> clock;readonly Texture2D texture;readonly BossAnimation.Atlas atlas;
         RawImage raw;string runtime;int step,health;float received,release;bool initialized,active=true,left,stone;int held,stoneFrame;Vector2 previous;bool positioned;
-        public TrainingAvatar(string appearance,Func<float> time){clock=time;var key=appearance=="appearance_male_01"?"M001":"F001";texture=Resources.Load<Texture2D>("PlayerAnimations/"+key);var data=Resources.Load<TextAsset>("PlayerAnimations/"+key);if(data)try{atlas=JsonUtility.FromJson<BossAnimation.Atlas>(data.text);}catch{atlas=null;}}
+        public TrainingAvatar(string appearance,Func<float> time){clock=time;var key=appearance=="appearance_male_01"?"M001":"F001";texture=CivilizationReset.Content.ContentAssets.Load<Texture2D>("PlayerAnimations/"+key);var data=CivilizationReset.Content.ContentAssets.Load<TextAsset>("PlayerAnimations/"+key);if(data)try{atlas=JsonUtility.FromJson<BossAnimation.Atlas>(data.text);}catch{atlas=null;}}
         public void Receive(TrainingPage.State state){if(state==null)return;float now=clock();bool same=initialized&&runtime==state.runtime_id&&step==state.step;
             if(same&&now-received<=.35f&&health>state.bot_health&&state.alive&&state.phase!="stone"&&!state.paused&&active){release=now+.18f;left=state.enemy_x<state.x;}
             if(!same){release=0;positioned=false;stone=false;left=false;held=0;}

@@ -11,6 +11,7 @@ using UnityEngine.Networking;
 {
     static RoomHttpChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("RoomHttpChecks",false)){SessionState.SetBool("RoomHttpChecks",false);new GameObject("Room QA").AddComponent<RoomHttpRunner>();}};}
     public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA required");EditorWindow.GetWindow(typeof(Editor).Assembly.GetType("UnityEditor.GameView")).Show();Application.runInBackground=true;EditorApplication.isPaused=false;SessionState.SetBool("RoomResultClock",false);SessionState.SetBool("RoomHttpChecks",true);EditorApplication.isPlaying=true;}
+    public static void RunContent(){PlayerSettings.productName="ContentSignedRun"+Guid.NewGuid().ToString("N");Run();SessionState.SetBool("RoomContentChecks",true);}
     public static void RunResult(){Run();SessionState.SetBool("RoomResultClock",true);}
 }
 public sealed class RoomHttpRunner:MonoBehaviour
@@ -39,6 +40,15 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Debug.Log("ROOM HTTP START: isolated real network checks");Application.runInBackground=true;
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,true);
         typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,"http://127.0.0.1:18793");
+        bool signedContent=SessionState.GetBool("RoomContentChecks",false);SessionState.SetBool("RoomContentChecks",false);
+        if(signedContent){
+            foreach(var existing in FindObjectsOfType<BootPage>())Destroy(existing.gameObject);yield return null;
+            var canvas=new GameObject("Signed startup QA",typeof(RectTransform),typeof(Canvas));var boot=Instantiate(Resources.Load<GameObject>("UI01/BootPage"),canvas.transform).GetComponent<BootPage>();boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);
+            var api=boot.GetComponent<BootstrapClient>();float startupDeadline=Time.realtimeSinceStartup+90;while(api.IsBusy&&Time.realtimeSinceStartup<startupDeadline)yield return null;
+            var runtime=CivilizationReset.Content.ContentRuntime.Instance;
+            Check(boot.GetComponent<BootStatusPage>().Current==BootStatusPage.Stage.Ready&&runtime.GroupLoaded("entry")&&!runtime.GroupLoaded("lobby")&&!runtime.GroupLoaded("map:M001"),"actual UI01 signed startup prepares entry only");Destroy(canvas);yield return null;
+            yield return runtime.Prepare("lobby");Check(runtime.Success,"signed lobby group");
+        }
         yield return Call("/dev/login",null,"{\"acknowledge_test_mode\":true,\"policy_version\":\"local-test-v1\"}");Check(status==200,"login");var token=JsonUtility.FromJson<Login>(body).token;
         yield return Call("/character/context",token,"{\"server_id\":\"local-1\"}");var context=JsonUtility.FromJson<Context>(body);
         yield return Call("/characters",token,"{\"server_id\":\"local-1\",\"session_handle\":\""+context.session_handle+"\",\"mutation_id\":\""+Guid.NewGuid().ToString("N")+"\",\"appearance_id\":\"appearance_male_01\",\"normalized_name\":\"房间"+(DateTime.UtcNow.Ticks%1000000)+"\"}");Check(status==200,"create role");
@@ -104,8 +114,14 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check(map.ActorArt(map.State.self.actor_id)=="sprite_male","server seat appearance selects actual player sprite");
         Check(map.Art("sprite_male")&&map.Art("sprite_female")&&map.Art("sprite_sentry"),"bundled world characters load");
         Check(map.ActorArt("unknown-actor")==null,"missing appearance is not guessed");
-        Check(map.State.visible.Length>0,"server exposes nearby visible actors");foreach(var actor in map.State.visible)Check(map.ActorArt(actor.actor_id)!=null,"visible actor has server supplied portrait");
+        // Bot motion can legitimately leave the local visibility radius; content admission does not require a nearby actor.
+        if(!signedContent)Check(map.State.visible.Length>0,"server exposes nearby visible actors");foreach(var actor in map.State.visible)Check(map.ActorArt(actor.actor_id)!=null,"visible actor has server supplied portrait");
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-visual-live.png");yield return new WaitForEndOfFrame();yield return null;
+        if(signedContent){
+            var runtime=CivilizationReset.Content.ContentRuntime.Instance;Check(runtime.Enabled&&runtime.ContentVersion=="qa-assets-v1"&&runtime.GroupLoaded("map:M001")&&runtime.HasPinnedMatch,"actual signed map admitted and pinned");
+            typeof(RoomPreviewPage).GetField("confirmLeave",F).SetValue(page,true);yield return (IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",F).Invoke(page,null);yield return null;
+            Check(page==null&&!runtime.HasPinnedMatch,"server confirmed leave releases real match pin");Destroy(owner.gameObject);Debug.Log("CONTENT ROOM HTTP PASS: "+checks+" assertions; actual signed lobby/map, queue cancellation, reconnect, ready, confirmed leave");EditorApplication.Exit(0);yield break;
+        }
         float x=map.State.self.x;
         typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+2);
         while((bool)Field(page,"sending"))yield return null;
@@ -128,7 +144,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
         typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.3f);
         Check(map.Gameplay.self.hide_state=="none"&&map.Gameplay.self.action_ack>=2,"actual client exits hiding with acknowledged intent");
         yield return MoveTo(page,map,new Vector2(4500,9000));
-        Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.kind=="memory","actual contextual ground memory");
+        Check(map.Gameplay.self.context!=null&&map.Gameplay.self.context.kind=="memory","actual contextual ground memory: "+JsonUtility.ToJson(map.Gameplay));
         typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);yield return new WaitForSecondsRealtime(.8f);
         deadline=Time.realtimeSinceStartup+3; while(Time.realtimeSinceStartup<deadline&&map.Gameplay.self.memory!=2)yield return null;
         Check(map.Gameplay.self.memory==2,"actual memory pickup adds exactly two: "+JsonUtility.ToJson(map.Gameplay.self));

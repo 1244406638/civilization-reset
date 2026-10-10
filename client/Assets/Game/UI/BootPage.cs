@@ -36,7 +36,7 @@ namespace CivilizationReset
             camera.transform.position=new Vector3(0,0,-10);camera.allowHDR=false;camera.allowMSAA=false;
             return camera;
         }
-        private void Start(){if(!initialized)Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);}
+        private void Start(){if(!initialized)Initialize(CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese"),null);}
         public void ReleaseGeneratedSpriteOwnership(){allocated.Clear();}
         private Action practice;
         private RectTransform canvas, modal;
@@ -46,7 +46,7 @@ namespace CivilizationReset
         {
             if(initialized)return;initialized=true;
             font=value;practice=openPractice;canvas=(RectTransform)transform;
-            var layout=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>(ResourceFolder+"/layout").text);
+            var layout=JsonUtility.FromJson<Layout>(CivilizationReset.Content.ContentAssets.Load<TextAsset>(ResourceFolder+"/layout").text);
             if(transform.childCount==0){foreach(var n in layout.nodes) Build(n);}
             else foreach(var n in layout.nodes){
                 var group=transform.Find(n.id) as RectTransform;if(!group)continue;
@@ -72,7 +72,7 @@ namespace CivilizationReset
         private void CalibrateCharacterText(Layout layout)
         {
             if(ResourceFolder!="UI04")return;
-            var regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");
+            var regular=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");
             foreach(var node in layout.nodes){
                 if(node.id=="NameText")continue; // InputField owns this label's local geometry.
                 var group=transform.Find(node.id);if(!group)continue;var label=group.GetComponentInChildren<Text>(true);if(!label)continue;
@@ -88,8 +88,8 @@ namespace CivilizationReset
             // Existing serialized prefabs need the same source geometry as dynamic builds.
             var gradient=GetComponentInChildren<BootReadableGradient>(true);
             if(gradient){gradient.rectTransform.anchoredPosition=new Vector2(850,-596);gradient.rectTransform.sizeDelta=new Vector2(780,101);}
-            var regular=Resources.Load<Font>("GameUI/LobbyChineseRegular");
-            var bold=Resources.Load<Font>("GameUI/LobbyChineseBold");
+            var regular=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");
+            var bold=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseBold");
             foreach(var node in layout.nodes){
                 if(node.baseline_y<=0)continue;
                 var group=transform.Find(node.id);if(!group)continue;
@@ -113,7 +113,7 @@ namespace CivilizationReset
             if(ResourceFolder!="UI02")return;
             var baselines=new Dictionary<string,float>{{"LoginTitle",553},{"LoginSubtitle",592},{"LoginLabel",740},{"StatusHint",839},{"ConsentLabel",885},{"TermsLink",885},{"PolicyConjunction",885},{"PrivacyLink",885},{"FooterTagline",1038},{"Toolbar_settings",150},{"Toolbar_notice",278},{"Toolbar_help",406}};
             foreach(var node in layout.nodes){float baseline;if(!baselines.TryGetValue(node.id,out baseline))continue;var group=transform.Find(node.id);if(!group)continue;var label=group.GetComponentInChildren<Text>(true);if(!label)continue;
-                label.font=Resources.Load<Font>(node.id=="LoginLabel"?"GameUI/LobbyChineseBold":"GameUI/LobbyChineseRegular");label.fontStyle=FontStyle.Normal;
+                label.font=CivilizationReset.Content.ContentAssets.Load<Font>(node.id=="LoginLabel"?"GameUI/LobbyChineseBold":"GameUI/LobbyChineseRegular");label.fontStyle=FontStyle.Normal;
                 if(node.id=="StatusHint"){label.rectTransform.anchoredPosition=new Vector2(1155,-807);label.fontSize=22;}
                 var effect=label.GetComponent<BootTextSpacing>();if(!effect)effect=label.gameObject.AddComponent<BootTextSpacing>();effect.AlignBaseline=true;effect.BaselineFromTop=baseline+label.rectTransform.anchoredPosition.y;effect.Spacing=node.letter_spacing_px;effect.Skew=node.skew_x_degrees;effect.Centered=node.align!="left";label.SetVerticesDirty();
             }
@@ -123,7 +123,7 @@ namespace CivilizationReset
             var bootstrap=GetComponent<BootstrapClient>();
             if(loginIssued||!isActiveAndEnabled||(bootstrap&&!bootstrap.EntryAuthorized))return;
             loginIssued=true;
-            var prefab=Resources.Load<GameObject>("UI02/LoginPage");
+            var prefab=CivilizationReset.Content.ContentAssets.Load<GameObject>("UI02/LoginPage");
             GameObject next;
             if(prefab)next=Instantiate(prefab,transform.parent,false);
             else {next=new GameObject("UI02 Login",typeof(RectTransform),typeof(BootPage),typeof(LoginPage));next.transform.SetParent(transform.parent,false);next.GetComponent<BootPage>().ResourceFolder="UI02";}
@@ -136,7 +136,7 @@ namespace CivilizationReset
         {
             if(string.IsNullOrEmpty(path))return null;
             var key=System.IO.Path.GetFileNameWithoutExtension(path);
-            var t=Resources.Load<Texture2D>(ResourceFolder+"/"+key);
+            var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>(ResourceFolder+"/"+key);
             if(!t)throw new InvalidOperationException("Missing UI asset: "+ResourceFolder+"/"+key);
             var s=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,key=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);
             allocated.Add(s);return s;
@@ -244,13 +244,13 @@ namespace CivilizationReset
             modal.anchorMin=Vector2.zero;modal.anchorMax=Vector2.one;modal.offsetMin=modal.offsetMax=Vector2.zero;
             modal.gameObject.AddComponent<Image>().color=new Color(0,0,0,.48f);
             var panel=Rect("Dialog",modal,0,0,810,420);panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(.5f,.5f);panel.anchoredPosition=Vector2.zero;
-            var texture=Resources.Load<Texture2D>("UI01/panel_dialog");
+            var texture=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI01/panel_dialog");
             var sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,Vector4.one*180);allocated.Add(sprite);
             var plate=panel.gameObject.AddComponent<Image>();plate.sprite=sprite;plate.type=UnityEngine.UI.Image.Type.Sliced;
             var title=Text(panel,heading,0,0,1,1,32,new Color(.07f,.23f,.39f));title.name="Title";
             var view=Rect("Viewport",panel,0,0,1,1);view.gameObject.AddComponent<RectMask2D>();view.gameObject.AddComponent<Image>().color=Color.clear;
             var body=Text(view,copy,0,0,1,1,24,new Color(.36f,.47f,.57f));body.name="Body";body.alignment=TextAnchor.UpperLeft;
-            title.font=body.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");
+            title.font=body.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");
             var scroll=view.gameObject.AddComponent<ScrollRect>();scroll.viewport=view;scroll.content=body.rectTransform;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=36;
             var close=UtilityButton(panel,"返回",()=>{var old=modal;modal=null;layoutUtility=null;old.gameObject.SetActive(false);if(Application.isPlaying)Destroy(old.gameObject);else DestroyImmediate(old.gameObject);});close.name="Close";
             Button toggle=null;
@@ -278,7 +278,7 @@ namespace CivilizationReset
             var hit=Rect("Button",parent,0,0,1,48);hit.gameObject.AddComponent<Image>().color=Color.clear;var button=hit.gameObject.AddComponent<Button>();
             var art=Image(hit,"btn_secondary_normal.png",0,0,1,48);art.preserveAspect=true;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchorMin=Vector2.zero;art.rectTransform.anchorMax=Vector2.one;art.rectTransform.offsetMin=art.rectTransform.offsetMax=Vector2.zero;
             button.targetGraphic=art;button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Load("btn_secondary_pressed.png")};
-            var label=Text(hit,caption,0,0,1,48,18,new Color(.07f,.23f,.39f));label.font=Resources.Load<Font>("GameUI/LobbyChineseRegular");label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
+            var label=Text(hit,caption,0,0,1,48,18,new Color(.07f,.23f,.39f));label.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
             button.gameObject.AddComponent<BootPressFeedback>().Bind(new[]{label});button.onClick.AddListener(()=>action());return button;
         }
         private static void UtilityPlace(RectTransform rect,float x,float y,float w,float h){rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(w,h);}
