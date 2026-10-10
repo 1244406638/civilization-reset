@@ -18,6 +18,7 @@ namespace CivilizationReset.Content
         Coroutine job;
         ContentCache cache;
         string temporary;
+        IDisposable cacheUse;
 
         [Serializable] sealed class Envelope { public string request_id,server_time; public ContentManifest data; }
         sealed class ManifestBody : DownloadHandlerScript
@@ -30,7 +31,8 @@ namespace CivilizationReset.Content
         {
             if(Busy||!isActiveAndEnabled)return false;
             cache=target;Busy=true;Current=new Progress{stage=Stage.Checking};
-            if(trust==null||!trust.Allows(manifestUrl)||!ManifestRules.Id(expectedVersion)){Finish(Stage.Failed,"CONTENT_MANIFEST_REJECTED");return false;}
+            if(target==null||trust==null||!trust.Allows(manifestUrl)||!ManifestRules.Id(expectedVersion)){Finish(Stage.Failed,"CONTENT_MANIFEST_REJECTED");return false;}
+            cacheUse=target.HoldUse();
             job=StartCoroutine(Guard(Fetch(manifestUrl,expectedVersion,group,trust)));return true;
         }
         IEnumerator Fetch(string url,string version,string group,ContentTrust trust)
@@ -51,8 +53,9 @@ namespace CivilizationReset.Content
             cache=target; Busy=true; Current=new Progress{stage=Stage.Checking};
             // Own a snapshot: callers cannot change a verified manifest during an async download.
             ContentManifest snapshot;
-            try { snapshot=JsonUtility.FromJson<ContentManifest>(JsonUtility.ToJson(manifest)); trust.Verify(snapshot,expectedVersion); }
+            try { if(target==null)throw new ArgumentNullException("target");snapshot=JsonUtility.FromJson<ContentManifest>(JsonUtility.ToJson(manifest)); trust.Verify(snapshot,expectedVersion); }
             catch(Exception){Finish(Stage.Failed,"CONTENT_MANIFEST_REJECTED");return false;}
+            cacheUse=target.HoldUse();
             job=StartCoroutine(Guard(Run(snapshot,expectedVersion,group)));
             return true;
         }
@@ -93,13 +96,13 @@ namespace CivilizationReset.Content
             }
             Current=new Progress{stage=Stage.Activating,received=complete,total=total};
             cache.Activate(manifest,version,group);
-            Current=new Progress{stage=Stage.Ready,received=total,total=total};Busy=false;job=null;
+            Current=new Progress{stage=Stage.Ready,received=total,total=total};Busy=false;job=null;if(cacheUse!=null){cacheUse.Dispose();cacheUse=null;}
         }
         void Finish(Stage stage,string error)
         {
             if(request!=null){request.Abort();request.Dispose();request=null;}
-            if(temporary!=null){try{cache.Discard(temporary);}catch(IOException){} temporary=null;}
-            Current=new Progress{stage=stage,error=error};Busy=false;job=null;
+            if(temporary!=null){try{cache.Discard(temporary);}catch(IOException){}catch(UnauthorizedAccessException){} temporary=null;}
+            Current=new Progress{stage=stage,error=error};Busy=false;job=null;if(cacheUse!=null){cacheUse.Dispose();cacheUse=null;}
         }
         public void Cancel(){if(!Busy)return;if(job!=null)StopCoroutine(job);Finish(Stage.Cancelled,"CONTENT_CANCELLED");}
         void OnDisable(){Cancel();}

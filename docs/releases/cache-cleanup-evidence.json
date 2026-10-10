@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-10",
+  "baseline": "3c3d504a4f558616611c1d335ad3d22bd903511c",
+  "input_summary": "继续FD24资源缓存清理，保护当前流程引用和下载中的文件",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "content_engine_assertions": 94,
+    "http_scenarios": 8,
+    "windows": "Succeeded errors=0",
+    "visual": "AI reviewed 640x480 cleanup result"
+  },
+  "not_executed": [
+    "微信真机",
+    "正式资源缓存实包",
+    "真人账号重登验收",
+    "服务器部署"
+  ],
+  "limitations": [
+    "设置只清宿主已实例化缓存；开发版随包资源不冒充下载缓存接入"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/Content/ContentCache.cs",
+      "sha256": "22d419b92c7e3258398ec08e4c8aa4fe8fe15275767ef2a6e9bbc7475126eb45"
+    },
+    {
+      "path": "client/Assets/Game/Content/ContentDownloader.cs",
+      "sha256": "5f442584dd64ed098e3675a126d0e526d57bcd4cfdc8919a432d52ed080a4f71"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs",
+      "sha256": "a064ed1b17239ef82cdbbff0237b61304c1afb2928b42cbde08ad92a42d1fd7a"
+    },
+    {
+      "path": "tools/ContentChecks.cs",
+      "sha256": "63d8de20cf41ed8f73f8641caa7528994cb13196bb0cab76b33e8c0b32b661c6"
+    },
+    {
+      "path": ".artifacts/cache-cleanup-check.log",
+      "sha256": "0e83311b6c2c163e0f6fa59a368aeb3b930997f768693de67ba5b3a5ef03dfb7"
+    },
+    {
+      "path": ".artifacts/cache-cleanup-check-final.log",
+      "sha256": "d809bc543fa50375be51419c5e412d319d6327fe0027d3835f9957bf4d11acb2"
+    },
+    {
+      "path": ".artifacts/cache-cleanup-build.log",
+      "sha256": "5b15d4808d076eb01a67f982f4806c007a3fcc15f8007f2418a3505bb29c7129"
+    },
+    {
+      "path": ".artifacts/settings-cache.png",
+      "sha256": "78aca46017b1e656df20ff20dcb3e67c1e0364814e09a570a5f223fdd0945d57"
+    }
+  ]
+}

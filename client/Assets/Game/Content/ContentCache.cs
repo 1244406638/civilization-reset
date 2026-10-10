@@ -14,11 +14,29 @@ namespace CivilizationReset.Content
         private readonly ContentTrust trust;
         // Serialize transactions across cache instances within the single client process.
         private static readonly object gate=new object();
+        private static readonly Dictionary<string,ContentCache> registered=new Dictionary<string,ContentCache>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string,int> inUse=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
+        public sealed class CleanupResult { public int caches,removed,busy,failed;public long bytes; }
+        sealed class UseLease:IDisposable {
+            string path;
+            public UseLease(string value){path=value;}
+            public void Dispose(){lock(gate){if(path==null)return;int count=inUse[path]-1;if(count==0)inUse.Remove(path);else inUse[path]=count;path=null;}}
+        }
+        // Protect the whole install/activation interval, including already downloaded blobs.
+        public IDisposable HoldUse(){lock(gate){int count;inUse.TryGetValue(root,out count);inUse[root]=count+1;return new UseLease(root);}}
+        public static CleanupResult CleanRegistered(){
+            lock(gate){var result=new CleanupResult{caches=registered.Count};foreach(var pair in registered){
+                if(inUse.ContainsKey(pair.Key)){result.busy++;continue;}
+                try{pair.Value.CleanUnused(result);}
+                catch(Exception e){if(!(e is InvalidDataException||e is IOException||e is UnauthorizedAccessException||e is ArgumentException||e is CryptographicException||e is InvalidOperationException))throw;result.failed++;}
+            }return result;}
+        }
         public ContentCache(string dedicatedRoot,ContentTrust policy)
         {
             if(policy==null)throw new ArgumentNullException("policy");
-            root=Path.GetFullPath(dedicatedRoot);trust=policy;CheckPath(root);Directory.CreateDirectory(root);
+            root=Path.GetFullPath(dedicatedRoot);if(root.Length>Path.GetPathRoot(root).Length)root=root.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);trust=policy;CheckPath(root);Directory.CreateDirectory(root);
             CheckPath(root);foreach(string folder in new[]{"blobs","staging","pins"}){Directory.CreateDirectory(Path.Combine(root,folder));CheckPath(Path.Combine(root,folder));}
+            lock(gate)registered[root]=this;
         }
         private static void CheckPath(string path)
         {
@@ -92,13 +110,15 @@ namespace CivilizationReset.Content
         }
         private string PinPath(string id){if(id==null||!System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[a-f0-9]{32}\z"))throw new InvalidDataException("CONTENT_PIN_INVALID");return Owned("pins/"+id+".json");}
         public void ReleasePin(string id){lock(gate){string path=PinPath(id);if(File.Exists(path))File.Delete(path);}}
-        public int CleanUnused()
+        public int CleanUnused()=>CleanUnused(null);
+        private int CleanUnused(CleanupResult result)
         {
             lock(gate){
+                if(inUse.ContainsKey(root))throw new IOException("CONTENT_CACHE_IN_USE");
                 var used=new HashSet<string>();var active=ReadIndex(Owned("active.json"),false);var indexes=new List<Index>();if(active!=null)indexes.Add(active);
                 foreach(string file in Directory.GetFiles(Owned("pins"))){var pin=ReadIndex(file,false);if(pin==null)throw new InvalidDataException("CONTENT_PIN_INVALID");indexes.Add(pin);}
                 foreach(var index in indexes)foreach(var group in index.groups)foreach(var r in ManifestRules.Plan(index.manifest,group))used.Add(r.sha256);
-                int removed=0;foreach(var file in Directory.GetFiles(Owned("blobs"),"*.bin")){string hash=Path.GetFileNameWithoutExtension(file);if(ManifestRules.Hash(hash)&&!used.Contains(hash)){CheckPath(file);File.Delete(file);removed++;}}
+                int removed=0;foreach(var file in Directory.GetFiles(Owned("blobs"),"*.bin")){string hash=Path.GetFileNameWithoutExtension(file);if(ManifestRules.Hash(hash)&&!used.Contains(hash)){CheckPath(file);long bytes=new FileInfo(file).Length;File.Delete(file);removed++;if(result!=null){result.removed++;result.bytes+=bytes;}}}
                 return removed;
             }
         }
