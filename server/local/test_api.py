@@ -210,6 +210,25 @@ class ApiTests(unittest.TestCase):
         for secret in [first['access_token'],first['refresh_token'],'sensitive-platform-probe','sensitive-consent-probe']:
             self.assertNotIn(secret,output.getvalue())
 
+    def test_wechat_configured_session_contract(self):
+        from unittest.mock import patch
+        from wechat_auth import AuthError
+        config={'agreement_versions':{'terms':'release-1','privacy':'release-1'}}
+        payload={'platform_code':'fixture-code','client_build':1,'agreement_versions':config['agreement_versions']}
+        with patch('app.wechat_configuration',return_value=config),patch('app.wechat_exchange',return_value='wx-fixture-account') as exchange:
+            self.assertEqual(self.request('/v1/auth/mini-session',{**payload,'agreement_versions':{}})[0],409);exchange.assert_not_called()
+            first=self.request('/v1/auth/mini-session',payload)[1]['data']
+            self.assertEqual(first['mode'],'wechat-mini');self.assertEqual(first['expires_in'],900)
+            self.assertEqual(first['agreement_versions'],config['agreement_versions'])
+            second=self.request('/v1/auth/mini-session',payload)[1]['data']
+            self.assertEqual(second['account_id'],first['account_id'])
+            self.assertEqual(self.request('/v1/auth/refresh',{'refresh_token':first['refresh_token']})[1]['code'],'SESSION_REPLACED')
+            refreshed=self.request('/v1/auth/refresh',{'refresh_token':second['refresh_token']})[1]['data']
+            self.assertEqual(refreshed['mode'],'wechat-mini')
+            self.assertEqual(self.request('/v1/account/agreements',{'agreement_versions':config['agreement_versions']},refreshed['token'])[0],200)
+            exchange.side_effect=AuthError('PLATFORM_CODE_INVALID',401)
+            self.assertEqual(self.request('/v1/auth/mini-session',payload)[0],401)
+
     def test_content_manifest_distribution(self):
         from unittest.mock import patch
         path='/v1/content/manifest?version=qa-v1'

@@ -1,5 +1,7 @@
 # FD03 开发会话扩展
 
+2026-10-11微信服务端适配：配置CR_WECHAT_AUTH_CONFIG指向仓库外JSON；enabled=true、appid、secret_file、agreement_versions(terms/privacy)、legal_approved=true齐全才允许mini-session。平台凭证仅发送固定api.weixin.qq.com/sns/jscode2session；8秒超时、16KiB响应限制、不跟随重定向、不自动重放code。成功返回既有FD00信封/会话字段，mode=wechat-mini，account_id为appid+openid域分隔摘要，绝不返回openid/session_key。client_build低于bootstrap要求拒绝；协议版本不一致409 AGREEMENT_REQUIRED。未配置503 PLATFORM_AUTH_UNAVAILABLE，配置损坏503 PLATFORM_AUTH_CONFIG_INVALID，上游不可用503 PLATFORM_AUTH_UPSTREAM_UNAVAILABLE，无效code401 PLATFORM_CODE_INVALID。正式协议文件与客户端接入另行验收，默认禁用。
+
 2026-10-11加法兼容：开发登录/刷新增加account_state=active、required_action=select_server、agreement_versions（服务端已保存版本）、active_match=null、match_status_available=false。后两项明确表示登录接口不查询比赛，不表示确认无比赛；实际选服/角色/比赛恢复仍通过对应权威接口。已有运行期会话回登录页先刷新验证，再进入选服；失败不自动调用/dev/login。不持久化令牌，不宣称跨进程恢复。
 
 唯一接口源；沿用/dev/login明确开发身份和local-test-v0旧字段token/mode/account_id，新增session_id/access_token/refresh_token/expires_in=900/refresh_expires_in=604800。同resume_key映射同账号，新登录撤销该账号之前的访问及刷新权限。无resume_key的旧测试调用仍是独立临时账号。访问令牌和刷新令牌均随机opaque值；服务端刷新索引仅存SHA-256摘要，开发服务内存保存，重启失效。

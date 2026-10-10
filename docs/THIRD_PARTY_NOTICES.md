@@ -384,3 +384,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 FD02：新增代码由AI编写、复用项目现有Unity API，无新增依赖或外部美术。微信getUpdateManager调用顺序参考官方示例 https://github.com/wechat-miniprogram/minigame-api-typings/blob/master/test/game.test.ts ，未复制库源码；仅模拟验证，实际平台待验收。
 
 2026-10-11 FD03会话复核：AI修改既有C#/Python实现，无新增第三方依赖或素材。
+
+2026-10-11：微信换码适配使用Python标准库，无新依赖。官方参考入口与本轮网页读取失败限制见FD03-wechat-configuration.md；未复制第三方源码。

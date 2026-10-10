@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "appid": "REPLACE_WITH_EXISTING_GAME_APPID",
+  "secret_file": "/etc/civilization-reset/wechat-appsecret",
+  "legal_approved": false,
+  "agreement_versions": {}
+}

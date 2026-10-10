@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-11",
+  "baseline": "18a58a1ca4a94ae89cab1a5c758c3a4e61bc3d21",
+  "input": "User authorized configuration, then confirmed no AppSecret available. Prepare disabled server config and implement tested adapter.",
+  "human_review": "pending",
+  "tests": {
+    "python": 64,
+    "deployment_tools": 5,
+    "real_wechat_exchange": "not run - no credential",
+    "client_build": "not run"
+  },
+  "server_config": {
+    "enabled": false,
+    "secret_present": false,
+    "legal_approved": false
+  },
+  "deployment": {
+    "run_id": "34e921640bff4123a0f5fead6893c939",
+    "status": "passed"
+  },
+  "files": {
+    "server/local/app.py": "c162f4fe0790fb55f44d083f977d7a957a92f567a0c43855c83cbe9e08521b45",
+    "server/local/test_api.py": "3884b89e799811303b0259a4bcae7c6e7970555c64d55c9adf32c75d10fa0d80",
+    "server/local/wechat_auth.py": "91a5aa001c660ad60cd151c31d661de5700183d739f92fef06b5a2c12d1d45f6",
+    "server/local/test_wechat_auth.py": "80276c6f8b1ebe92245ecf3d7ba9576cff904a85c0b9cdf5dd2de86dff72cb7d",
+    "tools/deploy.ps1": "9d79356417ef9ccf1a3910bfcb0b63cb33f5d604e35bf4fd449b32df6a220d1e",
+    "tools/deploy.py": "3065995b1512ff5208f92c42da0ff5cd96c8ecdfb9f229e868ee92df82e6e252",
+    "tools/configure-wechat.ps1": "7faafc7b7cec693a104ca278ba279eacff9a1c23bbb35bf7288c4bffd09383a0",
+    "tools/tests/test_deploy.py": "f609309ff8351c01f038f289ae9d87d00c1a22bda14553cf2d430ad64f02b0d0",
+    "tools/examples/wechat-auth.example.json": "2cb988200dd0aa2d7280b6828f043da64c376ff9fe99004dfd34a364da263503",
+    "tools/protocols/auth-session-v1.md": "266c1f63fa43cb4ff3284faaaafff0b35053b4d9db882f82cc69d69df33827d6",
+    "tools/README.md": "abfb4eab38c8ebc31eb9d53c91683833b1e68c9b7a5b8eabcd23e2a05ddd42fe",
+    "docs/tasks/FD03-wechat-configuration.md": "63b5230239a916cad87c993646bc69346545bd9ecde54e30cf5418a47b841444",
+    "docs/tasks/FD03-auth.md": "5ce04cedaa59720f96d831a5e8e0981c37cf90405ae53ecac7edb389ee812175",
+    "docs/tasks/fd1-development-plan.md": "1d9d12e6961a8e5d4b6bcbab3c20a2dc28391576e0ead11e7555cf667870e7d8",
+    "docs/AI_USAGE.md": "060b90fd3c9b3a9c7a1ff6ce5413f65b8c8b4f90c4cde8326f831ba8fd6ab0ab",
+    "docs/releases/BuildManifest.md": "5d725a4c7e43656e2773a533d2d48f37072603a57c664ad01a3f14a3fca78a98",
+    "docs/THIRD_PARTY_NOTICES.md": "c4924a837e7bb37d50c8095acd5ecd01dc0aa88e26ee782a321b35de2ca09eac"
+  },
+  "logs": {
+    "wechat-auth-tests.log": "ad0f8ad5494bb593b5c3f4fbe32e585c59b019bc6e427025a33bfc9f76895caa",
+    "wechat-deploy-tests-final.log": "3dd8bef31c568cc5e33554a6d2ad3217fddaed96fcec71ab3e430ce50c62012b",
+    "wechat-config-prepare.log": "577e319135aaaffdb27937b87c8e50daf905c2d468683997efc7fdfd87acf427",
+    "wechat-auth-deploy.log": "1908c884f7553f7e7c99bb3b6b5fe32a7a55017aa6ad43e36a8a2aa48b9fe4d2"
+  }
+}

@@ -1,5 +1,6 @@
 """Loopback-only development API. No third-party dependencies or production login."""
 from match_operations import MatchOperations
+from wechat_auth import configuration as wechat_configuration, exchange as wechat_exchange, AuthError as WechatAuthError
 import json
 import secrets
 import time
@@ -318,7 +319,7 @@ class LocalServer(ThreadingHTTPServer):
         access=secrets.token_urlsafe(32);refresh=secrets.token_urlsafe(48)
         self.sessions[access]=min(now+900,record['expires']);self.accounts[access]=record['account'];self.access_sessions[access]=sid
         self.refresh_sessions[hashlib.sha256(refresh.encode()).hexdigest()]=sid
-        return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':'local-test',
+        return {'token':access,'access_token':access,'refresh_token':refresh,'session_id':sid,'expires_in':int(self.sessions[access]-now),'refresh_expires_in':int(record['expires']-now),'account_id':record['account'],'mode':record.get('mode','local-test'),
                 'account_state':'active','required_action':'select_server','agreement_versions':copy.deepcopy(self.agreements.get(record['account'],{})),
                 'active_match':None,'match_status_available':False}
 
@@ -994,7 +995,26 @@ class Handler(BaseHTTPRequestHandler):
             try:entry=server_catalog()
             except (OSError,ValueError,TypeError):return self.reply(503,{'error':'SERVER_CATALOG_UNAVAILABLE'})
             if entry['status'] not in ('normal','busy'):return self.reply(409,{'error':'SERVER_UNAVAILABLE'})
-        if self.path=='/v1/auth/mini-session':return self.auth_reply(503,code='PLATFORM_AUTH_UNAVAILABLE')
+        if self.path=='/v1/auth/mini-session':
+            try:
+                config=wechat_configuration()
+                if type(data.get('client_build')) is not int or data['client_build']<1:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                if data['client_build']<bootstrap_config()['min_client_build']:return self.auth_reply(409,code='CLIENT_UPDATE_REQUIRED')
+                if data.get('agreement_versions')!=config['agreement_versions']:return self.auth_reply(409,code='AGREEMENT_REQUIRED')
+                if sum(r['expires']>self.server.auth_clock() for r in self.server.auth_sessions.values())>=1000:return self.auth_reply(429,code='SESSION_LIMIT')
+                account=wechat_exchange(config,data.get('platform_code'))
+            except WechatAuthError as error:return self.auth_reply(error.status,code=error.code)
+            old=self.server.agreements.get(account)
+            self.server.agreements[account]=copy.deepcopy(config['agreement_versions'])
+            try:self.server.persist()
+            except (sqlite3.Error,OSError):
+                if old is None:self.server.agreements.pop(account,None)
+                else:self.server.agreements[account]=old
+                return self.auth_reply(503,code='SAVE_FAILED')
+            sid=secrets.token_urlsafe(24)
+            self.server.auth_sessions[sid]={'account':account,'expires':self.server.auth_clock()+604800,'revoked':False,'mode':'wechat-mini'}
+            self.server.current_sessions[account]=sid
+            return self.auth_reply(200,self.server.issue_access(sid))
         if self.path=='/v1/auth/refresh':
             token=data.get('refresh_token')
             if not isinstance(token,str) or not 1<=len(token)<=256:return self.auth_reply(401,code='SESSION_EXPIRED')
@@ -1007,6 +1027,10 @@ class Handler(BaseHTTPRequestHandler):
             account=self.session_token()
             if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
             accepted={'terms':'local-test-v1','privacy':'local-test-v1'}
+            sid=self.server.access_sessions.get(self.headers.get('Authorization','').removeprefix('Bearer '))
+            if self.server.auth_sessions.get(sid,{}).get('mode')=='wechat-mini':
+                try:accepted=wechat_configuration()['agreement_versions']
+                except WechatAuthError as error:return self.auth_reply(error.status,code=error.code)
             if data.get('agreement_versions')!=accepted:return self.auth_reply(409,code='AGREEMENT_REQUIRED')
             old=self.server.agreements.get(account);self.server.agreements[account]=accepted
             try:self.server.persist()

@@ -199,3 +199,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-11 FD03复核：开发登录/刷新增加account_state、required_action、agreement_versions，以及active_match=null/match_status_available=false明确未查询比赛。已有运行期会话进入登录页先刷新验证、保留同一session/account并恢复选服；替换/退出后不可恢复，不自动创建新身份，回前台同样先验证。角色和服务器恢复继续经既有权威接口。
 验证：60项API回归通过（无跳过），含8路刷新同一令牌仅一次成功、旧会话退出不影响新会话、敏感凭据/协议载荷不写普通日志。隔离团结真实HTTP会话专项10项通过，含实际登录页单次路由、身份保持、替换拒绝及退出拒绝恢复。旧综合AuthHttpChecks在大厅设置lobbyView为空处失败，原始日志fd03-audit-engine.log保留，未宣称整套通过；本轮没有Windows新构建或微信真机验收。
 边界：正式平台换码仍明确503，不伪造微信身份；正式法律正文、生产身份配置与跨进程安全凭证恢复仍未完成。当前只恢复运行期内存会话，不能称FD03整章发布完成。人工修改未发生，人工审核待审核。无新依赖、无第三方素材。详情docs/tasks/FD03-session-audit.md。
+
+2026-10-11 微信配置准备：新增固定官方HTTPS换码适配与外部配置、协议版本守卫、模式隔离会话；准备服务器禁用配置和已有AppID。用户无AppSecret，未生成/重置密钥，未启用平台登录；客户端平台按钮、安全跨启动恢复和正式法律文本仍待。64项Python及5项部署工具测试通过；真实换码用mock，未做客户端/微信构建。部署34e921640bff4123a0f5fead6893c939通过远端测试、健康检查及摘要上传，远端确认PLATFORM_AUTH_UNAVAILABLE。人工修改未发生、人工审核待审核。详见docs/tasks/FD03-wechat-configuration.md。

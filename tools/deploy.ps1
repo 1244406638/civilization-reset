@@ -1,10 +1,11 @@
 param(
-    [ValidateSet('package','deploy','source','push','resource-https','resource-upload')][string]$Action = 'package',
+    [ValidateSet('package','deploy','source','push','resource-https','resource-upload','wechat-config')][string]$Action = 'package',
     [string]$ServerHost,
     [switch]$PushLogs,
     [string]$Python
 )
 $ErrorActionPreference = 'Stop'
+if ($Action -eq 'wechat-config') { & (Join-Path $PSScriptRoot 'configure-wechat.ps1') -ServerHost $ServerHost; exit $LASTEXITCODE }
 if ($Action -eq 'resource-upload') {
     if ($ServerHost -ne '193.112.177.60') { throw 'Unapproved resource host.' }
     $build = Join-Path $PSScriptRoot '../client/Builds/WeChat'
