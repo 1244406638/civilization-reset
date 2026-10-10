@@ -172,12 +172,20 @@ class FormalHttpTests(unittest.TestCase):
             with urlopen(request,timeout=3) as response:return response.status,json.load(response)
         except HTTPError as response:return response.code,json.load(response)
     def test_two_server_admissions_share_authoritative_profile_and_ranking(self):
+        visible=self.call('/v1/servers',token=self.token)[1]['data']['servers']
+        self.assertEqual({entry['server_id'] for entry in visible},{'local-1','s1','s2'})
         reads=[]
         for server in ('s1','s2'):
             self.assertEqual(self.call('/v1/servers/enter',{'server_id':server,'client_build':1},self.token)[0],200)
             reads.append(self.call('/v1/profile/world',token=self.token)[1]['data'])
         self.assertEqual(reads[0],reads[1])
         self.server.receive_results(start());self.server.receive_results(result())
+        snapshots=[]
+        for server in ('s1','s2'):
+            self.assertEqual(self.call('/v1/servers/enter',{'server_id':server,'client_build':1},self.token)[0],200)
+            snapshots.append(self.call('/v1/profile/world',token=self.token)[1]['data'])
+        self.assertEqual(snapshots[0],snapshots[1])
+        self.assertEqual(self.server.server_selections[self.account]['account_id'],self.account)
         self.assertEqual(self.call('/v1/profile/world',token=self.token)[1]['data']['collection_coin_balance'],'2')
         path='/v1/leaderboards/overall?week_key=2026-10-05'
         code,body=self.call(path,token=self.token);self.assertEqual(code,200);self.assertEqual(body['data']['self']['total_score'],66)
@@ -186,7 +194,25 @@ class FormalHttpTests(unittest.TestCase):
         self.assertEqual(self.call(path+'&week_key=2026-10-12',token=self.token)[0],400)
         self.assertEqual(self.call('/v1/profile/world?account_id=other',token=self.token)[0],400)
         self.assertEqual(self.call('/v1/servers/enter',{'server_id':'unknown','client_build':1},self.token)[0],404)
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s3','client_build':1},self.token)[0],404)
         self.assertEqual(self.call('/v1/servers/enter',{'server_id':[],'client_build':1},self.token)[0],404)
+
+    def test_wechat_directory_cannot_enter_development_world(self):
+        self.server.auth_sessions[self.server.access_sessions[self.token]]['mode']='wechat-mini'
+        entries=self.call('/v1/servers',token=self.token)[1]['data']['servers']
+        self.assertEqual({e['server_id'] for e in entries},{'s1','s2'})
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'local-1','client_build':1},self.token)[0],404)
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s1','client_build':1,'world_id':'development-main'},self.token)[0],400)
+
+    def test_unfinished_match_prioritizes_original_server(self):
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s1','client_build':1},self.token)[0],200)
+        self.server.receive_results(start())
+        self.assertEqual(self.call('/v1/servers',token=self.token)[1]['data']['resume_server_id'],'s1')
+        response=self.call('/v1/servers/enter',{'server_id':'s2','client_build':1},self.token)
+        self.assertEqual(response[0],409);self.assertEqual(response[1]['code'],'ACTIVE_MATCH_REQUIRES_RETURN')
+        self.assertEqual(self.server.server_selections[self.account]['last_server_id'],'s1')
+        self.server.receive_results(result())
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s2','client_build':1},self.token)[0],200)
     def test_no_selected_formal_world_cannot_return_fake_rank(self):
         self.assertEqual(self.call('/v1/leaderboards/overall',token=self.token)[0],503)
         with self.assertRaisesRegex(ValueError,'LOADED_START_REQUIRED'):self.server.receive_results(result())

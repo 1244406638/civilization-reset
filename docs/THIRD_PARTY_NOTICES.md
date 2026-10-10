@@ -386,3 +386,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-11 FD03会话复核：AI修改既有C#/Python实现，无新增第三方依赖或素材。
 
 2026-10-11：微信换码适配使用Python标准库，无新依赖。官方参考入口与本轮网页读取失败限制见FD03-wechat-configuration.md；未复制第三方源码。
+
+2026-10-11 FD04目录/准入复核复用现有C#/Python与UI资源，无新增第三方依赖或素材。

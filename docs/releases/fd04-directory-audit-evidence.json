@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-11",
+  "baseline": "d4646d3ccfd82bd1dc36d77a0cb8f0332c0e80d9",
+  "input": "User FD04 server selection and three acceptance requirements.",
+  "human_review": "pending",
+  "tests": {
+    "python": 77,
+    "engine_http": 14,
+    "list_render": "8 states x 4 sizes automated checks",
+    "build": "not run",
+    "wechat": "not run",
+    "formal_client_end_to_end": "not run"
+  },
+  "deployment": {
+    "run_id": "63406a2cc2394d29a4df8ccdd00b23f4",
+    "status": "passed"
+  },
+  "files": {
+    "README.md": "111b162fdf834fb791c479fc021a0dff6017413de3e3ba77e468e46c658bafd2",
+    "client/Assets/Game/UI/ServerListCatalog.cs": "88a5b53aa4a6fb9e0bc1acb680130630b32a47bd8057dac1704ee3fa0f03a159",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "69c4829e752ca0c4d59720a71f71d7defba36125b976d7436d2ec739a78089d7",
+    "server/local/app.py": "00437d6769e450dc8adb8b59c356d9f5d821ba9e771d043328d1b9fb99ca7220",
+    "server/local/test_formal_world.py": "00f2a95bc7e11456c4bfdaa1c0a0be47f7ae62eff9924587d78eada6f66df8f7",
+    "tools/ServerListChecks.cs": "15e7b4d6ef96a2bd09e02e4a0b4de54e0bc90050a0de42394eee95a6bb6a00b5",
+    "tools/ServerHttpChecks.cs": "7d76a4bdfd713a35ab9a9c751cc63f84e26f083be4c40722d3d69d7011134565",
+    "tools/protocols/servers-v1.md": "b0e67b924eb443a7e64c1ce23f58b2ba4fb25b3655f2639409f6954f562df83e",
+    "docs/tasks/FD04-directory-audit.md": "58c9424dfe311d2e860e846eb1e52c8fb1c2d0190325d7a2c9e1dad1ccafdd5b",
+    "docs/tasks/FD04-servers.md": "48bfb06e443849d233b1c4b952284af0878974268eb26b7e158894f94978d05b",
+    "docs/tasks/fd1-development-plan.md": "41b44bace0c9b81acdf16df9971cc7393d934b65875523c9e03f281c124929b5",
+    "docs/AI_USAGE.md": "b9833281a93a2364944927a95f89130fd1e46bffa0019d27d81f027d7a3e36e1",
+    "docs/releases/BuildManifest.md": "d87f0426235eb6473dccab429e0a90616660a16008e6eff1c727636196d15a90",
+    "docs/THIRD_PARTY_NOTICES.md": "892d78dd87be1b676b5e08cb02bccaf522e8166013cab51410afbdd56d891b8c"
+  },
+  "logs": {
+    "fd04-final-tests.log": "f7f49273b6aa935ffb135fb10084cab4457a08362e46fe5002a0c6d5e0eedcc9",
+    "fd04-final-http.log": "23f8d1091849dcf4a19d6cd136b2724aef31002c24ef60c15fb2a678de965351",
+    "fd04-audit-ServerListChecks.Run.log": "184e4a8319092dfc6c07ed828412144c8c256367f04b58799013ec779add78e2",
+    "fd04-final-deploy.log": "5ef6fbed2b5a270d7162071914cc286fa848d7c521de25a56288bbe2666f2e03"
+  }
+}

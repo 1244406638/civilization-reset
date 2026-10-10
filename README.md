@@ -156,3 +156,5 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 2026-10-10：FD02已补齐开发环境实际资源消费、按组入口、持久对局版本锁和签名/基础包构建工具，见[实际流程与验收](docs/tasks/FD02-runtime-integration.md)。正式发布配置和微信真机验收仍待完成。
 
 2026-10-11：[FD03会话复核](docs/tasks/FD03-session-audit.md)补齐运行期刷新恢复与状态字段；正式平台认证和跨启动安全恢复仍待接入。
+
+2026-10-11：[FD04选服复核](docs/tasks/FD04-directory-audit.md)补齐正式入口目录一致性与原对局入口优先引导；不代表正式客户端全流程发布。

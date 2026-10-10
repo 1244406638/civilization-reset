@@ -43,6 +43,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
             else if(mode=="invalid")body="{\"servers\":[{\"server_id\":\"duplicate\",\"name\":\"QA\"},{\"server_id\":\"duplicate\",\"name\":\"QA\"}]}";
             else if(mode=="empty"||mode=="removed")body="{\"servers\":[]}";
             else body="{\"servers\":[{\"server_id\":\"local-1\",\"name\":\"QA server\",\"world_id\":\"development-main\",\"recommended\":true,\"min_client_build\":1,\"status\":\""+(mode=="maintenance"?"maintenance":"normal")+"\"}]}";
+        if(mode=="resume")body=body.Insert(1,"\"resume_server_id\":\"local-1\",");
         body="{\"data\":"+body+"}";
         }else if(c.Request.Url.AbsolutePath=="/v1/servers/enter"){
             if(mode=="admission-denied"){scenario="maintenance";c.Response.StatusCode=409;body="{\"code\":\"SERVER_UNAVAILABLE\"}";}
@@ -56,7 +57,7 @@ public sealed class ServerHttpRunner:MonoBehaviour
         Check(Application.persistentDataPath.Replace('\\','/').EndsWith("/CivilizationResetQA/UI03HttpChecks"),"Identity isolation failed");
         listener=new HttpListener();listener.Prefixes.Add("http://127.0.0.1:18790/");listener.Start();new Thread(Serve){IsBackground=true}.Start();
         typeof(ServiceEndpoint).GetField("loaded",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);typeof(ServiceEndpoint).GetField("origin",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,"http://127.0.0.1:18790");
-        foreach(string mode in new[]{"empty","invalid","unauthorized","failure","disconnect","timeout","stale","maintenance","removed","pause","back","admission-denied","route"}){
+        foreach(string mode in new[]{"resume","empty","invalid","unauthorized","failure","disconnect","timeout","stale","maintenance","removed","pause","back","admission-denied","route"}){
             scenario=mode=="maintenance"||mode=="removed"?"valid":mode;requests=0;DevelopmentIdentity.AccountId="qa-ui03";
             var root=new GameObject("QA canvas",typeof(RectTransform),typeof(Canvas));
             var go=mode=="route"?Instantiate(Resources.Load<GameObject>("UI03/ServerSelectPage")):new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);
@@ -102,7 +103,8 @@ public sealed class ServerHttpRunner:MonoBehaviour
                 var pointer=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};card.OnPointerEnter(pointer);card.OnPointerDown(pointer);card.TickVisual(.04f);Check(card.image.overrideSprite!=card.spriteState.pressedSprite,"Pressed sprite changed before 80ms");card.TickVisual(.04f);Check(card.image.overrideSprite==card.spriteState.pressedSprite,"Pressed sprite missing at 80ms");card.OnPointerUp(pointer);card.OnPointerExit(pointer);
                 card.OnPointerDown(pointer);card.enabled=false;card.TickVisual(.2f);Check(card.image.overrideSprite!=card.spriteState.pressedSprite,"Disabled card retained pressed state");card.enabled=true;string oldId=card.BoundId;card.OnPointerDown(pointer);card.BoundId="qa-recycled";card.BindVisual(normal,selected,badge,false);card.TickVisual(.2f);Check(!badge.activeSelf&&card.image.overrideSprite!=card.spriteState.pressedSprite,"Recycled card inherited old feedback");card.BoundId=oldId;card.BindVisual(normal,selected,badge,true);
                 Check((bool)Call(page,"CanEnter"),"Valid server blocked");page.Handle("EnterServer");page.Handle("EnterServer");deadline=Time.realtimeSinceStartup+12;while(Time.realtimeSinceStartup<deadline&&root.GetComponentsInChildren<CharacterPage>(true).Length==0)yield return null;Check(root.GetComponentsInChildren<CharacterPage>(true).Length==1,"Duplicate/missing UI04 route");
-            }else if(mode=="pause")Check((bool)Call(page,"CanEnter"),"Resume did not reload valid list");
+            }else if(mode=="resume")Check((string)Get(page,"message")=="存在未结束对局，请优先进入原服务器恢复；维护期间请稍后重试。"&&((ServerListCatalog)Get(page,"catalog")).Selected=="local-1","Active match guidance missing");
+            else if(mode=="pause")Check((bool)Call(page,"CanEnter"),"Resume did not reload valid list");
             else{
                 Check(!(bool)Call(page,"CanEnter"),"Failure/empty list permits entry");if(mode=="unauthorized")Check(Get(page,"token")==null,"401 kept credential");
                 string before=(string)Get(page,"message");page.Handle("Tab_recent");if(mode!="empty")Check((string)Get(page,"message")==before&&!string.IsNullOrEmpty(before),"Tab erased error");

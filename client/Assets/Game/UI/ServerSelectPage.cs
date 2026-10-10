@@ -10,7 +10,7 @@ namespace CivilizationReset
     public sealed partial class ServerSelectPage : MonoBehaviour
     {
         [Serializable] public sealed class Entry { public string id,server_id,world_id,name,status;public bool recommended,recent,compatible=true;public int min_client_build; }
-        [Serializable] public sealed class Reply { public Entry[] servers;public string last_server_id,last_world_id; }
+        [Serializable] public sealed class Reply { public Entry[] servers;public string last_server_id,last_world_id,resume_server_id; }
         [Serializable] sealed class Envelope {public Reply data;}
         [Serializable] sealed class Build {public int client_build;}
         [Serializable] sealed class AdmissionRequest {public string server_id;public int client_build;}
@@ -96,6 +96,7 @@ namespace CivilizationReset
                 if(data==null||!catalog.Apply(data.servers)){busy=false;message="列表数据无效，请重试";retry=true;Render();active=null;yield break;}
                 listLoadedAt=Time.realtimeSinceStartup;listReady=true;message=catalog.Notice;retry=false;
                 if(!string.IsNullOrEmpty(data.last_server_id)&&!Array.Exists(catalog.Entries,e=>e.recent&&ServerListCatalog.CanEnter(e)))message="上次服务器暂不可用，请选择推荐服务器。";
+                if(!string.IsNullOrEmpty(data.resume_server_id)&&Array.Exists(catalog.Entries,e=>e.id==data.resume_server_id)){tab="all";catalog.Select(data.resume_server_id);message="存在未结束对局，请优先进入原服务器恢复；维护期间请稍后重试。";}
             }
             active=null;busy=false;Render();
         }
@@ -130,6 +131,7 @@ namespace CivilizationReset
                 if(r.responseCode==401){token=null;message="登录已失效，请返回登录。";Render();yield break;}
                 if(response?.code=="SERVER_UNAVAILABLE")failure="服务器状态已变化，请重新选择。";
                 if(response?.code=="CLIENT_UPGRADE_REQUIRED")failure="请更新客户端后再进入。";
+                if(response?.code=="ACTIVE_MATCH_REQUIRES_RETURN")failure="存在未结束对局，请先返回原服务器恢复。";
             }
             yield return Fetch();if(stamp+1==generation&&isActiveAndEnabled){message=failure;Render();}
         }

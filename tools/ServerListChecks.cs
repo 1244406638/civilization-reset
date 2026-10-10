@@ -13,7 +13,7 @@ public static class ServerListChecks
     private static void Set(object value,string key,object data){value.GetType().GetField(key,Flags).SetValue(value,data);}
     private static object Get(object value,string key)=>value.GetType().GetField(key,Flags).GetValue(value);
     private static object Call(object value,string key,params object[] args)=>value.GetType().GetMethod(key,Flags).Invoke(value,args);
-    private static ServerSelectPage.Entry Entry(string id,string status="api-only")=>new ServerSelectPage.Entry{id=id,name="测试服务器",status=status};
+    private static ServerSelectPage.Entry Entry(string id,string status="normal")=>new ServerSelectPage.Entry{id=id,name="测试服务器",status=status};
     public static void Run()
     {
         CheckSelection();CheckFd04();Render(1920,1080,0);Render(640,360,0);Render(844,390,40);Render(390,844,0);
@@ -28,7 +28,7 @@ public static class ServerListChecks
         model.Apply(new[]{Entry("local-1"),Entry("other")});Require(model.Selected==null,"Refresh auto-switched server");
         model.ChangeTab("all");Require(model.Selected=="local-1","Tab fallback missing");Require(!model.Select("absent"),"Nonexistent selection accepted");
         model.ChangeTab("recent");Require(model.Selected==null,"Unavailable recent history retained selection");
-        foreach(var status in new[]{"open","full","coming_soon","maintenance","not_open","queue",null,"future"})Require(!ServerListCatalog.CanEnter(Entry("local-1",status)),"Status granted unimplemented admission");
+        foreach(var status in new[]{"api-only","open","full","coming_soon","maintenance","not_open","queue",null,"future"})Require(!ServerListCatalog.CanEnter(Entry("local-1",status)),"Status granted unimplemented admission");
     }
     private static void CheckFd04(){
         var model=new ServerListCatalog();var recent=Entry("recent","busy");recent.recent=true;recent.world_id="world";var recommended=Entry("recommended","normal");recommended.recommended=true;recommended.world_id="world";
@@ -48,7 +48,7 @@ public static class ServerListChecks
             var go=new GameObject("UI03",typeof(RectTransform),typeof(BootPage),typeof(ServerSelectPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;Canvas.ForceUpdateCanvases();
             var boot=go.GetComponent<BootPage>();boot.ResourceFolder="UI03";boot.Initialize(Resources.Load<Font>("GameUI/PrototypeChinese"),null);var page=go.GetComponent<ServerSelectPage>();page.Prepare();
             DevelopmentIdentity.AccountId="qa-server-account";Set(page,"account","qa-server-account");Set(page,"token","qa-not-a-token");Set(page,"listReady",true);Set(page,"listLoadedAt",Time.realtimeSinceStartup);Set(page,"message","");
-            var catalog=(ServerListCatalog)Get(page,"catalog");var data=new ServerSelectPage.Entry[1000];for(int i=0;i<data.Length;i++)data[i]=Entry(i==0?"local-1":"fixture-"+i,i%3==0?"maintenance":"unknown");data[0].status="api-only";data[1].name="长名称测试不应覆盖状态或无限缩小文字";data[1].world_id="长世界名称用于验证不覆盖右侧说明";catalog.Apply(data);
+            var catalog=(ServerListCatalog)Get(page,"catalog");var data=new ServerSelectPage.Entry[1000];for(int i=0;i<data.Length;i++)data[i]=Entry(i==0?"local-1":"fixture-"+i,i%3==0?"maintenance":"unknown");data[0].status="normal";data[1].name="长名称测试不应覆盖状态或无限缩小文字";data[1].world_id="长世界名称用于验证不覆盖右侧说明";catalog.Apply(data);
             if(state==0){data[0].world_id="development-main";data[0].recommended=true;data[0].recent=true;data[0].status="normal";catalog.Apply(data);}
             if(state==0){string chosen=catalog.Selected;page.Handle("Settings");var info=(PolicyReader)Get(page,"information");
                 page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);page.TickMotion(1);

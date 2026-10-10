@@ -10,7 +10,7 @@ namespace CivilizationReset
         public string Selected {get;private set;}
         public string Notice {get;private set;}="";
         private bool loaded;
-        public static bool CanEnter(ServerSelectPage.Entry entry)=>entry!=null&&entry.compatible&&(entry.status=="normal"||entry.status=="busy"||entry.id=="local-1"&&entry.status=="api-only");
+        public static bool CanEnter(ServerSelectPage.Entry entry)=>entry!=null&&entry.compatible&&(entry.status=="normal"||entry.status=="busy");
         public ServerSelectPage.Entry Current=>Array.Find(Entries,item=>item.id==Selected);
         public static string StatusLabel(string status)
         {switch(status){case "normal":return "正常";case "busy":return "繁忙";case "full":return "已满";case "coming_soon":return "即将开放";case "api-only":return "接口测试服";case "maintenance":return "维护中";case "not_open":return "尚未开服";case "queue":return "排队服务待接入";case "open":return "服务开放 · 准入未接入";default:return "暂不可用";}}

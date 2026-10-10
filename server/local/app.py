@@ -335,6 +335,30 @@ class LocalServer(ThreadingHTTPServer):
     def world_roles(self,account,world):
         return [r for (owner,_),roles in self.roles.items() if owner==account for r in roles if r.get('world_id')==world]
 
+    def visible_servers(self,account,mode):
+        template=server_catalog()
+        entries=[] if mode=='wechat-mini' else [template]
+        for server,world in self.formal_world.servers.items():
+            try:self.formal_world.profile(account,server)
+            except ValueError:continue
+            entries.append({**template,'server_id':server,'world_id':world,'name':server})
+        return entries
+
+    def resume_server(self,account):
+        selected=self.server_selections.get(account,{}).get('last_server_id')
+        if not selected:return None
+        if selected in self.formal_world.servers:
+            profile=self.formal_world.profile(account,selected);player=profile['player_id']
+            active=self.db.execute("SELECT s.match FROM fw_eligibility e JOIN fw_starts s ON s.match=e.match WHERE e.account=? AND s.state='started' LIMIT 1",(account,)).fetchone()
+            if active:return selected
+        else:
+            roles=self.world_roles(account,'development-main')
+            if len(roles)!=1:return None
+            player=roles[0]['player_id']
+        if not self.room_bridge:return None
+        ticket=self.room_bridge.call('current',player=player)
+        return selected if ticket and ticket.get('status') in ('waiting','assigned','loading','ready','started') else None
+
     def persist(self):
         # Keep the legacy snapshot and the world uniqueness index in one transaction.
         profiles=copy.deepcopy(self.profiles);seen=set()
@@ -719,10 +743,14 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 account=self.session_token()
                 if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')) or 'SESSION_EXPIRED')
-                try:entry=server_catalog()
+                try:
+                    sid=self.server.access_sessions.get(self.headers.get('Authorization','').removeprefix('Bearer '))
+                    entries=self.server.visible_servers(account,self.server.auth_sessions.get(sid,{}).get('mode','local-test'))
                 except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
                 last=self.server.server_selections.get(account,{})
-                return self.auth_reply(200,{'servers':[entry],'last_server_id':last.get('last_server_id',''),'last_world_id':last.get('last_world_id','')})
+                try:resume=self.server.resume_server(account)
+                except (ValueError,RuntimeError,RoomError,sqlite3.Error):return self.auth_reply(503,code='MATCH_STATUS_UNAVAILABLE')
+                return self.auth_reply(200,{'servers':entries,'last_server_id':last.get('last_server_id',''),'last_world_id':last.get('last_world_id',''),'resume_server_id':resume})
         if urlsplit(self.path).path == '/v1/content/manifest':
             request_id='content-'+secrets.token_hex(8)
             def error(status,code):return self.reply(status,{'request_id':request_id,'code':code,'message_key':'error.'+code.lower(),'retry_after_ms':0})
@@ -970,17 +998,19 @@ class Handler(BaseHTTPRequestHandler):
             account=self.session_token()
             if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')) or 'SESSION_EXPIRED')
             if set(data)!={'server_id','client_build'} or type(data.get('client_build')) is not int or not 1<=data['client_build']<=2147483647:return self.auth_reply(400,code='INVALID_ARGUMENT')
-            try:entry=server_catalog()
+            try:
+                sid=self.server.access_sessions.get(self.headers.get('Authorization','').removeprefix('Bearer '))
+                entries=self.server.visible_servers(account,self.server.auth_sessions.get(sid,{}).get('mode','local-test'))
             except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
-            if isinstance(data['server_id'],str) and data['server_id'] in self.server.formal_world.servers:
-                try:self.server.formal_world.profile(account,data['server_id'])
-                except ValueError:return self.auth_reply(404,code='PROFILE_NOT_FOUND')
-                entry={**entry,'server_id':data['server_id'],'world_id':self.server.formal_world.world(data['server_id'])}
-            if data['server_id']!=entry['server_id']:return self.auth_reply(404,code='SERVER_NOT_FOUND')
+            entry=next((e for e in entries if e['server_id']==data['server_id']),None)
+            if entry is None:return self.auth_reply(404,code='SERVER_NOT_FOUND')
             if entry['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
             if data['client_build']<entry['min_client_build']:return self.auth_reply(409,code='CLIENT_UPGRADE_REQUIRED')
+            try:resume=self.server.resume_server(account)
+            except (ValueError,RuntimeError,RoomError,sqlite3.Error):return self.auth_reply(503,code='MATCH_STATUS_UNAVAILABLE')
+            if resume and resume!=entry['server_id']:return self.auth_reply(409,code='ACTIVE_MATCH_REQUIRES_RETURN')
             old=self.server.server_selections.get(account)
-            self.server.server_selections[account]={'last_server_id':entry['server_id'],'last_world_id':entry['world_id'],'updated_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z')}
+            self.server.server_selections[account]={'account_id':account,'last_server_id':entry['server_id'],'last_world_id':entry['world_id'],'updated_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z')}
             try:self.server.persist()
             except (sqlite3.Error,OSError):
                 if old is None:self.server.server_selections.pop(account,None)
