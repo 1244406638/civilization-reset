@@ -1,0 +1,53 @@
+{
+  "baseline": "57a1d958ac4371eeb9266ee072bb8a4086b7931e",
+  "tool": "built-in image_gen",
+  "status": "static design candidates",
+  "human_review": "待审核",
+  "checks": "四图已视觉复核，PNG解码和透明通道检查通过；未接入运行时、未制作完整动画、未执行新构建",
+  "assets": [
+    {
+      "path": "docs/art/boss-concepts-v1/B001-cracked-guardian.png",
+      "sha256": "820d4bcc5a8133c09f5bd9ef7e853c143d682e38b67121e4cda68ed2f1bfdd08",
+      "size": [
+        1205,
+        1306
+      ],
+      "mode": "RGBA",
+      "transparent_pixels": 695366,
+      "source": "exec-d373a346-187c-4b44-a6c1-04d2e1e3121d.png"
+    },
+    {
+      "path": "docs/art/boss-concepts-v1/B002-faceless-curator.png",
+      "sha256": "52d66a777168d8960c4d9866de3aff32de8c06ac7656497c44ea541ab491a8ab",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "transparent_pixels": 829820,
+      "source": "exec-45ac2546-96e2-42a4-8107-4e7bf5018c6f.png"
+    },
+    {
+      "path": "docs/art/boss-concepts-v1/B003-bronze-beast.png",
+      "sha256": "3b5a0a15b433059942f8eaa17d8b99977684f977355451e3727f0deed881049a",
+      "size": [
+        1374,
+        1145
+      ],
+      "mode": "RGBA",
+      "transparent_pixels": 717493,
+      "source": "exec-877b6ea7-25b5-4508-b579-9e3d1e7175aa.png"
+    },
+    {
+      "path": "docs/art/boss-concepts-v1/decorative-door.png",
+      "sha256": "1095eae93821f2d0f20cba2b3c37008c5dde82c10146165c136bbb1d365d0700",
+      "size": [
+        1205,
+        1306
+      ],
+      "mode": "RGBA",
+      "transparent_pixels": 852550,
+      "source": "exec-54deb1fe-e58c-4ce5-9517-6e9c07dc7f53.png"
+    }
+  ]
+}
