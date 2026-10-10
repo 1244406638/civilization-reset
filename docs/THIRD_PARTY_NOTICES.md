@@ -367,3 +367,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 FD24反馈：复用UI06面板/按钮及PrototypeChinese字体；新增业务/检查代码AI依据FD24编写，仅使用既有Unity UI、Python标准库与SQLite，无新增第三方依赖。人工审核待审核。
 
 2026-10-10 FD24缓存清理：复用UI06面板/按钮和PrototypeChinese字体，缓存保护与回归代码由AI按FD02/24编写；无新增第三方资源/依赖，人工审核待审核。
+
+
+2026-10-10 正式对局HUD：复用项目UI05面板/图标/按钮/小地图框及PrototypeChinese字体；AI编写布局、小地图和回归代码，无新增第三方素材或依赖。人工审核待审核。

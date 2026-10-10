@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-10",
+  "git_baseline": "fe5a43c6e6b98e50939409e676f63e74ce001c11",
+  "request": "优先补齐正式对局与训练UI视觉差异",
+  "requirements": [
+    "UI05使用说明",
+    "FD10—18",
+    "现有房间权威契约"
+  ],
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "RoomVisualChecks": "71 assertions passed; 48 synthetic captures",
+    "Windows": "Succeeded errors=0; final build log has no CS errors"
+  },
+  "not_tested": [
+    "真人触屏",
+    "微信",
+    "本轮完整300秒联网",
+    "正式美术人工验收"
+  ],
+  "deployment": false,
+  "build_endpoint": "127.0.0.1:8790 (QA only)",
+  "sha256": {
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "c5f3f7e94f7fc556fe4c5f023424d4281c5b854ae3b12ffca8cba9950abbba78",
+    "client/Assets/Game/UI/RoomPreviewPage.Hud.cs": "977810c3e1ebfef576514958ed8294654749e1462b2d27024bc594aa0d5b82f8",
+    "client/Assets/Game/UI/RoomPreviewPage.Hud.cs.meta": "76185b83511b52a5c84611d8f9a4d325424512c27228bf0b8e19ab639ca7cb7c",
+    "client/Assets/Game/UI/RoomMapView.cs": "3b108ab69e9995cd05cbee08180ecc967cd0a0cb015b4bb5173b1151590896d2",
+    "tools/RoomVisualChecks.cs": "07be4c3ad44c0ee3419b3c24e15d464958ba28e035196162bc3dab2075e4e5f5",
+    ".artifacts/room-hud-alignment-release.log": "e52b3e229605c9c71c56e3c467306abf8fe768cc9d0090b832232a9d0bbf0948",
+    ".artifacts/room-hud-alignment-build.log": "bc28d7fe47ba07e1d27331396c212208103de44067ab583606916a0d94d2f30a",
+    ".artifacts/room-feedback-640-normal.png": "38396295cafbd723fb2b3aa97a161a927003702c9999b4009d71ae0c2ffe5ac8",
+    ".artifacts/room-feedback-640-normal-layout-left.png": "52aea80018fcc9c0a92dea72070922ceb5d04d32d30aa00d1d51d1f40ecc4717",
+    ".artifacts/room-feedback-1280-stone.png": "3f73fad519d183c069a00630947f07d7cc14d4e591d8a24aed0a0fa737d403b6",
+    ".artifacts/desktop-training-check/CivilizationResetQA.exe": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f"
+  }
+}

@@ -115,7 +115,7 @@ namespace CivilizationReset
         private static void Fill(Rect r,Color color){var prior=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=prior;}
         public void Draw(Rect viewport,Font font,bool enabled){
             if(Map==null||State==null||State.self==null)return;
-            var label=new GUIStyle(GUI.skin.label){font=font,fontSize=viewport.height<420?13:18,normal={textColor=Color.white}};
+            var label=new GUIStyle(GUI.skin.label){font=font,fontSize=viewport.height<420?16:18,normal={textColor=Color.white}};
             Fill(viewport,new Color(.05f,.09f,.14f));
             float worldW=FullMap?Map.width:18000,worldH=FullMap?Map.height:10000;
             float scale=Mathf.Min(viewport.width/worldW,viewport.height/worldH);
@@ -171,7 +171,7 @@ namespace CivilizationReset
             if(FullMap)DrawActor(State.self.actor_id,point(State.self.x,State.self.y),scale,true,false,false,false);
             if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){
                 var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));
-                ShadowLabel(text,node.id+(node.completed?" 已完成":" 公共任务"),label);
+                ShadowLabel(text,node.completed?"公共任务 · 已完成":"公共任务",label);
             }
             if(Gameplay!=null){
                 foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);ShadowLabel(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
@@ -179,8 +179,8 @@ namespace CivilizationReset
             }
             if(Gameplay?.boss_phase!=null){var phase=Gameplay.boss_phase;string warning=phase.scan_warning_ms>0?"Boss扫描预警 · "+Mathf.CeilToInt(phase.scan_warning_ms/1000)+"秒":phase.state=="enter"?"终局Boss正在入场":phase.state=="waiting"&&!string.IsNullOrEmpty(phase.candidate_id)?"终局Boss即将入场":"";if(warning.Length>0){float width=Mathf.Min(420,viewport.width-24);var banner=new Rect((viewport.width-width)/2,48,width,32);Fill(banner,new Color(.3f,.05f,.03f,.95f));ShadowLabel(banner,warning,label);}}
             GUI.EndGroup();
-            var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
-            if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,40),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
+            var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18,normal={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},hover={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},active={background=Art("btn_secondary_pressed"),textColor=new Color(.06f,.2f,.34f)}};
+            if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,44),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
             ShadowLabel(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
             if(!FullMap&&!Spectating){
