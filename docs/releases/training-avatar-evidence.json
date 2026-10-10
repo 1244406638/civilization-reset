@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-10",
+  "baseline": "875044225dd174e599c236e5762fffc5f4a2f67b",
+  "request": "继续按照文档开发；补齐FD07训练玩家动作接入",
+  "human_review": "待审核",
+  "tests": {
+    "avatar_assertions": 32,
+    "training_states": "15-state render and interaction regressions PASS",
+    "windows_build": "Succeeded errors=0"
+  },
+  "not_executed": [
+    "真人完整训练",
+    "微信真机",
+    "网络性能压测"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/TrainingAvatar.cs",
+      "sha256": "e86f0ef0e3bb01c46491b162e46880c8fa5e4974147ada26181201477aa079cf"
+    },
+    {
+      "path": "client/Assets/Game/UI/TrainingPage.cs",
+      "sha256": "29ac3897d9ea8790a89a0b4fc381c28aa69af89065394c12a0ed309d7f19c742"
+    },
+    {
+      "path": "tools/TrainingAvatarChecks.cs",
+      "sha256": "7a13bae22e882c260625cd771f0b6a9cc52bf61b98780b650fac41b5075be7ca"
+    },
+    {
+      "path": ".artifacts/training-avatar-unit.log",
+      "sha256": "0e299b0327c3805d235c1f4eb32b27c6107a4e3754e9049dc4a209d181bc45d1"
+    },
+    {
+      "path": ".artifacts/training-avatar-states.log",
+      "sha256": "ca85a8fe0336cc5ee61c12d4565d90340ded8a88e45eac72bde6a41ae3276389"
+    },
+    {
+      "path": ".artifacts/training-avatar-build.log",
+      "sha256": "499a2fe5622a4b76e3542bef6441edd91a06980c0211853a1bf0956aa5d9aeff"
+    },
+    {
+      "path": ".artifacts/ui05-states/05-attack.png",
+      "sha256": "30b6a13e9d3a260c9ad994c6bf088fcf5760af7c5a1aa0f3e6c978c9a1c3f348"
+    },
+    {
+      "path": ".artifacts/ui05-states/15-move_male.png",
+      "sha256": "6f1010d084caf94937a620c59287723a5c1299d14d0cf0dd094403a5c575300d"
+    },
+    {
+      "path": ".artifacts/desktop-training-check/CivilizationResetQA.exe",
+      "sha256": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f"
+    }
+  ]
+}

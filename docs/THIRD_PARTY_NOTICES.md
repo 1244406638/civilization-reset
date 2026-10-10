@@ -353,3 +353,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 P001巡逻者图集由内置image_gen根据既有UI05守卫生成，继承原参考素材来源，提示词见docs/art/patrol-animation-v1-prompts.json；未引入新依赖或下载素材，人工审核待审核。
 
 2026-10-10 M001地面与设施、M001/F001玩家动作由内置image_gen生成；人物参考既有UI05男女图，地面与设施采用项目蓝金白石风格，非真实文物复制或历史内容。提示词见docs/art/map-player-art-v1-prompts.json、player-walk-corrections.json、map-props-v1-prompt.json。未新增第三方下载资源或依赖，人工审核待审核。
+
+2026-10-10 FD07训练动作复用项目既有AI生成PlayerAnimations/M001、F001及元数据，来源仍见map-player-art-v1-prompts.json与player-walk-corrections.json；本轮无新素材、依赖或第三方代码。人工审核待审核。
