@@ -44,6 +44,21 @@ public sealed class RoomVisualRunner:MonoBehaviour
         now=0;var blocked=new RoomMapView(()=>now);var wall=Array.Find(blocked.Map.walls,w=>w.x>1000&&w.w<w.h&&w.w<900);float wallY=wall.y+wall.h/2;
         blocked.State=pose(wall.x-400,wallY);now=.2f;blocked.State=pose(wall.x+wall.w+400,wallY);now=.3f;
         Check(blocked.DisplayPosition(blocked.State.self).x==blocked.State.self.x,"wall-crossing interpolation snaps rather than drawing through wall");
+        now=0;var enemies=new RoomMapView(()=>now);
+        Func<float,string,RoomGameplay.State> guard=(x,phase)=>new RoomGameplay.State{npcs=new[]{new RoomGameplay.Npc{id="guard",x=x,y=8000,state=phase,aim_x=1}}};
+        enemies.Gameplay=guard(9000,"chase");now=.2f;enemies.Gameplay=guard(9500,"chase");now=.3f;
+        Check(Mathf.Abs(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x-9250)<1,"NPC renders intermediate positions");
+        Check(enemies.Gameplay.npcs[0].x==9500,"NPC rendering preserves authority");
+        now=.4f;enemies.Gameplay=guard(9600,"telegraph");Check(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x==9600,"telegraph immediately anchors to authoritative origin");
+        now=1;Check(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x==9600,"NPC missing packets never extrapolate");
+        foreach(var direction in new[]{Vector2.right,Vector2.up,Vector2.left,Vector2.down}){
+            Check(RoomMapView.InSector(direction.x*1000,direction.y*1000,direction,1200,100),"forward point inside cone");
+            Check(!RoomMapView.InSector(-direction.x*1000,-direction.y*1000,direction,1200,100),"behind point outside cone");
+            Check(!RoomMapView.InSector(direction.x*1201,direction.y*1201,direction,1200,100),"cone respects radius");
+            var texture=(Texture2D)typeof(RoomMapView).GetMethod("Sector",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{direction,100f});
+            Check(texture.GetPixel(48+(int)(direction.x*30),48+(int)(direction.y*30)).a>0,"texture world direction matches hit sector");
+            Check(texture.GetPixel(48-(int)(direction.x*30),48-(int)(direction.y*30)).a==0,"texture rear is transparent");
+        }
         page=new GameObject("Synthetic room").AddComponent<RoomPreviewPage>();page.enabled=false;
         map=new RoomMapView();map.Appearances["self"]="appearance_female_01";map.Appearances["other"]="appearance_male_01";
         map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=9000,y=8000},visible=new[]{new RoomMapView.Actor{actor_id="other",x=11000,y=8000}}};

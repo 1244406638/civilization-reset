@@ -333,3 +333,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 UI07取消恢复：新增项目自有C#代码，无新增美术或依赖。测试保持Node24.16.0/ws8.22.0与原团结版本；本机固定Node归档由nodejs.org SHASUMS256校验，未升级项目依赖。
 
 2026-10-10 UI07入队回执：项目自有Python/C#/TypeScript代码；复用现有UI07资源。无新增第三方素材，无引擎/Node/ws升级。
+
+2026-10-10 UI07展示修复：从既有UI07_Match_v1的loading/syncing SVG及layout导入布局，图像仍复用已登记UI06/UI07/UI05素材；扇形为代码生成，无新增外部素材、模型或依赖。

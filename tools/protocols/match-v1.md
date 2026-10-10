@@ -27,3 +27,5 @@ FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；�
 ## 入队回执扩展（2026-10-10）
 新POST /v1/match/tickets在原三字段外同时提供operation_id/source_navigation_id（32位小写hex）。GET /v1/match/operations/{operation_id}返回data={operation_id,state,code,ticket,retry_after_ms}，state为not_received/pending/committed/rejected；ticket仅committed有值，需服务器重新签发连接凭据。POST新格式也返回该结构。操作身份从认证世界角色取，业务比较包含世界、map/content/protocol/source_navigation_id；昵称、凭据不参与。相同ID异负载409 OPERATION_CONFLICT；同角色同source_navigation_id不同ID409 NAVIGATION_CONSUMED。记录无限期保留于开发SQLite（后续保留策略需明确），不存room_ticket。
 服务先持久pending再调用房间create_operation，房间按player+operation保存业务hash和原ticket。查询pending按同房间实例查询/重试原操作，无法确认保持pending；实例已更换明确rejected/MATCH_OPERATION_INTERRUPTED。committed的临时票已不存在时返回原ticket_id/status=expired，绝不重新创建。旧三字段POST不变；新客户端遇旧服务404/不兼容结构停止并提示，不退回旧入队。HTTP字段无自动生成类型；两端显式适配并同步测试。
+
+2026-10-10展示扩展：Ticket.queue为本候选{candidate_id,revision,capacity,human_slots,bot_slots,phase,can_cancel}，无候选时null；修订仅在该实例候选人数/阶段变化时增加。waiting只计本批最多50真人；分配时服务端创建真实预留席位并以初始男女外观填充机器人，加载超时剔除后重新补足，started冻结名单。客户端不得用全服排队数代替本场人数。旧客户端忽略queue。

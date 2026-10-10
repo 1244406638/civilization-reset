@@ -76,13 +76,17 @@ namespace CivilizationReset
             if(connectingMatch&&!connected&&!enteringMatch&&Time.realtimeSinceStartup-matchConnectAt>8){CloseSocket();message="房间连接超时，请重试查询原票据。";}
             var scale=matchOverlay.GetComponent<Canvas>().scaleFactor;
             matchingView.SetViewport(Screen.height<540,Screen.width,Screen.height,Vector2.zero,1/Mathf.Max(.01f,scale));
+            if(ticket?.queue!=null){var q=ticket.queue;matchingView.Apply(new MatchSeats(ticket.ticket_id,q.candidate_id,q.revision,q.phase,q.capacity,q.human_slots,q.bot_slots,q.can_cancel));}
+            matchingView.SetStage(connected?"syncing":connectingMatch?"loading":ticket!=null&&ticket.status=="assigned"?"locked":null);
             string action="none",title="正在准备入场";
             if(cancelMatchIntent){title="取消结果待确认";action=cancelMatchBusy?"none":"retry";}
             else if(ticket!=null&&TerminalMatch(ticket.status)){title="匹配已结束";action="return";}
             else if(ticket!=null&&ticket.status=="waiting"&&enteringMatch){title="正在寻找玩家";action="cancel";}
             else if(!enteringMatch&&!connectingMatch&&!connected){title="匹配状态待恢复";action="retry";}
             else if(enteringMatch&&ticket==null)title="正在确认入队";
-            else if(connected)title="正在同步场景";
+            else if(connected)title="等待场景同步";
+            else if(connectingMatch)title="加载副本";
+            else if(ticket!=null&&ticket.status=="assigned")title="阵容已锁定";
             matchingView.SetTransport(title,message,action);
         }
     }

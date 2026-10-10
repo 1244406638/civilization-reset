@@ -72,3 +72,14 @@ test('seed failure leaves applicants recoverable and finish cannot release loadi
  let now=0,valid=false;const c=new MatchCoordinator(()=>now,()=>valid?'seed':'');const a=c.create({playerId:'a',pool,appearance:{}});now=5000;
  assert.throws(()=>c.tick(),/INVALID_SERVER_SEED/);valid=true;const t=c.read('a',a.id);assert.equal(t.status,'assigned');assert.throws(()=>c.finish(t.matchId!),/ROOM_NOT_STARTED/);assert.equal(c.create({playerId:'a',pool,appearance:{}}).id,a.id);
 });
+
+test('candidate summary follows real membership and allocation without exposing identities',()=>{
+ const x=setup(),a=x.create('a');const initial=x.service.summary('a',a.id)!;
+ assert.equal(initial.human_slots,1);assert.equal(initial.bot_slots,0);assert.equal(initial.phase,'queued');
+ assert.equal(x.service.summary('a',a.id)!.revision,initial.revision);
+ const b=x.create('b');const next=x.service.summary('a',a.id)!;assert.equal(next.human_slots,2);assert.ok(next.revision>initial.revision);
+ x.service.cancel('b',b.id);assert.equal(x.service.summary('b',b.id),null);assert.equal(x.service.summary('a',a.id)!.human_slots,1);
+ x.at(5000);const locked=x.service.summary('a',a.id)!;assert.equal(locked.phase,'allocated');assert.equal(locked.human_slots,1);assert.equal(locked.bot_slots,49);assert.equal(locked.can_cancel,false);
+ const seats=x.service.room('a',x.service.read('a',a.id).matchId!).seats;
+ assert.ok(seats.filter(s=>s.isBot).every(s=>['appearance_male_01','appearance_female_01'].includes(s.appearance.base_avatar_id)));
+});

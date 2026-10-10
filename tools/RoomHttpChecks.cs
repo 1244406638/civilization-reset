@@ -50,7 +50,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
         RoomPreviewPage.Open(owner,token,"验收角色","appearance_male_01");var page=FindObjectOfType<RoomPreviewPage>();
         float queueDeadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<queueDeadline&&!((MatchView)Field(page,"matchingView")).CanCancel)yield return null;
-        var matchView=(MatchView)Field(page,"matchingView");Check(matchView.CanCancel&&matchView.Current==null,"UI07 actual waiting ticket enables cancellation without inventing seats");
+        var matchView=(MatchView)Field(page,"matchingView");Check(matchView.CanCancel&&matchView.Current!=null&&matchView.Current.Humans==1&&matchView.Current.Bots==0,"UI07 shows actual waiting population");
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../ui07-runtime-waiting.png");yield return new WaitForEndOfFrame();yield return null;
         matchView.Handle("HelpRequested");Check(matchView.HasModal,"runtime help opens");matchView.Handle("ModalClosed");matchView.Handle("CancelRequested");Check(matchView.HasModal,"runtime cancellation requires confirmation");matchView.Handle("CancelConfirmed");
         queueDeadline=Time.realtimeSinceStartup+10;while(Time.realtimeSinceStartup<queueDeadline&&page!=null)yield return null;
@@ -78,10 +78,13 @@ public sealed class RoomHttpRunner:MonoBehaviour
         while(Time.realtimeSinceStartup<queueDeadline&&Field(page,"ticket")==null)yield return null;
         Check(((MatchJoinJournal.Record)Field(page,"joinRecord")).payload.operation_id==operation,"page recreation retains original operation");
         Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(originalJoin.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0]),"join lookup recovers original ticket");
+        var phases=new System.Collections.Generic.HashSet<string>();
         float deadline=Time.realtimeSinceStartup+15;string first=null;
-        while(Time.realtimeSinceStartup<deadline){yield return null;var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}
+        while(Time.realtimeSinceStartup<deadline){yield return null;var activeView=(MatchView)Field(page,"matchingView");if(activeView!=null){var phase=(string)Field(activeView,"presentationStage");if(phase!=null)phases.Add(phase);}
+            var snapshot=Field(page,"snapshot");if(snapshot!=null){first=JsonUtility.ToJson(snapshot);if(first.Contains("\"status\":\"started\"")&&first.Contains("\"timeline\":{")&&!first.Contains("\"remaining_ms\":0"))break;}}
         Check(first!=null&&first.Contains("\"status\":\"started\""),"actual page reaches server started: "+Field(page,"message"));Check((bool)Field(page,"connected"),"actual ClientWebSocket connected");Check(first.Contains("\"isBot\":true"),"server supplies explicit bot seats");
         Check(Field(page,"resultPreview")==null,"active round has no premature computed result");
+        Check(phases.Contains("locked")&&phases.Contains("loading")&&phases.Contains("syncing"),"real flow presents lock, load and sync stages: "+string.Join(",",phases));
         yield return null;Check(Field(page,"matchingView")==null,"authoritative started snapshot hands off UI07 to actual room");
         string lockedTicket=JsonUtility.ToJson(Field(page,"ticket"));
         typeof(RoomPreviewPage).GetMethod("MatchingEvent",F).Invoke(page,new object[]{"CancelConfirmed"});
@@ -101,6 +104,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check(map.ActorArt(map.State.self.actor_id)=="sprite_male","server seat appearance selects actual player sprite");
         Check(map.Art("sprite_male")&&map.Art("sprite_female")&&map.Art("sprite_sentry"),"bundled world characters load");
         Check(map.ActorArt("unknown-actor")==null,"missing appearance is not guessed");
+        Check(map.State.visible.Length>0,"server exposes nearby visible actors");foreach(var actor in map.State.visible)Check(map.ActorArt(actor.actor_id)!=null,"visible actor has server supplied portrait");
         ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../room-visual-live.png");yield return new WaitForEndOfFrame();yield return null;
         float x=map.State.self.x;
         typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+2);

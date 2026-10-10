@@ -24,7 +24,7 @@ namespace CivilizationReset
         private bool smooth=true;
         public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
         private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
-        public void SetPresentationActive(bool active){smooth=active;if(!active)foreach(var track in display.Values){track.from=track.to;track.duration=0;}}
+        public void SetPresentationActive(bool active){smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
         private bool ClearDisplayPath(Vector2 from,Vector2 to){
             if(Map==null)return false;
             // Conservative visual guard around authoritative walls; never a gameplay collision decision.
@@ -48,7 +48,33 @@ namespace CivilizationReset
             state=value;lastSnapshot=value==null?-1:now;
         }}
         public bool FacesLeft(string id){bool value;return id!=null&&facingLeft.TryGetValue(id,out value)&&value;}
-        public RoomGameplay.State Gameplay {get;set;}
+        private RoomGameplay.State gameplay;
+        private readonly Dictionary<string,DisplayTrack> npcDisplay=new Dictionary<string,DisplayTrack>();private float npcSnapshot=-1;
+        private readonly HashSet<string> npcLeft=new HashSet<string>();
+        public Vector2 Aim=Vector2.right;
+        public Vector2 NpcPosition(RoomGameplay.Npc npc){DisplayTrack track;return !string.IsNullOrEmpty(npc.id)&&npcDisplay.TryGetValue(npc.id,out track)?Sample(track,clock()):new Vector2(npc.x,npc.y);}
+        public RoomGameplay.State Gameplay {get{return gameplay;}set{
+            float now=clock(),interval=npcSnapshot<0?0:now-npcSnapshot;var current=new HashSet<string>();
+            foreach(var npc in value?.npcs??new RoomGameplay.Npc[0]){if(npc==null||string.IsNullOrEmpty(npc.id))continue;current.Add(npc.id);var target=new Vector2(npc.x,npc.y);DisplayTrack track;
+                if(!npcDisplay.TryGetValue(npc.id,out track)){track=new DisplayTrack{from=target,to=target};npcDisplay[npc.id]=track;}
+                float horizontal=npc.state=="telegraph"?npc.aim_x:target.x-track.to.x;if(Mathf.Abs(horizontal)>.01f){if(horizontal<0)npcLeft.Add(npc.id);else npcLeft.Remove(npc.id);}
+                var from=Sample(track,now);bool blend=smooth&&npc.state!="telegraph"&&npc.state!="recover"&&interval>0&&interval<=.35f&&Vector2.Distance(from,target)<=1800&&ClearDisplayPath(from,target);
+                track.from=blend?from:target;track.to=target;track.start=now;track.duration=blend?Mathf.Clamp(interval,.05f,.25f):0;
+            }
+            foreach(var id in new List<string>(npcDisplay.Keys))if(!current.Contains(id)){npcDisplay.Remove(id);npcLeft.Remove(id);}
+            if(value?.self!=null&&value.self.pending_attack&&state?.self!=null){DisplayTrack own;if(display.TryGetValue(state.self.actor_id,out own)){own.from=own.to;own.duration=0;}if(Mathf.Abs(value.self.attack_aim_x)>.01f)facingLeft[state.self.actor_id]=value.self.attack_aim_x<0;}
+            gameplay=value;npcSnapshot=value==null?-1:now;
+        }}
+        public static bool InSector(float x,float y,Vector2 direction,float radius,float degrees){float d=Mathf.Sqrt(x*x+y*y);return d<=radius&&(d==0||Vector2.Dot(new Vector2(x,y)/d,direction.normalized)>=Mathf.Cos(degrees*Mathf.Deg2Rad/2));}
+        private static readonly Dictionary<string,Texture2D> cones=new Dictionary<string,Texture2D>();
+        private static Texture2D Sector(Vector2 direction,float degrees){
+            string key=direction.x.ToString("R",System.Globalization.CultureInfo.InvariantCulture)+"|"+direction.y.ToString("R",System.Globalization.CultureInfo.InvariantCulture)+"|"+degrees;
+            Texture2D texture;if(cones.TryGetValue(key,out texture))return texture;
+            if(cones.Count>=64){foreach(var old in cones.Values)UnityEngine.Object.Destroy(old);cones.Clear();}
+            texture=new Texture2D(96,96,TextureFormat.RGBA32,false){hideFlags=HideFlags.HideAndDontSave};var pixels=new Color[96*96];
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++)pixels[y*96+x]=InSector((x-47.5f)/48,(y-47.5f)/48,direction,1,degrees)?new Color(1,.2f,.05f,.5f):Color.clear;
+            texture.SetPixels(pixels);texture.Apply();cones[key]=texture;return texture;
+        }
         public bool FullMap {get;private set;}
         public bool Spectating {get;set;}
         public readonly Dictionary<string,string> Appearances=new Dictionary<string,string>();
@@ -60,7 +86,7 @@ namespace CivilizationReset
             GUI.DrawTextureWithTexCoords(image,texture,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));GUI.color=old;}
         private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
-        private static Texture2D patrolCone;
+
         public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         public Vector2 Direction(bool enabled){
@@ -90,20 +116,22 @@ namespace CivilizationReset
                     foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));
                         }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
-                        var p=point(npc.x,npc.y);
+                        var position=NpcPosition(npc);var p=point(position.x,position.y);
                         if(npc.state=="telegraph"){
-                            if(patrolCone==null){patrolCone=new Texture2D(96,96,TextureFormat.RGBA32,false){hideFlags=HideFlags.HideAndDontSave};
-                                var pixels=new Color[96*96];float cos=Mathf.Cos(Protocol.RulesGenerated.PatrolAttackAngleDegrees*Mathf.Deg2Rad/2);
-                                for(int y=0;y<96;y++)for(int x=0;x<96;x++){float dx=(x-47.5f)/48,dy=(y-47.5f)/48,d=Mathf.Sqrt(dx*dx+dy*dy);pixels[y*96+x]=d<=1&&dx>=d*cos?new Color(1,.2f,.05f,.6f):Color.clear;}
-                                patrolCone.SetPixels(pixels);patrolCone.Apply();}
-                            var matrix=GUI.matrix;GUIUtility.RotateAroundPivot(-Mathf.Atan2(npc.aim_y,npc.aim_x)*Mathf.Rad2Deg,p);
-                            float radius=Protocol.RulesGenerated.PatrolAttackRange*scale;GUI.DrawTexture(new Rect(p.x-radius,p.y-radius,radius*2,radius*2),patrolCone);GUI.matrix=matrix;
+                            // Texture coordinates are world +Y up. No GUI matrix rotation around a group-relative pivot.
+                            float radius=Protocol.RulesGenerated.PatrolAttackRange*scale;
+                            GUI.DrawTexture(new Rect(p.x-radius,p.y-radius,radius*2,radius*2),Sector(new Vector2(npc.aim_x,npc.aim_y),Protocol.RulesGenerated.PatrolAttackAngleDegrees));
                         }
-                        float height=2300*scale;Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",Color.white);
+                        float height=2300*scale;Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
                         GUI.Label(new Rect(p.x-45,p.y-height-28,130,28),npc.state=="telegraph"?"危险扇形":npc.state=="recover"?"攻击恢复":"巡逻者",label);
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
                     foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
+                }
+                if(!Spectating&&Gameplay?.self!=null&&Gameplay.self.alive&&Gameplay.self.role=="pursuer"){
+                    var origin=Gameplay.self.pending_attack?new Vector2(State.self.x,State.self.y):DisplayPosition(State.self);var feet=point(origin.x,origin.y);float radius=Protocol.RulesGenerated.AttackRange*scale;
+                    var direction=Gameplay.self.pending_attack?new Vector2(Gameplay.self.attack_aim_x,Gameplay.self.attack_aim_y):Aim;
+                    var old=GUI.color;GUI.color=new Color(1,1,1,Gameplay.self.pending_attack?1:.3f);GUI.DrawTexture(new Rect(feet.x-radius,feet.y-radius,radius*2,radius*2),Sector(direction,Protocol.RulesGenerated.AttackAngleDegrees));GUI.color=old;
                 }
                 var actors=new List<Actor>(State.visible??new Actor[0]);actors.Add(State.self);actors.Sort((a,b)=>b.y.CompareTo(a.y));
                 foreach(var actor in actors){bool ownActor=actor.actor_id==State.self.actor_id;var self=Gameplay==null?null:Gameplay.self;RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);DrawActor(actor.actor_id,point(DisplayPosition(actor).x,DisplayPosition(actor).y),scale,ownActor,ownActor?self!=null&&(!self.alive||self.stone_remaining_ms>0):status!=null&&(!status.alive||status.stone),ownActor?self!=null&&self.pending_attack:status!=null&&status.pending_attack,ownActor&&self!=null&&self.hide_state=="hidden");}

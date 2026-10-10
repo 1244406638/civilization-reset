@@ -31,7 +31,8 @@ namespace CivilizationReset
         private MatchSeats seats;
         private string modal, rejection;
         private bool cancelPending, disposed;
-        private string transportTitle,transportHint,transportAction;
+        private string transportTitle,transportHint,transportAction,presentationStage;
+        public void SetStage(string stage){if(stage!=null&&stage!="loading"&&stage!="syncing"&&stage!="locked")return;if(presentationStage==stage)return;presentationStage=stage;Redraw();}
         private bool MainEnabled => CanCancel||transportAction=="retry"||transportAction=="return";
         public bool CanCancel => !cancelPending&&(transportAction==null?seats!=null&&seats.CanCancel&&(seats.Phase=="queued"||seats.Phase=="filling"):transportAction=="cancel"&&(seats==null||seats.Phase!="allocated"));
         public void SetTransport(string title,string hint,string action){if(disposed||(transportTitle==title&&transportHint==hint&&transportAction==action))return;transportTitle=title;transportHint=hint;transportAction=action;if(action!="cancel"&&modal=="cancel_confirm")modal=null;if(action=="cancel")cancelPending=false;Redraw();}
@@ -82,6 +83,7 @@ namespace CivilizationReset
         {
             for(int i=root.childCount-1;i>=0;i--){var child=root.GetChild(i).gameObject;child.SetActive(false);DestroyOwned(child);}
             string state=seats==null?(transportAction=="cancel"?"queued":"joining"):seats.Phase=="allocated"?"locked":seats.Phase=="filling"?"filling":"queued";
+            if(presentationStage!=null)state=presentationStage;
             var copy=new Dictionary<string,string>{
                 {"RoleCaption",roleName},{"MapTitle","等待地图信息"},{"ModeSubtitle","50 席位集结"},{"RuleCaption","私人任务与身份将在对局中揭晓"},
                 {"PopulationLabel","本场已集结"},{"PopulationValue",seats==null?"— / 50":(seats.Humans+seats.Bots)+" / 50"},
@@ -93,7 +95,12 @@ namespace CivilizationReset
             if(cancelPending){copy["StatusTitle"]="取消结果待确认";copy["StatusHint"]="正在确认取消结果，请稍候。";}
             if(seats!=null && seats.Phase=="allocated"){copy["StatusTitle"]="阵容已锁定";copy["StatusHint"]="等待原对局入场许可。";copy["MainActionLabel"]="准备入场…";}
             if(rejection!=null){copy["StatusTitle"]="暂时无法加入匹配";copy["PhaseLabel"]="匹配不可用";copy["WaitTimer"]="本次没有加入队列";copy["StatusHint"]="返回大厅后可重新检查。";copy["MainActionLabel"]="匹配暂不可用";copy["ModalBody1"]=rejection;}
+            if(state=="loading"||state=="syncing"){copy["StatusTitle"]=state=="loading"?"加载副本":"等待场景同步";copy["WaitTimer"]="以服务器确认为准";copy["StatusHint"]="收到完整对局状态后进入。";copy["MainActionLabel"]=state=="loading"?"加载中…":"同步中…";}
             if(transportTitle!=null){copy["StatusTitle"]=transportTitle;copy["PhaseLabel"]=transportTitle;copy["StatusHint"]=transportHint;copy["WaitTimer"]="开发匹配 · 以服务器确认为准";copy["MainActionLabel"]=transportAction=="retry"?"重试查询":transportAction=="return"?"返回大厅":CanCancel?"取消匹配":"请稍候…";}
+            copy["MapTitle"]="开天序厅 · 开发地图";
+            copy["LockedPopulation"]=seats==null?"席位信息待确认":"真人 "+seats.Humans+"  ·  机器人 "+seats.Bots;
+            copy["LoadStage"]=state=="syncing"?"本地场景已校验，等待权威快照":"正在校验本地场景与连接";
+            if(state=="loading"||state=="syncing"){copy["PopulationLabel"]=state=="syncing"?"场景资源就绪":"本地场景校验";copy["PopulationValue"]=state=="syncing"?"已就绪":"校验中";}
             if(compact){DrawCompact(state,copy);return;}
             Draw(state,false,copy);
             if(modal!=null)Draw(modal,true,copy);
@@ -121,6 +128,7 @@ namespace CivilizationReset
                         if(n.svg.Contains("stroke=")){var outline=rect.gameObject.AddComponent<Outline>();outline.effectColor=new Color32(36,69,102,255);outline.effectDistance=new Vector2(1.5f,-1.5f);}
                         continue;
                     }
+                    if(n.id=="LoadFill"&&state=="loading")rect.sizeDelta=new Vector2(0,rect.sizeDelta.y);
                     string asset=n.asset;
                     if(portrait!=null)asset=portrait.asset;
                     int index;

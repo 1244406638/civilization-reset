@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-10",
+  "baseline": "9821caee5c0440fde4f51f157f13e57395f38255",
+  "input_summary": "用户确认巡逻及终局敌人均卡顿，攻击方向/红色扇形不一致；补UI07真实人数和入场阶段。",
+  "human_review": "待审核",
+  "human_modifications": "未发生",
+  "not_complete": [
+    "完整终局Boss",
+    "机器人自主行为",
+    "全部UI07状态",
+    "微信与人工验收"
+  ],
+  "evidence": [
+    {
+      "path": ".artifacts/ui07-flow-node.log",
+      "sha256": "aa70fb502637c4bbf9cdca648e1b39293c6c0b78d61164ab33d2e8c72decf1c9"
+    },
+    {
+      "path": ".artifacts/ui07-flow-network-final.log",
+      "sha256": "4f4c22bbe8f7c9ab10e7bf42ba9d208dd3e175a50f39da1c10d7ba1e7d2f0aac"
+    },
+    {
+      "path": ".artifacts/ui07-flow-bridge.log",
+      "sha256": "a3ae8421b4f9ea046759e56cfa9660c2d0a51729d77d7bf740702af3e456c76d"
+    },
+    {
+      "path": ".artifacts/ui07-flow-http-final.log",
+      "sha256": "88254a714896fd92d255cf76ebccb997fee022a5c3e47f739f9002ac3f308e45"
+    },
+    {
+      "path": ".artifacts/ui07-flow-render-final.log",
+      "sha256": "d33b6b70b4e0cc0907e35a3349fb778da9df2987d2cb9d63dde548c5b099ed7f"
+    },
+    {
+      "path": ".artifacts/ui07-flow-final-build.log",
+      "sha256": "29c2d01a8730146e6dad5bb0ed0982bff7181c9b12e373be1439bad0c679842f"
+    },
+    {
+      "path": ".artifacts/ui07-flow-player-final.log",
+      "sha256": "d8e3bf076e1b8096dd90bc08936992e13d170d870bdd78fb28f25eb049028932"
+    },
+    {
+      "path": ".artifacts/ui07-states/10-1920.png",
+      "sha256": "f0d4d2a1b02e578719aeb7c0825fbada9cd1cb94d001954aa4202243242a6d59"
+    },
+    {
+      "path": ".artifacts/ui07-runtime-waiting.png",
+      "sha256": "6feb8a215ddc9b4b1fb34ecdd21ac6c0ac3409afec000c0b357dffa690021f50"
+    },
+    {
+      "path": ".artifacts/room-visual-live.png",
+      "sha256": "cbe6ca9717c60ef79f2121e8b7d14f875a35221f55bbbe4ca4a5ef25d402e966"
+    }
+  ]
+}

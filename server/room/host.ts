@@ -39,7 +39,7 @@ function stop(player:string){const c=connections.get(player);const ticket=c?coor
 function receipt(ticket:Ticket|null){
     if(!ticket)return null;
     const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,
-        created_at:Math.floor(epoch+ticket.createdAt),deadline_at:Math.floor(epoch+ticket.deadlineAt)};
+        created_at:Math.floor(epoch+ticket.createdAt),deadline_at:Math.floor(epoch+ticket.deadlineAt),queue:coordinator.summary(ticket.playerId,ticket.id)};
     if(ticket.matchId&&['assigned','loading','ready','started'].includes(ticket.status)){
         const state=room(ticket.playerId,ticket.matchId);
         if(state.status==='finished'||state.abandoned.includes(ticket.playerId)){value.status=state.status==='finished'?'finished':'abandoned';return value;}

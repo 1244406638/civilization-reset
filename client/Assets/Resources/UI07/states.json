@@ -10651,6 +10651,1716 @@
       ]
     },
     {
+      "name": "loading",
+      "nodes": [
+        {
+          "id": "MatchBackground",
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "hit": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/bg_lobby_museum",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "BackgroundShade",
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "hit": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/scrim_modal",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "FooterShade",
+          "type": "image",
+          "rect": [
+            0,
+            855,
+            1920,
+            225
+          ],
+          "hit": [
+            0,
+            855,
+            1920,
+            225
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/scrim_footer",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "Back",
+          "type": "button",
+          "rect": [
+            46,
+            34,
+            86,
+            86
+          ],
+          "hit": [
+            46,
+            34,
+            86,
+            86
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_icon_disabled",
+          "text": "",
+          "size": 27,
+          "event": "BackRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "BackIcon",
+          "type": "image",
+          "rect": [
+            69,
+            58,
+            39,
+            39
+          ],
+          "hit": [
+            69,
+            58,
+            39,
+            39
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/icon_back",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "PageTitle",
+          "type": "text",
+          "rect": [
+            166,
+            51,
+            185,
+            49.95
+          ],
+          "hit": [
+            166,
+            51,
+            185,
+            49.95
+          ],
+          "baseline": 88,
+          "color": "white",
+          "asset": "",
+          "text": "匹配与入场",
+          "size": 37,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 166.0,
+          "center": false
+        },
+        {
+          "id": "ModeSubtitle",
+          "type": "text",
+          "rect": [
+            167,
+            108,
+            300,
+            33.75
+          ],
+          "hit": [
+            167,
+            108,
+            300,
+            33.75
+          ],
+          "baseline": 133,
+          "color": "white",
+          "asset": "",
+          "text": "逆转生存 · 50 人局",
+          "size": 25,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 167.0,
+          "center": false
+        },
+        {
+          "id": "GameLogo",
+          "type": "image",
+          "rect": [
+            771,
+            10,
+            409,
+            195
+          ],
+          "hit": [
+            771,
+            10,
+            409,
+            195
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/logo_game",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "Tophelp",
+          "type": "button",
+          "rect": [
+            1669,
+            34,
+            86,
+            86
+          ],
+          "hit": [
+            1669,
+            34,
+            86,
+            86
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_icon_normal",
+          "text": "",
+          "size": 27,
+          "event": "HelpRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TophelpIcon",
+          "type": "image",
+          "rect": [
+            1693,
+            58,
+            38,
+            38
+          ],
+          "hit": [
+            1693,
+            58,
+            38,
+            38
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/icon_help",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TophelpLabel",
+          "type": "text",
+          "rect": [
+            1688,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "hit": [
+            1688,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "baseline": 151,
+          "color": "white",
+          "asset": "",
+          "text": "帮助",
+          "size": 24,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 1712.0,
+          "center": true
+        },
+        {
+          "id": "Topsettings",
+          "type": "button",
+          "rect": [
+            1793,
+            34,
+            86,
+            86
+          ],
+          "hit": [
+            1793,
+            34,
+            86,
+            86
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_icon_normal",
+          "text": "",
+          "size": 27,
+          "event": "SettingsRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TopsettingsIcon",
+          "type": "image",
+          "rect": [
+            1817,
+            58,
+            38,
+            38
+          ],
+          "hit": [
+            1817,
+            58,
+            38,
+            38
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/icon_settings",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TopsettingsLabel",
+          "type": "text",
+          "rect": [
+            1812,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "hit": [
+            1812,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "baseline": 151,
+          "color": "white",
+          "asset": "",
+          "text": "设置",
+          "size": 24,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 1836.0,
+          "center": true
+        },
+        {
+          "id": "PortalGlow",
+          "type": "image",
+          "rect": [
+            194,
+            223,
+            700,
+            700
+          ],
+          "hit": [
+            194,
+            223,
+            700,
+            700
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI07/portal_glow",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "MatchPortal",
+          "type": "image",
+          "rect": [
+            165,
+            203,
+            750,
+            750
+          ],
+          "hit": [
+            165,
+            203,
+            750,
+            750
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI07/match_portal",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "HeroPortrait",
+          "type": "image",
+          "rect": [
+            352.265625,
+            344.9921875,
+            356,
+            534
+          ],
+          "hit": [
+            352.265625,
+            344.9921875,
+            356,
+            534
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/portrait_female",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "PhaseBadge",
+          "type": "image",
+          "rect": [
+            409,
+            195,
+            260,
+            74
+          ],
+          "hit": [
+            409,
+            195,
+            260,
+            74
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI07/phase_badge",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "PhaseLabel",
+          "type": "text",
+          "rect": [
+            485,
+            215,
+            108,
+            36.45
+          ],
+          "hit": [
+            485,
+            215,
+            108,
+            36.45
+          ],
+          "baseline": 242,
+          "color": "white",
+          "asset": "",
+          "text": "加载场景",
+          "size": 27,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 539.0,
+          "center": true
+        },
+        {
+          "id": "RoleCaption",
+          "type": "text",
+          "rect": [
+            409.5,
+            978,
+            261,
+            39.150000000000006
+          ],
+          "hit": [
+            409.5,
+            978,
+            261,
+            39.150000000000006
+          ],
+          "baseline": 1007,
+          "color": "white",
+          "asset": "",
+          "text": "晴川 · 初始旅装",
+          "size": 29,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 540.0,
+          "center": true
+        },
+        {
+          "id": "RuleCaption",
+          "type": "text",
+          "rect": [
+            348,
+            1028,
+            384,
+            32.400000000000006
+          ],
+          "hit": [
+            348,
+            1028,
+            384,
+            32.400000000000006
+          ],
+          "baseline": 1052,
+          "color": "white",
+          "asset": "",
+          "text": "胜利需要：存活 + 完成指定任务",
+          "size": 24,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 540.0,
+          "center": true
+        },
+        {
+          "id": "MatchPanel",
+          "type": "panel",
+          "rect": [
+            1080,
+            226,
+            754,
+            742
+          ],
+          "hit": [
+            1080,
+            226,
+            754,
+            742
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/panel_celestial",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "StatusTitle",
+          "type": "text",
+          "rect": [
+            1343,
+            298,
+            240,
+            54
+          ],
+          "hit": [
+            1343,
+            298,
+            240,
+            54
+          ],
+          "baseline": 338,
+          "color": "#143F69",
+          "asset": "",
+          "text": "正在加载副本",
+          "size": 40,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "MapTitle",
+          "type": "text",
+          "rect": [
+            1294,
+            361,
+            338,
+            35.1
+          ],
+          "hit": [
+            1294,
+            361,
+            338,
+            35.1
+          ],
+          "baseline": 387,
+          "color": "#637F99",
+          "asset": "",
+          "text": "第32件展品 · 开天序厅",
+          "size": 26,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "PopulationLabel",
+          "type": "text",
+          "rect": [
+            1391,
+            408,
+            144,
+            32.400000000000006
+          ],
+          "hit": [
+            1391,
+            408,
+            144,
+            32.400000000000006
+          ],
+          "baseline": 432,
+          "color": "#637F99",
+          "asset": "",
+          "text": "场景资源下载",
+          "size": 24,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "PopulationValue",
+          "type": "text",
+          "rect": [
+            1349,
+            439,
+            228,
+            102.60000000000001
+          ],
+          "hit": [
+            1349,
+            439,
+            228,
+            102.60000000000001
+          ],
+          "baseline": 515,
+          "color": "#18579E",
+          "asset": "",
+          "text": "72%",
+          "size": 76,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "LoadTrack",
+          "type": "image",
+          "rect": [
+            1230,
+            573,
+            464,
+            38
+          ],
+          "hit": [
+            1230,
+            573,
+            464,
+            38
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/progress_track",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "LoadFill",
+          "type": "image",
+          "rect": [
+            1242,
+            584,
+            316.8,
+            18
+          ],
+          "hit": [
+            1242,
+            584,
+            316.8,
+            18
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/progress_fill",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "LoadStage",
+          "type": "text",
+          "rect": [
+            1365,
+            636,
+            196,
+            37.800000000000004
+          ],
+          "hit": [
+            1365,
+            636,
+            196,
+            37.800000000000004
+          ],
+          "baseline": 664,
+          "color": "#143F69",
+          "asset": "",
+          "text": "本局席位已锁定",
+          "size": 28,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "LockedPopulation",
+          "type": "text",
+          "rect": [
+            1263,
+            692,
+            400,
+            33.75
+          ],
+          "hit": [
+            1263,
+            692,
+            400,
+            33.75
+          ],
+          "baseline": 717,
+          "color": "#637F99",
+          "asset": "",
+          "text": "真人 18  ·  机器人 32",
+          "size": 25,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "WaitTimer",
+          "type": "text",
+          "rect": [
+            1365,
+            757,
+            196,
+            37.800000000000004
+          ],
+          "hit": [
+            1365,
+            757,
+            196,
+            37.800000000000004
+          ],
+          "baseline": 785,
+          "color": "#143F69",
+          "asset": "",
+          "text": "准备进入博物馆",
+          "size": 28,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "StatusHint",
+          "type": "text",
+          "rect": [
+            1295,
+            806,
+            336,
+            32.400000000000006
+          ],
+          "hit": [
+            1295,
+            806,
+            336,
+            32.400000000000006
+          ],
+          "baseline": 830,
+          "color": "#637F99",
+          "asset": "",
+          "text": "加载完成后，等待服务器同步。",
+          "size": 24,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "MainAction",
+          "type": "button",
+          "rect": [
+            1200,
+            853,
+            510,
+            196
+          ],
+          "hit": [
+            1200,
+            889,
+            530,
+            146
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_primary_disabled",
+          "text": "",
+          "size": 27,
+          "event": "CancelRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "MainActionLabel",
+          "type": "text",
+          "rect": [
+            1405.75,
+            929.72,
+            175,
+            47.25
+          ],
+          "hit": [
+            1405.75,
+            929.72,
+            175,
+            47.25
+          ],
+          "baseline": 964.72,
+          "color": "white",
+          "asset": "",
+          "text": "正在加载…",
+          "size": 35,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1493.25,
+          "center": true
+        }
+      ]
+    },
+    {
+      "name": "syncing",
+      "nodes": [
+        {
+          "id": "MatchBackground",
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "hit": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/bg_lobby_museum",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "BackgroundShade",
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "hit": [
+            0,
+            0,
+            1920,
+            1080
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/scrim_modal",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "FooterShade",
+          "type": "image",
+          "rect": [
+            0,
+            855,
+            1920,
+            225
+          ],
+          "hit": [
+            0,
+            855,
+            1920,
+            225
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/scrim_footer",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "Back",
+          "type": "button",
+          "rect": [
+            46,
+            34,
+            86,
+            86
+          ],
+          "hit": [
+            46,
+            34,
+            86,
+            86
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_icon_disabled",
+          "text": "",
+          "size": 27,
+          "event": "BackRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "BackIcon",
+          "type": "image",
+          "rect": [
+            69,
+            58,
+            39,
+            39
+          ],
+          "hit": [
+            69,
+            58,
+            39,
+            39
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/icon_back",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "PageTitle",
+          "type": "text",
+          "rect": [
+            166,
+            51,
+            185,
+            49.95
+          ],
+          "hit": [
+            166,
+            51,
+            185,
+            49.95
+          ],
+          "baseline": 88,
+          "color": "white",
+          "asset": "",
+          "text": "匹配与入场",
+          "size": 37,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 166.0,
+          "center": false
+        },
+        {
+          "id": "ModeSubtitle",
+          "type": "text",
+          "rect": [
+            167,
+            108,
+            300,
+            33.75
+          ],
+          "hit": [
+            167,
+            108,
+            300,
+            33.75
+          ],
+          "baseline": 133,
+          "color": "white",
+          "asset": "",
+          "text": "逆转生存 · 50 人局",
+          "size": 25,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 167.0,
+          "center": false
+        },
+        {
+          "id": "GameLogo",
+          "type": "image",
+          "rect": [
+            771,
+            10,
+            409,
+            195
+          ],
+          "hit": [
+            771,
+            10,
+            409,
+            195
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/logo_game",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "Tophelp",
+          "type": "button",
+          "rect": [
+            1669,
+            34,
+            86,
+            86
+          ],
+          "hit": [
+            1669,
+            34,
+            86,
+            86
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_icon_normal",
+          "text": "",
+          "size": 27,
+          "event": "HelpRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TophelpIcon",
+          "type": "image",
+          "rect": [
+            1693,
+            58,
+            38,
+            38
+          ],
+          "hit": [
+            1693,
+            58,
+            38,
+            38
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/icon_help",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TophelpLabel",
+          "type": "text",
+          "rect": [
+            1688,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "hit": [
+            1688,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "baseline": 151,
+          "color": "white",
+          "asset": "",
+          "text": "帮助",
+          "size": 24,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 1712.0,
+          "center": true
+        },
+        {
+          "id": "Topsettings",
+          "type": "button",
+          "rect": [
+            1793,
+            34,
+            86,
+            86
+          ],
+          "hit": [
+            1793,
+            34,
+            86,
+            86
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_icon_normal",
+          "text": "",
+          "size": 27,
+          "event": "SettingsRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TopsettingsIcon",
+          "type": "image",
+          "rect": [
+            1817,
+            58,
+            38,
+            38
+          ],
+          "hit": [
+            1817,
+            58,
+            38,
+            38
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/icon_settings",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "TopsettingsLabel",
+          "type": "text",
+          "rect": [
+            1812,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "hit": [
+            1812,
+            127,
+            48,
+            32.400000000000006
+          ],
+          "baseline": 151,
+          "color": "white",
+          "asset": "",
+          "text": "设置",
+          "size": 24,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 1836.0,
+          "center": true
+        },
+        {
+          "id": "PortalGlow",
+          "type": "image",
+          "rect": [
+            194,
+            223,
+            700,
+            700
+          ],
+          "hit": [
+            194,
+            223,
+            700,
+            700
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI07/portal_glow",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "MatchPortal",
+          "type": "image",
+          "rect": [
+            165,
+            203,
+            750,
+            750
+          ],
+          "hit": [
+            165,
+            203,
+            750,
+            750
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI07/match_portal",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "HeroPortrait",
+          "type": "image",
+          "rect": [
+            352.265625,
+            344.9921875,
+            356,
+            534
+          ],
+          "hit": [
+            352.265625,
+            344.9921875,
+            356,
+            534
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/portrait_female",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "PhaseBadge",
+          "type": "image",
+          "rect": [
+            409,
+            195,
+            260,
+            74
+          ],
+          "hit": [
+            409,
+            195,
+            260,
+            74
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI07/phase_badge",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "PhaseLabel",
+          "type": "text",
+          "rect": [
+            485,
+            215,
+            108,
+            36.45
+          ],
+          "hit": [
+            485,
+            215,
+            108,
+            36.45
+          ],
+          "baseline": 242,
+          "color": "white",
+          "asset": "",
+          "text": "场景同步",
+          "size": 27,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 539.0,
+          "center": true
+        },
+        {
+          "id": "RoleCaption",
+          "type": "text",
+          "rect": [
+            409.5,
+            978,
+            261,
+            39.150000000000006
+          ],
+          "hit": [
+            409.5,
+            978,
+            261,
+            39.150000000000006
+          ],
+          "baseline": 1007,
+          "color": "white",
+          "asset": "",
+          "text": "晴川 · 初始旅装",
+          "size": 29,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 540.0,
+          "center": true
+        },
+        {
+          "id": "RuleCaption",
+          "type": "text",
+          "rect": [
+            348,
+            1028,
+            384,
+            32.400000000000006
+          ],
+          "hit": [
+            348,
+            1028,
+            384,
+            32.400000000000006
+          ],
+          "baseline": 1052,
+          "color": "white",
+          "asset": "",
+          "text": "胜利需要：存活 + 完成指定任务",
+          "size": 24,
+          "event": "",
+          "svg": "font-weight=\"700\" stroke=\"#244566\" stroke-width=\"3\" paint-order=\"stroke fill\"",
+          "anchorX": 540.0,
+          "center": true
+        },
+        {
+          "id": "MatchPanel",
+          "type": "panel",
+          "rect": [
+            1080,
+            226,
+            754,
+            742
+          ],
+          "hit": [
+            1080,
+            226,
+            754,
+            742
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/panel_celestial",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "StatusTitle",
+          "type": "text",
+          "rect": [
+            1343,
+            298,
+            240,
+            54
+          ],
+          "hit": [
+            1343,
+            298,
+            240,
+            54
+          ],
+          "baseline": 338,
+          "color": "#143F69",
+          "asset": "",
+          "text": "正在同步对局",
+          "size": 40,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "MapTitle",
+          "type": "text",
+          "rect": [
+            1294,
+            361,
+            338,
+            35.1
+          ],
+          "hit": [
+            1294,
+            361,
+            338,
+            35.1
+          ],
+          "baseline": 387,
+          "color": "#637F99",
+          "asset": "",
+          "text": "第32件展品 · 开天序厅",
+          "size": 26,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "PopulationLabel",
+          "type": "text",
+          "rect": [
+            1391,
+            408,
+            144,
+            32.400000000000006
+          ],
+          "hit": [
+            1391,
+            408,
+            144,
+            32.400000000000006
+          ],
+          "baseline": 432,
+          "color": "#637F99",
+          "asset": "",
+          "text": "场景资源就绪",
+          "size": 24,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "PopulationValue",
+          "type": "text",
+          "rect": [
+            1311,
+            439,
+            304,
+            102.60000000000001
+          ],
+          "hit": [
+            1311,
+            439,
+            304,
+            102.60000000000001
+          ],
+          "baseline": 515,
+          "color": "#18579E",
+          "asset": "",
+          "text": "100%",
+          "size": 76,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "LoadTrack",
+          "type": "image",
+          "rect": [
+            1230,
+            573,
+            464,
+            38
+          ],
+          "hit": [
+            1230,
+            573,
+            464,
+            38
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/progress_track",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "LoadFill",
+          "type": "image",
+          "rect": [
+            1242,
+            584,
+            440,
+            18
+          ],
+          "hit": [
+            1242,
+            584,
+            440,
+            18
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/progress_fill",
+          "text": "",
+          "size": 27,
+          "event": "",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "LoadStage",
+          "type": "text",
+          "rect": [
+            1365,
+            636,
+            196,
+            37.800000000000004
+          ],
+          "hit": [
+            1365,
+            636,
+            196,
+            37.800000000000004
+          ],
+          "baseline": 664,
+          "color": "#143F69",
+          "asset": "",
+          "text": "场景资源已就绪",
+          "size": 28,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "LockedPopulation",
+          "type": "text",
+          "rect": [
+            1263,
+            692,
+            400,
+            33.75
+          ],
+          "hit": [
+            1263,
+            692,
+            400,
+            33.75
+          ],
+          "baseline": 717,
+          "color": "#637F99",
+          "asset": "",
+          "text": "真人 18  ·  机器人 32",
+          "size": 25,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "WaitTimer",
+          "type": "text",
+          "rect": [
+            1295,
+            757,
+            336,
+            37.800000000000004
+          ],
+          "hit": [
+            1295,
+            757,
+            336,
+            37.800000000000004
+          ],
+          "baseline": 785,
+          "color": "#143F69",
+          "asset": "",
+          "text": "场景已加载 · 等待同步",
+          "size": 28,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "StatusHint",
+          "type": "text",
+          "rect": [
+            1319,
+            806,
+            288,
+            32.400000000000006
+          ],
+          "hit": [
+            1319,
+            806,
+            288,
+            32.400000000000006
+          ],
+          "baseline": 830,
+          "color": "#637F99",
+          "asset": "",
+          "text": "收到对局状态后自动进入。",
+          "size": 24,
+          "event": "",
+          "svg": "",
+          "anchorX": 1463.0,
+          "center": true
+        },
+        {
+          "id": "MainAction",
+          "type": "button",
+          "rect": [
+            1200,
+            853,
+            510,
+            196
+          ],
+          "hit": [
+            1200,
+            889,
+            530,
+            146
+          ],
+          "baseline": 0,
+          "color": "#143F69",
+          "asset": "UI06/btn_primary_disabled",
+          "text": "",
+          "size": 27,
+          "event": "CancelRequested",
+          "svg": "",
+          "anchorX": 0,
+          "center": false
+        },
+        {
+          "id": "MainActionLabel",
+          "type": "text",
+          "rect": [
+            1423.25,
+            929.72,
+            140,
+            47.25
+          ],
+          "hit": [
+            1423.25,
+            929.72,
+            140,
+            47.25
+          ],
+          "baseline": 964.72,
+          "color": "white",
+          "asset": "",
+          "text": "同步中…",
+          "size": 35,
+          "event": "",
+          "svg": "font-weight=\"700\"",
+          "anchorX": 1493.25,
+          "center": true
+        }
+      ]
+    },
+    {
       "name": "unavailable",
       "nodes": [
         {

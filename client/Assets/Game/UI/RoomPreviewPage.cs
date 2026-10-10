@@ -16,7 +16,8 @@ namespace CivilizationReset
     // Development room presentation; all gameplay outcomes remain server-authoritative.
     public sealed partial class RoomPreviewPage : MonoBehaviour
     {
-        [Serializable] private sealed class Ticket { public string ticket_id,status,match_id,room_ticket,room_endpoint; }
+        [Serializable] private sealed class QueueSummary {public string candidate_id,phase;public long revision;public int capacity,human_slots,bot_slots;public bool can_cancel;}
+        [Serializable] private sealed class Ticket { public string ticket_id,status,match_id,room_ticket,room_endpoint;public QueueSummary queue; }
         [Serializable] private sealed class Envelope { public Ticket data;public string code;public JoinReceipt operation; }
         [Serializable] private sealed class Appearance {public string base_avatar_id;}
         [Serializable] private sealed class Seat {public string actorId;public bool isBot;public Appearance appearance;}
@@ -114,6 +115,7 @@ namespace CivilizationReset
             if(ticket.room_endpoint!="/room"||string.IsNullOrEmpty(ticket.room_ticket)||!ServiceEndpoint.TryUrl("/room",out endpoint)){
                 message="房间连接资料不完整，请重试查询。";yield break;
             }
+            if(ticket.status=="assigned"){message="服务器已锁定本场席位。";UpdateMatchingView();yield return null;}
             var uri=new UriBuilder(endpoint);uri.Scheme=uri.Scheme=="https"?"wss":"ws";
             message="正在建立房间连接…";connectingMatch=true;matchConnectAt=Time.realtimeSinceStartup;cancellation=new CancellationTokenSource();
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
@@ -171,7 +173,7 @@ namespace CivilizationReset
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
             if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!sending&&Time.realtimeSinceStartup>=nextInput){
-                nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;_ = SendMove(direction,socketGeneration);
+                nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;mapView.Aim=aim;_ = SendMove(direction,socketGeneration);
             }
 #endif
             if(Application.isFocused&&connected&&!details&&!confirmLeave){if(Input.GetKeyDown(KeyCode.E))QueueInteract();if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
@@ -218,6 +220,8 @@ namespace CivilizationReset
 #endif
         private IEnumerator Ready()
         {
+            // Present the validated loading snapshot before acknowledging readiness. No synthetic timer.
+            UpdateMatchingView();yield return null;
             yield return Request("/v1/matches/"+ticket.match_id+"/ready","POST","{"+Versions+",\"rules_version\":\"fd1-baseline-1\",\"map_version\":\""+mapView.Map.map_version+"\",\"gameplay_version\":\""+RoomGameplay.Version+"\"}",(status,reply)=>{
                 if(status!=200){CloseSocket();message="就绪失败："+(reply==null?"连接不可用":reply.code)+"。请重新查询。";}
             });

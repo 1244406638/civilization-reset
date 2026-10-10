@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'client/Assets/UIReference/UI资源/UI07_Match_v1'
 TARGET = ROOT / 'client/Assets/Resources/UI07'
-SUPPORTED = ('joining', 'queued', 'queued_male', 'filling', 'locked', 'unavailable', 'cancel_confirm', 'help')
+SUPPORTED = ('joining', 'queued', 'queued_male', 'filling', 'locked', 'loading', 'syncing', 'unavailable', 'cancel_confirm', 'help')
 
 
 def main():

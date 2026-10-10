@@ -107,6 +107,23 @@ export class MatchCoordinator {
         if(room.status!=='started')fail('ROOM_NOT_STARTED');
         room.status='finished';for(const id of room.tickets)this.release(this.tickets.get(id)!);
     }
+    private summaries=new Map<string,{signature:string;revision:number}>();private summaryRevision=0;
+    summary(player:string,id:string){
+        this.tick();const ticket=this.own(player,id);
+        if(["cancelled","expired","failed"].includes(ticket.status))return null;
+        let candidate:string,humans:number,bots=0,phase:string;
+        if(ticket.matchId){const room=this.rooms.get(ticket.matchId)!;candidate=room.id;humans=room.seats.filter(s=>!s.isBot).length;bots=room.seats.filter(s=>s.isBot).length;phase='allocated';}
+        else{const queue=[...this.tickets.values()].filter(t=>t.status==='waiting'&&key(t.pool)===key(ticket.pool));const index=queue.findIndex(t=>t.id===id);const batch=queue.slice(Math.max(0,Math.floor(index/Seats)*Seats),Math.max(0,Math.floor(index/Seats)*Seats)+Seats);candidate=batch[0]?.id??id;humans=batch.length;phase='queued';}
+        if(!humans)return null;
+        const signature=JSON.stringify([humans,bots,phase]),old=this.summaries.get(candidate);
+        const revision=old?.signature===signature?old.revision:++this.summaryRevision;this.summaries.set(candidate,{signature,revision});
+        return {candidate_id:candidate,revision,capacity:Seats,human_slots:humans,bot_slots:bots,phase,can_cancel:ticket.status==='waiting'};
+    }
+    private roster(humans:Ticket[],id:string):Seat[]{
+        const seats:Seat[]=humans.map(t=>({actorId:t.playerId,playerId:t.playerId,isBot:false,appearance:structuredClone(t.appearance)}));
+        while(seats.length<Seats)seats.push({actorId:'bot:'+id+':'+seats.length,playerId:null,isBot:true,appearance:{base_avatar_id:seats.length%2?'appearance_male_01':'appearance_female_01'}});
+        return seats;
+    }
     private release(ticket: Ticket): void { if(this.active.get(ticket.playerId)===ticket.id)this.active.delete(ticket.playerId); }
     tick(): void {
         const now=this.time();
@@ -120,7 +137,7 @@ export class MatchCoordinator {
                 const batch=queue.splice(0,Seats);const seed=this.seed();if(!text(seed))fail('INVALID_SERVER_SEED');
                 const room: Room={id:randomUUID(),pool:structuredClone(batch[0].pool),status:'loading',deadlineAt:now+HumanLoadSeconds*1000,
                     startedAt:null,seed,tickets:batch.map(t=>t.id),seats:[],abandoned:[]};
-                this.rooms.set(room.id,room);
+                room.seats=this.roster(batch,room.id);this.rooms.set(room.id,room);
                 for(const ticket of batch){ticket.status='assigned';ticket.matchId=room.id;ticket.deadlineAt=room.deadlineAt;}
             }
         }
@@ -132,11 +149,10 @@ export class MatchCoordinator {
             for(const ticket of humans)if(ticket.status!=='ready'){ticket.status='expired';this.release(ticket);}
             humans=humans.filter(t=>t.status==='ready');
         }
-        if(humans.length===0){room.status='cancelled';return;}
+        if(humans.length===0){room.status='cancelled';room.seats=[];return;}
         if(humans.some(t=>t.status!=='ready'))return;
         if(humans.length<MinimumReadyHumans){room.status='cancelled';return;}
-        room.seats=humans.map(t=>({actorId:t.playerId,playerId:t.playerId,isBot:false,appearance:structuredClone(t.appearance)}));
-        while(room.seats.length<Seats)room.seats.push({actorId:'bot:'+room.id+':'+room.seats.length,playerId:null,isBot:true,appearance:{}});
+        room.seats=this.roster(humans,room.id);
         room.startedAt=now;room.status='started';for(const ticket of humans)ticket.status='started';
     }
 }

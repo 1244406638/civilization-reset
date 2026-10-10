@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public static class MatchRenderChecks
 {
     private static void Require(bool ok,string message){if(!ok)throw new Exception(message);}
-    public static void Run(){JoinJournal();Journal();Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 9 cases x 2 sizes)");}
+    public static void Run(){JoinJournal();Journal();Transport();Render(1);Render(.65f);Debug.Log("UI07 view checks PASS (transport actions and 11 cases x 2 sizes)");}
     private static void JoinJournal(){
         string folder=Path.Combine(Application.temporaryCachePath,"join-journal-"+Guid.NewGuid().ToString("N"));
         try{
@@ -61,7 +61,7 @@ public static class MatchRenderChecks
         string folder=Path.GetFullPath("../ui07-states");Directory.CreateDirectory(folder);
         var cameraObject=new GameObject("Camera",typeof(Camera));var camera=cameraObject.GetComponent<Camera>();camera.orthographic=true;camera.orthographicSize=540*scale;
         var rt=new RenderTexture(Mathf.RoundToInt(1920*scale),Mathf.RoundToInt(1080*scale),24);camera.targetTexture=rt;
-        for(int i=0;i<9;i++){
+        for(int i=0;i<11;i++){
             var canvasObject=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=canvasObject.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;canvas.scaleFactor=scale;
             var content=new GameObject("Reference",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(canvas.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);
             int intents=0;var view=new MatchView(content,"测试角色",i==2?"appearance_male_01":"appearance_female_01",evt=>intents++);
@@ -79,12 +79,14 @@ public static class MatchRenderChecks
             if(i==6){view.Handle("CancelRequested");view.Handle("CancelConfirmed");view.Handle("CancelConfirmed");Require(intents==1&&!view.CanCancel,"Cancel intent duplicated");}
             if(i==7){view.ShowRejected("匹配服务尚未开放，请返回大厅。");Require(!view.Apply(Seats(1,7,0)),"Rejected view accepted ticket");view.Handle("LobbyRequested");Require(intents==1,"Rejected return missing");}
             if(i==8){view.Apply(Seats(1,7,0,cancel:false));view.Handle("CancelRequested");Require(!view.HasModal&&!view.CanCancel,"Service cancellation permission ignored");view.Apply(Seats(2,7,0));view.Handle("CancelRequested");Require(view.HasModal,"Cancel confirmation missing");view.Handle("HelpRequested");Require(view.HasModal,"Modal leaked input");}
+            if(i>=9){view.Apply(Seats(1,2,48,"allocated",false));view.SetStage(i==9?"loading":"syncing");}
             var root=content.Find("Match view");
-            foreach(var text in root.GetComponentsInChildren<Text>(true))Require(!text.text.Contains("晴川")&&!text.text.Contains("第32件")&&!text.text.Contains("00:12")&&!text.text.Contains("5 秒")&&!text.text.Contains("18 / 50"),"Art sample leaked: "+text.name);
+            foreach(var text in root.GetComponentsInChildren<Text>(true))Require(!text.text.Contains("晴川")&&!text.text.Contains("第32件")&&!text.text.Contains("00:12")&&!text.text.Contains("5 秒")&&!text.text.Contains("18 / 50")&&!text.text.Contains("72%"),"Art sample leaked: "+text.name);
             foreach(var image in root.GetComponentsInChildren<Image>(true))if(image.name.StartsWith("Seat")||image.name=="HeroPortrait")Require(!image.raycastTarget,"Decoration blocks input");
             if(view.HasModal)Require(root.Find("ModalScrim").GetComponent<Image>().raycastTarget,"Modal does not block input");
             if(i==4)Require(!root.Find("Back touch").GetComponent<Button>().interactable&&!root.Find("MainAction touch").GetComponent<Button>().interactable,"Locked buttons remain active");
             if(i==0)Require(root.Find("PopulationValue").GetComponent<Text>().text=="— / 50","Unknown population changed");
+            if(i>=9){Require(root.Find("LoadFill").GetComponent<RectTransform>().sizeDelta.x==(i==9?0:root.Find("LoadTrack").GetComponent<RectTransform>().sizeDelta.x-24),"load fill must represent real readiness");}
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,i+"-"+rt.width+".png"),png.EncodeToPNG());RenderTexture.active=previous;UnityEngine.Object.DestroyImmediate(png);
             view.Dispose();view.Dispose();UnityEngine.Object.DestroyImmediate(canvasObject);
         }

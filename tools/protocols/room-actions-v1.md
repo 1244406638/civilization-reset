@@ -36,3 +36,5 @@ FD17观战升级：当前ready=fd17-spectating-development-1，新增spectate命
 
 
 FD18结果核心：当前ready=fd18-result-development-1。冻结先处理离线淘汰，再记录一次性结果预览，后续动作无效；result_preview仅本人，观战白名单不包含它。详见results-v1.md，当前无正式奖励事务。
+
+2026-10-10显示增量：gameplay.self增加attack_aim_x/attack_aim_y，pending_attack时为服务器锁定的攻击方向，无前摇时为0。只读展示，不接受客户端命中结果；旧客户端忽略，新客户端使用既有规则半径/夹角。

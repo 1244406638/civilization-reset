@@ -312,7 +312,7 @@ export class Gameplay {
             self:{...this.objectives.view(id,now),health:a.health,alive:a.health>0,role:a.role,role_epoch:a.epoch,attack_enabled_tick:Number.isFinite(a.enabled)?Math.ceil(a.enabled/map.tick_ms):-1,
                 cooldown_remaining_ms:Math.max(0,a.cooldown-now),stone_remaining_ms:Math.max(0,a.stone-now),protection_remaining_ms:Math.max(0,a.protect-now),
                 hide_state:a.hidden?'hidden':a.hide?'entering':'none',hide_id:a.hide,hide_remaining_ms:a.hidden?Math.max(0,a.hideUntil-now):a.interaction?Math.max(0,a.interaction.due-now):0,
-                hide_warning:a.hidden&&a.hideUntil-now<=R.HideWarningMs,action_ack:a.actionAck,context:this.context(id),pending_attack:!!a.attack,
+                hide_warning:a.hidden&&a.hideUntil-now<=R.HideWarningMs,action_ack:a.actionAck,context:this.context(id),pending_attack:!!a.attack,attack_aim_x:a.attack?.x??0,attack_aim_y:a.attack?.y??0,
                 interaction_kind:a.interaction?(a.hide?'hide':a.interaction.kind??'memory'):null,
                 interaction_target:a.interaction?.target??null,interaction_remaining_ms:a.interaction?Math.max(0,a.interaction.due-now):0,
                 connection_state:this.disconnected.has(id)?'disconnected':'online',reconnect_remaining_ms:this.disconnected.has(id)?Math.max(0,R.ReconnectGraceMs-(this.now-this.disconnected.get(id)!)):0,elimination_reason:this.eliminated.get(id)??'',
