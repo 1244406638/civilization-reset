@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-10",
+  "input_summary": "用户热更新与资源管理规格：按需下载、签名、兼容、原子激活、对局锁定、安全清理",
+  "git_baseline": "ca8a6fea134ad09ebb994462a4f4a5b51471e92e",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "assertions": 106,
+  "windows_build": "Succeeded errors=0",
+  "server_deployed": false,
+  "wechat_build": "未执行",
+  "scope": "按需optional下载与缓存引用补齐；正式主流程仍未接入",
+  "sha256": {
+    "client/Assets/Game/Content/ContentManifest.cs": "791896262e5c01b9bff8f0a8d0d1e5e85a36a8b4d8b426aa83f46a04c7486889",
+    "client/Assets/Game/Content/ContentCache.cs": "6773317832a923d586d14ee5ff3bec628c0fd6abd5b1d1bf1cba1b1fbdee116b",
+    "client/Assets/Game/Content/ContentDownloader.cs": "6b70a6289344cc69a5f82a475472d35301da6603cfbed79e5adfddf8872c81ca",
+    "tools/ContentChecks.cs": "a0a5954cb1c1854e858d848facb168ef03181f9ee6754e4e5ec846bd8153d3fc",
+    "tools/protocols/content-manifest-v1.md": "73bacc12ca16142ed41a7bf3b2a0d51a5c4067eb00dc6b8e840949ed4a0b2504"
+  },
+  "logs": {
+    "content-on-demand.log": "52e0637d72a58f68bd42a0846487eeaa7645789d4ced8ffba9f8c0a1056ea5fe",
+    "content-on-demand-build.log": "25b5e84b0a4161b2ed32e77117de6209b3b05a568dbac303fc4ebcb64a26de8a"
+  }
+}

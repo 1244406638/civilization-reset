@@ -17,3 +17,5 @@
 2026-10-10 FD24缓存清理接入：设置新增清理资源缓存按钮及独立结果区域。仅处理宿主已实例化注册的ContentCache，按专属路径去重；不猜测/扫描其他缓存目录。清理保留active/pin资源、staging及未知命名文件，报告实际删除文件数和字节，忙碌缓存跳过，校验/权限/IO失败单独提示。无接入缓存明确显示无需清理。ContentDownloader从开始到激活/失败/取消持有同路径共享使用保护，避免删除尚未激活的新资源；另一ContentCache实例同样受保护，多重持有最后释放才可清理。
 验证：隔离团结ContentChecks共94项断言通过，含原签名/8种真实回环HTTP下载回归，新增无缓存UI、同目录保护/重复释放、多持有、真实删除计数/字节、pin/staging/未知文件/账号哨兵保留、重复清理、损坏pin和各终态释放。AI检查640×480结果截图，Windows构建Succeeded errors=0。首轮损坏索引InvalidDataException未进入预期异常提示，修正后完整94项重跑通过；原失败日志留存。
 边界：当前开发版仍主要使用随包Resources，正式签名资源包、公钥、bootstrap下载及消费端/微信缓存适配仍待接入。主游戏未注册缓存时不显示虚假清理成功。未执行真人账号重新登录/真机微信/正式缓存实包验收，无服务器变更或部署。AI实现及自检，人工修改未发生、人工审核待审核。
+
+2026-10-10 FD02按需资源：依据用户热更新规格，补齐PlanResource与BeginResource/BeginRemoteResource，显式选中optional资源及递归依赖。索引新增resource_ids，旧索引缺省兼容空数组；累积激活、重开、摘要读取、pin与清理保护覆盖单独资源。视频失败不改已有大厅索引。隔离团结ContentChecks 106项断言通过，包括原94项回归、真实HTTP按需下载两份文件、视频三次失败、同大小篡改拒绝。Windows开发构建Succeeded errors=0；原始日志content-on-demand.log/content-on-demand-build.log保存在.artifacts。没有新增外部依赖或美术、没有服务端协议字段变更或部署；API及索引契约同步content-manifest-v1。人工修改未发生、人工审核待审核。正式实包、公钥、主流程消费/匹配pin、平台更新适配及微信真机构建尚未完成，不标FD02整章完成。

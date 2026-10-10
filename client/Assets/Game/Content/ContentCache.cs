@@ -9,7 +9,7 @@ namespace CivilizationReset.Content
 {
     public sealed class ContentCache
     {
-        [Serializable] public sealed class Index { public ContentManifest manifest; public string[] groups; }
+        [Serializable] public sealed class Index { public ContentManifest manifest; public string[] groups; public string[] resource_ids; }
         private readonly string root;
         private readonly ContentTrust trust;
         // Serialize transactions across cache instances within the single client process.
@@ -75,26 +75,44 @@ namespace CivilizationReset.Content
             CheckPath(path);if(!File.Exists(path))return null;
             if(new FileInfo(path).Length>4*1024*1024)throw new InvalidDataException("CONTENT_INDEX_LIMIT");
             var value=JsonUtility.FromJson<Index>(File.ReadAllText(path));
-            if(value==null||value.manifest==null||value.groups==null||value.groups.Length==0||value.groups.Length>2048||value.groups.Distinct().Count()!=value.groups.Length)throw new InvalidDataException("CONTENT_INDEX_INVALID");
+            if(value==null||value.manifest==null||value.groups==null)throw new InvalidDataException("CONTENT_INDEX_INVALID");
+            if(value.resource_ids==null)value.resource_ids=new string[0];
+            if(value.groups.Length+value.resource_ids.Length==0||value.groups.Length>2048||value.resource_ids.Length>2048||value.groups.Distinct().Count()!=value.groups.Length||value.resource_ids.Distinct().Count()!=value.resource_ids.Length)throw new InvalidDataException("CONTENT_INDEX_INVALID");
             trust.Verify(value.manifest,value.manifest.manifest_version);
-            foreach(var group in value.groups)foreach(var r in ManifestRules.Plan(value.manifest,group))if(checkFiles&&!Has(r))throw new InvalidDataException("CONTENT_CACHE_INCOMPLETE");
+            foreach(var r in Selected(value))if(checkFiles&&!Has(r))throw new InvalidDataException("CONTENT_CACHE_INCOMPLETE");
             return value;
+        }
+        private static IEnumerable<ContentResource> Selected(Index index)
+        {
+            var seen=new HashSet<string>();
+            foreach(var group in index.groups)foreach(var r in ManifestRules.Plan(index.manifest,group))if(seen.Add(r.resource_id))yield return r;
+            foreach(var id in index.resource_ids??new string[0])foreach(var r in ManifestRules.PlanResource(index.manifest,id))if(seen.Add(r.resource_id))yield return r;
         }
         public Index ReadActive(){lock(gate)return ReadIndex(Owned("active.json"),true);}
         public void Activate(ContentManifest manifest,string expectedVersion,string group)
+            =>ActivateSelection(manifest,expectedVersion,group,null);
+        public void ActivateResource(ContentManifest manifest,string expectedVersion,string resourceId)
+        {
+            if(!ManifestRules.Id(resourceId))throw new InvalidDataException("CONTENT_RESOURCE_INVALID");
+            ActivateSelection(manifest,expectedVersion,null,resourceId);
+        }
+        private void ActivateSelection(ContentManifest manifest,string expectedVersion,string group,string resourceId)
         {
             lock(gate){
                 trust.Verify(manifest,expectedVersion);var old=ReadIndex(Owned("active.json"),false);
                 var pinFiles=Directory.GetFiles(Owned("pins"));
                 foreach(string pin in pinFiles){var pinned=ReadIndex(pin,false);if(pinned==null||pinned.manifest.manifest_version!=manifest.manifest_version||!ManifestRules.Canonical(pinned.manifest).SequenceEqual(ManifestRules.Canonical(manifest)))throw new InvalidDataException("CONTENT_VERSION_PINNED");}
-                var groups=new HashSet<string>{group};
+                var groups=new HashSet<string>();var resources=new HashSet<string>();
+                if(resourceId==null)groups.Add(group);else resources.Add(resourceId);
                 if(old!=null&&old.manifest.manifest_version==manifest.manifest_version){
                     if(!ManifestRules.Canonical(old.manifest).SequenceEqual(ManifestRules.Canonical(manifest)))throw new InvalidDataException("CONTENT_VERSION_REUSED");
                     foreach(var previous in old.groups)groups.Add(previous);
+                    foreach(var previous in old.resource_ids)resources.Add(previous);
                 }
-                foreach(var needed in groups)foreach(var r in ManifestRules.Plan(manifest,needed))if(!Has(r))throw new InvalidDataException("CONTENT_CACHE_INCOMPLETE");
+                var index=new Index{manifest=manifest,groups=groups.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),resource_ids=resources.OrderBy(x=>x,StringComparer.Ordinal).ToArray()};
+                foreach(var r in Selected(index))if(!Has(r))throw new InvalidDataException("CONTENT_CACHE_INCOMPLETE");
                 string next=Owned("active.next.json"),current=Owned("active.json");
-                string json=JsonUtility.ToJson(new Index{manifest=manifest,groups=groups.OrderBy(x=>x,StringComparer.Ordinal).ToArray()});
+                string json=JsonUtility.ToJson(index);
                 if(System.Text.Encoding.UTF8.GetByteCount(json)>4*1024*1024)throw new InvalidDataException("CONTENT_INDEX_LIMIT");
                 try{File.WriteAllText(next,json);if(File.Exists(current))File.Replace(next,current,null);else File.Move(next,current);}
                 finally{if(File.Exists(next))File.Delete(next);}
@@ -106,7 +124,7 @@ namespace CivilizationReset.Content
         }
         public string ResolvePinned(string pinId,string resourceId)
         {
-            lock(gate){var pinned=ReadIndex(PinPath(pinId),true);if(pinned==null)throw new InvalidDataException("CONTENT_PIN_MISSING");foreach(var group in pinned.groups)foreach(var r in ManifestRules.Plan(pinned.manifest,group))if(r.resource_id==resourceId)return BlobPath(r);throw new InvalidDataException("CONTENT_NOT_PINNED");}
+            lock(gate){var pinned=ReadIndex(PinPath(pinId),true);if(pinned==null)throw new InvalidDataException("CONTENT_PIN_MISSING");foreach(var r in Selected(pinned))if(r.resource_id==resourceId)return BlobPath(r);throw new InvalidDataException("CONTENT_NOT_PINNED");}
         }
         private string PinPath(string id){if(id==null||!System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[a-f0-9]{32}\z"))throw new InvalidDataException("CONTENT_PIN_INVALID");return Owned("pins/"+id+".json");}
         public void ReleasePin(string id){lock(gate){string path=PinPath(id);if(File.Exists(path))File.Delete(path);}}
@@ -117,7 +135,7 @@ namespace CivilizationReset.Content
                 if(inUse.ContainsKey(root))throw new IOException("CONTENT_CACHE_IN_USE");
                 var used=new HashSet<string>();var active=ReadIndex(Owned("active.json"),false);var indexes=new List<Index>();if(active!=null)indexes.Add(active);
                 foreach(string file in Directory.GetFiles(Owned("pins"))){var pin=ReadIndex(file,false);if(pin==null)throw new InvalidDataException("CONTENT_PIN_INVALID");indexes.Add(pin);}
-                foreach(var index in indexes)foreach(var group in index.groups)foreach(var r in ManifestRules.Plan(index.manifest,group))used.Add(r.sha256);
+                foreach(var index in indexes)foreach(var r in Selected(index))used.Add(r.sha256);
                 int removed=0;foreach(var file in Directory.GetFiles(Owned("blobs"),"*.bin")){string hash=Path.GetFileNameWithoutExtension(file);if(ManifestRules.Hash(hash)&&!used.Contains(hash)){CheckPath(file);long bytes=new FileInfo(file).Length;File.Delete(file);removed++;if(result!=null){result.removed++;result.bytes+=bytes;}}}
                 return removed;
             }

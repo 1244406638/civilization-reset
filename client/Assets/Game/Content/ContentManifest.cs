@@ -79,6 +79,12 @@ namespace CivilizationReset.Content
             if(result.Count==0)throw new InvalidDataException("CONTENT_GROUP_UNAVAILABLE");
             return result;
         }
+        public static List<ContentResource> PlanResource(ContentManifest m,string resourceId)
+        {
+            Validate(m);if(!Id(resourceId))throw new InvalidDataException("CONTENT_RESOURCE_INVALID");
+            var map=new Dictionary<string,ContentResource>();foreach(var r in m.resources)map.Add(r.resource_id,r);
+            var result=new List<ContentResource>();Visit(resourceId,map,new Dictionary<string,int>(),result);return result;
+        }
         public static byte[] Canonical(ContentManifest m)
         {
             using(var stream=new MemoryStream()){

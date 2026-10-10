@@ -28,14 +28,18 @@ namespace CivilizationReset.Content
             public string Json=>Encoding.UTF8.GetString(body.ToArray());
         }
         public bool BeginRemote(string manifestUrl,string expectedVersion,string group,ContentTrust trust,ContentCache target)
+            =>BeginRemoteSelection(manifestUrl,expectedVersion,group,trust,target,false);
+        public bool BeginRemoteResource(string manifestUrl,string expectedVersion,string resourceId,ContentTrust trust,ContentCache target)
+            =>BeginRemoteSelection(manifestUrl,expectedVersion,resourceId,trust,target,true);
+        bool BeginRemoteSelection(string manifestUrl,string expectedVersion,string selection,ContentTrust trust,ContentCache target,bool individual)
         {
             if(Busy||!isActiveAndEnabled)return false;
             cache=target;Busy=true;Current=new Progress{stage=Stage.Checking};
             if(target==null||trust==null||!trust.Allows(manifestUrl)||!ManifestRules.Id(expectedVersion)){Finish(Stage.Failed,"CONTENT_MANIFEST_REJECTED");return false;}
             cacheUse=target.HoldUse();
-            job=StartCoroutine(Guard(Fetch(manifestUrl,expectedVersion,group,trust)));return true;
+            job=StartCoroutine(Guard(Fetch(manifestUrl,expectedVersion,selection,trust,individual)));return true;
         }
-        IEnumerator Fetch(string url,string version,string group,ContentTrust trust)
+        IEnumerator Fetch(string url,string version,string group,ContentTrust trust,bool individual)
         {
             var body=new ManifestBody();request=new UnityWebRequest(url,"GET"){downloadHandler=body,timeout=8,redirectLimit=0};
             yield return request.SendWebRequest();
@@ -44,10 +48,14 @@ namespace CivilizationReset.Content
             DateTimeOffset timestamp;
             if(envelope==null||string.IsNullOrEmpty(envelope.request_id)||!DateTimeOffset.TryParse(envelope.server_time,out timestamp))throw new InvalidDataException("CONTENT_ENVELOPE_INVALID");
             trust.Verify(envelope.data,version);
-            var download=Run(envelope.data,version,group);while(download.MoveNext())yield return download.Current;
+            var download=Run(envelope.data,version,group,individual);while(download.MoveNext())yield return download.Current;
         }
 
         public bool Begin(ContentManifest manifest, string expectedVersion, string group, ContentTrust trust, ContentCache target)
+            =>BeginSelection(manifest,expectedVersion,group,trust,target,false);
+        public bool BeginResource(ContentManifest manifest,string expectedVersion,string resourceId,ContentTrust trust,ContentCache target)
+            =>BeginSelection(manifest,expectedVersion,resourceId,trust,target,true);
+        bool BeginSelection(ContentManifest manifest,string expectedVersion,string group,ContentTrust trust,ContentCache target,bool individual)
         {
             if(Busy||!isActiveAndEnabled)return false;
             cache=target; Busy=true; Current=new Progress{stage=Stage.Checking};
@@ -56,7 +64,7 @@ namespace CivilizationReset.Content
             try { if(target==null)throw new ArgumentNullException("target");snapshot=JsonUtility.FromJson<ContentManifest>(JsonUtility.ToJson(manifest)); trust.Verify(snapshot,expectedVersion); }
             catch(Exception){Finish(Stage.Failed,"CONTENT_MANIFEST_REJECTED");return false;}
             cacheUse=target.HoldUse();
-            job=StartCoroutine(Guard(Run(snapshot,expectedVersion,group)));
+            job=StartCoroutine(Guard(Run(snapshot,expectedVersion,group,individual)));
             return true;
         }
         IEnumerator Guard(IEnumerator operation)
@@ -69,9 +77,9 @@ namespace CivilizationReset.Content
                 yield return operation.Current;
             }
         }
-        IEnumerator Run(ContentManifest manifest,string version,string group)
+        IEnumerator Run(ContentManifest manifest,string version,string group,bool individual)
         {
-            var plan=ManifestRules.Plan(manifest,group);long total=0,complete=0;
+            var plan=individual?ManifestRules.PlanResource(manifest,group):ManifestRules.Plan(manifest,group);long total=0,complete=0;
             foreach(var r in plan)total+=r.size_bytes;
             foreach(var r in plan){
                 if(cache.Has(r)){complete+=r.size_bytes;continue;}
@@ -95,7 +103,7 @@ namespace CivilizationReset.Content
                 complete+=r.size_bytes;
             }
             Current=new Progress{stage=Stage.Activating,received=complete,total=total};
-            cache.Activate(manifest,version,group);
+            if(individual)cache.ActivateResource(manifest,version,group);else cache.Activate(manifest,version,group);
             Current=new Progress{stage=Stage.Ready,received=total,total=total};Busy=false;job=null;if(cacheUse!=null){cacheUse.Dispose();cacheUse=null;}
         }
         void Finish(Stage stage,string error)

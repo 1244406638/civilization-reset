@@ -1,5 +1,7 @@
 # FD02清单开发契约 content-manifest-v1
 
+2026-10-10 按需扩展（网络清单及签名不变）：宿主可显式请求 resource_id，包含该条目（即使 required=false）及递归依赖，不加载同组其他资源。缓存索引增加 resource_ids 数组；旧索引缺少字段按空数组兼容，groups 与 resource_ids 合并选出全部被引用资源。同一清单版本累积所选组/条目；失败不改变 active，pin 与清理保护同样覆盖显式条目。资源 Ready 不代表视频播放或 AssetBundle 消费成功。
+
 GET /v1/content/manifest?version={version}，无需会话。成功使用FD00信封request_id/server_time/data；data为清单：manifest_version/content_version/rules_version/protocol_version/min_client_build/signature/resources。资源字段resource_id/group/url/size_bytes/sha256/dependencies/required同FD02。版本和ID限定ASCII字母数字点下划线横线，1—128字符；group另允许冒号。大小1..2147483647字节；SHA-256为64位小写十六进制；最多2048资源，资源总声明大小不超过8GiB。manifest_version必须等于请求的bootstrap版本，协议/规则版本必须与当前客户端支持配置匹配。
 
 signature={algorithm:"RSA-SHA256-PKCS1",key_id:string,value:base64}，公钥为客户端本地可信配置的RSA modulus/exponent，最低2048位。网络清单不能添加公钥。未配置可信密钥时拒绝签名清单，不降级跳过验签。开发测试密钥仅测试时在内存生成，不归档私钥。

@@ -44,6 +44,7 @@ public sealed class ContentChecksRunner:MonoBehaviour
         if(captured=="redirect"){ctx.Response.StatusCode=302;ctx.Response.RedirectLocation="http://127.0.0.1:18792/base";ctx.Response.Close();return;}
         if(captured=="slow"||captured=="disable")Thread.Sleep(1500);
         byte[] body=(captured=="bad"||captured=="retry"&&count<3)?new byte[bytes.Length]:bytes;
+        if(ctx.Request.Url.AbsolutePath=="/card")body=Encoding.UTF8.GetBytes("optional card");
         if(ctx.Request.Url.AbsolutePath=="/video")ctx.Response.StatusCode=500;
         ctx.Response.ContentLength64=body.Length;ctx.Response.OutputStream.Write(body,0,body.Length);ctx.Response.Close();
     }catch{/* aborted request */}});}}
@@ -99,5 +100,26 @@ public sealed class ContentChecksRunner:MonoBehaviour
             if(scenario=="bad"||scenario=="redirect")Check(requests==3,"bounded retries without following redirects");
             Check(Directory.GetFiles(Path.Combine(root,scenario,"staging")).Length==0,"temporary cleanup");Destroy(go);yield return null;
         }
+        mode="good";requests=0;
+        var optional=Manifest();var cardBytes=Encoding.UTF8.GetBytes("optional card");
+        var card=new ContentResource{resource_id="card",group="codex",url="http://127.0.0.1:18792/card",size_bytes=cardBytes.Length,sha256=ContentCache.Digest(cardBytes),dependencies=new[]{"base"},required=false};
+        optional.resources=optional.resources.Concat(new[]{card}).ToArray();Sign(optional);
+        Check(ManifestRules.PlanResource(optional,"card").Select(r=>r.resource_id).SequenceEqual(new[]{"base","card"}),"individual dependency plan");
+        Reject(()=>ManifestRules.PlanResource(optional,"unknown"),"unknown optional rejected");
+        var optionalCache=Cache("optional");var optionalGo=new GameObject("optional download");var optionalDownloader=optionalGo.AddComponent<ContentDownloader>();
+        manifestJson="{\"request_id\":\"qa\",\"server_time\":\"2026-10-10T00:00:00Z\",\"data\":"+JsonUtility.ToJson(optional)+"}";
+        Check(optionalDownloader.BeginRemoteResource("http://127.0.0.1:18792/manifest?version=v1","v1","card",trust,optionalCache),"remote individual begin");
+        float optionalDeadline=Time.realtimeSinceStartup+15;while(optionalDownloader.Busy&&Time.realtimeSinceStartup<optionalDeadline)yield return null;
+        Check(optionalDownloader.Current.stage==ContentDownloader.Stage.Ready&&requests==2,"individual downloads only dependency and card");
+        optionalCache=Cache("optional");Check(optionalCache.ReadActive().resource_ids.SequenceEqual(new[]{"card"}),"individual-only index survives reopening");
+        optionalCache.Activate(optional,"v1","lobby");Check(optionalCache.ReadActive().groups.SequenceEqual(new[]{"lobby"})&&optionalCache.ReadActive().resource_ids.SequenceEqual(new[]{"card"}),"group activation preserves optional selection");
+        string optionalPin=optionalCache.PinActive();Check(optionalCache.CleanUnused()==0&&File.Exists(optionalCache.ResolvePinned(optionalPin,"card")),"optional pin and cleanup preservation");
+        string savedIndex=File.ReadAllText(Path.Combine(root,"optional/active.json"));requests=0;
+        Check(optionalDownloader.BeginResource(optional,"v1","video",trust,optionalCache),"video explicitly requested");
+        optionalDeadline=Time.realtimeSinceStartup+15;while(optionalDownloader.Busy&&Time.realtimeSinceStartup<optionalDeadline)yield return null;
+        Check(optionalDownloader.Current.stage==ContentDownloader.Stage.Failed&&requests==3,"video bounded failure");
+        Check(savedIndex==File.ReadAllText(Path.Combine(root,"optional/active.json"))&&optionalCache.ReadActive().groups.Contains("lobby"),"video failure leaves lobby ready");
+        File.WriteAllBytes(optionalCache.BlobPath(card),new byte[cardBytes.Length]);Reject(()=>optionalCache.ReadActive(),"same-size optional tamper detected");Reject(()=>optionalCache.ResolvePinned(optionalPin,"card"),"pinned optional tamper detected");
+        Put(optionalCache,card,cardBytes);optionalCache.ReleasePin(optionalPin);Destroy(optionalGo);
     }
 }
