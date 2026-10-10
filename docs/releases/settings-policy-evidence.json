@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-10",
+  "baseline": "8eacfbd78d449afd7da7e51542b76791df4af465",
+  "input_summary": "继续按文档开发，补FD24协议阅读入口",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "view": "PASS",
+    "http_fixture_assertions": 18,
+    "windows": "Succeeded errors=0",
+    "visual": "AI reviewed 640x480 standard and large"
+  },
+  "not_executed": [
+    "微信",
+    "正式法律文档验收",
+    "真人验收",
+    "服务器部署"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs",
+      "sha256": "499a20bad9dab867ce91af8dc2ecc7ac58d3f7c94bf09c7a933acfdb7d1e2ac3"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.Policy.cs",
+      "sha256": "18eb4f3afc1814e14e0c663d527dcb7bff9a728875e52720e303442ee6cfac0e"
+    },
+    {
+      "path": "tools/SettingsPolicyChecks.cs",
+      "sha256": "ef1714b7bf3b9e9d349cda54ac75e19af5b9fc46f87ce9f60b9ba9b2bd0a3a90"
+    },
+    {
+      "path": "tools/SettingsPolicyHttpChecks.cs",
+      "sha256": "be27e5f7862d227ee5c3af444f34b1aa4ac3433f01fc036bbb8fe5c3ea4bb772"
+    },
+    {
+      "path": ".artifacts/settings-policy-check.log",
+      "sha256": "1c97e984f9b14586ddf7db2fb889de4232ff42e9c9fc2dd64a4d9cbf81723e15"
+    },
+    {
+      "path": ".artifacts/settings-policy-http.log",
+      "sha256": "dfd5c2b47528e18be041024da30a3203064009410414ff34f7c6c4d606f01857"
+    },
+    {
+      "path": ".artifacts/settings-policy-large.log",
+      "sha256": "dff2838314a2c244f9b4c9164e6e5ed638c1874b54cf0b4bb6b693aa513023fb"
+    },
+    {
+      "path": ".artifacts/settings-policy-build.log",
+      "sha256": "feb023e956a11b49df528d4f0d277297f5dedb18c82450ff5f84fed20228c34b"
+    },
+    {
+      "path": ".artifacts/settings-policy.png",
+      "sha256": "c208a3c3d0ff99e2d97d8a1f1bf9dd9b336ab8f349b241b2b190b99ad287d42e"
+    }
+  ]
+}
