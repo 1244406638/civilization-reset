@@ -44,7 +44,7 @@ namespace CivilizationReset
             else if(action=="RetryRequested"&&!busy&&!cancelMatchBusy){StopAllCoroutines();enteringMatch=false;StartCoroutine(cancelMatchIntent?CancelWaitingMatch():Enter());}
             else if(action=="LobbyRequested"&&ticket!=null&&TerminalMatch(ticket.status)){if(!ClearJoin())return;if(!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(owner.MatchRecoveryScope)){message="资源解锁失败，请重试。";return;}owner.TrainingReturn(true);Destroy(gameObject);}
         }
-        private static bool TerminalMatch(string status){return status=="cancelled"||status=="expired"||status=="failed"||status=="abandoned"||status=="finished";}
+        private static bool TerminalMatch(string status){return status=="inactive"||status=="cancelled"||status=="expired"||status=="failed"||status=="abandoned"||status=="finished";}
         private IEnumerator CancelWaitingMatch()
         {
             if(ticket==null||cancelMatchBusy)yield break;

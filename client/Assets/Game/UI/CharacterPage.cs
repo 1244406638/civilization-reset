@@ -190,13 +190,17 @@ namespace CivilizationReset
         [Serializable] private sealed class RestoreRequest {public string server_id,role_id,manifest_version,protocol_version;public int client_build;}
         [Serializable] private sealed class RestoreServer {public string server_id,world_id;}
         [Serializable] private sealed class RestoreTutorial {public string state,checkpoint_id;public int revision;}
-        [Serializable] private sealed class RestoreData {public string entry_state;public Role player_snapshot;public RestoreServer selected_server;public RestoreTutorial tutorial_state;public int profile_revision;public bool matching_available,match_status_available,previous_match_absent;}
+        [Serializable] private sealed class RestoreMatch {public string ticket_id,match_id,actor_id,world_id,status;public bool alive;}
+        [Serializable] private sealed class RestoreData {public RestoreMatch active_match;public string recovery_match_id;public string entry_state;public Role player_snapshot;public RestoreServer selected_server;public RestoreTutorial tutorial_state;public int profile_revision;public bool matching_available,match_status_available,previous_match_absent;}
         [Serializable] private sealed class RestoreReply {public RestoreData data;public string code;}
         private bool ValidRestore(RestoreData value)
         {
-            if(value==null||selected==null||context==null||value.profile_revision<1||value.player_snapshot==null||value.selected_server==null||value.tutorial_state==null||value.matching_available||value.match_status_available)return false;
+            if(value==null||selected==null||context==null||value.profile_revision<1||value.player_snapshot==null||value.selected_server==null||value.tutorial_state==null||value.matching_available)return false;
             var player=value.player_snapshot;var target=value.selected_server;var tutorial=value.tutorial_state;
-            return player.role_id==selected.role_id&&player.player_id==selected.player_id&&player.world_id==context.world_id&&target.server_id==serverId&&target.world_id==context.world_id&&!string.IsNullOrEmpty(player.display_name)&&!string.IsNullOrEmpty(tutorial.checkpoint_id)&&tutorial.revision>=0&&((value.entry_state=="lobby"&&tutorial.state=="completed")||(value.entry_state=="tutorial"&&(tutorial.state=="not_started"||tutorial.state=="in_progress")));
+            bool route=(value.entry_state=="lobby"&&tutorial.state=="completed")||(value.entry_state=="tutorial"&&(tutorial.state=="not_started"||tutorial.state=="in_progress"));
+            if(value.entry_state=="reconnect")route=value.match_status_available&&value.active_match!=null&&value.active_match.actor_id==selected.player_id&&value.active_match.world_id==context.world_id&&!string.IsNullOrEmpty(value.active_match.ticket_id)&&(value.active_match.status=="waiting"||value.active_match.status=="assigned"||value.active_match.status=="loading"||value.active_match.status=="ready"||value.active_match.status=="started"&&value.active_match.alive);
+            if(value.entry_state=="result")route=value.match_status_available&&Guid.TryParse(value.recovery_match_id,out _);
+            return player.role_id==selected.role_id&&player.player_id==selected.player_id&&player.world_id==context.world_id&&target.server_id==serverId&&target.world_id==context.world_id&&!string.IsNullOrEmpty(player.display_name)&&!string.IsNullOrEmpty(tutorial.checkpoint_id)&&tutorial.revision>=0&&route;
         }
         private IEnumerator RestoreEntry()
         {
@@ -204,14 +208,17 @@ namespace CivilizationReset
             BootstrapClient.Config config=null;try{var asset=CivilizationReset.Content.ContentAssets.Load<TextAsset>("BootstrapConfig");if(asset)config=JsonUtility.FromJson<BootstrapClient.Config>(asset.text);}catch{}
             if(config==null||config.client_build<1||string.IsNullOrEmpty(config.bundled_manifest)||string.IsNullOrEmpty(config.protocol_version)){Message("进入配置缺失，请更新客户端。");Render();yield break;}
             busy=true;Message("正在恢复角色档案…");Render();RestoreReply reply=null;long status=0;
-            yield return Request("/v1/sessions/enter",JsonUtility.ToJson(new RestoreRequest{server_id=serverId,role_id=selected.role_id,client_build=config.client_build,manifest_version=CivilizationReset.Content.ContentRuntime.Instance.Enabled?CivilizationReset.Content.ContentRuntime.Instance.ManifestVersion:config.bundled_manifest,protocol_version=config.protocol_version}),(code,body)=>{status=code;try{if(body!=null)reply=JsonUtility.FromJson<RestoreReply>(body);}catch{}});
+            string payload=JsonUtility.ToJson(new RestoreRequest{server_id=serverId,role_id=selected.role_id,client_build=config.client_build,manifest_version=CivilizationReset.Content.ContentRuntime.Instance.Enabled?CivilizationReset.Content.ContentRuntime.Instance.ManifestVersion:config.bundled_manifest,protocol_version=config.protocol_version});
+            string endpoint;string recovery=ServiceEndpoint.TryUrl("/v1/match/current",out endpoint)?RoomPreviewPage.RecoveryHint(endpoint+"|"+serverId+"|"+selected.role_id):null;
+            if(Guid.TryParse(recovery,out _))payload=payload.Substring(0,payload.Length-1)+",\"recovery_match_id\":\""+recovery+"\"}";
+            yield return Request("/v1/sessions/enter",payload,(code,body)=>{status=code;try{if(body!=null)reply=JsonUtility.FromJson<RestoreReply>(body);}catch{}});
             busy=false;
             if(status==200&&reply!=null&&reply.data!=null&&reply.data.entry_state=="update_required"){
-                if(reply.data.previous_match_absent){string endpoint;if(ServiceEndpoint.TryUrl("/v1/match/current",out endpoint)&&!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(endpoint+"|"+serverId+"|"+selected.role_id)){Message("原对局已结束，但资源引用清理失败，请重试。");Render();yield break;}}
+                if(reply.data.previous_match_absent){if(ServiceEndpoint.TryUrl("/v1/match/current",out endpoint)&&!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(endpoint+"|"+serverId+"|"+selected.role_id)){Message("原对局已结束，但资源引用清理失败，请重试。");Render();yield break;}}
                 Message("客户端或资源版本已更新，请重新打开游戏完成更新后再进入。");Render();yield break;}
             if(status!=200||reply==null||!ValidRestore(reply.data)){Message(authExpired?"登录已失效，请重新登录。":"档案恢复失败，原角色已保留，请重试。");Render();yield break;}
             selected.display_name=reply.data.player_snapshot.display_name;
-            TutorialEntryPage.Open(this,token,serverId,selected.role_id,reply.data.entry_state);
+            TutorialEntryPage.Open(this,token,serverId,selected.role_id,reply.data.entry_state,reply.data.entry_state=="reconnect"?reply.data.active_match.ticket_id:null,reply.data.entry_state=="result"?reply.data.recovery_match_id:null);
         }
         private IEnumerator EnterRole()
         {

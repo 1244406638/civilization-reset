@@ -303,10 +303,10 @@ class ApiTests(unittest.TestCase):
                 ready={**payload,'rules_version':'fd1-baseline-1','map_version':'map-v1','gameplay_version':'game-v1'}
                 self.assertEqual(self.request('/v1/matches/11111111-1111-1111-1111-111111111111/ready',ready,token)[0],200)
                 self.assertEqual(bridge.call.call_args.kwargs['versions']['contentVersion'],'assets-v1')
-                bridge.call.return_value={'status':'started','content_version':'assets-v1','protocol_version':'local-test-v0','rules_version':'fd1-baseline-1'}
+                bridge.call.return_value={'active':{'status':'started','world_id':'development-main','alive':True,'content_version':'assets-v1','protocol_version':'local-test-v0','rules_version':'fd1-baseline-1'},'recovery':None}
                 entry={'server_id':'local-1','role_id':created[1]['role']['role_id'],'client_build':1,'manifest_version':'signed-v1','protocol_version':'local-test-v0'}
-                self.assertEqual(self.request('/v1/sessions/enter',entry,token)[1]['data']['entry_state'],'lobby')
-                bridge.call.return_value={'status':'finished','content_version':'assets-v1','protocol_version':'local-test-v0','rules_version':'fd1-baseline-1'}
+                self.assertEqual(self.request('/v1/sessions/enter',entry,token)[1]['data']['entry_state'],'reconnect')
+                bridge.call.return_value={'active':None,'recovery':None}
                 expired=self.request('/v1/sessions/enter',entry,token)[1]['data']
                 self.assertEqual(expired['entry_state'],'update_required')
                 self.assertTrue(expired['previous_match_absent'])
@@ -1077,6 +1077,58 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertEqual(sorted(r[0] for r in results),[200,409])
         value=self.request('/v1/tutorial',token=token)[1]['data'];self.assertEqual(value['stage_id'],'G02');self.assertEqual(value['revision'],2)
 
+    def test_entry_central_profile_scope_and_restore(self):
+        from formal_world import FormalWorldStore
+        from unittest.mock import Mock,patch
+        token=self.login();account=self.server.accounts[token]
+        self.server.formal_world=FormalWorldStore(self.server.db,{'s1':'central-world','s2':'central-world'})
+        self.server.formal_world.provision(account,'s1','central-player',dict(role_id='central-role',display_name='中央角色',base_avatar_id='appearance_male_01',appearance={'outfit_id':'initial'},onboarding_state='completed',onboarding_checkpoint='G03'))
+        payload=dict(server_id='s1',role_id='central-role',client_build=1,manifest_version='local-bundled-v1',protocol_version='local-test-v0')
+        bridge=Mock();bridge.call.return_value=dict(active=None,recovery=None)
+        with patch.object(self.server,'room_bridge',bridge):
+            first=self.request('/v1/sessions/enter',payload,token)[1]['data']
+            second=self.request('/v1/sessions/enter',{**payload,'server_id':'s2'},token)[1]['data']
+            self.assertEqual(first['entry_state'],'lobby');self.assertEqual(first['player_snapshot'],second['player_snapshot'])
+            self.assertEqual(first['player_snapshot']['player_id'],'central-player')
+            import sqlite3
+            with patch.object(self.server.formal_world,'profile',side_effect=sqlite3.OperationalError('wallet timeout')):
+                degraded=self.request('/v1/sessions/enter',payload,token)[1]['data']
+                self.assertEqual(degraded['entry_state'],'lobby');self.assertIsNone(degraded['player_snapshot']['coins']);self.assertFalse(degraded['player_snapshot']['wallet_available'])
+
+            self.assertEqual(self.request('/v1/sessions/enter',{**payload,'role_id':'forged'},token)[0],404)
+        with patch.object(self.server,'room_bridge',None):self.assertEqual(self.request('/v1/sessions/enter',payload,token)[1]['code'],'MATCH_STATUS_UNAVAILABLE')
+        self.assertFalse(self.server.roles);self.assertFalse(self.server.profiles)
+
+    def test_entry_recovery_routes_failures_and_history(self):
+        from unittest.mock import Mock,patch
+        from room_bridge import RoomError
+        import sqlite3,copy
+        token=self.login();role=self.request('/v1/profile/roles',self.profile_payload(),token)[1]['data']['role']
+        self.request('/v1/tutorial/skip',{'tutorial_version':'fd07-v1'},token)
+        payload=dict(server_id='local-1',role_id=role['role_id'],client_build=1,manifest_version='local-bundled-v1',protocol_version='local-test-v0')
+        path='/v1/sessions/enter';match='11111111-1111-1111-1111-111111111111'
+        active=dict(ticket_id=match,match_id=match,actor_id=role['player_id'],world_id='development-main',status='started',alive=True)
+        bridge=Mock();bridge.call.return_value=dict(active=active,recovery=None)
+        before=copy.deepcopy((self.server.roles,self.server.profiles,self.server.mutations,self.server.server_selections))
+        with patch.object(self.server,'room_bridge',bridge):
+            for _ in range(2):
+                result=self.request(path,payload,token)[1]['data'];self.assertEqual(result['entry_state'],'reconnect');self.assertEqual(result['active_match']['actor_id'],role['player_id'])
+            for status in ('waiting','assigned','loading','ready'):
+                active['status']=status;self.assertEqual(self.request(path,payload,token)[1]['data']['entry_state'],'reconnect')
+            active.update(status='started',alive=False)
+            self.assertEqual(self.request(path,payload,token)[1]['data']['entry_state'],'lobby')
+            bridge.call.return_value=dict(active=None,recovery=dict(match_id=match,status='finished',world_id='development-main'))
+            self.assertEqual(self.request(path,{**payload,'recovery_match_id':match},token)[1]['data']['entry_state'],'result')
+            self.assertEqual(self.request(path,payload,token)[1]['data']['entry_state'],'lobby')
+            bridge.call.return_value=dict(active=active,recovery=None);active.update(alive=True,world_id='foreign')
+            self.assertEqual(self.request(path,payload,token)[1]['code'],'ACTIVE_MATCH_CONFLICT')
+            bridge.call.side_effect=RoomError('MATCH_SERVICE_UNAVAILABLE')
+            self.assertEqual(self.request(path,payload,token)[1]['code'],'MATCH_STATUS_UNAVAILABLE')
+            bridge.call.side_effect=None;bridge.call.return_value=dict(active=None,recovery=None)
+            with patch.object(self.server.development_settlement,'lobby_summary',side_effect=sqlite3.OperationalError('timeout')):
+                result=self.request(path,payload,token)[1]['data'];self.assertIsNone(result['player_snapshot']['coins']);self.assertFalse(result['player_snapshot']['wallet_available']);self.assertFalse(result['results_available'])
+        self.assertEqual(before,(self.server.roles,self.server.profiles,self.server.mutations,self.server.server_selections))
+
     def test_session_entry_current_state_and_no_side_effects(self):
         import copy
         token=self.login();created=self.request('/v1/profile/roles',self.profile_payload(),token)[1]['data'];role=created['role']
@@ -1085,8 +1137,8 @@ class CharacterRecoveryTests(unittest.TestCase):
         for _ in range(2):
             code,reply=self.request('/v1/sessions/enter',data,token);self.assertEqual(code,200);value=reply['data']
             self.assertEqual(value['entry_state'],'tutorial');self.assertEqual(value['player_snapshot']['player_id'],role['player_id'])
-            self.assertIsNone(value['player_snapshot']['coins']);self.assertFalse(value['player_snapshot']['wallet_available'])
-            self.assertFalse(value['matching_available']);self.assertFalse(value['match_status_available']);self.assertFalse(value['results_available'])
+            self.assertEqual(value['player_snapshot']['coins'],'0');self.assertTrue(value['player_snapshot']['wallet_available'])
+            self.assertFalse(value['matching_available']);self.assertEqual(value['match_status_available'],self.server.room_bridge is not None);self.assertTrue(value['results_available'])
         self.assertEqual(before,(self.server.roles,self.server.profiles,self.server.mutations,self.server.server_selections))
         scope={'server_id':'local-1','role_id':role['role_id'],'mutation_id':'skip-for-entry','expected_revision':0}
         self.assertEqual(self.request('/tutorial/skip',scope,token)[0],200)

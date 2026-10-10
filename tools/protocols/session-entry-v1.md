@@ -12,3 +12,8 @@ POST /v1/sessions/enter，Bearer 会话；JSON仅包含 server_id、role_id、cl
 
 
 2026-10-10资源版本恢复：客户端提交实际运行时manifest_version。当前发布版本变化时，认证角色若存在活动比赛，且其原不可变清单content_version/protocol_version/rules_version与权威票据一致，可沿用旧资源进入恢复；最低构建仍强制检查。update_required可附previous_match_absent=true，仅在权威票据查询确认无比赛或终态时返回，客户端才可释放对应endpoint/server/role作用域pin并重启更新。查询失败、断网或未知状态不视作无比赛，不解锁。原版本清单必须保留到引用结束。
+
+2026-10-11 FD06恢复扩展（覆盖上方开发占位响应）：可选recovery_match_id为客户端本次未完成恢复的比赛UUID，仅为查询提示，服务器验证归属，不能赋予席位。active_match包含ticket_id/status/match_id/actor_id/world_id/版本及alive，不含房间凭据。waiting/assigned/loading/ready或started且alive走reconnect；淘汰玩家可回大厅并重新匹配。仅recovery_match_id对应已结束比赛走result，返回recovery_match_id；历史pending_results不改路由。比赛查询不可用503 MATCH_STATUS_UNAVAILABLE；跨世界席位409 ACTIVE_MATCH_CONFLICT；不会创建空档案或匹配。钱包、图鉴、结算从现有开发账本读取，读取失败null及available=false。matching_available仍false（正式发布准入未开放），match_status_available=true表示此次查询确定。客户端恢复只读原票据，原票据消失明确回大厅，不自动入新队列。
+内部room entry RPC仅只读席位/生存状态，可指定同账号比赛；不得发放或撤销WebSocket凭据。原比赛结果已持久化时可在房间内存销毁后查询，但房间状态未知仍不开放新匹配。
+
+正式目录中已有中央角色记录可按同一契约恢复（必须已有role_id及引导检查点，不自动造角色或补档案）；中央仍记录started而房间服务无对应席位时返回MATCH_STATUS_UNAVAILABLE，不能当作已结束。微信身份不能通过此接口进入development-main。正式未查看结果摘要来自现有中央outbox；正式已读接口尚未接入。

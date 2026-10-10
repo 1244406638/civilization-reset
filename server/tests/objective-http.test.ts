@@ -80,6 +80,13 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         for(let i=0;result.state!=='committed'&&i<40;i++){await delay(100);result=(await call(resultPath,chosen.token)).data;}assert.equal(result.durable,true);
         assert.equal(result.state,'committed');assert.equal(result.scope,'development');assert.equal(result.result.digest,result.preview.digest);assert.ok(BigInt(result.result.collection_coin_delta)>=4n);assert.equal(result.preview.outcome,'victory');assert.ok(result.preview.score>=60);
         assert.deepEqual(result.preview,chosen.state.gameplay.result_preview);for(let i=0;i<10;i++)assert.deepEqual((await call(resultPath,chosen.token)).data,result);
+        const roleContext=await call('/character/context',chosen.token,{server_id:'local-1'});
+        const entry={server_id:'local-1',role_id:roleContext.roles[0].role_id,client_build:1,manifest_version:'local-bundled-v1',protocol_version:'local-test-v0'};
+        const recovered=(await call('/v1/sessions/enter',chosen.token,{...entry,recovery_match_id:chosen.ticket.match_id})).data;
+        assert.equal(recovered.entry_state,'result');assert.equal(recovered.recovery_match_id,chosen.ticket.match_id);
+        const historical=(await call('/v1/sessions/enter',chosen.token,entry)).data;
+        assert.equal(historical.entry_state,'lobby');assert.ok(historical.pending_results.some((r:any)=>r.match_id===chosen.ticket.match_id));
+        assert.equal(historical.player_snapshot.coins,result.result.collection_coin_delta);
         const other=clients.find(c=>c!==chosen);assert.equal((await call(resultPath,other.token)).data.preview.actor_id,other.state.self_id);
         // Querying is not what persists the batch: all 50 player records were delivered automatically.
         for(const c of clients){const saved=(await call(resultPath,c.token)).data;assert.equal(saved.durable,true);assert.equal(saved.preview.actor_id,c.state.self_id);c.socket.terminate();}
@@ -90,6 +97,8 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         child=startApi();const [newPort]=await once(createInterface({input:child.stdout}),'line',{signal:t.signal});origin='http://127.0.0.1:'+newPort;
         const login=await call('/dev/login',undefined,{acknowledge_test_mode:true,policy_version:'local-test-v1',resume_key:chosen.resume});
         assert.deepEqual((await call(resultPath,login.token)).data,result);
+        assert.equal((await call('/v1/sessions/enter',login.token,{...entry,recovery_match_id:chosen.ticket.match_id})).data.entry_state,'result');
+        assert.equal((await call('/v1/sessions/enter',login.token,entry)).data.entry_state,'lobby');
         assert.equal((await call('/v1/match/current',login.token)).data,null); // No fabricated running-room recovery.
 
 

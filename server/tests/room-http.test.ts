@@ -41,6 +41,11 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
         assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
         assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
+        const context=(await call('/character/context',a,{server_id:'local-1'}));
+        const entryPayload={server_id:'local-1',role_id:context.roles[0].role_id,client_build:1,manifest_version:'local-bundled-v1',protocol_version:'local-test-v0'};
+        const restoring=(await call('/v1/sessions/enter',a,entryPayload)).data;
+        assert.equal(restoring.entry_state,'reconnect');assert.equal(restoring.active_match.ticket_id,ticket.ticket_id);
+        assert.equal(restoring.active_match.room_ticket,undefined); // Entry must not invalidate the previously issued grant.
         const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd23-boss-bots-development-1'};
         assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
         async function connect(grant:string,autoPong=true){
@@ -63,6 +68,9 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         const [movedRaw]=await once(socket,'message');const moved=JSON.parse(movedRaw.toString());
         assert.ok(moved.motion.self.x>originalX);assert.equal(moved.motion.self.ack,1);
         const retainedX=moved.motion.self.x;
+        const restored=(await call('/v1/sessions/enter',a,entryPayload)).data;
+        assert.equal(restored.entry_state,'reconnect');assert.equal(restored.active_match.actor_id,seat);
+
         socket.terminate();
         ticket=(await call('/v1/match/current',a)).data;
         const reconnected=await connect(ticket.room_ticket);other=reconnected.ws;

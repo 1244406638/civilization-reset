@@ -70,6 +70,10 @@ public static class CharacterRecoveryChecks
                 var restoreType=typeof(CharacterPage).GetNestedType("RestoreData",BindingFlags.NonPublic);
                 string restored="{\"entry_state\":\"tutorial\",\"profile_revision\":1,\"player_snapshot\":{\"role_id\":\"qa-role\",\"player_id\":\"player-0123456789abcdef01234567\",\"world_id\":\"development-main\",\"display_name\":\"恢复测试\"},\"selected_server\":{\"server_id\":\"local-1\",\"world_id\":\"development-main\"},\"tutorial_state\":{\"state\":\"not_started\",\"checkpoint_id\":\"tutorial_intro\",\"revision\":0}}";
                 Require((bool)Call(page,"ValidRestore",JsonUtility.FromJson(restored,restoreType)),"Valid FD06 restore rejected");
+                string match=restored.Replace("\"entry_state\":\"tutorial\"","\"entry_state\":\"reconnect\"");
+                match=match.Substring(0,match.Length-1)+",\"match_status_available\":true,\"active_match\":{\"ticket_id\":\"11111111-1111-1111-1111-111111111111\",\"actor_id\":\"player-0123456789abcdef01234567\",\"world_id\":\"development-main\",\"status\":\"started\",\"alive\":true}}";
+                Require((bool)Call(page,"ValidRestore",JsonUtility.FromJson(match,restoreType)),"Active match restore rejected");
+                foreach(var invalidMatch in new[]{match.Replace("\"alive\":true","\"alive\":false"),match.Replace("\"match_status_available\":true","\"match_status_available\":false"),match.Replace("\"actor_id\":\"player-0123456789abcdef01234567\"","\"actor_id\":\"other\"")})Require(!(bool)Call(page,"ValidRestore",JsonUtility.FromJson(invalidMatch,restoreType)),"Unsafe match restore accepted");
                 foreach(var invalid in new[]{restored.Replace("local-1","foreign"),restored.Replace("development-main","foreign"),restored.Replace("qa-role","foreign"),restored.Replace("\"entry_state\":\"tutorial\"","\"entry_state\":\"lobby\""),restored.Replace("\"profile_revision\":1","\"profile_revision\":0")})
                     Require(!(bool)Call(page,"ValidRestore",JsonUtility.FromJson(invalid,restoreType)),"Invalid FD06 scope or route accepted");
             }

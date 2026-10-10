@@ -46,14 +46,18 @@ namespace CivilizationReset
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         private ClientWebSocket socket;
 #endif
-        public static void Open(TutorialEntryPage owner,string token,string roleName="",string appearance="")
+        private string recoveryTicket,recoveryResult;
+        public static string RecoveryHint(string scope){return string.IsNullOrEmpty(scope)?null:PlayerPrefs.GetString("cr.entry.match."+scope,"");}
+        public static void ClearRecoveryHint(string scope){if(string.IsNullOrEmpty(scope))return;PlayerPrefs.DeleteKey("cr.entry.match."+scope);PlayerPrefs.Save();}
+        private void RememberMatch(){if(ticket==null||!Guid.TryParse(ticket.match_id,out _))return;PlayerPrefs.SetString("cr.entry.match."+owner.MatchRecoveryScope,ticket.match_id);PlayerPrefs.Save();}
+        public static void Open(TutorialEntryPage owner,string token,string roleName="",string appearance="",string recoveryTicket=null,string recoveryResult=null)
         {
             if(owner.GetComponentInChildren<RoomPreviewPage>(true)!=null||UnityEngine.Object.FindObjectOfType<RoomPreviewPage>()!=null)return;
             var root=new GameObject("Development room connection",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster),typeof(Image));
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=30000;
             root.GetComponent<Image>().color=Color.clear;
             var page=root.AddComponent<RoomPreviewPage>();
-            page.owner=owner;page.token=token;page.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
+            page.owner=owner;page.token=token;page.recoveryTicket=recoveryTicket;page.recoveryResult=recoveryResult;page.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
             owner.BeginChildFlow();page.InitializeCancelRecovery();page.InitializeJoinRecovery();page.matchRoleName=roleName;page.matchAppearance=appearance;page.CreateMatchingView();owner.gameObject.SetActive(false);page.StartCoroutine(page.Enter());
         }
         private IEnumerator Request(string path,string method,string body,Action<long,Envelope> done)
@@ -89,10 +93,16 @@ namespace CivilizationReset
         private bool observedMatch;
         private IEnumerator EnterCore()
         {
+            if(!string.IsNullOrEmpty(recoveryResult)){ticket=new Ticket{match_id=recoveryResult,status="finished"};yield return QueryResult();yield break;}
             if(resultPreview!=null&&ticket!=null){yield return QueryResult();yield break;}
             if(busy)yield break;busy=true;CloseSocket();ticket=null;snapshot=null;mapView.State=null;mapView.Gameplay=null;readySent=false;
             long status=0;Envelope reply=null;
-            if(joinRecord!=null){yield return ResolveJoin(value=>ticket=value);busy=false;if(ticket==null)yield break;}
+            if(!string.IsNullOrEmpty(recoveryTicket)){
+                yield return Request("/v1/match/tickets/"+recoveryTicket,"GET",null,(s,r)=>{status=s;reply=r;});busy=false;
+                if(status!=200||reply?.data==null){if(status==404||status==409)ticket=new Ticket{status="failed"};message="原房间恢复失败，可重试或返回大厅；不会创建新匹配。";yield break;}
+                ticket=reply.data;
+            }
+            else if(joinRecord!=null){yield return ResolveJoin(value=>ticket=value);busy=false;if(ticket==null)yield break;}
             else{
                 yield return Request("/v1/match/current","GET",null,(s,r)=>{status=s;reply=r;});
                 if(status==200&&reply!=null&&(reply.data==null||string.IsNullOrEmpty(reply.data.ticket_id))){
@@ -111,6 +121,7 @@ namespace CivilizationReset
                 if(status!=200||reply==null||reply.data==null){message="匹配状态未知，请重试查询。";yield break;}
                 ticket=reply.data;
             }
+            RememberMatch();
             if(TerminalMatch(ticket.status)){
                 message="房间状态："+ticket.status+"。可返回大厅。";if(ticket.status=="finished")yield return QueryResult();yield break;
             }

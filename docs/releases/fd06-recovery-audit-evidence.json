@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-11",
+  "baseline": "e99bae796a73056e466a7469a41e57bec7042a06",
+  "input_summary": "用户FD06统一进入与档案恢复需求全文；实现权威恢复路由、失败关闭与客户端原票据恢复",
+  "human_review": "待审核",
+  "human_modifications": "未发生",
+  "tests": {
+    "api_full": 65,
+    "final_wallet_targeted": 2,
+    "room_match": 17,
+    "result_http_accelerated": 1,
+    "engine_recovery": "PASS with 4 renders, not manually inspected",
+    "engine_http": 13
+  },
+  "deployment": {
+    "run_id": "f25fa37027cf4b40a928dcdc44b36dae",
+    "status": "passed"
+  },
+  "limits": [
+    "无本轮Windows/微信构建或真机验收",
+    "正式身份、创建及中央档案全套客户端页面未整体接入",
+    "正式结果已读接口未接入",
+    "房间进程重启不持久恢复运行中模拟，明确失败或重试，不伪造原对局"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/CharacterPage.cs": "089a2af8254efd66795d329e193ff89dba6bdb9b6acc1ae06b4059767f938efc",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "6871d012a138c28692ed1d40c535ec65b8b312076cfabf5edc2da8c7043de397",
+    "client/Assets/Game/UI/RoomPreviewPage.Matching.cs": "cb7c2ee90465090051c3c7d0afc2f559f9e86281ba8a582dff3d65b576319df0",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "9156c7d304b295bcf2e706ffcc8b2efaf333e3d32e5936f44a8af82a5b44d93b",
+    "server/local/app.py": "4748c106fe3abe6970e19d5fdcdd716104aa5abb909ecb8bee926bab331797d4",
+    "server/local/formal_world.py": "c91718cb3e435b92cec789cf299b8d3996dcafe7de6e31fbc88686bbe20ec473",
+    "server/local/test_api.py": "7648e3f723cde903bf159fc025a1b36e88948833a6f8d81e31722df8f7172c62",
+    "server/room/host.ts": "d400c61b06fd372fa0b49c09dd4c4cd72823c7ad1816220ce6bede80989fe9f8",
+    "server/tests/room-http.test.ts": "ab4ae1d693a2740e95f9f893fc554c2f88cc1e58b6766bfe09b71a3c6e11eebe",
+    "server/tests/objective-http.test.ts": "b4f83a5f0572345338e0d5fc51b12395c94a958e1e73e92f5bdad4e32cf135b4",
+    "tools/CharacterRecoveryChecks.cs": "fe5deb483ec4ed97887c9a5b655980a4790fb32af720fcf7dd53df7d513a0528",
+    "tools/SessionRecoveryHttpChecks.cs": "247f4ae32f5f583bb912a779a85ce93fb67f9a1d9ab1f265f36bb0ba953a96d3",
+    "tools/protocols/session-entry-v1.md": "66f60b92f7ba49a301ad73898e2cf81fff2a43d12250fbbe809ca6a5cbb435a3",
+    "tools/README.md": "41667350965f97204587182884d94c208a6933bb6d6c079d38afaa30f8a8feb9",
+    "docs/AI_USAGE.md": "362201903623d934ce6304fd49816488abfa7a0f2bfb6fe14a50d87c7eb03210",
+    "docs/releases/BuildManifest.md": "292d47a42eda6e7f4ddd9d702b7dd57e5b3763bf1d919b24436680f03516fdfd",
+    "docs/tasks/FD06-entry.md": "9050942baf5903391cb695b852de4fc55e83b9e4e7c8e41cd574a9205df6067f",
+    "docs/tasks/fd1-development-plan.md": "da59a6bfd8cd6a95878c1c0253f5f7a01973e922102cfaeeacca8936d5d6b2fe",
+    "docs/tasks/FD06-recovery-audit.md": "83f8c71bb199c0a65f10ff5c3bd427feafc6fcf0584ae7181827b7481dc1a1e5",
+    "docs/THIRD_PARTY_NOTICES.md": "c5461d82749dbd29b403e06f00f66dc92e4411871aba9e0452f14b597fd89cea",
+    ".artifacts/fd06-api-final.log": "dc4085b773139cc46e8abfb375dc5d0d680e2ce2234c08341cf4c8a4c9111851",
+    ".artifacts/fd06-wallet-final-corrected.log": "3cd4c00d9583f6abcda2950792893c14ded92ef061a9258a23b57ce6407a9c81",
+    ".artifacts/fd06-room.log": "eb8628c5f224dbf3543c48552a398d6701d7168f41856e3b47e98273ab18bf0b",
+    ".artifacts/fd06-result-http.log": "09e6c043bf9668f6fa314efb50e576256c72588b5c11ece13e770a78b22e58a1",
+    ".artifacts/fd06-engine.log": "584399c48165364a2fdc99fd59e8917946839d9cd0cdac42dcba2439f570e9c8",
+    ".artifacts/fd06-engine-http-final.log": "51ce9fdb386f40ebed04fe33bee85fe706202d7b86abe40d5cf1c2cff47bbc06",
+    ".artifacts/f25fa37027cf4b40a928dcdc44b36dae/evidence.json": "12bc2ec770a668bb4bbce21b49f5b42e23b1604ece9251200ee0c90568191d0d"
+  }
+}

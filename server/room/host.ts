@@ -36,7 +36,7 @@ function room(player:string,id:string){
 }
 function wire(player:string,id:string){const state=room(player,id);const {seed,...publicRoom}=state;const game=games.get(id)?.view(player);return {type:'snapshot',room:{...publicRoom,seats:publicRoom.seats.map(s=>{const {display_name,...appearance}=s.appearance;return {...s,appearance};})},timeline:snapshots.get(id)??null,map_version:RoomMap.map_version,gameplay_version:GameplayVersion,self_id:player,motion:game?.motion??null,gameplay:game?.gameplay??null,spectator:games.get(id)?.spectatorView(player)??null};}
 function stop(player:string){const c=connections.get(player);const ticket=c?coordinator.read(player,c.ticket):coordinator.current(player);if(ticket?.matchId){const state=coordinator.room(player,ticket.matchId);games.get(ticket.matchId)?.disconnect(player,clock()-(state.startedAt??clock()));}}
-function receipt(ticket:Ticket|null){
+function receipt(ticket:Ticket|null,issueGrant=true){
     if(!ticket)return null;
     const value:any={ticket_id:ticket.id,status:ticket.status,match_id:ticket.matchId,content_version:ticket.pool.contentVersion,protocol_version:ticket.pool.protocolVersion,rules_version:ticket.pool.rulesVersion,
         created_at:Math.floor(epoch+ticket.createdAt),deadline_at:Math.floor(epoch+ticket.deadlineAt),queue:coordinator.summary(ticket.playerId,ticket.id)};
@@ -44,6 +44,7 @@ function receipt(ticket:Ticket|null){
         const state=room(ticket.playerId,ticket.matchId);
         if(state.status==='finished'||state.abandoned.includes(ticket.playerId)){value.status=state.status==='finished'?'finished':'abandoned';return value;}
         if(coordinator.current(ticket.playerId)?.id!==ticket.id){value.status='inactive';return value;}
+        if(!issueGrant)return value;
         for(const [key,g] of grants)if(g.player===ticket.playerId)grants.delete(key);
         const token=randomBytes(32).toString('base64url');
         grants.set(token,{player:ticket.playerId,ticket:ticket.id,expires:clock()+30000});
@@ -75,6 +76,16 @@ function dispatch(command:any):any{
             coordinator.releaseEliminated(player,old.id);connections.get(player)?.socket.close(1000,'new match');
         }
         return receipt(coordinator.create({playerId:player,pool:command.pool,appearance:command.appearance}));
+    }
+    if(command.op==='entry'){
+        const ticket=coordinator.current(player);
+        const active=ticket?{...receipt(ticket,false),actor_id:player,world_id:ticket.pool.worldId,alive:ticket.matchId?games.get(ticket.matchId)?.isAlive(player)??true:true}:null;
+        let recovery:any=null;
+        if(command.match){
+            const own=coordinator.forMatch(player,command.match);
+            recovery={...receipt(own,false),actor_id:player,world_id:own.pool.worldId};
+        }
+        return {active,recovery};
     }
     if(command.op==='current')return receipt(coordinator.current(player));
     if(command.op==='read')return receipt(coordinator.read(player,command.ticket));

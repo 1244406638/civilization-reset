@@ -58,6 +58,12 @@ CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
                 if old!=(player,encoded(body)): raise ValueError('PROFILE_EXISTS')
             else:self.db.execute('INSERT INTO fw_profiles VALUES(?,?,?,1,?)',(account,world,player,encoded(body)))
         return self.profile(account,server)
+    def identity_profile(self, account, server):
+        world=self.world(server)
+        row=self.db.execute('SELECT player,revision,body FROM fw_profiles WHERE account=? AND world=?',(account,world)).fetchone()
+        if not row:raise ValueError('PROFILE_NOT_FOUND')
+        return dict(world_id=world,player_id=row[0],revision=row[1],profile=json.loads(row[2]))
+
     def profile(self, account, server):
         world=self.world(server)
         # One read transaction prevents mixed old/new profile, wallet and codex snapshots.

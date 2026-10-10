@@ -27,12 +27,18 @@ namespace CivilizationReset
         private LobbyView lobbyView;private int requestGeneration;private bool connected,progressStale=true;private string lastSync="尚未同步";private readonly LobbyReconnect reconnect=new LobbyReconnect();
         private RectTransform content;private Font font;private Text hint;private bool busy;private UnityWebRequest active;
         private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
-        public static void Open(CharacterPage previous,string token,string server,string roleId,string destination)
+        public static void Open(CharacterPage previous,string token,string server,string roleId,string destination,string recoveryTicket=null,string recoveryResult=null)
         {
             var go=new GameObject("Tutorial and lobby entry",typeof(RectTransform),typeof(TutorialEntryPage));go.transform.SetParent(previous.transform.parent,false);
             var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
             var page=go.GetComponent<TutorialEntryPage>();page.previous=previous;page.token=token;page.server=server;page.roleId=roleId;page.destination=destination;page.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");
-            previous.gameObject.SetActive(false);page.StartCoroutine(page.Load());
+            previous.gameObject.SetActive(false);if(destination=="reconnect"||destination=="result"){page.destination="lobby";page.StartCoroutine(page.RestoreRoom(recoveryTicket,recoveryResult));}else page.StartCoroutine(page.Load());
+        }
+        private IEnumerator RestoreRoom(string ticket,string result)
+        {
+            yield return PrepareEntryResources();
+            if(!CivilizationReset.Content.ContentRuntime.Instance.Success){ShowResourceFailure();yield break;}
+            RoomPreviewPage.Open(this,token,recoveryTicket:ticket,recoveryResult:result);
         }
         private RectTransform Rect(string name,float x,float y,float w,float h,Transform parent=null)
         {var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent?parent:content,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
@@ -273,7 +279,7 @@ namespace CivilizationReset
         public string MatchRecoveryScope {get{string endpoint;return !string.IsNullOrEmpty(server)&&!string.IsNullOrEmpty(roleId)&&ServiceEndpoint.TryUrl("/v1/match/current",out endpoint)?endpoint+"|"+server+"|"+roleId:null;}}
         public void BeginChildFlow(){trainingReturnConsumed=false;}
         private void StartTraining(bool replay){if(!busy&&!admissionBusy&&snapshot!=null){BeginChildFlow();TrainingPage.Open(this,token,server,roleId,snapshot.role.appearance_id,replay,snapshot.can_skip);}}
-        public void TrainingReturn(bool lobby){if(trainingReturnConsumed)return;trainingReturnConsumed=true;gameObject.SetActive(true);busy=false;if(lobby){destination="lobby";snapshot=null;StartCoroutine(Load());}else Back();}
+        public void TrainingReturn(bool lobby){if(trainingReturnConsumed)return;trainingReturnConsumed=true;gameObject.SetActive(true);busy=false;if(lobby){RoomPreviewPage.ClearRecoveryHint(MatchRecoveryScope);destination="lobby";snapshot=null;StartCoroutine(Load());}else Back();}
         public void TrainingAuthExpired(){previous.gameObject.SetActive(true);previous.GetComponent<BootPage>().ShowLogin();Destroy(gameObject);}
         private void OnDisable(){codexBusy=false;appearanceBusy=false;announcementBusy=false;notificationBusy=false;CancelAdmission();requestGeneration++;if(rankingRequest!=null)rankingRequest.Abort();rankingBusy=false;rankingRequested=true;if(active!=null)active.Abort();if(campaignRequest!=null)campaignRequest.Abort();StopAllCoroutines();campaignLoop=null;busy=false;}
         private void OnDestroy(){if(lobbyView!=null)lobbyView.Dispose();foreach(var s in sprites.Values)if(s)Destroy(s);}
