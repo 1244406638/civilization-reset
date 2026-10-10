@@ -40,6 +40,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         await new Promise(r=>setTimeout(r,5200));
         let ticket=(await call('/v1/match/tickets/'+first.ticket_id,a)).data;
         assert.equal(ticket.status,'assigned');assert.ok(ticket.deadline_at>Date.now());
+        assert.equal(ticket.wss_endpoint,'/room');assert.equal(ticket.wss_endpoint,ticket.room_endpoint);
         assert.equal((await call('/v1/match/tickets/'+first.ticket_id,a,undefined,'DELETE')).code,'MATCH_ALREADY_ASSIGNED');
         const context=(await call('/character/context',a,{server_id:'local-1'}));
         const entryPayload={server_id:'local-1',role_id:context.roles[0].role_id,client_build:1,manifest_version:'local-bundled-v1',protocol_version:'local-test-v0'};

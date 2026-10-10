@@ -150,9 +150,10 @@ export class MatchCoordinator {
             humans=humans.filter(t=>t.status==='ready');
         }
         if(humans.length===0){room.status='cancelled';room.seats=[];return;}
+        // Loading membership is live; only the started roster is frozen.
+        room.seats=this.roster(humans,room.id);
         if(humans.some(t=>t.status!=='ready'))return;
         if(humans.length<MinimumReadyHumans){room.status='cancelled';return;}
-        room.seats=this.roster(humans,room.id);
         room.startedAt=now;room.status='started';for(const ticket of humans)ticket.status='started';
     }
 }

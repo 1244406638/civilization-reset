@@ -48,7 +48,7 @@ function receipt(ticket:Ticket|null,issueGrant=true){
         for(const [key,g] of grants)if(g.player===ticket.playerId)grants.delete(key);
         const token=randomBytes(32).toString('base64url');
         grants.set(token,{player:ticket.playerId,ticket:ticket.id,expires:clock()+30000});
-        Object.assign(value,{room_ticket:token,room_endpoint:'/room'});
+        Object.assign(value,{room_ticket:token,room_endpoint:'/room',wss_endpoint:'/room'});
     }
     return value;
 }

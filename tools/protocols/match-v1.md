@@ -31,3 +31,6 @@ FD11–13兼容更新：ready另要求gameplay_version=fd11-13-development-1；�
 2026-10-10展示扩展：Ticket.queue为本候选{candidate_id,revision,capacity,human_slots,bot_slots,phase,can_cancel}，无候选时null；修订仅在该实例候选人数/阶段变化时增加。waiting只计本批最多50真人；分配时服务端创建真实预留席位并以初始男女外观填充机器人，加载超时剔除后重新补足，started冻结名单。客户端不得用全服排队数代替本场人数。旧客户端忽略queue。
 
 2026-10-10加法兼容：内部票据回执增加content_version/protocol_version/rules_version，取开局池冻结值，用于认证恢复。签名模式新票据取已发布清单content_version，不把manifest_version当内容版本；原房间ready仍校验原池。
+
+
+2026-10-11复核：加载阶段离开立即重建预留名单和queue人数，未就绪者仍等待至既有deadline；仅started名单冻结。票据可连接时加法返回wss_endpoint="/room"，与room_endpoint相同，客户端仍仅可按配置API同源推导WebSocket地址（生产HTTPS对应WSS）。旧room_endpoint保留，不改变30秒单次room_ticket；只读entry不签发凭证/地址。

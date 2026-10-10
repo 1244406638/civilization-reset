@@ -95,3 +95,30 @@ test('candidate summary follows real membership and allocation without exposing 
  const seats=x.service.room('a',x.service.read('a',a.id).matchId!).seats;
  assert.ok(seats.filter(s=>s.isBot).every(s=>['appearance_male_01','appearance_female_01'].includes(s.appearance.base_avatar_id)));
 });
+
+
+test('loading departures update roster and summary immediately without starting unready humans',()=>{
+ const x=setup(),a=x.create('a'),b=x.create('b'),c=x.create('c');x.at(5000);
+ const id=x.service.read('a',a.id).matchId!;
+ x.service.ready('a',a.id,pool);const before=x.service.summary('a',a.id)!;
+ x.service.leave('b',b.id);
+ const loading=x.service.room('a',id),summary=x.service.summary('a',a.id)!;
+ assert.equal(loading.status,'loading');assert.equal(loading.seats.length,50);
+ assert.deepEqual(loading.seats.filter(s=>!s.isBot).map(s=>s.actorId),['a','c']);
+ assert.equal(summary.human_slots,2);assert.equal(summary.bot_slots,48);assert.ok(summary.revision>before.revision);
+ assert.equal(x.service.current('b'),null);assert.equal(x.service.read('c',c.id).status,'assigned');
+ assert.equal(loading.deadlineAt,25100);
+ x.service.ready('c',c.id,pool);const frozen=x.service.room('a',id);
+ x.service.disconnect('a',a.id);x.service.disconnect('c',c.id);x.at(10000);
+ assert.deepEqual(x.service.room('a',id),frozen);
+ assert.equal(x.create('a').id,a.id);assert.equal(x.service.current('c')!.id,c.id);
+ const late=x.create('late');assert.equal(late.status,'waiting');assert.equal(late.matchId,null);
+});
+
+test('all loading departures cancel room and remove every provisional bot',()=>{
+ const x=setup(),a=x.create('a'),b=x.create('b');x.at(5000);const id=x.service.read('a',a.id).matchId!;
+ x.service.leave('a',a.id);assert.equal(x.service.room('b',id).seats.filter(s=>!s.isBot).length,1);
+ x.service.leave('b',b.id);const room=x.service.room('b',id);
+ assert.equal(room.status,'cancelled');assert.deepEqual(room.seats,[]);assert.equal(room.startedAt,null);
+ assert.equal(x.service.current('a'),null);assert.equal(x.service.current('b'),null);
+});

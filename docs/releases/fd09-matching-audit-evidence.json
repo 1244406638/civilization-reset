@@ -1,0 +1,115 @@
+{
+  "input_summary": "用户第09章匹配与对局加载，核对规则并修复加载离开实时名单",
+  "date": "2026-10-11",
+  "git_baseline": "87031895b8cab350dc104dfa2df688ec154bdb46",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "node_match_http_formal": 20,
+    "formal_world": 16,
+    "deployment_api": {
+      "run": 66,
+      "skipped": 1,
+      "reason": "CR_ROOM_NODE absent in packaging process"
+    },
+    "join_receipt_separate": 1
+  },
+  "deployment": {
+    "run_id": "e998cd0f910f4678bb180da250e72ae7",
+    "status": "passed",
+    "steps": [
+      {
+        "name": "git-head",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:47:42.740359+00:00"
+      },
+      {
+        "name": "git-status",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:47:42.778899+00:00"
+      },
+      {
+        "name": "wechat-auth-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:47:43.116395+00:00"
+      },
+      {
+        "name": "api-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:19.736272+00:00"
+      },
+      {
+        "name": "result-inbox-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:21.257474+00:00"
+      },
+      {
+        "name": "contribution-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:22.028972+00:00"
+      },
+      {
+        "name": "settlement-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:22.311799+00:00"
+      },
+      {
+        "name": "announcement-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:22.646450+00:00"
+      },
+      {
+        "name": "settings-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:22.779681+00:00"
+      },
+      {
+        "name": "feedback-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:23.637641+00:00"
+      },
+      {
+        "name": "formal-world-tests",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:26.502889+00:00"
+      },
+      {
+        "name": "remote-prepare",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:27.228375+00:00"
+      },
+      {
+        "name": "upload",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:48:27.982116+00:00"
+      },
+      {
+        "name": "remote-deploy",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:49:06.333265+00:00"
+      },
+      {
+        "name": "push-logs",
+        "exit_code": 0,
+        "utc": "2026-10-10T19:49:07.007675+00:00"
+      }
+    ]
+  },
+  "not_run": [
+    "client build",
+    "WeChat device",
+    "manual UI acceptance",
+    "restart live room recovery"
+  ],
+  "sha256": {
+    "server/room/match-coordinator.ts": "06b9e1dec9b15e7e71c203172c5a8733e95bf4f0b25ea921e71bbbab6ddf8f0e",
+    "server/room/host.ts": "46dd4c9a4ad06e003f07acc715e6ecbf4987ddd2f496be9674d4cc226869d2a8",
+    "server/tests/match-coordinator.test.ts": "b15310da995c1f264b51b1066ccbdca8e7b21c6ba61d44637471c6838e398fd4",
+    "server/tests/room-http.test.ts": "c0d928d4c39de1e8bac805cf38070be03ff45fa5e2130711a903d0521b09ac87",
+    "tools/protocols/match-v1.md": "a7b59982962113e8c649c68b479287f0e4eabb4e72ac114e65130a1669dc4458",
+    ".artifacts/fd09-matching-audit.log": "0f13c7960e4238a0718611c234f4cdcd45ead35dca1aa46d48d30cc78a7ca2b3",
+    ".artifacts/fd09-formal-eligibility.log": "cc5b15903b6c957787abac7193c473463fb3342beeaee5dcfd85d2b1280d1d70",
+    ".artifacts/e998cd0f910f4678bb180da250e72ae7/evidence.json": "6fcc994a5c0fa7a485d878c86b97faea391d52457e530a2930d2d8d84d8fd95c",
+    ".artifacts/fd09-join-receipt.log": "2ef9d785e71a1fcc1c579014e295e0c88156574f9606bc2217dba12196111bd6"
+  }
+}
