@@ -19,6 +19,7 @@ from room_bridge import configured_bridge, RoomError
 from result_inbox import ResultInbox
 from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
+from formal_world import FormalWorldStore
 from announcements import Announcements
 from profile_settings import ProfileSettings, VersionConflict
 from feedback import FeedbackStore, FeedbackConflict
@@ -291,6 +292,9 @@ class LocalServer(ThreadingHTTPServer):
             self.result_inbox=ResultInbox(self.db)
             self.contribution_eligibility=ContributionEligibility(self.db)
             self.development_settlement=DevelopmentSettlement(self.db)
+            formal_path=os.environ.get('CR_FORMAL_SERVER_CONFIG')
+            formal_servers=json.loads(Path(formal_path).read_text(encoding='utf-8')) if formal_path else {}
+            self.formal_world=FormalWorldStore(self.db,formal_servers)
             self.announcements=Announcements(self.db)
             self.profile_settings=ProfileSettings(self.db)
             self.feedback=FeedbackStore(self.db)
@@ -363,6 +367,10 @@ class LocalServer(ThreadingHTTPServer):
 
     def receive_results(self,event):
         with self.lock:
+            if event.get('world_id')!='development-main':
+                if event.get('event')=='match.started':self.formal_world.started(event)
+                else:self.formal_world.commit(event)
+                return
             if event['event']=='match.started':self.development_settlement.started(event)
             else:self.result_inbox.receive(event)
             self.development_settlement.commit(event['match_id'])
@@ -414,14 +422,27 @@ class Handler(BaseHTTPRequestHandler):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
         if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
-        roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
-        if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
-        if len(roles)!=1 or not profile or profile.get('player_id')!=roles[0].get('player_id') or profile.get('role_id')!=roles[0]['role_id']:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
-        role=roles[0];bridge=self.server.room_bridge
+        selected=self.server.server_selections.get(account,{}).get('last_server_id')
+        formal=selected in self.server.formal_world.servers
+        if formal:
+            try:
+                saved_profile=self.server.formal_world.profile(account,selected)
+                role={**saved_profile['profile'],'player_id':saved_profile['player_id'],'world_id':saved_profile['world_id']}
+                if role.get('base_avatar_id') not in ('appearance_female_01','appearance_male_01') or not isinstance(role.get('appearance'),dict):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+            except ValueError:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+        else:
+            roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
+            if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+            if len(roles)!=1 or not profile or profile.get('player_id')!=roles[0].get('player_id') or profile.get('role_id')!=roles[0]['role_id']:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+            role=roles[0]
+        bridge=self.server.room_bridge
         player=role['player_id'];path=urlsplit(self.path).path
         if re.fullmatch(r'/v1/matches/[a-f0-9-]{36}/result',path) and method=='GET':
             try:
-                saved=self.server.result_inbox.read(path.split('/')[-2],player)
+                if formal:
+                    committed=self.server.formal_world.result(path.split('/')[-2],player)
+                    if committed:return self.auth_reply(200,dict(state='committed',scope='formal',result=committed))
+                saved=None if formal else self.server.result_inbox.read(path.split('/')[-2],player)
                 settled=self.server.development_settlement.read(path.split('/')[-2],player) if saved else None
             except sqlite3.Error:return self.auth_reply(503,code='RESULT_STORE_UNAVAILABLE')
             if saved:
@@ -583,7 +604,32 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_reply(200,result) if result else self.auth_reply(404,code='NOTIFICATION_NOT_FOUND')
         except (sqlite3.Error,ValueError,TypeError,KeyError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
 
+    def formal_ranking_request(self):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+        try:
+            query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+            if set(query)-{'week_key','cursor','limit'} or any(len(v)!=1 for v in query.values()):raise ValueError('INVALID_ARGUMENT')
+            server=self.server.server_selections.get(account,{}).get('last_server_id')
+            result=self.server.formal_world.leaderboard(account,server,query.get('week_key',[None])[0],int(query.get('cursor',['0'])[0]),int(query.get('limit',['20'])[0]))
+            return self.auth_reply(200,result)
+        except ValueError as error:
+            code=str(error)
+            if code not in ('FORMAL_WORLD_UNAVAILABLE','PROFILE_NOT_FOUND','INVALID_WEEK','INVALID_ARGUMENT'):code='INVALID_ARGUMENT'
+            return self.auth_reply(503 if code=='FORMAL_WORLD_UNAVAILABLE' else 404 if code=='PROFILE_NOT_FOUND' else 400,code=code)
+        except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
+
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/profile/world':
+            with self.server.lock:
+                account=self.session_token()
+                if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+                if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                try:return self.auth_reply(200,self.server.formal_world.profile(account,self.server.server_selections.get(account,{}).get('last_server_id')))
+                except ValueError as error:return self.auth_reply(404 if str(error)=='PROFILE_NOT_FOUND' else 503,code=str(error))
+                except sqlite3.Error:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+        if urlsplit(self.path).path=='/v1/leaderboards/overall':
+            with self.server.lock:return self.formal_ranking_request()
         if urlsplit(self.path).path=='/v1/profile/settings':
             with self.server.lock:return self.settings_request()
         if urlsplit(self.path).path=='/v1/profile/codex' or re.fullmatch(r'/v1/content/codex/[A-Za-z0-9_-]+',urlsplit(self.path).path):
@@ -834,6 +880,10 @@ class Handler(BaseHTTPRequestHandler):
             if set(data)!=fields or type(data.get('client_build')) is not int or not 1<=data['client_build']<=2147483647 or any(not isinstance(data[k],str) or not 1<=len(data[k])<=128 for k in fields-{'client_build'}):return self.auth_reply(400,code='INVALID_ARGUMENT')
             try:config=bootstrap_config();entry=server_catalog()
             except (OSError,ValueError,TypeError):return self.auth_reply(503,code='BOOTSTRAP_UNAVAILABLE')
+            if isinstance(data['server_id'],str) and data['server_id'] in self.server.formal_world.servers:
+                try:self.server.formal_world.profile(account,data['server_id'])
+                except ValueError:return self.auth_reply(404,code='PROFILE_NOT_FOUND')
+                entry={**entry,'server_id':data['server_id'],'world_id':self.server.formal_world.world(data['server_id'])}
             if data['server_id']!=entry['server_id']:return self.auth_reply(404,code='SERVER_NOT_FOUND')
             if entry['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
             role=next((r for r in self.server.roles.get((account,data['server_id']),[]) if r['role_id']==data['role_id']),None)
@@ -883,6 +933,10 @@ class Handler(BaseHTTPRequestHandler):
             if set(data)!={'server_id','client_build'} or type(data.get('client_build')) is not int or not 1<=data['client_build']<=2147483647:return self.auth_reply(400,code='INVALID_ARGUMENT')
             try:entry=server_catalog()
             except (OSError,ValueError,TypeError):return self.auth_reply(503,code='SERVER_CATALOG_UNAVAILABLE')
+            if isinstance(data['server_id'],str) and data['server_id'] in self.server.formal_world.servers:
+                try:self.server.formal_world.profile(account,data['server_id'])
+                except ValueError:return self.auth_reply(404,code='PROFILE_NOT_FOUND')
+                entry={**entry,'server_id':data['server_id'],'world_id':self.server.formal_world.world(data['server_id'])}
             if data['server_id']!=entry['server_id']:return self.auth_reply(404,code='SERVER_NOT_FOUND')
             if entry['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
             if data['client_build']<entry['min_client_build']:return self.auth_reply(409,code='CLIENT_UPGRADE_REQUIRED')

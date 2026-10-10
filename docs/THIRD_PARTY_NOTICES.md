@@ -373,3 +373,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-10 物资显示复用UI05 memory_fragment/target_ring及既有物品图标、字体；AI实现显示与测试，无新增第三方素材或依赖，人工审核待审核。
+
+
+2026-10-10 FD00中央正式账本与周榜由AI依据FD00/18/19/20编写，仅使用既有Python标准库、SQLite及房间Node/ws；无新增第三方依赖或素材。人工审核待审核。

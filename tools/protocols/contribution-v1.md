@@ -11,3 +11,6 @@
 实际开发房间在冻结交接中附带内部证据及测试世界不计正式贡献的预览，并与FD18结果同事务保存，不发客户端隐私字段。旧交接无字段仍兼容。奖励/正式资格接入、累计世界进度、阶段发布门槛和客户端展示待后续。构建、真机、人工审核不虚报。
 
 内部results.frozen新增可选contribution={scope:"development",facts:[{actor_id,active_ms,rooms,public_nodes,story_instances,victory}],calculation:{total,allocations}}。不更改公开result预览或digest；额外证据按固定JSON摘要保存在contribution_inbox，以match_id唯一，冲突整批拒绝，不覆盖已存记录。客户端不能提交资格、活动秒数、节点或贡献。
+
+
+2026-10-10补充：正式中央账本分支已在可信match.started/results.frozen通道接入资格预留与贡献重算；默认正式世界关闭。细节见formal-integrity-v1.md，旧开发分支仍为0贡献。

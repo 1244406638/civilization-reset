@@ -1,0 +1,195 @@
+from contextlib import closing
+import copy
+import hashlib
+import json
+import sqlite3
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from datetime import datetime, timezone
+from formal_world import FormalWorldStore, FIELDS, calendar
+
+DIRECTORY={'s1':'world-main','s2':'world-main','s3':'world-other'}
+STAMP=int(datetime(2026,10,11,15,59,0,tzinfo=timezone.utc).timestamp()*1000) # Sunday 23:59 Shanghai
+BODY={'display_name':'玩家甲','appearance':{'outfit_id':'initial'},'owned_outfits':['initial','blue']}
+def preview(match='m',player='p',public=4,victory=True):
+    parts=dict(victory=40 if victory else 0,objective=20,public_task=public,memory=2 if victory else 0,trick=0)
+    p=dict(match_id=match,actor_id=player,outcome='victory' if victory else 'eliminated',objective_completed=True,score=sum(parts.values()),score_breakdown=parts,proposed_collection_coin_delta='2' if victory else '0',proposed_codex_unlocks=['C001'] if victory else [],frozen_tick=6000)
+    p['digest']=hashlib.sha256(json.dumps({k:p[k] for k in FIELDS},ensure_ascii=False,separators=(',',':')).encode()).hexdigest();return p
+
+def result(match='m',players=('p',),public=4,victory=True):
+    return dict(event='results.frozen',match_id=match,world_id='world-main',previews=[preview(match,p,public,victory) for p in players],contribution=dict(scope='formal',calculation={'ignored':True},facts=[dict(actor_id=p,active_ms=30000,rooms=['A','B'],public_nodes=[],story_instances=[],victory=victory) for p in players]))
+
+def start(match='m',players=('p',),stamp=STAMP):return dict(event='match.started',match_id=match,world_id='world-main',started_ms=stamp,players=list(players))
+
+class FormalTests(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.now=STAMP;self.s=FormalWorldStore(self.db,DIRECTORY,lambda:self.now)
+        self.s.provision('a','s1','p',BODY)
+    def tearDown(self):self.db.close()
+    def finish(self,match='m',public=4,victory=True):
+        self.s.started(start(match,stamp=self.now));self.now+=300000;self.s.commit(result(match,public=public,victory=victory))
+    def test_same_world_profile_wallet_codex_and_rank_from_two_independent_connections(self):
+        with tempfile.TemporaryDirectory() as root:
+            path=str(Path(root)/'central.db');a=sqlite3.connect(path);b=sqlite3.connect(path)
+            try:
+                x=FormalWorldStore(a,DIRECTORY,lambda:self.now);y=FormalWorldStore(b,DIRECTORY,lambda:self.now)
+                x.provision('a','s1','p',BODY);x.appearance('a','s1',1,{'outfit_id':'blue'},'op')
+                self.assertEqual(x.profile('a','s1'),y.profile('a','s2'))
+                with self.assertRaisesRegex(ValueError,'VERSION_CONFLICT'):y.appearance('a','s2',1,{'outfit_id':'initial'},'new')
+                self.assertEqual(y.appearance('a','s2',1,{'outfit_id':'blue'},'op')['revision'],2)
+                with self.assertRaisesRegex(ValueError,'IDEMPOTENCY_CONFLICT'):y.appearance('a','s2',2,{'outfit_id':'initial'},'op')
+                x.started(start());self.now+=300000;y.commit(result())
+                self.assertEqual(x.profile('a','s1'),y.profile('a','s2'));self.assertEqual(x.profile('a','s1')['collection_coin_balance'],'2')
+                self.assertEqual(x.leaderboard('a','s1','2026-10-05'),y.leaderboard('a','s2','2026-10-05'))
+                x.provision('a','s3','other',BODY);self.assertEqual(x.profile('a','s3')['collection_coin_balance'],'0')
+                with self.assertRaisesRegex(ValueError,'PROFILE_NOT_FOUND'):x.profile('foreign','s1')
+            finally:a.close();b.close()
+            with closing(sqlite3.connect(path)) as reopened:
+                self.assertEqual(FormalWorldStore(reopened,DIRECTORY).profile('a','s2')['codex_unlocked'],['C001'])
+    def test_no_start_unloaded_empty_bot_unknown_foreign_and_early_result_rejected(self):
+        with self.assertRaisesRegex(ValueError,'LOADED_START_REQUIRED'):self.s.commit(result())
+        for ids in ([],['bot'],['p','bot']):
+            with self.assertRaises(ValueError):self.s.started(start(players=ids))
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_starts').fetchone()[0],0)
+        self.s.started(start())
+        with self.assertRaisesRegex(ValueError,'ROUND_NOT_FROZEN'):self.s.commit(result())
+        self.now+=300000
+        with self.assertRaisesRegex(ValueError,'LOADED_START_REQUIRED'):self.s.commit(result(players=['other']))
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_scores').fetchone()[0],0)
+    def test_repeated_settlement_conflict_and_atomic_rollback(self):
+        self.s.started(start());self.now+=300000
+        self.db.execute("CREATE TRIGGER fail_outbox BEFORE INSERT ON fw_outbox BEGIN SELECT RAISE(ABORT,'injected'); END")
+        with self.assertRaises(sqlite3.IntegrityError):self.s.commit(result())
+        for table in ['fw_results','fw_wallets','fw_wallet_entries','fw_codex','fw_scores','fw_contributions','fw_outbox']:
+            self.assertEqual(self.db.execute('SELECT count(*) FROM '+table).fetchone()[0],0,table)
+        self.db.execute('DROP TRIGGER fail_outbox')
+        for _ in range(10):self.s.commit(result())
+        self.assertEqual(self.s.profile('a','s2')['collection_coin_balance'],'2')
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_scores').fetchone()[0],1)
+        with self.assertRaisesRegex(ValueError,'RESULT_DIGEST_CONFLICT'):self.s.commit(result(public=8))
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_conflicts').fetchone()[0],1)
+    def test_limit_is_contribution_not_reward_or_rank_and_client_time_is_rejected(self):
+        self.now=STAMP-3600000
+        for i in range(11):self.finish('m'+str(i))
+        self.assertEqual(self.db.execute('SELECT sum(eligible) FROM fw_eligibility').fetchone()[0],10)
+        self.assertEqual(self.s.profile('a','s1')['collection_coin_balance'],'22')
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_scores').fetchone()[0],11)
+        self.assertEqual(self.db.execute("SELECT points FROM fw_contributions WHERE match='m10'").fetchone()[0],0)
+        with self.assertRaises(ValueError):self.s.started(dict(start('future'),client_time=9999999999999))
+        with self.assertRaises(ValueError):self.s.commit(dict(result('m10'),client_time=0))
+    def test_cross_week_start_belongs_previous_week_and_rule_versions_isolated(self):
+        self.finish();self.assertEqual(calendar(self.now)[1],'2026-10-12')
+        self.assertIsNone(self.s.leaderboard('a','s1')['self'])
+        self.assertEqual(self.s.leaderboard('a','s1','2026-10-05')['self']['total_score'],66)
+        next_rule=FormalWorldStore(self.db,DIRECTORY,lambda:self.now,'fd1-score-2')
+        self.assertIsNone(next_rule.leaderboard('a','s1','2026-10-05')['self'])
+    def test_best_ten_low_eleventh_does_not_refresh_achievement_time(self):
+        self.now=STAMP-7200000
+        for i in range(10):self.finish('m'+str(i),public=20)
+        before=self.s.leaderboard('a','s1','2026-10-05')['self'];self.finish('low',public=0,victory=False)
+        after=self.s.leaderboard('a','s2','2026-10-05')['self']
+        self.assertEqual(before,after);self.assertEqual(after['total_score'],820)
+    def test_abort_compensation_once_no_score_and_active_seat_guard(self):
+        self.s.started(start())
+        with self.assertRaisesRegex(ValueError,'ACTIVE_FORMAL_MATCH'):self.s.started(start('second'))
+        self.s.abort('m');self.s.abort('m');self.assertEqual(self.db.execute('SELECT count(*) FROM fw_refunds').fetchone()[0],1)
+        self.now+=300000
+        with self.assertRaisesRegex(ValueError,'MATCH_ABORTED'):self.s.commit(result())
+        self.s.started(start('second',stamp=self.now));self.now+=300000;self.s.commit(result('second'))
+        with self.assertRaisesRegex(ValueError,'ALREADY_COMMITTED'):self.s.abort('second')
+    def test_midnight_and_invalid_values(self):
+        self.assertEqual(calendar(STAMP+60000),('2026-10-12','2026-10-12'))
+        for fields in ({'players':[]},{'world_id':'development-main'},{'started_ms':True}):
+            with self.assertRaises(ValueError):self.s.started(dict(start(),**fields))
+        for week in ('2026-10-06','bad','2026-1-5'):
+            with self.assertRaises(ValueError):self.s.leaderboard('a','s1',week)
+        with self.assertRaisesRegex(ValueError,'OUTFIT_NOT_OWNED'):self.s.appearance('a','s1',1,{'outfit_id':'unowned'},'bad')
+    def test_concurrent_duplicate_start_and_settle(self):
+        with tempfile.TemporaryDirectory() as root:
+            path=str(Path(root)/'central.db')
+            with closing(sqlite3.connect(path)) as db:FormalWorldStore(db,DIRECTORY).provision('a','s1','p',BODY)
+            errors=[]
+            def run():
+                try:
+                    with closing(sqlite3.connect(path,timeout=10)) as db:
+                        store=FormalWorldStore(db,DIRECTORY,lambda:STAMP+300000);store.started(start());store.commit(result())
+                except Exception as e:errors.append(e)
+            workers=[threading.Thread(target=run) for _ in range(8)]
+            for w in workers:w.start()
+            for w in workers:w.join()
+            self.assertEqual(errors,[])
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM fw_scores').fetchone()[0],1)
+                self.assertEqual(db.execute('SELECT balance FROM fw_wallets').fetchone()[0],'2')
+
+
+    def test_contribution_weighted_allocation_and_rank_tie_order(self):
+        self.s.provision('b','s2','q',dict(BODY,display_name='玩家乙'))
+        self.s.started(start(players=['p','q']));self.now+=300000
+        event=result(players=['p','q']);facts=event['contribution']['facts']
+        facts[0]['public_nodes']=['Q001'];facts[0]['story_instances']=['story-one']
+        facts[1]['public_nodes']=['Q002','Q003'];facts[1]['victory']=False
+        event['previews'][1]=preview(player='q',public=8,victory=False)
+        self.s.commit(event)
+        self.assertEqual(self.s.result('m','p')['world_contribution'],2)
+        self.assertEqual(self.s.result('m','q')['world_contribution'],1)
+        self.assertEqual(self.db.execute('SELECT points FROM fw_contributions').fetchone()[0],3)
+        self.assertEqual(self.s.leaderboard('b','s2','2026-10-05')['self']['rank'],2)
+        self.s.started(start('tie',players=['p','q'],stamp=self.now));self.now+=300000
+        self.s.commit(result('tie',players=['p','q']))
+        self.assertEqual(self.s.leaderboard('a','s1','2026-10-12')['entries'][0]['player_id'],'p')
+    def test_new_beijing_day_resets_only_contribution_quota(self):
+        self.now=STAMP-3600000
+        for i in range(10):self.finish('before'+str(i))
+        self.now=STAMP+60000;self.finish('after')
+        self.assertEqual(self.db.execute("SELECT eligible FROM fw_eligibility WHERE match='after'").fetchone()[0],1)
+        self.assertEqual(self.db.execute('SELECT count(DISTINCT day) FROM fw_eligibility').fetchone()[0],2)
+    def test_digest_bad_freeze_and_invalid_fact_never_change_ledger(self):
+        self.s.started(start());self.now+=300000
+        bad=result();bad['previews'][0]['score']=99
+        with self.assertRaisesRegex(ValueError,'INVALID_RESULT_DIGEST'):self.s.commit(bad)
+        bad=result();bad['contribution']['facts'][0]['public_nodes']=['Q999']
+        with self.assertRaisesRegex(ValueError,'INVALID_CONTRIBUTION_FACT'):self.s.commit(bad)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_wallet_entries').fetchone()[0],0)
+
+class FormalHttpTests(unittest.TestCase):
+    def setUp(self):
+        from app import LocalServer
+        self.server=LocalServer(('127.0.0.1',0));self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
+        _,login=self.call('/dev/login',{'acknowledge_test_mode':True,'policy_version':'local-test-v1','resume_key':'a'*64})
+        self.token=login['token'];sid=self.server.access_sessions[self.token];self.account=self.server.auth_sessions[sid]['account']
+        self.server.formal_world=FormalWorldStore(self.server.db,DIRECTORY,lambda:STAMP+300000)
+        self.server.formal_world.provision(self.account,'s1','p',BODY)
+    def tearDown(self):self.server.shutdown();self.thread.join();self.server.server_close()
+    def call(self,path,data=None,token=None):
+        from urllib.request import Request,urlopen
+        from urllib.error import HTTPError
+        request=Request('http://127.0.0.1:'+str(self.server.server_port)+path,data=json.dumps(data).encode() if data is not None else None)
+        if token:request.add_header('Authorization','Bearer '+token)
+        try:
+            with urlopen(request,timeout=3) as response:return response.status,json.load(response)
+        except HTTPError as response:return response.code,json.load(response)
+    def test_two_server_admissions_share_authoritative_profile_and_ranking(self):
+        reads=[]
+        for server in ('s1','s2'):
+            self.assertEqual(self.call('/v1/servers/enter',{'server_id':server,'client_build':1},self.token)[0],200)
+            reads.append(self.call('/v1/profile/world',token=self.token)[1]['data'])
+        self.assertEqual(reads[0],reads[1])
+        self.server.receive_results(start());self.server.receive_results(result())
+        self.assertEqual(self.call('/v1/profile/world',token=self.token)[1]['data']['collection_coin_balance'],'2')
+        path='/v1/leaderboards/overall?week_key=2026-10-05'
+        code,body=self.call(path,token=self.token);self.assertEqual(code,200);self.assertEqual(body['data']['self']['total_score'],66)
+        self.assertEqual(self.call(path)[0],401)
+        self.assertEqual(self.call(path+'&client_time=0',token=self.token)[0],400)
+        self.assertEqual(self.call(path+'&week_key=2026-10-12',token=self.token)[0],400)
+        self.assertEqual(self.call('/v1/profile/world?account_id=other',token=self.token)[0],400)
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'unknown','client_build':1},self.token)[0],404)
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':[],'client_build':1},self.token)[0],404)
+    def test_no_selected_formal_world_cannot_return_fake_rank(self):
+        self.assertEqual(self.call('/v1/leaderboards/overall',token=self.token)[0],503)
+        with self.assertRaisesRegex(ValueError,'LOADED_START_REQUIRED'):self.server.receive_results(result())
+        self.assertEqual(self.server.db.execute('SELECT count(*) FROM fw_results').fetchone()[0],0)
+
+if __name__=='__main__':unittest.main()

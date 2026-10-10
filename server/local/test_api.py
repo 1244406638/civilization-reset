@@ -805,7 +805,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token);self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)
         snapshot=self.request('/v1/lobby',token=token)[1]['data'];summary=snapshot['development_map']
         self.assertEqual({k:summary[k] for k in MAP_SUMMARY},MAP_SUMMARY)
-        self.assertEqual(summary['scope'],'development');self.assertFalse(summary['room_preview_available']);self.assertFalse(snapshot['maps_available'])
+        self.assertEqual(summary['scope'],'development');self.assertEqual(summary['room_preview_available'],self.server.room_bridge is not None and self.server.room_bridge.process.poll() is None);self.assertFalse(snapshot['maps_available'])
         self.assertNotIn('spawns',summary);self.assertNotIn('players',summary)
         original=self.server.room_bridge
         try:

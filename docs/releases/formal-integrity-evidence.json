@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-10",
+  "git_baseline": "e954dd0e0542d8896407002df9b4706100b9f1cd",
+  "input_summary": "补齐同世界跨服档案一致性、客户端改时间不影响身份/次数/周榜、无真人ready不产生正式成绩",
+  "requirements": [
+    "FD00",
+    "FD18",
+    "FD19",
+    "FD20"
+  ],
+  "human_modification": "未发生",
+  "human_review": "待审核",
+  "tests": {
+    "formal_storage_http": 14,
+    "api": 56,
+    "node_existing": 23,
+    "formal_http_websocket": 1,
+    "deployment_tools": 5
+  },
+  "deployment": {
+    "run_id": "b069f2553324462b88478e23a44ffced",
+    "status": "passed",
+    "formal_world_enabled": false
+  },
+  "not_tested": [
+    "两台物理游戏服务器",
+    "正式平台身份",
+    "客户端正式世界页面",
+    "本轮客户端构建",
+    "微信",
+    "完整300秒正式真人局",
+    "人工验收"
+  ],
+  "sha256": {
+    "server/local/formal_world.py": "a2b5ab32abc09933f68e42a244959f7915512696de72cfe8f158a70763439e94",
+    "server/local/test_formal_world.py": "dd7428464eadb971a9cccab352a0595a4aecfb77f1f8e8ebcf40ab85f85d6785",
+    "server/local/app.py": "2c8b28f9fb13bcd56d76a68251b0a256279e94eb54f677cc72e881cb5d3f1bea",
+    "server/local/test_api.py": "f37547e25ac65ed9ce99b17b9d787427c69ff4d78bea242d1d0523ab36351042",
+    "server/room/host.ts": "4834fe2fc7543b287a9cb56a822e076352c815674df3ae1cfec01df681f8d738",
+    "server/tests/formal-room-http.test.ts": "58abc54273c71f42fd069d2de45ed547eec8777fc902826df3fed7eac8c5a5ee",
+    "tools/deploy.py": "5e28cee313de3203572ad829124ea293eeeeac874b38d4bc56ede748884e5207",
+    "tools/tests/test_deploy.py": "810dfdf6145cfcd3d9a31e7ea5270ac97ddbd93edff6ac5d1491a853cf09df24",
+    ".artifacts/formal-world-tests.log": "187a723510f1c076c3184d33e1371f3d865e1ae8f4b11962828669bf78ac27f4",
+    ".artifacts/formal-api-regression-final.log": "ef73efc0888598cafc7150d76cc7f68ae3c8393e9585d3e15cf67818d0566466",
+    ".artifacts/formal-api-regression.log": "50b7f9a030c976fbb9f84a6bfcb6cf03bf0f1d10ab4c50cd0490339f9974c1e6",
+    ".artifacts/formal-node-regression.log": "923cb1931929feda97d5e47cfa1c84e6ad9eb21e35c0c2c90aceec781cc9ca32",
+    ".artifacts/formal-room-http.log": "f4c0f1048771b27a91417f5612ac0bc3a19c5c4c8aafd7ba80f3889bfe3113e0",
+    ".artifacts/formal-deploy-tools.log": "98733948c8bb9177b2f90b13bc49b699be423d555b0525c355b0ae80f477f7a5",
+    ".artifacts/formal-deploy.log": "c0444a7cfa1a208a51810c30196b5c6337c0b03132353792ea1553b44ee586f6",
+    ".artifacts/formal-deploy-final.log": "6bdb076996482da2bfc20729e37f80044ab6c7dd8240de0c0196f68a50f4b1c7"
+  }
+}

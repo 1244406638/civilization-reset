@@ -118,6 +118,7 @@ wss.on('connection',socket=>{
                 const ticket=coordinator.read(player,connections.get(player)!.ticket);
                 // A final in-flight input can arrive after the authoritative freeze.
                 if(!ticket?.matchId||ticket.status!=='started')return;
+                if(ticket.pool.worldId!=='development-main'&&startDeliveries.has(ticket.matchId))return;
                 const state=room(player,ticket.matchId),message=JSON.parse(raw.toString()),elapsed=clock()-state.startedAt!;
                 if(message.type==='spectate'){socket.send(JSON.stringify({type:'spectate.result',code:games.get(ticket.matchId)?.spectate(player,message)??'SPECTATE_NOT_ALLOWED'}));}
                 else if(message.type==='move'){
@@ -156,11 +157,12 @@ const timer=setInterval(()=>{
             if(now>=c.nextPing){c.nextPing=now+HeartbeatIntervalMs;if(!c.challenge)c.challenge=randomBytes(8).toString('hex');c.socket.ping(c.challenge);}
         }
         for(const [id,timeline] of timelines){
+            if(resultRosters.get(id)?.world!=='development-main'&&startDeliveries.has(id))continue;
             const snapshot=timeline.advance();snapshots.set(id,snapshot);
             games.get(id)?.advance(snapshot.elapsed_ms,snapshot.phase==='frozen');
             if(snapshot.phase==='frozen'){
                 const roster=resultRosters.get(id)!;
-                resultDeliveries.set(id,{event:{event:'results.frozen',match_id:id,world_id:roster.world,contribution:games.get(id)!.contributionHandoff(),previews:roster.players.map(p=>games.get(id)!.result(p).preview)},next:0});
+                resultDeliveries.set(id,{event:{event:'results.frozen',match_id:id,world_id:roster.world,contribution:{...games.get(id)!.contributionHandoff(),scope:roster.world==='development-main'?'development':'formal'},previews:roster.players.map(p=>games.get(id)!.result(p).preview)},next:0});
                 coordinator.finish(id);timelines.delete(id);resultRosters.delete(id);
             }
         }
