@@ -128,7 +128,11 @@ namespace CivilizationReset
             var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.interactable=!notificationBusy;
             b.onClick.AddListener(()=>{if(notificationError!=null||notifications==null||item==null)dispatch("NotificationsRefresh");else if(!item.read)dispatch("NotificationRead:"+item.notification_id);else if(notificationIndex+1<count){notificationIndex++;ShowNotifications();}else if(!string.IsNullOrEmpty(notifications.next_cursor))dispatch("NotificationsPage:"+notifications.next_cursor);else CloseModal();});
         }
-        public void SetDevelopment(DevelopmentSummary value){development=value!=null&&value.Valid()?value:null;}
+        private string walletServer;
+        public void SetDevelopment(DevelopmentSummary value){
+            development=value!=null&&value.Valid()?value:null;
+            SetLabel("ServerName",(walletServer??"")+" · 测试币 "+(development==null?"—":development.balance));
+        }
         private void ShowDevelopment(bool codex){
             string title=codex?"测试图鉴":"测试结算",body="资料暂不可用，请重新连接大厅。",detail="开发记录不计入正式排行与世界进度。";
             int count=development==null?0:codex?development.codex_ids.Length:development.results.Length;
@@ -169,7 +173,8 @@ namespace CivilizationReset
         public void Render(string roleName,int level,string server,string appearance,string completion,bool loading)
         {
             accountServer=server;fullRoleName=roleName;this.appearance=appearance;this.completion=completion;ready=!loading;
-            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",(server??"")+" · 收藏币 —"},
+            walletServer=server;
+            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",(server??"")+" · 测试币 —"},
                 {"NextZone","全服进度暂不可用"},{"GlobalPercentage","—"},{"GlobalContributionCount","尚未接入进度服务"},
                 {"MyRank","正在加载排行…"},{"MyScore",""},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
                 {"MatchStartLabel",loading?"加载中…":"开始匹配"},{"RandomRuleCaption","私人训练不计排行与全服进度"}};

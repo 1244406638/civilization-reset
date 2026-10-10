@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-11",
+  "input_summary": "用户FD08大厅规格，补开发大厅余额及独立刷新，未宣称正式大厅完成",
+  "git_baseline": "5a493dabb397422510fe411a07619a590e6f6885",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": [
+    {
+      "name": "API regression",
+      "passed": 66
+    },
+    {
+      "name": "Tuanjie compact",
+      "passed_states": 82
+    },
+    {
+      "name": "Tuanjie HTTP fixture refresh",
+      "passed_assertions": 12
+    }
+  ],
+  "not_run": [
+    "Windows build",
+    "WeChat build",
+    "manual acceptance"
+  ],
+  "implementation_sha256": {
+    "client/Assets/Game/UI/LobbyView.cs": "0e223f0198da2f8039e0fbbdb9c6e6716d20cb40fda4d3c39d9ff60f5b9f24d9",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "112065e9b185d0171f309a3b2ae61719056aee1b0ddc4f5bb416729d8daecd75",
+    "tools/LobbyCompactChecks.cs": "19b1123a6928af9931bf24ce4f517394dde89aeb103322eee9fa5b6598ee368a",
+    "tools/LobbyRefreshChecks.cs": "2ac7e4de92ae7cc8ec69009aebb951eced4aee3430208f7115db5f2f58570cd7",
+    "tools/protocols/lobby-v1.md": "96af4f27dd926a3f9d0736d25d585692edeb3fd8526ef70b5e60e4c1e74c4604"
+  },
+  "local_log_sha256": {
+    ".artifacts/fd08-api.log": "8c1ae762fd86513b9fca21b0bea20ffa5593cab9dc241a14c6378551b847b96e",
+    ".artifacts/fd08-compact-final2.log": "f07a394ee0aaa8f27e93310d79b9cb5a0ec1af3a2e548eafe8d8d734f3ccd1a3",
+    ".artifacts/fd08-refresh-http-final.log": "7a4d0140443df7ddef8d49469dd542c446a23ebc4779a430056db6a51be7e8bc"
+  },
+  "limitations": [
+    "formal lobby aggregation not connected",
+    "formal wallet and purchasing not connected",
+    "wish entry incomplete",
+    "polling compensation, not settlement push"
+  ]
+}

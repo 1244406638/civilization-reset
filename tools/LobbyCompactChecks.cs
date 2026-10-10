@@ -7,7 +7,12 @@ using UnityEngine.UI;
 public static class LobbyCompactChecks
 {
     private static void Require(bool value,string message){if(!value)throw new Exception(message);}
-    public static void Run(){Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 41 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}
+    public static void Run(){
+        // Edit-mode rendering uses bundled resources and an explicit test runtime.
+        var runtime=new GameObject("Bundled content QA").AddComponent<CivilizationReset.Content.ContentRuntime>();
+        var instance=typeof(CivilizationReset.Content.ContentRuntime).GetField("instance",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+        instance.SetValue(null,runtime);
+        try{Render(640,360,0);Render(844,390,40);Debug.Log("UI06 compact checks PASS: 41 cases x 2 sizes; touch/text, offline, modal actions, desktop restore");}finally{instance.SetValue(null,null);UnityEngine.Object.DestroyImmediate(runtime.gameObject);}}
     private static void Render(int width,int height,int inset)
     {
         string folder=Path.GetFullPath("../ui06-compact");Directory.CreateDirectory(folder);
@@ -17,6 +22,12 @@ public static class LobbyCompactChecks
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var content=new GameObject("Reference",typeof(RectTransform)).GetComponent<RectTransform>();content.SetParent(root.transform,false);content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,1);content.sizeDelta=new Vector2(1920,1080);content.localScale=Vector3.one*scale;content.anchoredPosition=new Vector2((width-1920*scale)/2,-(height-1080*scale)/2);
             string dispatched=null;var view=new LobbyView(content,Resources.Load<Font>("GameUI/PrototypeChinese"),evt=>dispatched=evt);view.Render("测试角色",1,"本地联调服","appearance_female_01","skipped",false);
+            var balance=new LobbyView.DevelopmentSummary{available=true,scope="development",balance="123",codex_ids=new string[0],results=new LobbyView.DevelopmentResult[0]};
+            view.SetDevelopment(balance);view.ApplyCompact(scale);
+            Require(content.Find("Compact lobby/Server").GetComponent<Text>().text.Contains("测试币 123"),"Settled balance missing from compact header");
+            view.SetDevelopment(null);view.ApplyCompact(scale);
+            Require(content.Find("Compact lobby/Server").GetComponent<Text>().text.Contains("测试币 —"),"Unknown wallet displayed as balance");
+            view.ApplyCompact(1);
             view.SetProfileIdentity("player-qa-owned");
             if(i==1)view.SetConnection(false,"12:00",false);
             if(i==2)view.Handle("HelpRequested");
@@ -65,7 +76,7 @@ public static class LobbyCompactChecks
             }
             if(i>=33&&i<37){
                 int kind=i-33;var data=new LobbyView.CodexCatalog{scope="development",catalog_version="fd22-metadata-1",items=new[]{new LobbyView.CodexEntry{entry_id="C001",title="开天石影",category="MYTH",era_id="E000",unlocked=kind==0},new LobbyView.CodexEntry{entry_id="C006",title="青龙偃月刀意象",category="LITERATURE",era_id="E005"}}};
-                if(!data.Valid())throw new Exception("Catalog rejected");data.items[0].story_available=true;if(data.Valid())throw new Exception("Unpublished story accepted");data.items[0].story_available=false;
+                if(!data.Valid())throw new Exception("Catalog rejected");data.items[0].story_available=true;if(!data.Valid())throw new Exception("Published story metadata rejected");data.items[0].story_available=false;
                 view.SetCodex(kind==2?null:data);view.Handle("CodexRequested");
                 if(kind==1){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(!content.Find("Lobby modal/ModalBody2").GetComponent<Text>().text.Contains("文学"))throw new Exception("C006 cultural label missing");}
                 if(kind==3)view.CodexRequest(false,"图鉴目录读取失败，请重试。");

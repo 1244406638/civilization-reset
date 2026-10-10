@@ -18,3 +18,6 @@ FD09兼容扩展：room_preview_available为房间子进程存活标志，编辑
 
 
 开发地图增量：可选development_map={scope:"development",map_id,map_version,width,height,columns,rows,room_count,link_count,room_preview_available}；数字来源于map-movement-v1.json生成，不读取客户端参数。单位沿用FD10（1000单位=1格），只提供静态摘要，无角色或隐藏位置。桥存活只代表可以尝试联调，最终准入仍由原匹配接口决定。正式selected_map_id/available_maps/maps_available保持原值。旧客户端忽略字段，新客户端不存在字段时保留旧准入流程；存在且与本地RoomMap资源不符时停止申请并显示版本不符。
+
+
+2026-10-11 刷新消费约定：保留所有字段和正式能力关闭状态。客户端进入/前台恢复/对局返回立即读取聚合；前台停留30秒重查 development_summary 与 development_notifications，有待确认开发结算时2秒重查。两者从同一响应更新，不产生已读或领奖写入。独立刷新失败将钱包显示为未知，不重置角色/匹配连接；通知分页或弹窗操作期间延后应用，退出/后台/核心重载取消旧请求。文明/排行刷新失败不触发核心大厅重载，401仍按会话失效处理。此为轮询补偿，不宣称已实现服务器推送结算事件。
