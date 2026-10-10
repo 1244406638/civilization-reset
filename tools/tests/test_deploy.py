@@ -32,7 +32,7 @@ class DeployTests(unittest.TestCase):
             p = d.Pipeline('package')
             with patch.object(p, 'run') as run:
                 archive = p.package()
-            self.assertEqual([call.args[0] for call in run.call_args_list], ['api-tests','result-inbox-tests','contribution-tests','settlement-tests','announcement-tests','settings-tests'])
+            self.assertEqual([call.args[0] for call in run.call_args_list], ['api-tests','result-inbox-tests','contribution-tests','settlement-tests','announcement-tests','settings-tests','feedback-tests'])
             with tarfile.open(archive) as tar:
                 self.assertEqual(set(tar.getnames()), set(d.FILES))
                 self.assertEqual(d.digest(tar.extractfile('app.py').read()), p.report['files']['app.py'])

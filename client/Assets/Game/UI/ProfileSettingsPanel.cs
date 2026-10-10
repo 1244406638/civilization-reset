@@ -18,7 +18,7 @@ namespace CivilizationReset {
    var background=panel.gameObject.AddComponent<Image>();background.sprite=plate;background.type=Image.Type.Sliced;
    Label("Title",panel,"设置",42,22,w-84,40,27);status=Label("Save status",panel,"",42,65,w-84,36,16);
    viewport=Rect("Viewport",panel,32,105,w-64,Mathf.Max(55,h-218));viewport.gameObject.AddComponent<RectMask2D>();var touch=viewport.gameObject.AddComponent<Image>();touch.color=Color.clear;
-   var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;body=Rect("Rows",viewport,0,0,w-64,680);scroll.content=body;float width=w-64;Label("Scroll hint",panel,"上下滑动查看更多",w-202,24,160,32,14);
+   var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;body=Rect("Rows",viewport,0,0,w-64,750);scroll.content=body;float width=w-64;Label("Scroll hint",panel,"上下滑动查看更多",w-202,24,160,32,14);
    Volume("music_volume","音乐音量",0,width);Volume("effects_volume","音效音量",80,width);
    Choice("quality","画质",160,width,new[]{"low","standard","high"},new[]{"低","标准","高"});
    Choice("text_size","设置页文字",240,width,new[]{"standard","large"},new[]{"标准","大"});
@@ -26,6 +26,7 @@ namespace CivilizationReset {
    Label("Vibration",body,"振动：当前平台未接入，暂不可用",0,400,width,44,18);
    Label("Scope",body,"音频素材尚未配置。文字大小当前仅适配本设置页。左手布局将动作按钮移到左侧。",0,452,width,110,17);
    Button(body,"用户协议",0,580,(width-12)/2,()=>OpenPolicy(false));Button(body,"隐私说明",(width+12)/2,580,(width-12)/2,()=>OpenPolicy(true));
+   Button(body,"问题反馈",0,638,width,OpenFeedback);
    float bw=(w-88)/3;Button(panel,"重试保存",32,h-106,bw,()=>client.Retry());Button(panel,"账号与退出",44+bw,h-106,bw,()=>Route("AccountSettingsRequested"));training=Button(panel,"再次训练",56+bw*2,h-106,bw,()=>Route("TrainingRequested"));
    Button(panel,"返回大厅",32,h-56,w-64,()=>Destroy(gameObject));Refresh();
   }
@@ -35,9 +36,9 @@ namespace CivilizationReset {
    slider.onValueChanged.AddListener(value=>client.Change(key,value));sliders[key]=slider;values[key]=Label(key+" value",body,"",width-66,y+35,66,44,18);
   }
   void Choice(string key,string title,float y,float width,string[] options,string[] captions){Label(key+" label",body,title,0,y,width,30);float bw=(width-(options.Length-1)*8)/options.Length;for(int i=0;i<options.Length;i++){string v=options[i];var b=Button(body,captions[i],i*(bw+8),y+32,bw,()=>client.Change(key,v));values[key+":"+v]=b.GetComponentInChildren<Text>();}}
-  void Refresh(){if(policyOpen)return;if(training)training.interactable=trainingAllowed==null||trainingAllowed();status.text=client.Sync.Status;var data=client.Sync.Local;foreach(var pair in sliders){object val;float n=data.TryGetValue(pair.Key,out val)?Convert.ToSingle(val):pair.Key=="music_volume"?SettingsRuntime.Music:SettingsRuntime.Effects;pair.Value.SetValueWithoutNotify(n);values[pair.Key].text=Mathf.RoundToInt(n*100)+"%";}foreach(var pair in values){int split=pair.Key.IndexOf(':');if(split<0)continue;string field=pair.Key.Substring(0,split),option=pair.Key.Substring(split+1);object val;bool selected=data.TryGetValue(field,out val)&&(string)val==option;pair.Value.color=selected?new Color(.7f,.35f,.02f):new Color(.06f,.2f,.34f);}}
+  void Refresh(){if(policyOpen||feedbackOpen)return;if(training)training.interactable=trainingAllowed==null||trainingAllowed();status.text=client.Sync.Status;var data=client.Sync.Local;foreach(var pair in sliders){object val;float n=data.TryGetValue(pair.Key,out val)?Convert.ToSingle(val):pair.Key=="music_volume"?SettingsRuntime.Music:SettingsRuntime.Effects;pair.Value.SetValueWithoutNotify(n);values[pair.Key].text=Mathf.RoundToInt(n*100)+"%";}foreach(var pair in values){int split=pair.Key.IndexOf(':');if(split<0)continue;string field=pair.Key.Substring(0,split),option=pair.Key.Substring(split+1);object val;bool selected=data.TryGetValue(field,out val)&&(string)val==option;pair.Value.color=selected?new Color(.7f,.35f,.02f):new Color(.06f,.2f,.34f);}}
   void Route(string evt){Destroy(gameObject);action(evt);}
-  void Update(){if(!owner||!owner.isActiveAndEnabled||!client){Destroy(gameObject);return;}if(size!=new Vector2(Screen.width,Screen.height)||large!=SettingsRuntime.LargeText){Build();if(policyOpen)DrawPolicy();}Refresh();if(Input.GetKeyDown(KeyCode.Escape)){if(policyOpen)ClosePolicy();else Destroy(gameObject);}}
-  void OnDestroy(){CancelPolicy();if(plate)Destroy(plate);if(buttonArt)Destroy(buttonArt);}
+  void Update(){if(!owner||!owner.isActiveAndEnabled||!client){Destroy(gameObject);return;}if(size!=new Vector2(Screen.width,Screen.height)||large!=SettingsRuntime.LargeText){Build();if(policyOpen)DrawPolicy();else if(feedbackOpen)DrawFeedback();}Refresh();if(Input.GetKeyDown(KeyCode.Escape)){if(policyOpen)ClosePolicy();else if(feedbackOpen)CloseFeedback();else Destroy(gameObject);}}
+  void OnDestroy(){CancelPolicy();CancelFeedback();if(plate)Destroy(plate);if(buttonArt)Destroy(buttonArt);}
  }
 }

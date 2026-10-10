@@ -232,3 +232,5 @@ Boss动画检查：tools/inspect_boss_atlases.py只读PNG alpha生成UV/脚底�
 
 
 开发装饰门：修改tools/protocols/map-movement-v1.json后运行generate_map.py及tools/tests/test_decorative_map.py；门必须为非碰撞装饰并避开保护点。BossAnimationChecks包含门淡出/暂停/重连断言，RoomVisualChecks包含完整/破坏两态与两尺寸。
+
+2026-10-10反馈模块：部署白名单新增feedback.py/test_feedback.py，随设置等模块一起备份/安装/回退；本机及远端执行反馈测试。客户端FeedbackHttpChecks使用隔离工程与18797回环QA服务，验证实际持久化及丢回执重试，不用于用户账号。

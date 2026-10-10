@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-10",
+  "baseline": "00c45ceb0b45fa0215d914e3b1a303cb8cdf5bac",
+  "input_summary": "继续开发，FD24设置问题反馈端到端接入",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "feedback_server": 3,
+    "settings_server": 6,
+    "deployment_tool": 5,
+    "client_http": 14,
+    "api": "56 tests; 1 skipped without CR_ROOM_NODE",
+    "windows": "Succeeded errors=0",
+    "visual": "AI reviewed 640x480 form and receipt"
+  },
+  "deployment": {
+    "run_id": "7a269f653532404ebb04123966951d01",
+    "status": "passed"
+  },
+  "not_executed": [
+    "微信",
+    "人工输入法验收",
+    "客服处理后台",
+    "完整300秒对局"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs",
+      "sha256": "74e6c54cba36f8fd664f9d23ebf6ac68d6ad9681e6c56b3fb18037543dd40a99"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsClient.cs",
+      "sha256": "3977127b59494be37bef3941be27833627b6ff2c7c71424387f983570f75b4cc"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.Feedback.cs",
+      "sha256": "822110b36e5502599f555dce60812bf8fc68ca06e22ebc586581e50077b6260d"
+    },
+    {
+      "path": "server/local/app.py",
+      "sha256": "69de2dfe16f42e41e6e7f09e58016d938882d04705feb01ad77e450a18957d17"
+    },
+    {
+      "path": "server/local/feedback.py",
+      "sha256": "7983d9bf372e184f7764fcec3d5146a54cff3dafc06f8ba3f5698e37b48909c1"
+    },
+    {
+      "path": "server/local/test_feedback.py",
+      "sha256": "2a75d9b96f3ff65876ad00f9a8acf09ce0fdc693a977201c9cd0c09ba0f2987c"
+    },
+    {
+      "path": "tools/protocols/feedback-v1.md",
+      "sha256": "09dc2ab9cade4f6ef8c37a4553f9265651dbc5dcc5a0bb0e511a38ee8b4bb0cd"
+    },
+    {
+      "path": "tools/FeedbackHttpChecks.cs",
+      "sha256": "025ca23ad049f6761ad4d30419723147185e1c68120813e9ce9a10749790a8fb"
+    },
+    {
+      "path": "tools/deploy.py",
+      "sha256": "b1e20d9efe456935e7745df850aa3fb16243470ac95bc4362b4151ccf57bbffa"
+    },
+    {
+      "path": "tools/tests/test_deploy.py",
+      "sha256": "b568663ec6a61a8ae087e511dd4e7059a8463c974447908c8d732588d84970a4"
+    },
+    {
+      "path": ".artifacts/feedback-http-final.log",
+      "sha256": "640192b5fcea03a64d3eaea4ce63651978e494fc5ad628136ffff32fb1c9a37e"
+    },
+    {
+      "path": ".artifacts/feedback-build-final.log",
+      "sha256": "37c23a43d5aafd4b325e576580e97d23ab1b5fe5d2323bef2949a3f45d75daf5"
+    },
+    {
+      "path": ".artifacts/feedback-form.png",
+      "sha256": "a43584bf6197470d50e53a52d3627039acc0dee785109f4c1415879b3b85ce2d"
+    },
+    {
+      "path": ".artifacts/feedback-received.png",
+      "sha256": "e9f91bebc2786fd75b3f396407b3f544c4a0283f3b493ce670eeddeaf4fcf9d1"
+    },
+    {
+      "path": ".artifacts/7a269f653532404ebb04123966951d01/evidence.json",
+      "sha256": "610a69049541abb713f47eee4652b242f81a125a874337b9c4a47f47dd880813"
+    }
+  ]
+}

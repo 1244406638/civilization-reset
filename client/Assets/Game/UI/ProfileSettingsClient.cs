@@ -22,6 +22,7 @@ namespace CivilizationReset {
    foreach(var p in client.Sync.Local)SettingsRuntime.Apply(p.Key,p.Value);
    client.Sync.LocalChanged+=(k,v)=>{SettingsRuntime.Apply(k,v);client.Persist();};return client;
   }
+  internal string SessionToken=>token;
   public void Change(string field,object value){Sync.Change(field,value,Time.realtimeSinceStartup);Persist();}
   public void Retry(){Sync.Retry();}
   void Update(){if(account!=DevelopmentIdentity.AccountId){Stop();if(current==this){current=null;SettingsRuntime.Reset();}Destroy(gameObject);return;}if(Sync==null||busy||!focused||paused)return;var next=Sync.Take(Time.realtimeSinceStartup);if(next!=null)StartCoroutine(Send(next));}

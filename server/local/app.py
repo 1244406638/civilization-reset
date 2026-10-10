@@ -21,6 +21,7 @@ from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
 from announcements import Announcements
 from profile_settings import ProfileSettings, VersionConflict
+from feedback import FeedbackStore, FeedbackConflict
 from map_summary_generated import MAP_SUMMARY
 from codex_catalog_generated import CATALOG
 from tutorial_geometry_generated import OBSTACLES, walkable
@@ -292,6 +293,7 @@ class LocalServer(ThreadingHTTPServer):
             self.development_settlement=DevelopmentSettlement(self.db)
             self.announcements=Announcements(self.db)
             self.profile_settings=ProfileSettings(self.db)
+            self.feedback=FeedbackStore(self.db)
             self.match_operations=MatchOperations(self.db)
             self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
@@ -809,6 +811,16 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path=='/v1/feedback':
+            account=self.session_token()
+            if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+            if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            credential=self.headers.get('Authorization','').removeprefix('Bearer ')
+            if credential and credential in json.dumps(data):return self.auth_reply(400,code='INVALID_ARGUMENT')
+            try:return self.auth_reply(200,self.server.feedback.submit(account,self.headers.get('Idempotency-Key'),data))
+            except FeedbackConflict:return self.auth_reply(409,code='IDEMPOTENCY_CONFLICT')
+            except ValueError:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            except sqlite3.Error:return self.auth_reply(503,code='FEEDBACK_UNAVAILABLE')
         if re.fullmatch(r'/v1/profile/codex/[A-Za-z0-9_-]+/ack',urlsplit(self.path).path):return self.codex_request(data)
         if urlsplit(self.path).path.startswith('/v1/announcements/'):return self.announcement_request('POST',data)
         if urlsplit(self.path).path.startswith('/v1/notifications/'):return self.notification_request('POST',data)
