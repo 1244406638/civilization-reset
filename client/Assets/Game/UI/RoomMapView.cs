@@ -54,12 +54,19 @@ namespace CivilizationReset
         }}
         public bool FacesLeft(string id){bool value;return id!=null&&facingLeft.TryGetValue(id,out value)&&value;}
         private RoomGameplay.State gameplay;
+        private readonly Dictionary<string,RoomGameplay.Node> knownNodes=new Dictionary<string,RoomGameplay.Node>();
+        public RoomGameplay.Node[] KnownNodes=>knownNodes.Values.Select(n=>new RoomGameplay.Node{id=n.id,room=n.room,name=n.name,x=n.x,y=n.y,completed=n.completed}).ToArray();
+        public string HuntRoom=>!Spectating&&clock()-npcSnapshot<=.35f?gameplay?.self?.hunt_hint?.room:null;
+        public static float OcclusionOpacity(Rect prop,Rect actor,float propFoot,float actorFoot){return propFoot>actorFoot&&prop.Overlaps(actor) ? .35f : 1f;}
+
         private readonly Dictionary<string,DisplayTrack> npcDisplay=new Dictionary<string,DisplayTrack>();private float npcSnapshot=-1;
         private readonly HashSet<string> npcLeft=new HashSet<string>();
         public Vector2 Aim=Vector2.right;
         public Vector2 NpcPosition(RoomGameplay.Npc npc){DisplayTrack track;return !string.IsNullOrEmpty(npc.id)&&npcDisplay.TryGetValue(npc.id,out track)?Sample(track,clock()):new Vector2(npc.x,npc.y);}
         public RoomGameplay.State Gameplay {get{return gameplay;}set{
             float now=clock(),interval=npcSnapshot<0?0:now-npcSnapshot;var current=new HashSet<string>();
+            if(value==null||Spectating)knownNodes.Clear();
+            foreach(var node in value?.nodes??new RoomGameplay.Node[0])if(node!=null&&!string.IsNullOrEmpty(node.id))knownNodes[node.id]=new RoomGameplay.Node{id=node.id,room=node.room,name=node.name,x=node.x,y=node.y,completed=node.completed};
             foreach(var npc in value?.npcs??new RoomGameplay.Npc[0]){if(npc==null||string.IsNullOrEmpty(npc.id))continue;current.Add(npc.id);var target=new Vector2(npc.x,npc.y);DisplayTrack track;
                 if(!npcDisplay.TryGetValue(npc.id,out track)){track=new DisplayTrack{from=target,to=target};npcDisplay[npc.id]=track;}
                 float horizontal=npc.state=="telegraph"?npc.aim_x:target.x-track.to.x;if(Mathf.Abs(horizontal)>.01f){if(horizontal<0)npcLeft.Add(npc.id);else npcLeft.Remove(npc.id);}
@@ -130,10 +137,11 @@ namespace CivilizationReset
                 if(FullMap){var center=point(room.x+room.w/2,room.y+room.h/2);var tag=new Rect(center.x-14,center.y-14,28,28);Fill(tag,new Color(.05f,.12f,.24f,.85f));ShadowLabel(tag,room.id,label);}
             }
             foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}
-            foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);layers.Add(new KeyValuePair<float,Action>(hiding.y,()=>{if(!mapArt.Draw(closed?1:0,p,1600*scale))Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}));}}
+            var ownFeet=point(camera.x,camera.y);var ownBody=new Rect(ownFeet.x-578*scale,ownFeet.y-1700*scale,1156*scale,1700*scale);
+            foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);layers.Add(new KeyValuePair<float,Action>(hiding.y,()=>{if(!mapArt.Draw(closed?1:0,p,1600*scale,Spectating?(Rect?)null:ownBody))Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}));}}
             if(!FullMap){
                 if(Gameplay!=null){
-                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);layers.Add(new KeyValuePair<float,Action>(door.y,()=>decorations.Draw(door,mark,scale)));}
+                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);layers.Add(new KeyValuePair<float,Action>(door.y,()=>decorations.Draw(door,mark,scale,Spectating?(Rect?)null:ownBody)));}
                     foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);layers.Add(new KeyValuePair<float,Action>(node.y,()=>{if(!mapArt.Draw(node.completed?3:2,p,900*scale))Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));}));
                         }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
@@ -170,6 +178,11 @@ namespace CivilizationReset
             }
             foreach(var layer in layers.OrderByDescending(item=>item.Key))layer.Value();
             if(!FullMap&&Gameplay!=null)foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);var caption=new Rect(p.x-62,p.y+8,124,26);Fill(caption,new Color(.03f,.09f,.16f,.9f));ShadowLabel(caption,LootCaption(item),label);}
+            if(FullMap){
+                foreach(var node in KnownNodes){var p=point(node.x,node.y);Fill(new Rect(p.x-4,p.y-4,8,8),node.completed?Color.gray:Color.cyan);var tag=new Rect(p.x+7,p.y-20,104,26);Fill(tag,new Color(.03f,.09f,.16f,.9f));ShadowLabel(tag,node.completed?"任务 · 完成":"任务 · 已知",label);}
+                var hunt=Array.Find(Map.rooms,r=>r.id==HuntRoom);
+                if(hunt!=null){var p=point(hunt.x,hunt.y+hunt.h);Fill(new Rect(p.x,p.y,hunt.w*scale,hunt.h*scale),new Color(1,.35f,.1f,.18f));var tag=new Rect(p.x+8,p.y+8,Mathf.Min(140,hunt.w*scale-16),26);Fill(tag,new Color(.25f,.06f,.03f,.9f));ShadowLabel(tag,"追猎 · "+hunt.id,label);}
+            }
             if(FullMap)DrawActor(State.self.actor_id,point(State.self.x,State.self.y),scale,true,false,false,false);
             if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){
                 var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));
@@ -183,7 +196,7 @@ namespace CivilizationReset
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18,normal={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},hover={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},active={background=Art("btn_secondary_pressed"),textColor=new Color(.06f,.2f,.34f)}};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,44),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
-            ShadowLabel(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
+            ShadowLabel(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与已知任务 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
             if(!FullMap&&!Spectating){
                 CheckControlLayout();var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);if(SettingsRuntime.LeftHanded)pad.x=viewport.xMax-132;Picture(pad,"joystick_base",Color.white);

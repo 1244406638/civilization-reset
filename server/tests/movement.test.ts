@@ -43,3 +43,11 @@ test('players do not block each other and public positions are detached',()=>{
     const game=new Movement(['a','b']);for(let seq=1;seq<=40;seq++){game.input('a',{type:'move',seq,x:1,y:0},seq*50);game.advance(seq*50);}
     assert.ok(game.view('a').self.x>12000);const view=game.view('a');view.self.x=999999;assert.ok(game.view('a').self.x<18000);
 });
+
+
+test('fifty overlapping players cross the three-grid door without a player wall',()=>{
+ const ids=Array.from({length:50},(_,i)=>'crowd-'+i);
+ const game=new Movement(ids,ids.map(()=>({x:16000,y:9000})));
+ for(let seq=1;seq<=30;seq++){for(const id of ids)game.input(id,{type:'move',seq,x:1,y:0},seq*50);game.advance(seq*50);}
+ for(const id of ids){const p=game.position(id);assert.equal(p.x,21400);assert.equal(p.y,9000);assert.ok(walkable(p.x,p.y));}
+});

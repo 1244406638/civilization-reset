@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-11",
+  "input_summary": "用户第10章地图镜头移动：补地图授权标注、自己遮挡淡化、配置校验并复验",
+  "git_baseline": "c2c53631edb1a10b5be62604ec54008b8b5caed1",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "movement_items": 19,
+    "map_generation": 6,
+    "generated_consistency": "PASS",
+    "client_map_contract": 10,
+    "engine_state_resource": 72,
+    "synthetic_captures": 56
+  },
+  "not_run": [
+    "new client build",
+    "WeChat",
+    "50 real connections",
+    "human acceptance"
+  ],
+  "server_deployment": "not needed: runtime and generated map unchanged",
+  "sha256": {
+    "client/Assets/Game/UI/RoomMapView.cs": "65d53fa8f930fab3c7c197b950f79e69469e3c8251a6ab09d14428f30ec3a666",
+    "client/Assets/Game/UI/MapArt.cs": "7af6fa84364c8210724efb76fed5f29cd3ed806c65d11e2989ac00803b2749d0",
+    "client/Assets/Game/UI/DecorationView.cs": "4ce843fc9e896be650de0432b96180bbdb15475d1bcee0f57b95b368aa48a53f",
+    "server/tests/movement.test.ts": "afd0bfa988726c00f8256c82cacab9b027ca080421a9e9b094cb3830529e25e9",
+    "tools/codegen/generate_map.py": "b910b6b5bd0df563267389a645f22dfb85b9cd941a2c3c95d63db986234d1e21",
+    "tools/tests/test_decorative_map.py": "36ee23f48fa58696bc82f51067b44c54adb99ccc0b159aa4e793bac1141c714e",
+    "tools/MapContractChecks.cs": "8117bc54973dcc52b95f39b4349da38bd36758877b3b1e3039c419ff7c8fe75f",
+    "tools/RoomVisualChecks.cs": "0eecaf199760a41ec7b69602cfe22721a4596a0f9f8638f5b8e8c1c5f752e7f3",
+    "tools/protocols/map-movement-v1.md": "96e0bad227b32d80e7794c8345b6f9314993d40b06a17386326e9c6ea401e62c",
+    ".artifacts/fd10-movement-items.log": "72af863bbf4794ae89d5d1521889e745577c3919a46df268f393404f961ef5c5",
+    ".artifacts/fd10-map-config-final.log": "129af30c7e060d84d34362d11ddcef7ed1cc4b4555e5e1d5529340b0f1f1cdab",
+    ".artifacts/fd10-map-generation.log": "99e5162e1bd61f2a65aa91d0b8fc307dc58b731236123b5ab066b88266714500",
+    ".artifacts/fd10-map-contract.log": "53898288eecb9f1f63271694d8126a18624dc49885aebf4daf988188d78fa7fc",
+    ".artifacts/fd10-map-visual-final.log": "b7761e92fcc7c97767cad11ed5af6e7fa84d89c52cca0dbe163577db19004bc0",
+    ".artifacts/room-feedback-640-map.png": "196f368cf9b3f9b1b2724c2debecf9525f6dfdcbf21229c3d022e21735816ca2",
+    ".artifacts/room-feedback-1280-doors-intact.png": "9552c868ac1bbc22630b005d8da7fedb8f68749ba3996903026fb4162442201b"
+  }
+}

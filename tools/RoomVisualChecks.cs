@@ -64,7 +64,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
         map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=9000,y=8000},visible=new[]{new RoomMapView.Actor{actor_id="other",x=11000,y=8000}}};
         map.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{health=2,alive=true,role="pursuer",hide_state="none",context=new RoomGameplay.Context{id="task",kind="public"}},visible=new[]{new RoomGameplay.Visible{actor_id="other",health=3,alive=true}},npcs=new[]{new RoomGameplay.Npc{x=12500,y=10500,state="telegraph",aim_x=-1}},items=new[]{new RoomGameplay.Point{x=9000,y=6000,kind="memory"}}};
         Set("mapView",map);Set("spectatorMap",new RoomMapView());Set("font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set("connected",true);
-        map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",x=7500,y=7000}};
+        map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",room="A",x=7500,y=7000}};
         var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
         var allowed=typeof(RoomPreviewPage).GetMethod("HudCanAttack",Flags);Check((bool)allowed.Invoke(page,null),"pursuer attack allowed");map.Gameplay.self.cooldown_remaining_ms=500;Check(!(bool)allowed.Invoke(page,null),"cooldown disables HUD attack");map.Gameplay.self.cooldown_remaining_ms=0;map.Gameplay.self.stone_remaining_ms=1000;Check(!(bool)allowed.Invoke(page,null),"stone disables HUD attack");map.Gameplay.self.stone_remaining_ms=0;map.Gameplay.self.role="survivor";Check(!(bool)allowed.Invoke(page,null),"survivor cannot attack");map.Gameplay.self.role="pursuer";map.Gameplay.frozen=true;Check(!(bool)allowed.Invoke(page,null),"frozen cannot attack");map.Gameplay.frozen=false;Set("connected",false);Check(!(bool)allowed.Invoke(page,null),"disconnected cannot attack");Set("connected",true);Set("details",true);Check(!(bool)allowed.Invoke(page,null),"details blocks HUD attack");Set("details",false);
         Check(RoomMapView.LootCaption(new RoomGameplay.Point{kind="memory",amount=7})=="记忆碎片 +7","memory label uses server amount, including transferred drops");
@@ -92,7 +92,8 @@ public sealed class RoomVisualRunner:MonoBehaviour
                 map.Gameplay.self.memory=state=="memory-picked"?2:0;
                 if(state.StartsWith("boss-")){map.Bots.Add("other");map.Gameplay.boss_phase=new RoomGameplay.BossPhase{candidate_id="B001",state="chase",scan_warning_ms=1800};map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="boss:test",kind="boss",boss_id=state=="boss-charge"?"B001":state=="boss-search"?"B002":"B003",x=12500,y=9000,aim_x=-1,state=state=="boss-charge"?"charge_warning":state=="boss-search"?"search":"break",range=8000,width=2000,angle=100,marker_x=10500,marker_y=9500}};}
                 else {map.Gameplay.boss_phase=null;map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="patrol",kind="patrol",x=12500,y=10500,state="telegraph",aim_x=-1}};}
-                map.Gameplay.decorative_doors=new[]{new RoomGameplay.Decoration{id="demo-door",x=11500,y=8500,destroyed=state=="doors-broken"}};
+                map.Gameplay.decorative_doors=new[]{new RoomGameplay.Decoration{id="demo-door",x=state=="doors-intact"?9000:11500,y=state=="doors-intact"?7600:8500,destroyed=state=="doors-broken"}};
+                map.Gameplay.self.hunt_hint=state=="map"?new RoomGameplay.Hint{room="B",expires=12000}:null;
                 map.Gameplay=map.Gameplay;
                 typeof(RoomMapView).GetProperty("FullMap").SetValue(map,state=="map",null);Set("details",state=="details");
                 if(state=="doors-broken")yield return new WaitForSecondsRealtime(.4f);
