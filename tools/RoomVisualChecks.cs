@@ -67,6 +67,21 @@ public sealed class RoomVisualRunner:MonoBehaviour
         map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",room="A",x=7500,y=7000}};
         var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
         var allowed=typeof(RoomPreviewPage).GetMethod("HudCanAttack",Flags);Check((bool)allowed.Invoke(page,null),"pursuer attack allowed");map.Gameplay.self.cooldown_remaining_ms=500;Check(!(bool)allowed.Invoke(page,null),"cooldown disables HUD attack");map.Gameplay.self.cooldown_remaining_ms=0;map.Gameplay.self.stone_remaining_ms=1000;Check(!(bool)allowed.Invoke(page,null),"stone disables HUD attack");map.Gameplay.self.stone_remaining_ms=0;map.Gameplay.self.role="survivor";Check(!(bool)allowed.Invoke(page,null),"survivor cannot attack");map.Gameplay.self.role="pursuer";map.Gameplay.frozen=true;Check(!(bool)allowed.Invoke(page,null),"frozen cannot attack");map.Gameplay.frozen=false;Set("connected",false);Check(!(bool)allowed.Invoke(page,null),"disconnected cannot attack");Set("connected",true);Set("details",true);Check(!(bool)allowed.Invoke(page,null),"details blocks HUD attack");Set("details",false);
+        var begin=typeof(RoomPreviewPage).GetMethod("BeginHeldInteraction",Flags);var release=typeof(RoomPreviewPage).GetMethod("ReleaseHeldInteraction",Flags);var flush=typeof(RoomPreviewPage).GetMethod("FlushInteractionRelease",Flags);
+        foreach(var kind in new[]{"public","survey","submit","memory"}){
+            map.Gameplay.self.context=new RoomGameplay.Context{id="hold-target",kind=kind};
+            begin.Invoke(page,new object[]{1});var command=(string)typeof(RoomPreviewPage).GetField("queuedAction",Flags).GetValue(page);
+            Check(command.Contains("begin")&&command.Contains("hold-target"),"hold starts intent only: "+kind);
+            release.Invoke(page,null);flush.Invoke(page,null);
+            Check((string)typeof(RoomPreviewPage).GetField("queuedAction",Flags).GetValue(page)==command,"release waits for pending begin: "+kind);
+            Set("queuedAction",null);Set("awaitingAction",false);flush.Invoke(page,null);
+            command=(string)typeof(RoomPreviewPage).GetField("queuedAction",Flags).GetValue(page);
+            Check(command.Contains("cancel")&&!command.Contains("complete"),"release sends cancel, never completion: "+kind);
+            Set("queuedAction",null);Set("awaitingAction",false);
+        }
+        map.Gameplay.self.context=new RoomGameplay.Context{id="A-1",kind="hide"};begin.Invoke(page,new object[]{2});
+        Check(typeof(RoomPreviewPage).GetField("heldTarget",Flags).GetValue(page)==null,"short hide interaction is not held");Set("queuedAction",null);Set("awaitingAction",false);
+        map.Gameplay.self.context=new RoomGameplay.Context{id="task",kind="public"};
         Check(RoomMapView.LootCaption(new RoomGameplay.Point{kind="memory",amount=7})=="记忆碎片 +7","memory label uses server amount, including transferred drops");
         Check(map.ActorArt("self")=="sprite_female"&&map.ActorArt("other")=="sprite_male","appearance mapping");
         var facing=new RoomMapView();

@@ -196,7 +196,9 @@ namespace CivilizationReset
                 nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;mapView.Aim=aim;_ = SendMove(direction,socketGeneration);
             }
 #endif
-            if(Application.isFocused&&connected&&!details&&!confirmLeave){if(Input.GetKeyDown(KeyCode.E))QueueInteract();if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
+            if(heldTarget!=null&&(!Application.isFocused||details||confirmLeave||mapView.FullMap||heldSource==1&&Input.GetKeyUp(KeyCode.E)||heldSource==2&&Input.GetMouseButtonUp(0)))ReleaseHeldInteraction();
+            FlushInteractionRelease();
+            if(Application.isFocused&&connected&&!details&&!confirmLeave&&!mapView.FullMap){if(Input.GetKeyDown(KeyCode.E))BeginHeldInteraction(1);if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
             if(connected&&Time.realtimeSinceStartup-received>5){CloseSocket();message="5秒未收到服务器快照，已停止显示推进。请重试连接。";}
         }
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
@@ -341,7 +343,7 @@ namespace CivilizationReset
                 if(self.pending_attack)GUILayout.Label("攻击前摇中…",style);
                 GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
                 string target=self.hide_state!="none"?"离开 / 取消藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近可交互目标":RoomGameplay.Target(self.context.kind);
-                if(GUILayout.Button(target,button,GUILayout.Height(48)))QueueInteract();
+                if(NeedsHold(self.context?.kind)&&self.interaction_remaining_ms<=0&&self.hide_state=="none")GUILayout.Label("关闭详情后长按交互按钮，松开取消。",style);else if(GUILayout.Button(target,button,GUILayout.Height(48)))QueueInteract();
                 if(self.role=="pursuer"){
                     GUI.enabled=CanAct()&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
                     if(GUILayout.Button(self.cooldown_remaining_ms>0?"攻击冷却 "+(self.cooldown_remaining_ms/1000).ToString("F1")+" 秒":"攻击（空格，朝移动方向）",button,GUILayout.Height(48)))QueueAttack();
@@ -387,7 +389,7 @@ namespace CivilizationReset
             GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
         }
         private static Rect ActionRect(Rect rect,float width){return SettingsRuntime.LeftHanded?ControlLayout.Mirror(rect,width):rect;}
-        private void CloseSocket(){connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
+        private void CloseSocket(){heldTarget=null;heldSource=0;releaseInteraction=false;connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(socket!=null){socket.Abort();socket.Dispose();socket=null;}
 #endif

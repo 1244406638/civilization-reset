@@ -64,10 +64,11 @@ test('all ten nodes plus ground fragments yield exactly88 memory; no duplicate n
     for(const id of ids)assert.equal(interact(g,id,2,2100,id),'TARGET_CHANGED');g.advance(2200);assert.equal(g.itemAudit().carried_memory,40);
 });
 test('player damage at public completion deadline cancels reward before node settlement',()=>{
+    for(const lead of [0,50]){
     const ids=['a','b'],g=game(ids);g.advance(22000);const attacker=ids.find(id=>g.view(id).gameplay.self.role==='pursuer')!,victim=ids.find(id=>id!==attacker)!;
-    assert.equal(interact(g,victim,1,22000,'Q001'),'OK');g.advance(23700);
-    assert.equal(g.action(attacker,{type:'action.attack',seq:1,payload:{role_epoch:1,aim_x:1000,aim_y:0}},23700),'OK');g.advance(24000);
-    assert.equal(g.view(victim).gameplay.self.health,2);assert.equal(g.view(victim).gameplay.self.memory,0);assert.equal(g.view(victim).gameplay.public_progress,0);
+    assert.equal(interact(g,victim,1,22000,'Q001'),'OK');g.advance(23700-lead);
+    assert.equal(g.action(attacker,{type:'action.attack',seq:1,payload:{role_epoch:1,aim_x:1000,aim_y:0}},23700-lead),'OK');g.advance(24000-lead);g.advance(24000);
+    assert.equal(g.view(victim).gameplay.self.health,2);assert.equal(g.view(victim).gameplay.self.memory,0);assert.equal(g.view(victim).gameplay.public_progress,0);}
 });
 test('story and relic capacity reject a second item without consuming the ground instance',()=>{
     for(const [kind,point,variant,time] of [['story',{x:40500,y:4500},'C001',0],['relic',{x:4500,y:12000},'RV01',20000]] as const){

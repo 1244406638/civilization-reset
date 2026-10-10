@@ -16,6 +16,20 @@ namespace CivilizationReset {
    foreach(var item in mapView.Gameplay?.items??new RoomGameplay.Point[0]){float x=(item.x-left)*sx,y=inner.height-(item.y-bottom)*sy;if(x<3||y<3||x>inner.width-3||y>inner.height-3)continue;GUI.color=item.kind=="memory"?Color.cyan:Color.white;GUI.DrawTexture(new Rect(x-2,y-2,4,4),Texture2D.whiteTexture);}
    GUI.color=new Color(1,.85f,.32f);GUI.DrawTexture(new Rect(inner.width/2-3,inner.height/2-3,6,6),Texture2D.whiteTexture);GUI.color=color;GUI.EndGroup();GUI.Label(new Rect(rect.x,rect.yMax-22,rect.width,20),"局部地图",HudText(16,TextAnchor.MiddleCenter));
   }
+  private string heldTarget;private int heldSource;private bool releaseInteraction;
+  private static bool NeedsHold(string kind){return kind=="public"||kind=="survey"||kind=="submit"||kind=="memory";}
+  private void BeginHeldInteraction(int source){
+   if(heldTarget!=null||releaseInteraction||!CanAct())return;
+   var self=mapView.Gameplay.self;bool timed=self.hide_state=="none"&&self.interaction_remaining_ms<=0&&NeedsHold(self.context?.kind);
+   string target=timed?self.context.id:null;QueueInteract();
+   if(timed&&queuedAction!=null){heldTarget=target;heldSource=source;}
+  }
+  private void ReleaseHeldInteraction(){if(heldTarget!=null){releaseInteraction=true;heldSource=0;}}
+  private void FlushInteractionRelease(){
+   if(!releaseInteraction||!CanAct())return;
+   queuedAction=JsonUtility.ToJson(new InteractAction{seq=++actionSeq,payload=new InteractPayload{target_id=heldTarget,phase="cancel"}});awaitingAction=true;
+   heldTarget=null;releaseInteraction=false;
+  }
   private void DrawHud(float width,float viewHeight,GUIStyle label,GUIStyle button,bool observing){
    if(width<180||mapView.Gameplay==null||mapView.Gameplay.self==null)return;
    var game=mapView.Gameplay;var self=game.self;bool compact=viewHeight<500;int textSize=compact?16:20;
@@ -41,9 +55,12 @@ namespace CivilizationReset {
    float statusWidth=Mathf.Max(80,width-(compact?400:560));var statusRect=new Rect((width-statusWidth)/2,viewHeight-(compact?116:94),statusWidth,compact?54:70);HudArt(statusRect,"tutorial_callout");GUI.Label(new Rect(statusRect.x+12,statusRect.y+7,statusRect.width-24,statusRect.height-14),status,HudText(compact?16:17));
    bool interact=HudCanInteract();
    string target=self.hide_state!="none"?"离开藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近后交互":HudTarget(self.context.kind);
-   if(HudAction(HudActionRect(width,viewHeight,false),"icon_hand",target,interact))QueueInteract();
+   var interactionRect=HudActionRect(width,viewHeight,false);
+   bool timed=heldTarget!=null||NeedsHold(self.context?.kind)&&self.hide_state=="none"&&self.interaction_remaining_ms<=0;
+   if(timed&&interact&&Event.current.type==EventType.MouseDown&&Event.current.button==0&&interactionRect.Contains(Event.current.mousePosition)){BeginHeldInteraction(2);Event.current.Use();}
+   if(HudAction(interactionRect,"icon_hand",heldTarget!=null?"松开取消":timed?"长按"+(self.context?.kind=="public"?"任务":self.context?.kind=="survey"?"调查":self.context?.kind=="submit"?"提交":"拾取"):target,interact)&&!timed)QueueInteract();
    bool attack=HudCanAttack();
-   if(HudAction(HudActionRect(width,viewHeight,true),"icon_attack",self.role!="pursuer"?"不可攻击":self.cooldown_remaining_ms>0?"冷却 "+(self.cooldown_remaining_ms/1000).ToString("0.0")+"s":"攻击",attack))QueueAttack();
+   if(self.role=="pursuer"&&HudAction(HudActionRect(width,viewHeight,true),"icon_attack",self.role!="pursuer"?"不可攻击":self.cooldown_remaining_ms>0?"冷却 "+(self.cooldown_remaining_ms/1000).ToString("0.0")+"s":"攻击",attack))QueueAttack();
   }
  }
 }

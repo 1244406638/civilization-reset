@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-11",
+  "input_summary": "用户FD11情境交互藏匿；补客户端长按和松手取消，复验权威中断/藏匿隐私",
+  "git_baseline": "86e9474894d29fdfc17137d3bbaf090eb3b72d64",
+  "human_review": "待审核",
+  "human_modification": "未发生",
+  "tests": {
+    "server": 38,
+    "engine_component_resource_state": 85,
+    "hold_component_subset": 13,
+    "synthetic_captures": 56
+  },
+  "not_run": [
+    "new client build",
+    "WeChat",
+    "physical touch/key end-to-end",
+    "real-network hold this round",
+    "manual acceptance"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "09b6316e7ff02601643bc5f4308f62fac45111e2f200ad3a783d6b934de863db",
+    "client/Assets/Game/UI/RoomPreviewPage.Hud.cs": "faeed4289a15ae4f5497ab3356fe653b4a7483e3af7b1738013520396138b7a5",
+    "tools/RoomVisualChecks.cs": "2fe567eae70aaad810921c3f7faed8b30f83979422c048c8acfa280ba2c04148",
+    "server/tests/round-items.test.ts": "c0fb09060cf58cdcff5c346bce77250e2e724e00bc394715d34f62ae09e1a2b8",
+    "tools/protocols/room-actions-v1.md": "3a0f1261e152dd800b2ca67d62a08c349332032a1acdd1f320c5642ca069728e",
+    ".artifacts/fd11-interaction-tests.log": "d96e3f8c80d58782e2db2ea771d9ec631c2a20bb3bb07fb83ad97e9244429d0d",
+    ".artifacts/fd11-interaction-final2.log": "1daf1647e40647cfa2aec5eea99fc0d92d52ab477f642a07cd11da54b4de9a73",
+    ".artifacts/room-feedback-640-normal.png": "a472888dccb457d8f30aba9736c04ea7ddfcc4b0118d9f0c2eaf6995b9354286"
+  }
+}
