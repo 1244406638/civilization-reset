@@ -71,7 +71,7 @@ public static class LobbyCompactChecks
                 if(kind==3)view.CodexRequest(false,"图鉴目录读取失败，请重试。");
             }
             if(i>=37){
-                view.SetProfileIdentity("player-qa-owned");view.Handle("SettingsRequested");content.Find("Lobby modal/AccountSettings touch").GetComponent<Button>().onClick.Invoke();
+                view.SetProfileIdentity("player-qa-owned");view.Handle("SettingsRequested");if(dispatched!="SettingsOpen")throw new Exception("Settings route missing");dispatched=null;view.Handle("AccountSettingsRequested");
                 if(dispatched!=null)throw new Exception("Inspection dispatched logout");
                 if(i>37)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
                 if(i==37+1){content.Find("Lobby modal/ModalSecondary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!=null||view.HasModal)throw new Exception("Cancel failed");view.Handle("AccountSettingsRequested");content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();}
@@ -86,7 +86,7 @@ public static class LobbyCompactChecks
             if(i==1){Require(!compact.Find("Match").GetComponent<Button>().interactable,"Offline match active");compact.Find("Reconnect").GetComponent<Button>().onClick.Invoke();Require(dispatched=="ReconnectRequested","Reconnect did not reach controller");}
             if(view.HasModal){Require(compact.Find("Compact modal scrim").GetComponent<Image>().raycastTarget,"Modal background unblocked");var scroll=compact.GetComponentInChildren<ScrollRect>();Require(scroll&&scroll.viewport.GetComponent<RectMask2D>(),"Modal body does not scroll/clip");}
             if(i==6){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();bool found=false;foreach(var button in buttons)if(button.GetComponentInChildren<Text>().text=="新手训练"){found=true;Require(!button.interactable,"Offline training active");}Require(found,"Training action missing");}
-            if(i==7||i==8){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();bool found=false;foreach(var button in buttons)if(button.GetComponentInChildren<Text>().text=="再次训练"){found=true;Require(button.interactable==(i==7),"Settings training offline gate");if(i==7){button.onClick.Invoke();Require(dispatched=="TrainingRequested","Settings training not dispatched");}}Require(found,"Settings training action missing");}
+            if(i==7||i==8)Require(dispatched=="SettingsOpen"&&!view.HasModal,"Settings routes to standalone responsive panel");
             Canvas.ForceUpdateCanvases();camera.Render();var previous=RenderTexture.active;RenderTexture.active=rt;var png=new Texture2D(width,height,TextureFormat.RGB24,false);png.ReadPixels(new Rect(0,0,width,height),0,0);png.Apply();File.WriteAllBytes(Path.Combine(folder,i+"-"+width+".png"),png.EncodeToPNG());RenderTexture.active=previous;UnityEngine.Object.DestroyImmediate(png);
             if(i==5){var buttons=compact.Find("Compact modal").GetComponentsInChildren<Button>();foreach(var button in buttons)button.onClick.Invoke();Require(dispatched=="MatchCancelled"&&!view.HasModal,"Compact cancellation did not reach original controller");view.ApplyCompact(scale);}
             view.ApplyCompact(1);Require(content.Find("Compact lobby")==null&&content.Find("MatchStart touch").localScale==Vector3.one,"Desktop layout not restored");view.Dispose();UnityEngine.Object.DestroyImmediate(root);

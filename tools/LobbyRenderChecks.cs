@@ -146,7 +146,7 @@ public static class LobbyRenderChecks
                 if(!content.Find("MatchStart touch").GetComponent<Button>().interactable)throw new Exception("Optional ranking blocked match");
             }
             if(i>=48){
-                view.SetProfileIdentity("player-qa-owned");view.Handle("SettingsRequested");content.Find("Lobby modal/AccountSettings touch").GetComponent<Button>().onClick.Invoke();
+                view.SetProfileIdentity("player-qa-owned");view.Handle("SettingsRequested");if(dispatched!="SettingsOpen")throw new Exception("Settings route missing");dispatched=null;view.Handle("AccountSettingsRequested");
                 if(dispatched!=null)throw new Exception("Inspection dispatched logout");
                 if(i>48)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
                 if(i==48+1){content.Find("Lobby modal/ModalSecondary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!=null||view.HasModal)throw new Exception("Cancel failed");view.Handle("AccountSettingsRequested");content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();}

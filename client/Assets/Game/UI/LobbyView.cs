@@ -234,9 +234,7 @@ namespace CivilizationReset
             if(evt=="ReconnectRequested"){dispatch(evt);return;}
             if(!online&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;
             if(evt=="MatchPrepareRequested"){if(checking)return;checking=true;Show("match_check");dispatch(evt);return;}
-            if(evt=="SettingsRequested"){
-                Show("help",new Dictionary<string,string>{{"HelpTitle","设置"},{"HelpRule0","三组私人训练"},{"HelpExplanation0","探索、攻击与危险、目标与生存。"},{"HelpRule1","按组保存进度"},{"HelpExplanation1","中途离开，下次从当前组起点继续。"},{"HelpRule2","账号与登录"},{"HelpExplanation2","查看 UID、服务器或退出登录。"},{"SkippedTutorialHint",!online?"当前离线，重新连接后可开始训练。":completion=="in_progress"?"训练尚未完成，可以继续上次进度。":"可以随时再次练习。"},{"TutorialReplayLabel",completion=="in_progress"?"继续训练":"再次训练"}});AddAccountButton();return;
-            }
+            if(evt=="SettingsRequested"){dispatch("SettingsOpen");return;}
             if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
             if(evt=="RoleSwitchRequested"){
                 Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2",development==null?"测试币：暂不可用。返回角色列表不会删除角色。":"测试币余额："+development.balance+"。与正式钱包隔离。"}});

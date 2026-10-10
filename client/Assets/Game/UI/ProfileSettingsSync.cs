@@ -71,6 +71,8 @@ namespace CivilizationReset {
             Status=HasPending?"本机修改待保存":"已同步";return true;
         }
         void Fail(string message){failed=true;Status=message;}
+        public Dictionary<string,object> Dirty {get{var result=batch==null?new Dictionary<string,object>():new Dictionary<string,object>(batch);foreach(var p in pending)result[p.Key]=p.Value;return result;}}
+        public void RestoreDirty(IDictionary<string,object> fields){foreach(var p in fields)Validate(p.Key,p.Value);foreach(var p in fields){local[p.Key]=p.Value;pending[p.Key]=p.Value;}changedAt=0;}
         public void Retry(){if(active!=null)return;failed=false;retryRead=true;conflicts=0;Status="等待重试";}
         // Keep local dirty values for the same account; invalidate transport callbacks on page suspension.
         public void Cancel(){if(batch!=null){foreach(var p in batch)if(!pending.ContainsKey(p.Key))pending[p.Key]=p.Value;batch=null;}active=null;serial++;known=false;failed=false;retryRead=false;conflicts=0;Status="已暂停，修改保留";}

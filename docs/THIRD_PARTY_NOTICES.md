@@ -357,3 +357,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 FD07训练动作复用项目既有AI生成PlayerAnimations/M001、F001及元数据，来源仍见map-player-art-v1-prompts.json与player-walk-corrections.json；本轮无新素材、依赖或第三方代码。人工审核待审核。
 
 2026-10-10 FD24客户端同步核心：AI依据项目FD24规格及已有协议编写，无新增第三方代码、素材或依赖；人工审核待审核。
+
+2026-10-10 FD24设置接入：复用UI06/panel_celestial、btn_secondary_normal及项目PrototypeChinese字体；新增同步传输、解析和界面代码为AI按项目规格编写，无新增外部代码/素材/依赖。人工审核待审核。

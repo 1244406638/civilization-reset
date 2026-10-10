@@ -114,9 +114,9 @@ public sealed class AuthHttpRunner:MonoBehaviour
         Check(parser.Invoke(null,new object[]{"{}","local-1",role})==null,"FD08 missing aggregate rejected");
         var settingsView=(LobbyView)typeof(TutorialEntryPage).GetField("lobbyView",F).GetValue(restoredEntry);
         settingsView.Handle("SettingsRequested");
-        var settingsModal=(GameObject)typeof(LobbyView).GetField("modal",F).GetValue(settingsView);
-        Check(settingsModal!=null,"settings opens training panel");
-        settingsModal.transform.Find("TutorialReplay touch").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        var settingsModal=FindObjectOfType<ProfileSettingsPanel>();
+        Check(settingsModal!=null,"settings opens responsive panel");
+        settingsModal.transform.Find("Settings panel/再次训练").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
         var training=root.GetComponentInChildren<TrainingPage>();deadline=Time.realtimeSinceStartup+10;
         while(Time.realtimeSinceStartup<deadline&&typeof(TrainingPage).GetField("state",F).GetValue(training)==null)yield return null;
         var trainingState=(TrainingPage.State)typeof(TrainingPage).GetField("state",F).GetValue(training);

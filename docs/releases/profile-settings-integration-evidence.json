@@ -1,0 +1,85 @@
+{
+  "date": "2026-10-10",
+  "baseline": "d1448a1d035b0f6180cdec67f22351030e02f0ea",
+  "input_summary": "继续接入FD24设置到大厅和HTTP",
+  "human_review": "待审核",
+  "tests": {
+    "sync": 44,
+    "http": 45,
+    "auth_training": 48,
+    "compact_lobby": 82,
+    "windows": "Succeeded errors=0"
+  },
+  "not_executed": [
+    "微信真机",
+    "人工听感",
+    "触屏验收",
+    "完整比赛"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsClient.cs",
+      "sha256": "f9fed0bef7139425180c24f956a53287eb4d7929a20944d9f1db9ac5485cee67"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs",
+      "sha256": "e7583e3257ceb6f1f08f58a66e3c56dc276d181ac4719d3c00fde7bdf2e05643"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsWire.cs",
+      "sha256": "94f68eae7ca6448ceb00a85aab7d7abe785091a5b9d256ad3082a4664f72c16d"
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsSync.cs",
+      "sha256": "d17a14b492c50d12c580270308895e973cf8955acb07f753f30d7a8b237d5dcc"
+    },
+    {
+      "path": "client/Assets/Game/UI/SettingsAudioChannel.cs",
+      "sha256": "3fe1ea053e3c2b0d0dd3296dd1b343dd4c85814cf037e8fd19b47428b3715375"
+    },
+    {
+      "path": "client/Assets/Game/UI/SettingsRuntime.cs",
+      "sha256": "25fb661961c98bdcaf75174ba9e0155dd336ddac6a817242e3b8361c4a6705be"
+    },
+    {
+      "path": "client/Assets/Game/UI/LobbyView.cs",
+      "sha256": "fc056b06dfacc1c6f8695ea13d0f0f72bfca9f1aad6a1112774ae73cbf2b415e"
+    },
+    {
+      "path": "client/Assets/Game/UI/TutorialEntryPage.cs",
+      "sha256": "9d1665a51e2c49c084c9b12bda15cc17265a0107e522178c34fb2b5cd3e1cacc"
+    },
+    {
+      "path": "tools/ProfileSettingsHttpChecks.cs",
+      "sha256": "bff705b14183476c161a9989847d439c6accf09842175d7a2ab64120d4017662"
+    },
+    {
+      "path": ".artifacts/settings-http-complete.log",
+      "sha256": "db7852383149358645ece8f77d567084fd320da666899572b2763d27712fc5a6"
+    },
+    {
+      "path": ".artifacts/settings-auth-regression.log",
+      "sha256": "6579a0d0795539a75be2ad715fb3fe149b568536e7dc9aa8ee7cdb04a147ef29"
+    },
+    {
+      "path": ".artifacts/settings-lobby-regression.log",
+      "sha256": "af397cd8f642ffae72ebf475f68ee7836a79cc04b861e89d41a05ce88f9521c3"
+    },
+    {
+      "path": ".artifacts/settings-windows-build.log",
+      "sha256": "3cc4eb15f5ace09b00fdded7e3df2c137327ae2d869437a745e7c09c86aaf23e"
+    },
+    {
+      "path": ".artifacts/settings-large.png",
+      "sha256": "d954007568ddbae4f935d90a322e5560b3f3a708b37c9b2086ec3f7f1cbc16af"
+    },
+    {
+      "path": ".artifacts/settings-large-bottom.png",
+      "sha256": "c8a72646d2085de8660c21b90abcc8d42ff9974ea84cb211cc979704111f96c0"
+    },
+    {
+      "path": ".artifacts/desktop-training-check/CivilizationResetQA.exe",
+      "sha256": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f"
+    }
+  ]
+}
