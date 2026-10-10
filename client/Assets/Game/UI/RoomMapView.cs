@@ -137,7 +137,7 @@ namespace CivilizationReset
                             float range=npc.range*scale;var origin=point(npc.x,npc.y);GUI.DrawTexture(new Rect(origin.x-range,origin.y-range,range*2,range*2),ChargeBand(new Vector2(npc.aim_x,npc.aim_y),npc.width/Mathf.Max(1,npc.range)));
                         }
                         if(npc.kind=="boss"&&(npc.state=="search"||npc.state=="break")){var mark=point(npc.marker_x,npc.marker_y);Picture(new Rect(mark.x-30,mark.y-30,60,60),"target_ring",new Color(1,.25f,.1f));GUI.Label(new Rect(mark.x-70,mark.y-65,160,32),npc.state=="search"?"藏匿点搜查":"装饰门破坏",label);}
-                        float height=(npc.kind=="boss"?2900:2300)*scale;if(npc.kind!="boss"||!bossAnimation.Draw(npc,p,height))Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",npc.kind=="boss"?new Color(1,.75f,.5f):Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
+                        float height=(npc.kind=="boss"?2900:2300)*scale;if(!bossAnimation.Draw(npc,p,height))Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",npc.kind=="boss"?new Color(1,.75f,.5f):Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
                         string caption=npc.kind=="boss"?(npc.boss_id=="B001"?"裂面陶卫":npc.boss_id=="B002"?"空面馆员":"青铜奔兽")+" · 开发动画":"巡逻者";
                         GUI.Label(new Rect(p.x-90,npc.kind=="boss"?Mathf.Clamp(p.y+4,44,viewport.height-28):Mathf.Max(44,p.y-height-28),240,28),npc.state=="telegraph"?"危险扇形":npc.state=="enter"?"Boss入场预警":caption,label);
                     }

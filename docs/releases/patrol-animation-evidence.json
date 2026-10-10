@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-10",
+  "baseline": "9031409420068a8f030c6779dfe58f3f8c3c45cc",
+  "human_review": "待审核",
+  "tests": {
+    "server_patrol": 9,
+    "animation": 68,
+    "room_render": 51,
+    "synthetic_captures": 24,
+    "windows_build": "Succeeded errors=0"
+  },
+  "not_executed": [
+    "微信",
+    "真人300秒完整验收"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Resources/BossAnimations/P001.png",
+      "sha256": "3aa82db06c836e5dedc7e95ae29fa79a6867dd46e05b7234747c4508cf99ebd1"
+    },
+    {
+      "path": "client/Assets/Resources/BossAnimations/P001.json",
+      "sha256": "a41d636369da605d447c1316aec6e0b270d20c78489b2d88c12726fad33a3e0a"
+    },
+    {
+      "path": "client/Assets/Game/UI/BossAnimation.cs",
+      "sha256": "65271d610de95d98650f741cc2ae78ca4f01b706f22b1d685a5caea65500886b"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "6ddff76e4a563d7effe1d225e5e552b672f822627e58f4616b19ad9417c140bd"
+    },
+    {
+      "path": ".artifacts/patrol-animation-server.log",
+      "sha256": "a6701442350376a44f25148a9835319046375b9ed04f4803901baaf49f748138"
+    },
+    {
+      "path": ".artifacts/patrol-animation-engine.log",
+      "sha256": "37cc714de660824bfba878a98bc78383708dffb474f09975af328bda62a16297"
+    },
+    {
+      "path": ".artifacts/patrol-animation-render.log",
+      "sha256": "88b467cf7c5ee93d6c43764b2d0e22b1c3dc5f6c205591255919ff9a880a762f"
+    },
+    {
+      "path": ".artifacts/patrol-animation-build.log",
+      "sha256": "6231e4670a0917bc534412f3f01c2da1a8c89b40a44bd180efe571a78c660c8c"
+    },
+    {
+      "path": ".artifacts/boss-animation-left.png",
+      "sha256": "313cf2e188a2c2b71131163439b36a8304e6931dcbc212d7a3b6341f569bf97b"
+    },
+    {
+      "path": ".artifacts/boss-animation-right.png",
+      "sha256": "ba5ec092c69bab6110bef7dbe732d5a6bbe07d355e61f3b10f5b28cb4fa7b977"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-normal.png",
+      "sha256": "d9a08913f4a33963bc9f18327c9c9afd5e280639ec89c428057755aa785b52ad"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-normal.png",
+      "sha256": "15cc51dd530551c45284ffa89c887d259475694492164f9c47f974538ca2df13"
+    }
+  ]
+}

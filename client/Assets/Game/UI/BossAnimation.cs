@@ -7,7 +7,7 @@ namespace CivilizationReset
     // Presentation only. No movement, collision, damage or skill timing is authored here.
     public sealed class BossAnimation
     {
-        [Serializable] public sealed class Frame { public float x,y,w,h,pivot_x,pivot_y; }
+        [Serializable] public sealed class Frame { public float x,y,w,h,pivot_x,pivot_y; public bool faces_right; }
         [Serializable] public sealed class Atlas { public float width,height,reference_height; public Frame[] frames; }
         public struct Pose { public int frame; public bool flip; }
         private sealed class Track { public string state,previous; public float started,received,remaining,x,y; public bool moving,left=true; }
@@ -25,7 +25,7 @@ namespace CivilizationReset
         public void Receive(RoomGameplay.Npc[] npcs){
             var seen=new HashSet<string>();float now=clock();
             foreach(var n in npcs??new RoomGameplay.Npc[0]){
-                if(n==null||n.kind!="boss"||string.IsNullOrEmpty(n.id))continue;
+                if(n==null||(n.kind!="boss"&&n.kind!="patrol")||string.IsNullOrEmpty(n.id))continue;
                 seen.Add(n.id);Track t;
                 if(!tracks.TryGetValue(n.id,out t)){t=new Track{state=n.state,started=now,x=n.x,y=n.y};tracks[n.id]=t;}
                 if(t.state!=n.state){t.previous=t.state;t.state=n.state;t.started=now;}
@@ -43,7 +43,7 @@ namespace CivilizationReset
             float now=Mathf.Min(active?clock():paused,t.received+.25f),elapsed=Mathf.Max(0,now-t.started);
             int frame=0;
             switch(t.state){
-                case "chase": frame=t.moving?2+(int)(elapsed*6)%2:(int)(elapsed*2)%2;break;
+                case "patrol": case "investigate": case "chase": frame=t.moving?2+(int)(elapsed*6)%2:(int)(elapsed*2)%2;break;
                 case "enter": case "retarget": frame=(int)(elapsed*2)%2;break;
                 case "telegraph": frame=4;break; // Never show a hit before the authoritative transition.
                 case "charge_warning": case "search": case "break": frame=6;break;
@@ -54,7 +54,7 @@ namespace CivilizationReset
             return new Pose{frame=frame,flip=!t.left}; // Atlas artwork is left-facing.
         }
         public Atlas Load(string boss){
-            if(boss!="B001"&&boss!="B002"&&boss!="B003")return null;
+            if(boss!="B001"&&boss!="B002"&&boss!="B003"&&boss!="P001")return null;
             Atlas atlas;if(atlases.TryGetValue(boss,out atlas))return atlas;
             var data=Resources.Load<TextAsset>("BossAnimations/"+boss);var tex=Resources.Load<Texture2D>("BossAnimations/"+boss);
             if(!data||!tex)return null;
@@ -64,11 +64,12 @@ namespace CivilizationReset
             atlases[boss]=atlas;textures[boss]=tex;return atlas;
         }
         public bool Draw(RoomGameplay.Npc npc,Vector2 feet,float height){
-            var atlas=Load(npc.boss_id);if(atlas==null)return false;
-            var pose=Sample(npc);DrawFrame(npc.boss_id,pose.frame,pose.flip,feet,height);return true;
+            var key=npc.kind=="patrol"?"P001":npc.boss_id;var atlas=Load(key);if(atlas==null)return false;
+            var pose=Sample(npc);DrawFrame(key,pose.frame,pose.flip,feet,height);return true;
         }
         public void DrawFrame(string boss,int index,bool flip,Vector2 feet,float height){
             var a=Load(boss);if(a==null)return;var f=a.frames[Mathf.Clamp(index,0,7)];float scale=height/a.reference_height;
+            flip=flip^f.faces_right;
             float pivot=flip?f.w-f.pivot_x:f.pivot_x;
             var rect=new Rect(feet.x-pivot*scale,feet.y-f.pivot_y*scale,f.w*scale,f.h*scale);
             var uv=new Rect(f.x/a.width,1-(f.y+f.h)/a.height,f.w/a.width,f.h/a.height);

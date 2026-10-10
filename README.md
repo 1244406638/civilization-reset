@@ -1,5 +1,7 @@
 # 文明重置：逆转玩家
 
+2026-10-10：[巡逻者8帧动作](docs/tasks/patrol-animation-v1.md)已生成并接入联网房间，Windows构建通过；正式地图/角色骨骼/人工验收仍未完成。
+
 2026-10-10：补齐[R003房间保底](docs/tasks/R003-room-safety.md)与[R004记忆追踪Demo](docs/tasks/R004-memory-tracking.md)，118项服务端回归通过；R004跨轮线索保留为用户批准临时规则，正式口径待确认。
 
 2026-10-10新增：终局Boss/自主机器人开发接入及实际Windows300秒检查见[FD14/23记录](docs/tasks/FD14-23-boss-bots.md)。普通攻击使用用户批准的Demo临时参数；三套8帧开发动画已生成并接入，见[动画记录](docs/tasks/boss-animation-v1.md)。开发地图12个装饰门已按用户授权接入，三种Boss可参与开发随机匹配；正式门位与美术人工验收待完成，见[装饰门记录](docs/tasks/boss-decoration-doors.md)。

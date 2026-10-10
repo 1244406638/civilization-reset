@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-10",
+  "tool": "built-in image_gen",
+  "reference": "client/Assets/Resources/UI05/sprite_sentry.png",
+  "initial": "Create a production-friendly transparent 2D game sprite animation atlas using reference image solely as exact character identity/style reference: ivory marble navy blue gold mechanical museum sentinel, cyan eye visor, compass emblems, chunky boots. Exactly EIGHT separate full-body poses in a strict 4-column by 2-row grid. Consistent scale and 3/4 LEFT facing across every pose. Top row left to right: idle neutral, idle subtle breathing, walking left foot forward, walking right foot forward. Bottom row: windup pulling fist back, punch release reaching LEFT, alert scanning idle, return to neutral after attack. No weapons added. All characters contained fully inside their own cell, generous transparent gutters and outer margins, no overlap, no labels, no floor or background, no shadows outside characters. Cel shaded anime polished game art matching reference. All 8 same head and anatomy proportions and recognizable silhouette. Transparent alpha background. Wide atlas 1536x1024 if possible.",
+  "correction": "Edit this sprite sheet for actual game use. REMOVE THE ENTIRE brown/gray background to real transparent alpha, including ALL spaces between characters. No gradient, no opaque color, no checkerboard painted in, no halo. Preserve eight characters in their 4x2 grid. Correct the top-right walking character: it must face LEFT like the other seven, while showing the opposite walking leg. Keep identical character identity, ivory navy gold robot, same cel shading and scale. Generous fully transparent separation at x=384,768,1152 and y=512; no pixels may bridge cells. All artwork must fit in its own cell. No text.",
+  "review": "AI检查引擎透明渲染与两种朝向；第4帧元数据UV镜像修正；人工待审核",
+  "output": "client/Assets/Resources/BossAnimations/P001.png",
+  "alpha_verified": true
+}

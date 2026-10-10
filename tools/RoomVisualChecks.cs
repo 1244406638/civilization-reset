@@ -85,7 +85,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
                 map.Gameplay.self.stone_remaining_ms=state=="stone"?1200:0;map.Gameplay.self.hide_state=state=="hidden"?"hidden":"none";
                 map.Gameplay.self.pending_attack=state=="attack";
                 if(state.StartsWith("boss-")){map.Bots.Add("other");map.Gameplay.boss_phase=new RoomGameplay.BossPhase{candidate_id="B001",state="chase",scan_warning_ms=1800};map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="boss:test",kind="boss",boss_id=state=="boss-charge"?"B001":state=="boss-search"?"B002":"B003",x=12500,y=9000,aim_x=-1,state=state=="boss-charge"?"charge_warning":state=="boss-search"?"search":"break",range=8000,width=2000,angle=100,marker_x=10500,marker_y=9500}};}
-                else {map.Gameplay.boss_phase=null;map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="patrol",x=12500,y=10500,state="telegraph",aim_x=-1}};}
+                else {map.Gameplay.boss_phase=null;map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="patrol",kind="patrol",x=12500,y=10500,state="telegraph",aim_x=-1}};}
                 map.Gameplay.decorative_doors=new[]{new RoomGameplay.Decoration{id="demo-door",x=11500,y=8500,destroyed=state=="doors-broken"}};
                 map.Gameplay=map.Gameplay;
                 typeof(RoomMapView).GetProperty("FullMap").SetValue(map,state=="map",null);Set("details",state=="details");

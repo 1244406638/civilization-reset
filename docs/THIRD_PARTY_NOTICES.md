@@ -349,3 +349,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-10 装饰门残骸由内置image_gen以既有生成门为参考制作，完整门复用docs/art/boss-concepts-v1；提示词见docs/art/decoration-broken-prompt.json。未引入外部素材/依赖，人工审核待审核。
 
 2026-10-10 R003/R004：依据已归档FD1.0及用户批准Demo衔接规则实现；未新增第三方素材、依赖或外部代码。人工审核待审核。
+
+2026-10-10 P001巡逻者图集由内置image_gen根据既有UI05守卫生成，继承原参考素材来源，提示词见docs/art/patrol-animation-v1-prompts.json；未引入新依赖或下载素材，人工审核待审核。

@@ -39,7 +39,9 @@ def inspect(path):
     return dict(width=w,height=h,reference_height=frames[0]['h'],frames=frames)
 
 if __name__ == '__main__':
-    for boss in ['B001','B002','B003']:
+    for boss in ['B001','B002','B003','P001']:
         result=inspect(DEST/(boss+'.png'))
+        if boss == 'P001':
+            result['frames'][3]['faces_right'] = True
         (DEST/(boss+'.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print(boss, '8 separated frames, alpha and foot anchors verified', result['reference_height'])
