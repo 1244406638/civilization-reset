@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-10",
+  "baseline": "e91d895ad11d00d1e4b8a7dfece6ae1ee299903d",
+  "input_summary": "继续按文档开发；FD24客户端设置同步核心",
+  "human_review": "待审核",
+  "tests": {
+    "engine_assertions": 44,
+    "storage_tests": 6
+  },
+  "pending": [
+    "大厅控件",
+    "HTTP传输适配",
+    "音频/画质/文字/布局应用",
+    "真实客户端联调",
+    "构建与微信验收"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsSync.cs",
+      "sha256": "31157f5e0606e5677799b229094b6999748a6405fafd91e4e4e463f8e2785315"
+    },
+    {
+      "path": "tools/ProfileSettingsSyncChecks.cs",
+      "sha256": "08e1ecec28eed01d75a7391a373293daf95924c05395561a38235bda1b7960b8"
+    },
+    {
+      "path": ".artifacts/profile-settings-sync.log",
+      "sha256": "e0b04a535d9048834f2c71c086f394158bbef3c5dfd862cda1dc3b77dc2e8f81"
+    }
+  ]
+}
