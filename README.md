@@ -1,5 +1,7 @@
 # 文明重置：逆转玩家
 
+2026-10-10：[M001场景美术与男女玩家动作第一版](docs/tasks/map-player-art-v1.md)已接入联网房间；地面/藏匿柜/任务台/提交调查设施及状态动作，Windows构建通过。2D关键帧表现，正式人工验收待完成。
+
 2026-10-10：[巡逻者8帧动作](docs/tasks/patrol-animation-v1.md)已生成并接入联网房间，Windows构建通过；正式地图/角色骨骼/人工验收仍未完成。
 
 2026-10-10：补齐[R003房间保底](docs/tasks/R003-room-safety.md)与[R004记忆追踪Demo](docs/tasks/R004-memory-tracking.md)，118项服务端回归通过；R004跨轮线索保留为用户批准临时规则，正式口径待确认。

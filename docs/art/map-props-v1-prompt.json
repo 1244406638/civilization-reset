@@ -1,0 +1,5 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Create a transparent 2D game prop atlas, strict 4 columns x 2 rows, exactly 8 separate full objects. Consistent stylized cel shaded anime museum architecture: ivory marble, navy enamel, gold compass trim. Camera frontal slightly top down, same game perspective as chibi sprites. Top row left-right: 0 freestanding ornate tall museum hiding cabinet with open dark doorway, 1 same hiding cabinet CLOSED with navy doors (maintenance), 2 waist-high museum task lectern with glowing cyan manuscript, 3 same task lectern with closed manuscript no glow. Bottom row: 4 low circular gold ivory submission altar with blue compass crystal, 5 slim survey stand with magnifying compass, 6 small ivory gold supply chest, 7 small ivory relic display plinth. Generous transparent gutters, no overlap, no labels or writing, no ground or cast shadow, actual transparent alpha. Objects must stay entirely in each cell with clear isolated silhouette. 1536x1024 landscape. Not a scene, only isolated functional props, no people.",
+  "review": "人工待审核"
+}

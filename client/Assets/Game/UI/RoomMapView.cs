@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CivilizationReset
@@ -23,10 +24,12 @@ namespace CivilizationReset
         private float lastSnapshot=-1;
         private bool smooth=true;
         private readonly BossAnimation bossAnimation;
+        private readonly PlayerAnimation playerAnimation;
+        private Texture2D floorArt;private readonly MapArt mapArt;
         private readonly DecorationView decorations;
         public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
         private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
-        public void SetPresentationActive(bool active){bossAnimation.SetActive(active);decorations.SetActive(active);smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
+        public void SetPresentationActive(bool active){playerAnimation.SetActive(active);bossAnimation.SetActive(active);decorations.SetActive(active);smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
         private bool ClearDisplayPath(Vector2 from,Vector2 to){
             if(Map==null)return false;
             // Conservative visual guard around authoritative walls; never a gameplay collision decision.
@@ -65,7 +68,7 @@ namespace CivilizationReset
             }
             foreach(var id in new List<string>(npcDisplay.Keys))if(!current.Contains(id)){npcDisplay.Remove(id);npcLeft.Remove(id);}
             if(value?.self!=null&&value.self.pending_attack&&state?.self!=null){DisplayTrack own;if(display.TryGetValue(state.self.actor_id,out own)){own.from=own.to;own.duration=0;}if(Mathf.Abs(value.self.attack_aim_x)>.01f)facingLeft[state.self.actor_id]=value.self.attack_aim_x<0;}
-            bossAnimation.Receive(value?.npcs);decorations.Receive(value?.decorative_doors);gameplay=value;npcSnapshot=value==null?-1:now;
+            bossAnimation.Receive(value?.npcs);decorations.Receive(value?.decorative_doors);gameplay=value;playerAnimation.Receive(state,value);npcSnapshot=value==null?-1:now;
         }}
         public static bool InSector(float x,float y,Vector2 direction,float radius,float degrees){float d=Mathf.Sqrt(x*x+y*y);return d<=radius&&(d==0||Vector2.Dot(new Vector2(x,y)/d,direction.normalized)>=Mathf.Cos(degrees*Mathf.Deg2Rad/2));}
         private static readonly Dictionary<string,Texture2D> cones=new Dictionary<string,Texture2D>();
@@ -97,7 +100,7 @@ namespace CivilizationReset
         private void Highlight(Vector2 p,string id){if(string.IsNullOrEmpty(id)||Spectating||FullMap||Gameplay==null||Gameplay.self==null||Gameplay.self.context==null||Gameplay.self.context.id!=id)return;Picture(new Rect(p.x-30,p.y-14,60,28),"target_ring",new Color(1,.85f,.3f));}
         private bool dragging;private Vector2 joystick;
 
-        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);decorations=new DecorationView(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
+        public RoomMapView(Func<float> time=null){clock=time??(()=>Time.realtimeSinceStartup);bossAnimation=new BossAnimation(clock);playerAnimation=new PlayerAnimation(clock);floorArt=Resources.Load<Texture2D>("WorldArt/M001-floor-v1");mapArt=new MapArt();decorations=new DecorationView(clock);var asset=Resources.Load<TextAsset>("RoomMap");if(asset)try{Map=JsonUtility.FromJson<Data>(asset.text);}catch{Map=null;}}
         public bool Valid(string version){return Map!=null&&version==Map.map_version&&Map.map_id=="M001"&&Map.width==72000&&Map.height==54000&&Map.rooms!=null&&Map.rooms.Length==12&&Map.links!=null&&Map.links.Length==17&&Map.spawns!=null&&Map.spawns.Length==50&&Map.hiding!=null&&Map.hiding.Length==48&&Map.walls!=null&&Map.walls.Length>0;}
         public Vector2 Direction(bool enabled){
             if(!enabled||FullMap){dragging=false;joystick=Vector2.zero;return Vector2.zero;}
@@ -106,6 +109,7 @@ namespace CivilizationReset
             if(dragging&&!Input.GetMouseButton(0)){dragging=false;joystick=Vector2.zero;}
             return Vector2.ClampMagnitude(dragging?joystick:keys,1);
         }
+        private static void ShadowLabel(Rect r,string text,GUIStyle style){var previous=style.normal.textColor;style.normal.textColor=new Color(.02f,.04f,.08f,.95f);GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),text,style);style.normal.textColor=previous;GUI.Label(r,text,style);}
         private static void Fill(Rect r,Color color){var prior=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=prior;}
         public void Draw(Rect viewport,Font font,bool enabled){
             if(Map==null||State==null||State.self==null)return;
@@ -116,15 +120,18 @@ namespace CivilizationReset
             var camera=DisplayPosition(State.self);
             float left=FullMap?0:Mathf.Clamp(camera.x-worldW/2,0,Map.width-worldW),bottom=FullMap?0:Mathf.Clamp(camera.y-worldH/2,0,Map.height-worldH);
             GUI.BeginGroup(viewport);
+            var layers=new List<KeyValuePair<float,Action>>();
             Func<float,float,Vector2> point=(x,y)=>new Vector2((x-left)*scale+(viewport.width-worldW*scale)/2,viewport.height-(y-bottom)*scale-(viewport.height-worldH*scale)/2);
-            foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);Fill(new Rect(p.x,p.y,room.w*scale,room.h*scale),new Color(.22f,.29f,.34f));var center=point(room.x+room.w/2,room.y+room.h/2);GUI.Label(new Rect(center.x-25,center.y-20,80,40),room.id,label);}
-            if(!FullMap){for(float x=Mathf.Floor(left/1000)*1000;x<=left+worldW;x+=1000)for(float y=Mathf.Floor(bottom/1000)*1000;y<=bottom+worldH;y+=1000){var p=point(x,y+1000);bool alternate=((int)(x/1000)+(int)(y/1000))%2==0;Fill(new Rect(p.x+1,p.y+1,1000*scale-2,1000*scale-2),alternate?new Color(.38f,.42f,.44f,.7f):new Color(.31f,.36f,.4f,.7f));}}
+            foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);var rect=new Rect(p.x,p.y,room.w*scale,room.h*scale);
+                if(floorArt){GUI.DrawTexture(rect,floorArt,ScaleMode.StretchToFill);}else Fill(rect,new Color(.22f,.29f,.34f));
+                if(FullMap){var center=point(room.x+room.w/2,room.y+room.h/2);var tag=new Rect(center.x-14,center.y-14,28,28);Fill(tag,new Color(.05f,.12f,.24f,.85f));ShadowLabel(tag,room.id,label);}
+            }
             foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}
-            foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}}
+            foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);layers.Add(new KeyValuePair<float,Action>(hiding.y,()=>{if(!mapArt.Draw(closed?1:0,p,1600*scale))Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}));}}
             if(!FullMap){
                 if(Gameplay!=null){
-                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);decorations.Draw(door,mark,scale);}
-                    foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));
+                    foreach(var door in Gameplay.decorative_doors??new RoomGameplay.Decoration[0]){var mark=point(door.x,door.y);layers.Add(new KeyValuePair<float,Action>(door.y,()=>decorations.Draw(door,mark,scale)));}
+                    foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){var p=point(node.x,node.y);Highlight(p,node.id);layers.Add(new KeyValuePair<float,Action>(node.y,()=>{if(!mapArt.Draw(node.completed?3:2,p,900*scale))Picture(new Rect(p.x-22,p.y-38,44,44),"icon_hand",node.completed?Color.gray:new Color(.4f,.9f,1));}));
                         }
                     foreach(var npc in Gameplay.npcs??new RoomGameplay.Npc[0]){
                         var position=NpcPosition(npc);var p=point(position.x,position.y);
@@ -136,10 +143,12 @@ namespace CivilizationReset
                         if(npc.kind=="boss"&&(npc.state=="charge_warning"||npc.state=="charge")){
                             float range=npc.range*scale;var origin=point(npc.x,npc.y);GUI.DrawTexture(new Rect(origin.x-range,origin.y-range,range*2,range*2),ChargeBand(new Vector2(npc.aim_x,npc.aim_y),npc.width/Mathf.Max(1,npc.range)));
                         }
-                        if(npc.kind=="boss"&&(npc.state=="search"||npc.state=="break")){var mark=point(npc.marker_x,npc.marker_y);Picture(new Rect(mark.x-30,mark.y-30,60,60),"target_ring",new Color(1,.25f,.1f));GUI.Label(new Rect(mark.x-70,mark.y-65,160,32),npc.state=="search"?"藏匿点搜查":"装饰门破坏",label);}
+                        if(npc.kind=="boss"&&(npc.state=="search"||npc.state=="break")){var mark=point(npc.marker_x,npc.marker_y);Picture(new Rect(mark.x-30,mark.y-30,60,60),"target_ring",new Color(1,.25f,.1f));ShadowLabel(new Rect(mark.x-70,mark.y-65,160,32),npc.state=="search"?"藏匿点搜查":"装饰门破坏",label);}
+                        layers.Add(new KeyValuePair<float,Action>(position.y,()=>{
                         float height=(npc.kind=="boss"?2900:2300)*scale;if(!bossAnimation.Draw(npc,p,height))Picture(new Rect(p.x-height*.45f,p.y-height,height*.9f,height),"sprite_sentry",npc.kind=="boss"?new Color(1,.75f,.5f):Color.white,npc.id!=null&&npcLeft.Contains(npc.id));
                         string caption=npc.kind=="boss"?(npc.boss_id=="B001"?"裂面陶卫":npc.boss_id=="B002"?"空面馆员":"青铜奔兽")+" · 开发动画":"巡逻者";
-                        GUI.Label(new Rect(p.x-90,npc.kind=="boss"?Mathf.Clamp(p.y+4,44,viewport.height-28):Mathf.Max(44,p.y-height-28),240,28),npc.state=="telegraph"?"危险扇形":npc.state=="enter"?"Boss入场预警":caption,label);
+                        ShadowLabel(new Rect(p.x-90,npc.kind=="boss"?Mathf.Clamp(p.y+4,44,viewport.height-28):Mathf.Max(44,p.y-height-28),240,28),npc.state=="telegraph"?"危险扇形":npc.state=="enter"?"Boss入场预警":caption,label);
+                        }));
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
                     foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-18,p.y-30,36,36),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
@@ -150,26 +159,31 @@ namespace CivilizationReset
                     var old=GUI.color;GUI.color=new Color(1,1,1,Gameplay.self.pending_attack?1:.3f);GUI.DrawTexture(new Rect(feet.x-radius,feet.y-radius,radius*2,radius*2),Sector(direction,Protocol.RulesGenerated.AttackAngleDegrees));GUI.color=old;
                 }
                 var actors=new List<Actor>(State.visible??new Actor[0]);actors.Add(State.self);actors.Sort((a,b)=>b.y.CompareTo(a.y));
-                foreach(var actor in actors){bool ownActor=actor.actor_id==State.self.actor_id;var self=Gameplay==null?null:Gameplay.self;RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);DrawActor(actor.actor_id,point(DisplayPosition(actor).x,DisplayPosition(actor).y),scale,ownActor,ownActor?self!=null&&(!self.alive||self.stone_remaining_ms>0):status!=null&&(!status.alive||status.stone),ownActor?self!=null&&self.pending_attack:status!=null&&status.pending_attack,ownActor&&self!=null&&self.hide_state=="hidden");}
+                foreach(var actor in actors){bool ownActor=actor.actor_id==State.self.actor_id;var self=Gameplay==null?null:Gameplay.self;RoomGameplay.Visible status=null;if(Gameplay!=null)status=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==actor.actor_id);layers.Add(new KeyValuePair<float,Action>(DisplayPosition(actor).y,()=>DrawActor(actor.actor_id,point(DisplayPosition(actor).x,DisplayPosition(actor).y),scale,ownActor,ownActor?self!=null&&(!self.alive||self.stone_remaining_ms>0):status!=null&&(!status.alive||status.stone),ownActor?self!=null&&self.pending_attack:status!=null&&status.pending_attack,ownActor&&self!=null&&self.hide_state=="hidden")));}
             }
+            if(!FullMap&&Gameplay!=null){
+                foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);layers.Add(new KeyValuePair<float,Action>(p.y,()=>mapArt.Draw(4,screen,1000*scale)));}
+                foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);layers.Add(new KeyValuePair<float,Action>(p.y,()=>mapArt.Draw(5,screen,900*scale)));}
+            }
+            foreach(var layer in layers.OrderByDescending(item=>item.Key))layer.Value();
             if(FullMap)DrawActor(State.self.actor_id,point(State.self.x,State.self.y),scale,true,false,false,false);
             if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){
                 var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));
-                GUI.Label(text,node.id+(node.completed?" 已完成":" 公共任务"),label);
+                ShadowLabel(text,node.id+(node.completed?" 已完成":" 公共任务"),label);
             }
             if(Gameplay!=null){
-                foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);GUI.Label(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
-                foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);GUI.Label(new Rect(screen.x+8,screen.y-25,150,26),"调查 "+p.room,label);}
+                foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);ShadowLabel(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
+                foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);ShadowLabel(new Rect(screen.x+8,screen.y-25,150,26),"调查 "+p.room,label);}
             }
-            if(Gameplay?.boss_phase!=null){var phase=Gameplay.boss_phase;string warning=phase.scan_warning_ms>0?"Boss扫描预警 · "+Mathf.CeilToInt(phase.scan_warning_ms/1000)+"秒":phase.state=="enter"?"终局Boss正在入场":phase.state=="waiting"&&!string.IsNullOrEmpty(phase.candidate_id)?"终局Boss即将入场":"";if(warning.Length>0){float width=Mathf.Min(420,viewport.width-24);var banner=new Rect((viewport.width-width)/2,48,width,32);Fill(banner,new Color(.3f,.05f,.03f,.95f));GUI.Label(banner,warning,label);}}
+            if(Gameplay?.boss_phase!=null){var phase=Gameplay.boss_phase;string warning=phase.scan_warning_ms>0?"Boss扫描预警 · "+Mathf.CeilToInt(phase.scan_warning_ms/1000)+"秒":phase.state=="enter"?"终局Boss正在入场":phase.state=="waiting"&&!string.IsNullOrEmpty(phase.candidate_id)?"终局Boss即将入场":"";if(warning.Length>0){float width=Mathf.Min(420,viewport.width-24);var banner=new Rect((viewport.width-width)/2,48,width,32);Fill(banner,new Color(.3f,.05f,.03f,.95f));ShadowLabel(banner,warning,label);}}
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,40),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
-            GUI.Label(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
+            ShadowLabel(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与静态结构 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
             if(!FullMap&&!Spectating){
                 var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);Picture(pad,"joystick_base",Color.white);
-                GUI.Label(new Rect(pad.x+30,pad.y-26,80,26),"移动",label);
+                ShadowLabel(new Rect(pad.x+30,pad.y-26,80,26),"移动",label);
                 var evt=Event.current;
                 if(enabled&&evt.type==EventType.MouseDown&&pad.Contains(evt.mousePosition)){dragging=true;evt.Use();}
                 if(dragging){var p=evt.mousePosition-pad.center;joystick=Vector2.ClampMagnitude(new Vector2(p.x,-p.y)/45,1);if(evt.type==EventType.MouseUp){dragging=false;joystick=Vector2.zero;evt.Use();}}
@@ -180,10 +194,11 @@ namespace CivilizationReset
             if(FullMap){Fill(new Rect(feet.x-4,feet.y-4,8,8),Color.yellow);return;}
             float height=1700*scale;
             Picture(new Rect(feet.x-height*.36f,feet.y-height*.12f,height*.72f,height*.24f),"target_ring",own?new Color(1,.85f,.4f):new Color(.5f,.8f,1));
-            Picture(new Rect(feet.x-height*.34f,feet.y-height,height*.68f,height),ActorArt(id)??"icon_move",stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white,FacesLeft(id));
+            var tint=stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white;
+            if(!playerAnimation.Draw(id,ActorArt(id),feet,height,FacesLeft(id),tint))Picture(new Rect(feet.x-height*.34f,feet.y-height,height*.68f,height),ActorArt(id)??"icon_move",stone?new Color(.5f,.6f,.7f):hidden?new Color(.6f,1,.85f,.4f):Color.white,FacesLeft(id));
             int health=-1;if(Gameplay!=null){var other=Array.Find(Gameplay.visible??new RoomGameplay.Visible[0],s=>s.actor_id==id);health=own&&Gameplay.self!=null?Gameplay.self.health:other!=null?other.health:-1;}
             if(health>=0){float bar=Mathf.Clamp(height*.6f,26,54);Fill(new Rect(feet.x-bar/2-1,feet.y-height-10,bar+2,6),new Color(.03f,.06f,.1f));Fill(new Rect(feet.x-bar/2,feet.y-height-9,bar*Mathf.Clamp01(health/3f),4),own?new Color(.4f,.9f,.6f):new Color(.45f,.75f,1));}
-            if(Bots.Contains(id))GUI.Label(new Rect(feet.x-32,feet.y-height-32,70,24),"机器人",new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("GameUI/PrototypeChinese"),fontSize=12,normal={textColor=Color.cyan}});
+            if(Bots.Contains(id))ShadowLabel(new Rect(feet.x-32,feet.y-height-32,70,24),"机器人",new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("GameUI/PrototypeChinese"),fontSize=12,normal={textColor=Color.cyan}});
             if(stone||attacking)Picture(new Rect(feet.x-12,feet.y-height-38,24,24),stone?"status_petrified":"icon_attack",Color.white);
         }
     }

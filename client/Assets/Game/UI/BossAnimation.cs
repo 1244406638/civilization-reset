@@ -54,9 +54,9 @@ namespace CivilizationReset
             return new Pose{frame=frame,flip=!t.left}; // Atlas artwork is left-facing.
         }
         public Atlas Load(string boss){
-            if(boss!="B001"&&boss!="B002"&&boss!="B003"&&boss!="P001")return null;
+            if(boss!="B001"&&boss!="B002"&&boss!="B003"&&boss!="P001"&&boss!="M001"&&boss!="F001")return null;
             Atlas atlas;if(atlases.TryGetValue(boss,out atlas))return atlas;
-            var data=Resources.Load<TextAsset>("BossAnimations/"+boss);var tex=Resources.Load<Texture2D>("BossAnimations/"+boss);
+            var folder=(boss=="M001"||boss=="F001")?"PlayerAnimations/":"BossAnimations/";var data=Resources.Load<TextAsset>(folder+boss);var tex=Resources.Load<Texture2D>(folder+boss);
             if(!data||!tex)return null;
             try {atlas=JsonUtility.FromJson<Atlas>(data.text);}catch{return null;}
             if(atlas?.frames==null||atlas.frames.Length!=8||atlas.reference_height<=0)return null;

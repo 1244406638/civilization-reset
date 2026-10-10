@@ -1,0 +1,6 @@
+{
+  "tool": "built-in image_gen",
+  "male": "Edit ONLY the TOP ROW THIRD CELL (column 3 of 4) of this eight-pose sprite sheet. Replace that pose with a very visibly different walking PASSING pose: character still faces RIGHT, both knees near each other, rear leg lifted backward with heel raised, front leg planted straight vertically under pelvis, one arm forward and other back. Contrast with the wide-stride top-row second cell. Do NOT duplicate the second cell. Preserve original male character, same head and body scale. Keep all other seven cells completely unchanged, positions and transparent background unchanged. Exactly 4x2 grid. Real alpha transparency, no background. No labels.",
+  "female": "Edit ONLY TOP ROW THIRD CELL (column 3 of 4) in this 8-pose sprite atlas. Replace it with a distinctly different walking PASSING pose: female explorer faces RIGHT, knees close together, rear foot lifted behind with bent knee, front foot planted straight below pelvis, arms alternate. Must clearly differ from the wide stride top-row second cell. Keep white cap, yellow jacket, black shorts, ponytail backpack identical and same head/body scale. All other 7 cells unchanged, preserve 4x2 grid, real transparent alpha with blank transparent gutters. No background, no labels. Full body remains in its own cell.",
+  "reason": "首稿行走两帧过于相似，替换为跨步与抬脚经过姿态"
+}

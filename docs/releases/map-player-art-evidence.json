@@ -1,0 +1,87 @@
+{
+  "date": "2026-10-10",
+  "baseline": "54dbb1477a03062cad55368ab16443c0ac7be0ac",
+  "human_review": "待审核",
+  "tests": {
+    "server": 23,
+    "player": 34,
+    "room_render": 51,
+    "synthetic_captures": 24,
+    "windows_build": "Succeeded errors=0"
+  },
+  "not_executed": [
+    "真人300秒",
+    "性能压测",
+    "微信"
+  ],
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/PlayerAnimation.cs",
+      "sha256": "5368a0ffcc99277ce7c1e37dd716b0bc6203604d2fc48322292fe023bb0106c2"
+    },
+    {
+      "path": "client/Assets/Game/UI/MapArt.cs",
+      "sha256": "7f3f0b62aa86a569541a0d612ff8c834f6ba50b2ab0dcca150245cc65591a022"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "77060e0d4fd7b0f9fac618421e21bf4b67c23230665236b4a9ec9cf8ff34d508"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "e4f034680b7ed467ca62d7854672f540512f741617b30c9d3f5e8584a25b379c"
+    },
+    {
+      "path": "client/Assets/Resources/PlayerAnimations/M001.png",
+      "sha256": "eb68d1ba828a7313d0136b4137a3cd0ae70b00d50d306de2217eaef5ca7b1d92"
+    },
+    {
+      "path": "client/Assets/Resources/PlayerAnimations/F001.png",
+      "sha256": "e191f034496fe498ae2dd0fadb6902731d283517915292d0566b78998866d709"
+    },
+    {
+      "path": "client/Assets/Resources/WorldArt/M001-floor-v1.png",
+      "sha256": "efe80e894837d468fbd6a51d7c29acdabd5ec89632ec80a31ee1acfdc14ada33"
+    },
+    {
+      "path": "client/Assets/Resources/WorldArt/M001-props-v1.png",
+      "sha256": "781085adb1a880d28554abb72bb7d169ae60f34958e263133a10ee5c96eeb81e"
+    },
+    {
+      "path": ".artifacts/map-player-server.log",
+      "sha256": "74eb78c5b1368e0cd3e80afaa7332ccef11ed43c162b871a9f2dee23faf0078b"
+    },
+    {
+      "path": ".artifacts/map-player-engine.log",
+      "sha256": "5063448e9a78694673a11413ae98b0a0e188f527ced944f716652e25b3ecbc32"
+    },
+    {
+      "path": ".artifacts/map-player-engine-final.log",
+      "sha256": "8fbeb747b131312571b6f2184bb53276ce9a865ca3e0592157be3b8a0373c656"
+    },
+    {
+      "path": ".artifacts/map-player-props-render.log",
+      "sha256": "ab70c73150d15755986f827ff41fe9b2167342715737047c43e63d06c7a92e43"
+    },
+    {
+      "path": ".artifacts/map-player-build-final.log",
+      "sha256": "35aa7b8e3120e5cbf78b03f76f4406812dced2a36d2aa733c296d1091ac13103"
+    },
+    {
+      "path": ".artifacts/player-art-right.png",
+      "sha256": "59692119b09e0a79de5a536d8c803d91d7cc11d89f232fc66914d03ba497e133"
+    },
+    {
+      "path": ".artifacts/player-art-left.png",
+      "sha256": "eea3eab526dd6f9daad2188211b3bdcdfcb32e38df9ccdc39dff2f37ff196334"
+    },
+    {
+      "path": ".artifacts/room-feedback-1280-normal.png",
+      "sha256": "7c6946288f93ad9b56c9b0d9b4263819bb03cc29bd50a867772ceac59464ada0"
+    },
+    {
+      "path": ".artifacts/room-feedback-640-map.png",
+      "sha256": "c419d489a1f3e1da1c8dd13d816b9643d2f7bedd876f7aeb294e7ed7e9c592f3"
+    }
+  ]
+}

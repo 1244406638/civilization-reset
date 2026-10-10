@@ -32,7 +32,7 @@ namespace CivilizationReset
         [Serializable] private sealed class AttackAction {public string type="action.attack";public long seq;public AttackPayload payload;}
         [Serializable] private sealed class DropPayload {public string instance_id;}
         [Serializable] private sealed class DropAction {public string type="action.drop";public long seq;public DropPayload payload;}
-        private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近绿色藏匿点或掉落物后交互。";private bool awaitingAction,confirmLeave;
+        private long actionSeq,lastEvent;private string queuedAction,actionMessage="靠近藏匿柜、任务台或掉落物后交互。";private bool awaitingAction,confirmLeave;
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private RoomMapView spectatorMap;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
@@ -384,7 +384,8 @@ namespace CivilizationReset
             GUI.Label(new Rect(24,cardY+6,cardWidth-24,cardHeight-8),RoomGameplay.ObjectiveText(self.objective)+"\n记忆 "+self.memory+" · 公共进度 "+mapView.Gameplay.public_progress+" / 100",label);
             string status=!connected?"连接中断，操作已暂停":mapView.Gameplay.frozen?"对局结束，等待权威结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击前摇":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
             if(mapView.Gameplay.warning!=null&&mapView.Gameplay.warning.effective_tick>0)status+=" · 身份即将轮换";
-            GUI.Label(new Rect(150,viewHeight-(compact?116:142),Mathf.Max(20,width-166),compact?32:56),status,label);
+            var statusRect=new Rect(150,viewHeight-(compact?116:142),Mathf.Max(20,width-166),compact?32:56);var statusColor=GUI.color;GUI.color=new Color(.03f,.07f,.12f,.85f);GUI.DrawTexture(statusRect,Texture2D.whiteTexture);GUI.color=statusColor;
+            GUI.Label(statusRect,status,label);
             bool wasEnabled=GUI.enabled;
             GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
             string target=self.hide_state!="none"?"离开藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近目标交互":RoomGameplay.Target(self.context.kind);
