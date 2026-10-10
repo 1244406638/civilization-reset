@@ -121,6 +121,12 @@ public static class TrainingStatesRender
                 var compact=(RectTransform)Get(page,"compactRoot");foreach(var text in compact.GetComponentsInChildren<Text>())Check(text.fontSize>=16,"compact font too small");
                 Check(((RectTransform)((Button)Get(page,"action")).transform).localScale.x*250/3>=44,"compact action too small");
                 RenderTexture.active=previous;camera.targetTexture=rt;safe.localScale=Vector3.one;Canvas.ForceUpdateCanvases();small.Release();UnityEngine.Object.DestroyImmediate(shot);
+                if(i==8){
+                    var texts=page.GetComponentsInChildren<Text>(true);
+                    Check(Array.Exists(texts,t=>t.text=="采集后必须提交，提交后还要活到结束。"),"Completion lost submit and survival lesson");
+                    Check(Array.Exists(texts,t=>t.text=="训练不发放正式奖励；保存后返回大厅。"),"Completion lost reward isolation message");
+                    Check(!Array.Exists(texts,t=>t.text.Contains("匹配功能暂未开放")),"Stale matchmaking message remained");
+                }
                 if(i==2){
                     float q=390f/1080;Call(page,"ApplyCompact",q);var wide=new RenderTexture(844,390,24);camera.targetTexture=wide;safe.localScale=Vector3.one*q;safe.anchoredPosition=new Vector2((844-1920*q)/2,0);Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=wide;
                     var wideShot=new Texture2D(844,390,TextureFormat.RGB24,false);wideShot.ReadPixels(new Rect(0,0,844,390),0,0);wideShot.Apply();File.WriteAllBytes(Path.Combine(directory,"compact-safe-844.png"),wideShot.EncodeToPNG());

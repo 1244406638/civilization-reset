@@ -955,6 +955,35 @@ class CharacterRecoveryTests(unittest.TestCase):
             self.assertEqual(data['world_summary']['campaign'],world)
             self.assertEqual(data['leaderboard_summary']['kind'],'unavailable')
 
+    def test_fd07_training_preserves_economy_and_existing_match(self):
+        import copy
+        token=self.login();role=self.request('/v1/profile/roles',self.profile_payload(),token)[1]['data']['role']
+        version={'tutorial_version':'fd07-v1'}
+        # No training route may write any formal or development reward/eligibility ledger.
+        def economy():
+            tables=[r[0] for r in self.server.db.execute("SELECT name FROM sqlite_master WHERE type='table'") if r[0].startswith(('fw_','development_','result_inbox','contribution_inbox'))]
+            return {name:self.server.db.execute('SELECT * FROM "'+name+'" ORDER BY rowid').fetchall() for name in tables}
+        with self.server.db:
+            self.server.db.execute('INSERT INTO development_wallets VALUES(?,?)',(role['player_id'],'73'))
+            self.server.db.execute('INSERT INTO development_codex VALUES(?,?,?)',(role['player_id'],'existing-entry','existing-match'))
+            self.server.db.execute('INSERT INTO fw_wallets VALUES(?,?)',(role['player_id'],'900'))
+            self.server.db.execute('INSERT INTO fw_codex VALUES(?,?)',(role['player_id'],'formal-existing-entry'))
+        before=economy();profiles=copy.deepcopy(self.server.profiles)
+        state=self.request('/v1/tutorial/start',version,token)[1]['data']
+        for stage in ('G01','G02','G03'):
+            state=self.request('/v1/tutorial/progress',{**version,'stage_id':stage,'status':'completed','expected_revision':state['revision']},token)[1]['data']
+        self.assertEqual(state['status'],'completed');self.assertEqual(economy(),before)
+        self.assertEqual(self.request('/v1/tutorial/skip',version,token)[1]['data']['status'],'completed')
+        ticket=None
+        if self.server.room_bridge:
+            ticket=self.request('/v1/match/tickets',dict(map_id='M001',content_version='local-bundled-v1',protocol_version='local-test-v0'),token)[1]['data']['ticket_id']
+        scope=dict(server_id='local-1',role_id=role['role_id'],tutorial_version='1.0',rules_version='fd07-v1',open_id='economy-replay',replay=True,motion_version=2)
+        opened=self.request('/training/open',scope,token)
+        self.assertEqual(opened[0],200);self.assertEqual(opened[1]['stage_id'],'G01')
+        self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data'],state)
+        self.assertEqual(economy(),before);self.assertEqual(self.server.profiles,profiles)
+        if ticket:self.assertEqual(self.request('/v1/match/current',token=token)[1]['data']['ticket_id'],ticket)
+
     def test_fd07_configuration_is_shared_and_not_persisted(self):
         from app import GroupTutorial
         token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]

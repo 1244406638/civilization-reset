@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-11",
+  "baseline": "ec5734229a3460cafba2d505ee7cd6227f398ba8",
+  "input_summary": "FD07新手引导全文；三组需求与UI05使用说明核对、完成教学提示和经济/房间隔离验证",
+  "human_review": "待审核",
+  "human_modifications": "未发生",
+  "tests": {
+    "api_regression": 66,
+    "nonzero_economy_isolation_final": 1,
+    "engine": "TrainingStatesRender PASS; 15 states plus compact/map/group checks",
+    "ai_visual_review": "640x360 completion text readable"
+  },
+  "deployment": "本轮服务器运行代码未变，未重复部署",
+  "limits": [
+    "无新Windows或微信构建、真机验收",
+    "玩家复述胜利条件待人工体验",
+    "正式身份和中央档案客户端入口仍有前序限制"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/TrainingPage.cs": "39dde49aa8d80f5585d3ac5dfdbee5938b711f4e70cf49ee1aadfccb9c4b7331",
+    "server/local/test_api.py": "9bfe5fc8621a20f20003c9a64c000abc0832280d610d750983a76220526c4c97",
+    "tools/TrainingStatesRender.cs": "b5ca9d976bed9d1d00ef65966f6c4769a48084c369e5152826f63ba8322911f2",
+    "docs/tasks/FD07-training-audit.md": "e2e4f7147a66db5bee7aff0ae6c7e37a051da51bacb5fa1f62df0146df911e4a",
+    "docs/tasks/FD07-training.md": "b719bb99908685cd32644a039f9e41439a6e491890dac0217850ee56269260dc",
+    "docs/tasks/fd1-development-plan.md": "f0ffbd34738f1866e8b812cde6b611be5f1dfa0653c344e8205d0391af3bae50",
+    "docs/AI_USAGE.md": "4793ccec0c097740915814b4d945917e90ba10b3f54c1a6fab928deb1e874e46",
+    "docs/releases/BuildManifest.md": "486b451c1d23c108b4183bb8d73e25f9b0eb28b925085cd2e68b8c0ee40e74cc",
+    "docs/THIRD_PARTY_NOTICES.md": "dc70b0cbc196f6ab6eb19ca82518c8be4bf7e64d22ad0a83a1a79a76ffdae2fa",
+    ".artifacts/fd07-audit-api.log": "0e150d0e3625a26af6e5a49d44439d7b735647617e499c1081e3b1f6331a4856",
+    ".artifacts/fd07-isolation-final.log": "7af26bfe23b73d163f4ea3c9fb66bd95389296f41d8402caed1255eb015a1380",
+    ".artifacts/fd07-audit-engine-final.log": "b2797464a8f4c08cde4b006ace88860e8a30a6a0cfc1e19d1426a884f6953ade",
+    ".artifacts/ui05-states/compact-complete.png": "6ea940582fe1f939917ef543a3ffd40f86b89e2af06d148a36558fa2753fc669"
+  }
+}

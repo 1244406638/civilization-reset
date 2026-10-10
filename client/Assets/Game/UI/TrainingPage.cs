@@ -189,9 +189,13 @@ namespace CivilizationReset
             if(modal){modal.SetActive(false);Destroy(modal);}modal=null;
             if(template=="")return;
             joystick.ResetInput();var copy=new Dictionary<string,string>();
-            if(template=="complete")copy["ModalBody2"]="保存训练结果后进入大厅；匹配功能暂未开放。";
+            if(template=="complete"){
+                copy["ModalTitle"]=state!=null&&state.rules_version=="fd07-v1"?"三组训练已完成":"训练已完成";
+                copy["ModalBody1"]=state!=null&&state.rules_version=="fd07-v1"?"采集后必须提交，提交后还要活到结束。":"本次私人演练已完成，请保存训练结果。";
+                copy["ModalBody2"]="训练不发放正式奖励；保存后返回大厅。";
+            }
             if(template=="paused"){copy["ModalSecondaryLabel"]="保存返回大厅";copy["ModalBody2"]="已完成整组会保留；本组下次从起点继续。";}
-            if(template=="welcome")copy["ModalBody1"]="三组教学：探索、攻击与回血、采集提交并存活。";
+            if(template=="welcome"){copy["ModalBody1"]="三组教学：探索、攻击与回血、采集提交并存活。";copy["ModalBody2"]="私人训练不消耗贡献资格，不发放正式奖励。";}
             if(template=="skip_confirm"){copy["ModalBody1"]="跳过后进入大厅，不会标记已完成三组教学。";copy["ModalBody2"]="之后可在大厅点击「再次练习」补做。";}
             if(template=="save_failed"){copy["ModalBody1"]=saveWaitShown?"本次结果待确认，训练保持暂停。":"正在自动查询原操作，确认后继续。";copy["ModalPrimaryLabel"]="查询结果";}
             if(template=="save_failed"&&busy){
