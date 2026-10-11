@@ -102,7 +102,7 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   Click(role,"PrimaryAction");yield return Until("entry restored",()=>FindObjectOfType<RoomPreviewPage>()||FindObjectOfType<TrainingPage>()||(FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")));
   var restoredRoom=FindObjectOfType<RoomPreviewPage>();
   if(restoredRoom){
-   yield return Until("restored previous committed result",()=>(bool)Field(restoredRoom,"developmentCommitted")||(bool)Field(restoredRoom,"formalCommitted"));
+   yield return Until("restored previous terminal state",()=>(bool)Field(restoredRoom,"developmentCommitted")||(bool)Field(restoredRoom,"formalCommitted")||((RoomMapView)Field(restoredRoom,"mapView"))?.Gameplay?.self.alive==false);
    yield return restoredRoom.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",Flags).Invoke(restoredRoom,null));
    yield return Until("previous result returned lobby",()=>FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy"));
   }
@@ -219,6 +219,30 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE RESTORE PASS: purchased outfit, entitlement, 40-coin balance and lobby restored");
   }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-restore")>=0){
+   var expected=JsonUtility.FromJson<LobbyView.DevelopmentSummary>(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../victory-receipt.json")));
+   var restored=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");var actual=(LobbyView.DevelopmentSummary)restored.GetType().GetField("development_summary").GetValue(restored);
+   if(!actual.Valid()||actual.balance!=expected.balance||string.Join(",",actual.codex_ids)!=string.Join(",",expected.codex_ids))throw new Exception("Story restart changed wallet/codex");
+   foreach(var result in expected.results)if(!Array.Exists(actual.results,r=>r.match_id==result.match_id&&r.outcome==result.outcome&&r.collection_coin_delta==result.collection_coin_delta))throw new Exception("Story restart lost result");
+   Debug.Log("ENTRY STORY RESTART PASS: wallet and earned codex preserved");
+  }
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-owned")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();((LobbyView)Field(host,"lobbyView")).Handle("CodexRequested");
+   yield return Until("owned codex HTTP",()=>FindObjectOfType<CodexPanel>()&&!(bool)Field(FindObjectOfType<CodexPanel>(),"busy")&&Field(FindObjectOfType<CodexPanel>(),"detail")!=null);
+   var panel=FindObjectOfType<CodexPanel>();var catalog=(LobbyView.CodexCatalog)Field(panel,"catalog");
+   int selected=Array.FindIndex(catalog.items,e=>e.entry_id=="C001"&&e.unlocked);if(selected<0)throw new Exception("C001 not unlocked in actual catalog");
+   typeof(CodexPanel).GetField("index",Flags).SetValue(panel,selected);
+   yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Read",Flags).Invoke(panel,null));
+   var detail=(CodexPanel.Detail)Field(panel,"detail");
+   if(!detail.unlocked||detail.category!="MYTH"||!detail.story_available||detail.cards.Length!=4)throw new Exception("Unlocked C001 story incomplete");
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-restore")>=0&&!detail.read)throw new Exception("Reading acknowledgement lost after restart");
+   for(int card=0;card<4;card++){typeof(CodexPanel).GetField("card",Flags).SetValue(panel,card);yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../story-card-"+card+".png"));yield return null;}
+   for(int i=0;i<2;i++)yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Confirm",Flags).Invoke(panel,null));
+   if(!detail.read)throw new Exception("Reading acknowledgement not saved");
+   yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Read",Flags).Invoke(panel,null));
+   if(!((CodexPanel.Detail)Field(panel,"detail")).read)throw new Exception("Reading acknowledgement not restored");
+   Debug.Log("ENTRY STORY CODEX PASS: real C001 entitlement, four cards, repeated acknowledgement and reread");Destroy(panel.gameObject);yield return null;
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("CodexRequested");
    yield return Until("codex HTTP",()=>FindObjectOfType<CodexPanel>()&&!(bool)Field(FindObjectOfType<CodexPanel>(),"busy")&&Field(FindObjectOfType<CodexPanel>(),"catalog")!=null);
@@ -394,6 +418,11 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if((string)ticket.GetType().GetField("status").GetValue(ticket)!="waiting"||Field(page,"matchingView")==null)throw new Exception("UI07 waiting view missing");
   Action(page,"MatchingEvent","CancelConfirmed");
   yield return Until("Windows matching cancelled",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-companions")>=0){
+   var folder=System.IO.Path.Combine(Application.dataPath,"../../story-companions");
+   System.IO.File.WriteAllText(System.IO.Path.Combine(folder,"join"),"join");
+   yield return Until("story companions queued",()=>System.IO.File.Exists(System.IO.Path.Combine(folder,"queued")));
+  }
   Action(FindObjectOfType<TutorialEntryPage>(),"LobbyEvent","MatchPrepareRequested");
   yield return Until("Windows room started",()=>FindObjectOfType<RoomPreviewPage>()&&(bool)Field(FindObjectOfType<RoomPreviewPage>(),"enteredWorld"));
   page=FindObjectOfType<RoomPreviewPage>();var map=(RoomMapView)Field(page,"mapView");
@@ -407,7 +436,7 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    }
    if(!found)throw new Exception("Own appearance seat missing");Debug.Log("ENTRY OUTFIT ROOM PASS: saved outfit present in actual room appearance snapshot");
   }
-  yield return new WaitForSeconds(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-expired-smoke")>=0?.5f:7);
+  yield return new WaitForSeconds(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-expired-smoke")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-smoke")>=0?.5f:7);
   if(!(bool)Field(page,"connected")||Time.realtimeSinceStartup-(float)Field(page,"received")>1)throw new Exception("Room heartbeat or snapshots stopped");
   Debug.Log("ENTRY STEP PASS Windows WebSocket heartbeat and authoritative snapshots");
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-smoke")>=0){

@@ -16,8 +16,8 @@ public static class DesktopVictoryPilot {
  static bool Clear(RoomMapView m,Vector2 a,Vector2 b){
   int steps=Mathf.CeilToInt(Vector2.Distance(a,b)/150);
   for(int i=0;i<=steps;i++){var p=Vector2.Lerp(a,b,steps==0?0:(float)i/steps);
-   if(p.x<300||p.y<300||p.x>m.Map.width-300||p.y>m.Map.height-300)return false;
-   foreach(var w in m.Map.walls)if(p.x>w.x-300&&p.x<w.x+w.w+300&&p.y>w.y-300&&p.y<w.y+w.h+300)return false;
+   if(p.x<280||p.y<280||p.x>m.Map.width-280||p.y>m.Map.height-280)return false;
+   foreach(var w in m.Map.walls){float dx=p.x-Mathf.Clamp(p.x,w.x,w.x+w.w),dy=p.y-Mathf.Clamp(p.y,w.y,w.y+w.h);if(dx*dx+dy*dy<280*280)return false;}
   }return true;
  }
  static List<Vector2> Route(RoomMapView m,Vector2 a,Vector2 b){
@@ -30,10 +30,12 @@ public static class DesktopVictoryPilot {
  }
  static IEnumerator Move(RoomPreviewPage page,Vector2 direction){
   typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+2);
-  if(!(bool)Field(page,"sending"))typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{direction,(int)Field(page,"socketGeneration")});
+  if((bool)Field(page,"connected")&&!(bool)Field(page,"sending"))typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{direction,(int)Field(page,"socketGeneration")});
   yield return new WaitForSecondsRealtime(.05f);
  }
  public static IEnumerator Run(RoomPreviewPage page,RoomMapView map){
+  bool storyRun=Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-smoke")>=0;
+  var searchedStoryRooms=new HashSet<string>();
   var visited=new HashSet<string>();Vector2 goal=Pos(map);var path=new List<Vector2>();float replan=0,nextAction=0,nextTrace=0;string last="";int wander=0;
   while(!map.Gameplay.frozen){
    var g=map.Gameplay;var self=g.self;var p=Pos(map);
@@ -55,7 +57,11 @@ public static class DesktopVictoryPilot {
    if(relevant&&Time.realtimeSinceStartup>nextAction){yield return Move(page,Vector2.zero);typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);nextAction=Time.realtimeSinceStartup+1;yield return new WaitForSecondsRealtime(.15f);continue;}
    if(Time.realtimeSinceStartup>=replan){
     var targets=new List<Tuple<string,Vector2>>();
-    if(self.memory<4&&g.nodes.Any(n=>!n.completed))foreach(var n in g.nodes.Where(n=>!n.completed))targets.Add(Tuple.Create(n.id,new Vector2(n.x,n.y)));
+    if(storyRun&&!self.items.Any(x=>x.kind=="story")&&(g.items??new RoomGameplay.Point[0]).Any(x=>x.kind=="story"))foreach(var t in g.items.Where(x=>x.kind=="story"))targets.Add(Tuple.Create(t.id,new Vector2(t.x,t.y)));
+    else if(storyRun&&!self.items.Any(x=>x.kind=="story")&&searchedStoryRooms.Count<2){
+     foreach(string id in new[]{"C","K"}){var r=map.Map.rooms.First(x=>x.id==id);var anchor=new Vector2(r.x+4500,r.y+4500);if(Vector2.Distance(p,anchor)<1500)searchedStoryRooms.Add(id);if(!searchedStoryRooms.Contains(id))targets.Add(Tuple.Create("story-search-"+id,anchor));}
+    }
+    else if(self.memory<4&&g.nodes.Any(n=>!n.completed))foreach(var n in g.nodes.Where(n=>!n.completed))targets.Add(Tuple.Create(n.id,new Vector2(n.x,n.y)));
     else if(o?.state=="ready"&&(g.submit_points?.Length??0)>0)foreach(var t in g.submit_points)targets.Add(Tuple.Create(t.id,new Vector2(t.x,t.y)));
     else if(o?.type=="O004"&&o.state=="active")foreach(var id in o.survey_room_ids.Except(o.survey_completed_room_ids??new string[0])){var r=map.Map.rooms.First(x=>x.id==id);targets.Add(Tuple.Create("survey-"+id,new Vector2(r.x+r.w/2,r.y+r.h/2)));}
     else {
@@ -75,6 +81,7 @@ public static class DesktopVictoryPilot {
   }
   yield return Move(page,Vector2.zero);
   if(map.Gameplay.result_preview?.outcome!="victory")throw new Exception("VICTORY ATTEMPT frozen without victory");
+  if(storyRun&&!map.Gameplay.self.items.Any(x=>x.kind=="story"))throw new Exception("STORY ATTEMPT no story carried at victory");
   Debug.Log("VICTORY REALTIME PASS: server froze victory after normal 300-second clock");
  }
 }

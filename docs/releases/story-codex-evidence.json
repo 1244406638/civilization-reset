@@ -1,0 +1,96 @@
+{
+  "baseline": "3c2556d24953b3f45b3f451c5c554a4d7ff53434",
+  "review": "待审核",
+  "scope": "Windows development ledger; normal 300-second matches; one Windows + eight protocol QA clients + 41 bots; not human playtest",
+  "first": {
+    "result": {
+      "codex_unlocked": [
+        "C001"
+      ],
+      "collection_coin_delta": "4",
+      "digest": "ed89b0b3e3d1f0f1a63ec2b250154832d8cfa6ac1f1100aa8dc075f3b6b1baf0",
+      "match_id": "ca0604a5-8476-4b78-be78-393ec005d588",
+      "objective_completed": true,
+      "outcome": "victory",
+      "score": 73,
+      "score_breakdown": {
+        "memory": 4,
+        "objective": 20,
+        "public_task": 4,
+        "trick": 5,
+        "victory": 40
+      },
+      "world_contribution": 0
+    },
+    "codex_count": 1,
+    "read_count": 1,
+    "balance": "12"
+  },
+  "repeat": {
+    "result": {
+      "codex_unlocked": [],
+      "collection_coin_delta": "4",
+      "digest": "3d63384598fee4e04737ce3f8f57553790ed98ed056df9513a2e65806f9405ef",
+      "match_id": "2eaa6ffd-ac3d-4fdd-a1ec-b6b5e529bd50",
+      "objective_completed": true,
+      "outcome": "victory",
+      "score": 68,
+      "score_breakdown": {
+        "memory": 4,
+        "objective": 20,
+        "public_task": 4,
+        "trick": 0,
+        "victory": 40
+      },
+      "world_contribution": 0
+    },
+    "codex_count": 1,
+    "read_count": 1,
+    "balance": "16"
+  },
+  "checks": [
+    "C001 carried on both victories",
+    "first unlock; second no additional entitlement",
+    "10 result reads per victory",
+    "four cards and repeated read acknowledgement",
+    "API/player restart wallet=16, codex count=1, reading count=1",
+    "15 settlement/codex unit tests passed",
+    "5 Windows builds succeeded"
+  ],
+  "failures": [
+    "initial victory without story",
+    "QA rectangular navigation blocked circular corner; interrupted",
+    "restart recovered previous room, not new queue",
+    "QA terminal-state null mapView; corrected"
+  ],
+  "limits": [
+    "no formal WeChat/H001/content publication acceptance",
+    "QA resources bundled; no new hot-update acceptance",
+    "early result screenshot has QA-generated closed-socket message; final driver guards disconnected movement",
+    "not full UI visual acceptance"
+  ],
+  "hashes": {
+    "tools/DesktopEntrySmoke.cs": "e4fe120d481a42a92757277ce40ac531f41a2a33aa70daa933371ae13dcf1bb8",
+    "tools/DesktopVictoryPilot.cs": "0fd2dcac9404f4826e8c3bb438d76da790b647e64975c0f715343859e9443ceb",
+    "tools/qa_story_companions.mjs": "fae579d9677d760e74709df335df4e0a85f4b136780c64998ca8226030c02eac",
+    ".artifacts/story-build1.log": "9f302afdedcfce0bceefefeb4648e2e7dbc6313edf72563977f91c57d775f4bf",
+    ".artifacts/story-build2.log": "2595bc0045d70246d2a059fdc76ef2a52a7a40182cc8ab1f3cf84b37203ce305",
+    ".artifacts/story-build3.log": "982bb7056bf0341044f7c156f674f5b083c67d68a33b10b013c284bba19a3dcf",
+    ".artifacts/story-build4.log": "8a885a6d1fe74486172a6336d285fcd87e02b5ed62662d451ceb82ba2b05b3ce",
+    ".artifacts/story-build5.log": "e119f9a5213e5a70a5ec5c7e5e7dcf4be7ea0c0ea224dd584d42d03e19afddb3",
+    ".artifacts/story-player1.log": "8246e8eff1ec019394d4710e0f5006eafd0f9c81101e56263fbac354e6e4c902",
+    ".artifacts/story-player2.log": "502705ec19705e982e68ae7f49465e642a0a94f29e98472deaa5bb32c246410d",
+    ".artifacts/story-player3.log": "0a7ee9e69b76dd00a9cc77e15bba0015e942d3eb12fc632c2d013a68df7dfb7b",
+    ".artifacts/story-player4.log": "f15c2d7f85f18dfc78d4e36b8c2321edb375137d7dfae0c2da4f7a78395ded3c",
+    ".artifacts/story-player5.log": "fc6b204c9a7c48e33c5a1720ebf10886f7337aaaf7fa0f7e08754bd4844d3ee0",
+    ".artifacts/story-player6.log": "97cb7715a26e6c173131f22e3517e1e746af82547338ee33687474c49b214ca7",
+    ".artifacts/story-restore.log": "ee4019c556796df2f7c23105340bb82e619c707eb8f23901711ed72c740756a1",
+    ".artifacts/story-first-win/database.json": "e19ac9c84f21666cf59f81bd1fd05a36c947598d6c073fc3099fd5cc120bcd87",
+    ".artifacts/story-repeat-win/database.json": "036ceb8bdafc2b3a8913f073bbfff4dac70ba9ba4aa52aa969e319a8de7db3f3",
+    ".artifacts/story-first-win/story-card-0.png": "8a56fb2ea19f5e6bb7a83c17aa4d062a1ffa5f717d79c35b53b5cb45ad53aec8",
+    ".artifacts/story-first-win/story-card-1.png": "91bd00f36f97b3db3a54f839767251a337ed8ab24ae4c3b8e7549212dc91b5a7",
+    ".artifacts/story-first-win/story-card-2.png": "a486392b4cb1f15dca1124d5961da3b57b05302035fe912b6a649a99491a1c3e",
+    ".artifacts/story-first-win/story-card-3.png": "6acb7262a34d29ecea3adf707320bf0093188390769924293f006730c19ec33f",
+    ".artifacts/desktop-flow-check/story-card-3.png": "598ae9de6ca1eba01f39cf9598618f2e12fb059d22109b19b51dd1f0e5f016e9"
+  }
+}
