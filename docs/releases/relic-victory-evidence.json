@@ -1,0 +1,53 @@
+{
+  "baseline": "0bab19896c7996e29b263a14e5b7b1da4f5f7f1e",
+  "scope": "isolated Windows development; one automated Windows client and 49 bots; normal 300 seconds",
+  "objective": "O002",
+  "variant": "RV02",
+  "states": [
+    "active",
+    "ready",
+    "accepted"
+  ],
+  "result": {
+    "codex_unlocked": [],
+    "collection_coin_delta": "4",
+    "digest": "1f6988f04ef39956ef3a8ee8bfd861f50d99b7c3494ac344c08525d99e3ad495",
+    "match_id": "05580d92-0a11-41a6-a813-26981e0d7ce8",
+    "objective_completed": true,
+    "outcome": "victory",
+    "score": 68,
+    "score_breakdown": {
+      "memory": 4,
+      "objective": 20,
+      "public_task": 4,
+      "trick": 0,
+      "victory": 40
+    },
+    "world_contribution": 0
+  },
+  "wallet_before": "16",
+  "wallet_after": "20",
+  "wallet_entry_count": 1,
+  "result_reads": 10,
+  "review": "待审核",
+  "new_build": false,
+  "existing_build_log": ".artifacts/story-build5.log",
+  "tests": {
+    "objectives": 11,
+    "settlement_codex": 15
+  },
+  "restart": "passed: isolated API and Windows restarted; same wallet/results; notification read twice",
+  "not_covered": [
+    "O001 full Windows hunt victory",
+    "WeChat",
+    "production rewards/contribution",
+    "human visual acceptance"
+  ],
+  "sha256": {
+    ".artifacts/objective-player1.log": "5e41e9b3e3129caf3534cbe6489bb24094bc6cddf0a378f1bb91f72312926e93",
+    ".artifacts/relic-win/result.png": "f7d2c959818d7659bfc2dbe132fe1d1f58a86f28615ab676348170737bcfeb23",
+    "tools/DesktopVictoryPilot.cs": "0fd2dcac9404f4826e8c3bb438d76da790b647e64975c0f715343859e9443ceb",
+    "tools/DesktopEntrySmoke.cs": "e4fe120d481a42a92757277ce40ac531f41a2a33aa70daa933371ae13dcf1bb8",
+    ".artifacts/relic-restore.log": "667bb391759d90c7551a5340ebd61ffeabab90dd5f01a7c84c4725594ee72f8b"
+  }
+}
