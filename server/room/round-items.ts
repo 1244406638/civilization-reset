@@ -4,6 +4,15 @@ import { RoomMap as map } from '../shared/map-generated.ts';
 import { walkable } from './movement.ts';
 
 export interface GroundItem {id:string;kind:'health'|'memory'|'relic'|'box'|'story';variant?:string;amount:number;x:number;y:number;owner:string;unlock:number;expires:number;}
+/** Development-map fallback: nearest configured legal ground anchor, stable ties. */
+export function dropPosition(point:{x:number;y:number}):{x:number;y:number}{
+    if(walkable(point.x,point.y))return {x:point.x,y:point.y};
+    const x=Number.isFinite(point.x)?point.x:map.width/2,y=Number.isFinite(point.y)?point.y:map.height/2;
+    const candidates=[...map.spawns,...map.hiding,...map.rooms.map(r=>({x:r.x+r.w/2,y:r.y+r.h/2}))]
+        .filter(p=>walkable(p.x,p.y)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)||a.x-b.x||a.y-b.y);
+    if(!candidates.length)throw Error('NO_LEGAL_DROP_ANCHOR');
+    return {x:candidates[0].x,y:candidates[0].y};
+}
 export class RoundItems {
     readonly nodes=R.RoundContent.nodes.map(n=>{
         const room=map.rooms.find(r=>r.id===n.room)!;if(!room)throw Error('NODE_ROOM_MISSING');

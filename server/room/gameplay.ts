@@ -4,7 +4,7 @@ import { roomOf } from './objectives.ts';
 import { ContributionEvidence,calculateContribution } from './contribution.ts';
 import { RoundResults } from './results.ts';
 import { Objectives } from './objectives.ts';
-import { RoundItems } from './round-items.ts';
+import { RoundItems,dropPosition } from './round-items.ts';
 import type { GroundItem } from './round-items.ts';
 import { Patrols } from './patrol.ts';
 import { createHash } from 'node:crypto';
@@ -190,7 +190,7 @@ export class Gameplay {
         this.drops.delete(id);this.refreshObjectives(now);return true;
     }
     private spawn(a:Actor,kind:Drop['kind'],amount:number,now:number,id?:string,variant?:string){
-        const p=this.movement.position(a.id);const key=id??'drop-'+this.hash('drop:'+(++this.serial)).slice(0,24);
+        const p=dropPosition(this.movement.position(a.id));const key=id??'drop-'+this.hash('drop:'+(++this.serial)).slice(0,24);
         if(this.drops.has(key))throw Error('DUPLICATE_DROP');
         this.drops.set(key,{id:key,kind,variant,amount,x:p.x,y:p.y,owner:a.id,unlock:now+R.OwnerPickupDelayMs,expires:kind==='health'?now+R.HealthDropLifetimeMs:R.DurationSeconds*1000});
         this.instances.set(key,{id:key,match_id:this.matchId,kind,variant,amount,state:'dropped',owner:'',position:{x:p.x,y:p.y},spawn_tick:this.instances.get(key)?.spawn_tick??Math.floor(now/map.tick_ms),expire_tick:Math.ceil(this.drops.get(key)!.expires/map.tick_ms),pickup_lock_actor_id:a.id,pickup_lock_until_tick:Math.ceil((now+R.OwnerPickupDelayMs)/map.tick_ms)});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RoundItems } from '../room/round-items.ts';
+import { RoundItems,dropPosition } from '../room/round-items.ts';
 import { Gameplay } from '../room/gameplay.ts';
 import { Patrols } from '../room/patrol.ts';
 import { Movement,walkable } from '../room/movement.ts';
@@ -88,4 +88,26 @@ test('memory appears only in visible snapshot and disappears after authoritative
     assert.ok(g.view('a').gameplay.items.some(i=>i.id===id));
     g.advance(500);assert.ok(!g.view('a').gameplay.items.some(i=>i.id===id));
     assert.equal(g.view('a').gameplay.self.memory,2);assert.equal(g.view('far').gameplay.self.memory,0);
+});
+
+
+test('invalid ground falls back to a deterministic legal anchor; valid drop position is unchanged',()=>{
+ const legal={x:6000,y:6000};assert.deepEqual(dropPosition(legal),legal);
+ for(const point of [{x:-100,y:6000},{x:18000,y:6000},{x:NaN,y:Infinity}]){
+  const result=dropPosition(point);assert.ok(walkable(result.x,result.y));assert.deepEqual(dropPosition(point),result);
+ }
+});
+
+test('death with a corrupt position relocates remaining inventory without duplicating amounts or IDs',()=>{
+ const g=game(['a'],[{x:6000,y:6000}],{a:{memory:7,items:[{id:'kept-story',kind:'story',variant:'C001'}]}});
+ g.advance(0);
+ // Trusted fault injection, not a client-supplied coordinate.
+ const internals=g as any,original=internals.movement.position.bind(internals.movement);
+ internals.movement.position=(id:string)=>({...original(id),x:18000,y:6000});
+ internals.npcEliminate('a','boss:B001',1000);internals.npcEliminate('a','boss:B001',1000);
+ const drops=g.itemAudit().ground.filter(i=>i.owner==='a');
+ assert.ok(drops.every(i=>walkable(i.x,i.y)));
+ assert.equal(drops.filter(i=>i.kind==='memory').reduce((n,i)=>n+i.amount,0),7);
+ assert.equal(drops.filter(i=>i.id==='kept-story').length,1);assert.equal(drops.filter(i=>i.kind==='health').length,0);
+ assert.equal(g.itemAudit().carried_memory,0);
 });

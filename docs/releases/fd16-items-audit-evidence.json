@@ -1,0 +1,24 @@
+{
+  "baseline": "282115e1305649eb46e053470d4d01df23a38b2c",
+  "tests": {
+    "node": 49,
+    "python": 28
+  },
+  "logs": {
+    "fd16-items-audit.log": "88488434d2f1836603869de91ba5e00a5fc82a69023e9dff2d4420072f1fdf4d",
+    "fd16-settlement-tests.log": "bec0992ca5c434461a6806f5fd333a02cfd4d3ab8a5b083de43d734537b70746"
+  },
+  "sources": {
+    "server/room/round-items.ts": "ccaf9b4e010545b1cfe563138d8b9860d116c389a9a58715ad54ca96f5951d22",
+    "server/room/gameplay.ts": "5f9b488f5863fcf20d9122cf1bdc7c47bc906c5e6d8e82c01f1b566e645aa69c"
+  },
+  "deployment": "8bf51337c1924207be927292b190f590",
+  "deployment_status": "passed",
+  "human_review": "pending",
+  "client_build": "not run",
+  "remaining": [
+    "M002 supply configuration",
+    "three reviewed box presentation templates",
+    "continuous-plane nearest-ground solver (implemented nearest configured legal anchor fallback)"
+  ]
+}
