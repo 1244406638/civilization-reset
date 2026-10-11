@@ -1,0 +1,23 @@
+{
+  "baseline": "b4d3c88778b8653ed9efa9a9ccb7e10a84d03c33",
+  "source_sha256": {
+    "server/local/operations.py": "9458709f18618f265a08bd4811360d863cd4948fba743c10a360b9d6d1fe1369",
+    "server/local/operations_server.py": "886f58961cc5d150d0a6bbc448399d257a8a484de5ce2e968afd642dd96dbdc9",
+    "server/local/operations.html": "57f9fb58864fea7d69dc3483b3d21304294230eaa5459410f894004656ec58c2",
+    "server/local/test_operations.py": "53198dcd9850cd2d5398ce12266b8b152556e303900126b4e6da72ed5d0aa816",
+    "tools/operations-identity.py": "b95f931a260e3120f3a03359d7ba12b245166125f6989c70674aea4ea1824053",
+    "tools/protocols/operations-v1.md": "242c193754017d29a30e1a1af9ce950f75ffaf17d2e52e2fc53bb5bd4755c766"
+  },
+  "tests_passed": 8,
+  "browser_verification": "isolated QA login/create/submit/approve/logout; narrow viewport visually inspected",
+  "human_review": "待审核",
+  "engine_build": "not run: no client changes",
+  "deployment": "not deployed; QA service stopped",
+  "limitations": [
+    "SSO and production deployment",
+    "release validation, scheduling, activation and rollback",
+    "compensation ledger",
+    "wish aggregation and feedback responses",
+    "contribution queries and account search"
+  ]
+}

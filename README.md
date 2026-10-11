@@ -1,5 +1,7 @@
 # 文明重置：逆转玩家
 
+2026-10-11：[FD25内网后台基础](docs/tasks/FD25-operations.md)已提供草稿审核、角色权限、审计和客服只读查询；[启动说明](docs/tasks/FD25-admin-runbook.md)。真实发布/回滚/补偿与正式后台部署尚未接入，不等同FD25全部完成。
+
 2026-10-11：[FD24账号与通知](docs/tasks/FD24-account-notifications.md)已接入可配置删除申请/撤回和四类通知。正式政策未提供，申请保持禁用；无实际删除执行器。
 
 2026-10-11：[FD23导演与愿望](docs/tasks/FD23-director-wishes.md)已接入受限选择与大厅愿望提交；模型默认离线回退，真实供应方与内容审核发布后台待接入。
