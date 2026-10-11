@@ -856,7 +856,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         with self.server.db:self.server.db.execute('INSERT INTO development_codex VALUES(?,?,?)',(role['player_id'],'C006','test-fixture'))
         before=self.server.db.total_changes
         value=self.request('/v1/profile/codex',token=token)[1]['data'];self.assertEqual(len(value['items']),6);self.assertEqual(value['scope'],'development')
-        item=value['items'][-1];self.assertEqual(item['category'],'LITERATURE');self.assertEqual(item['title'],'青龙偃月刀意象');self.assertTrue(item['unlocked']);self.assertFalse(item['story_available'])
+        item=value['items'][-1];self.assertEqual(item['category'],'LITERATURE');self.assertEqual(item['title'],'青龙偃月刀意象');self.assertTrue(item['unlocked']);self.assertTrue(item['story_available'])
         self.assertFalse(self.request('/v1/profile/codex',token=other)[1]['data']['items'][-1]['unlocked'])
         self.assertEqual(len(self.request('/v1/profile/codex?category=MYTH',token=token)[1]['data']['items']),3)
         self.assertEqual(self.request('/v1/profile/codex?category=ORIGINAL',token=token)[1]['data']['items'],[])
@@ -864,10 +864,24 @@ class CharacterRecoveryTests(unittest.TestCase):
             self.assertEqual(self.request('/v1/profile/codex'+query,token=token)[0],400)
         content=self.request('/v1/content/codex/C006',token=token)[1]['data'];self.assertFalse(content['sources_available']);self.assertEqual(content['media'],[])
         self.assertEqual(self.request('/v1/content/codex/missing',token=token)[0],404)
-        self.assertEqual(self.request('/v1/profile/codex/C006/ack',{'content_version':'unpublished'},token)[1]['code'],'CONTENT_NOT_PUBLISHED')
+        self.assertEqual(self.request('/v1/profile/codex/C006/ack',{'content_version':'unpublished'},token)[1]['code'],'CONTENT_VERSION_CHANGED')
         self.assertEqual(self.request('/v1/profile/codex')[0],401);self.assertEqual(self.server.db.total_changes,before)
         self.server.db.execute('DROP TABLE development_codex')
         self.assertEqual(self.request('/v1/profile/codex',token=token)[0],503)
+
+    def test_codex_story_read_and_spirit_http(self):
+        token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token)
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0]
+        path='/v1/profile/codex/C006/ack';data={'content_version':'fd22-draft-1'}
+        self.assertEqual(self.request(path,data,token)[1]['code'],'CODEX_LOCKED')
+        with self.server.db:self.server.db.execute('INSERT INTO development_codex VALUES(?,?,?)',(role['player_id'],'C006','fixture'))
+        for _ in range(2):self.assertTrue(self.request(path,data,token)[1]['data']['acknowledged'])
+        content=self.request('/v1/content/codex/C006',token=token)[1]['data']
+        self.assertTrue(content['read']);self.assertEqual(len(content['cards']),4)
+        self.assertFalse(self.request('/v1/profile/spirits',token=token)[1]['data']['items'][0]['unlocked'])
+        self.assertEqual(self.request('/v1/profile/story-triggers/codex-C006/ack',{'trigger_version':'fd22-draft-1'},token)[0],200)
+        self.assertTrue(self.request('/v1/content/codex/C006',token=token)[1]['data']['trigger_read'])
+        page=self.request('/v1/profile/codex?limit=2',token=token)[1]['data'];self.assertEqual(page['next_cursor'],'2')
 
     def test_appearance_save_owned_versioned_and_recoverable(self):
         from unittest.mock import patch

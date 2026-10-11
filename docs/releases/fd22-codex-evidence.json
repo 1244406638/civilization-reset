@@ -1,0 +1,35 @@
+{
+  "baseline": "92a6079f58cfc8f49dbaa5bb08c411f0c4dde374",
+  "source_sha256": {
+    "server/local/codex_stories.py": "cc32f1e9945ada0cf1842ab808956404bfba2a502e1bf5e12d5e21201b2b4c18",
+    "server/local/test_codex_stories.py": "0003241a4c4990680769e3d0d6ca13caaee8bb39f1e17265df74b90861b32cbc",
+    "server/local/app.py": "bb50f432af6b7d016b58129a83d45beff37e01f6615dc61ebbe89e8f6f7d958e",
+    "server/local/test_api.py": "ff06cae75dd0ad0216b5afa1b9c51d3e77fd4139e53671565500eb56e13a6819",
+    "server/local/codex_catalog_generated.py": "ed13ab68ce13703c28d8d17d17923aa1e6e4ff23caef49e2339e25fcca02c1bb",
+    "tools/protocols/codex-catalog-v1.json": "666b9c9ff70a2f732aa0b1a2181081f79e23e9fa03ddbeedc26e2da8dfbe9570",
+    "tools/protocols/codex-v1.md": "e716d2e7551457771f0614c7a34ebd7c691f05b2f27f57f6a2c3eb4deab0e473",
+    "tools/codegen/generate_codex.py": "1ab54eaebc0e582b6a5a1637e9d74afa016e319ceec2299e1db1b720fd768cc1",
+    "tools/deploy.py": "d6eee3418d333d06a067f0fe36dc1ccc54252000009103138cb2c5affc548003",
+    "tools/tests/test_deploy.py": "3ad68ff45d7de4a368800f2d488a88cfa4416f9bfd74cf2f17385bdd3c16be9f",
+    "tools/CodexChecks.cs": "1075f36cd35afedcfa80b82ade9914de4a6d7bc5ecf9dd469c47c95c29ac223f",
+    "client/Assets/Game/UI/CodexPanel.cs": "24cf922bfcc23b9b2f5c9bcb6d4eec0bc2cd346496dde31fe4504b6df67ac72c",
+    "client/Assets/Game/UI/CodexPanel.cs.meta": "2d3a98b21dc145962190dc4d10de624a8116175f7b88a8e628b20e66b3357a67",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "9d4dab83d682e5ac0285b0bd0f40a140c8110c0d358617aa5edd4dd61357db4c"
+  },
+  "tests": {
+    "api_passed": 67,
+    "api_skipped": 1,
+    "codex_tests": 3,
+    "deploy_tests": 5,
+    "captures": 8,
+    "windows_build": "Succeeded errors=0"
+  },
+  "deployment": "e51f796fba9c4f5fbf5bada1bdfa1599",
+  "human_review": "待审核",
+  "limitations": [
+    "正式身份端到端未验收",
+    "正式文化内容未审核发布",
+    "可选视频未提供",
+    "局内剧情触发与危险让位未接入"
+  ]
+}
