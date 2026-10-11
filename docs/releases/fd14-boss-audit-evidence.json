@@ -1,0 +1,11 @@
+{
+  "baseline": "64e943264cee113493beba07e0408f84f64a6b32",
+  "command": "node --test server/tests/gameplay.test.ts server/tests/round-items.test.ts server/tests/patrol.test.ts server/tests/final-boss.test.ts",
+  "passed": 48,
+  "room_pairs": 432,
+  "log_sha256": "c409f986225f344c8b3531da8be9db06bb6eb157eb5677335aa6587809897516",
+  "runtime_changed": false,
+  "build": "not run",
+  "deployment": "not run",
+  "human_review": "pending"
+}

@@ -6,5 +6,6 @@
   "runtime_changes": false,
   "build": "not run",
   "human_review": "pending",
-  "remaining": "Full equipped appearance preservation while petrified is not verified or complete"
+  "remaining": "Full equipped appearance preservation while petrified is not verified or complete",
+  "scope_correction": "38 passed tests exclude final Boss; previous filename boss.test.ts was incorrect. Correct final-boss.test.ts included in subsequent FD14 run (48 pass)."
 }

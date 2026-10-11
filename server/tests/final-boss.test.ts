@@ -67,3 +67,33 @@ test('ordinary cone locks its origin and aim and can be evaded during approved w
   assert.ok(told);assert.equal(hits,evade?0:1);
  }
 });
+
+
+test('each candidate actually traverses every ordered room pair without crossing walls or exceeding speed',()=>{
+ const doors=map.decorative_doors.map(d=>({...d,kind:'decoration' as const}));
+ for(const candidate of ['B001','B002','B003'])for(const source of map.rooms)for(const target of map.rooms){
+  const b=new FinalBoss('navigation-contract',doors,candidate);
+  // Trusted navigation fixture: exercise actual movement independently of combat decisions.
+  const nav=b as unknown as {position:{x:number;y:number};move(to:{x:number;y:number},dt:number):void};
+  nav.position={x:source.x+source.w/2,y:source.y+source.h/2};
+  const to={x:target.x+target.w/2,y:target.y+target.h/2};
+  let steps=0;
+  while(Math.hypot(nav.position.x-to.x,nav.position.y-to.y)>.01&&steps++<2000){
+   const before={...nav.position};nav.move(to,50);
+   assert.ok(clearPath(before,nav.position),candidate+' wall crossing');
+   assert.ok(Math.hypot(nav.position.x-before.x,nav.position.y-before.y)<=300.000001,candidate+' speed');
+  }
+  assert.ok(Math.hypot(nav.position.x-to.x,nav.position.y-to.y)<=.01,candidate+' '+source.id+' -> '+target.id);
+ }
+});
+
+test('all five scans warn exactly two seconds ahead and expose no room counts',()=>{
+ const b=enter('B002');
+ for(const second of [250,260,270,280,290]){
+  for(const lead of [2001,2000,50,0]){
+   b.advance(second*1000-lead,[],[],[{room:'A',count:17}],noop,noop);
+   assert.equal(b.publicPhase().scan_warning_ms,lead<=2000?lead:0);
+   assert.deepEqual(Object.keys(b.publicPhase()).sort(),['candidate_id','scan_warning_ms','state']);
+  }
+ }
+});
