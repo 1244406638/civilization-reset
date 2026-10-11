@@ -22,6 +22,14 @@ public static class ResultContractChecks {
   foreach(var bad in new[]{Result().Replace("\"m\"","\"other\""),Result().Replace("62","63"),Result("aborted").Replace("\"0\"","\"2\""),Result().Replace("true","false"),Result(scope:"unknown")}){var p=Page();try{Check(!Apply(p,bad),"invalid result rejected");}finally{UnityEngine.Object.DestroyImmediate(p.gameObject);}}
   var dev=Page();try{Check(Apply(dev,Result(scope:"development")),"development compatible");Check((bool)T.GetField("developmentCommitted",F).GetValue(dev),"development scope");}finally{UnityEngine.Object.DestroyImmediate(dev.gameObject);}
   var pending=Page();try{Check(Apply(pending,"{\"state\":\"pending\",\"next_poll_after_ms\":5000}"),"pending accepted");Check(!(bool)T.GetField("formalCommitted",F).GetValue(pending),"pending never pays");}finally{UnityEngine.Object.DestroyImmediate(pending.gameObject);}
+  var live=Page();try{
+   T.GetField("message",F).SetValue(live,"连接已断开，请重连");
+   Check(Apply(live,"{\"state\":\"pending\",\"phase\":\"round_active\",\"next_poll_after_ms\":1000}"),"live round response accepted");
+   Check((string)T.GetField("message",F).GetValue(live)=="连接已断开，请重连","active round must preserve reconnect prompt");
+   Check(T.GetField("resultPreview",F).GetValue(live)==null,"active round must not show settlement");
+   Check(Apply(live,"{\"state\":\"pending\",\"phase\":\"awaiting_transaction\"}"),"frozen pending accepted");
+   Check(((string)T.GetField("message",F).GetValue(live)).Contains("结算处理中"),"frozen result must show pending notice");
+  }finally{UnityEngine.Object.DestroyImmediate(live.gameObject);}
   Debug.Log("FD18 RESULT CONTRACT PASS: "+count+" checks");
  }
 }

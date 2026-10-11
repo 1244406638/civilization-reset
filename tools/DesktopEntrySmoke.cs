@@ -190,13 +190,18 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("CodexRequested");
-   yield return Until("codex HTTP",()=>!(bool)Field(host,"codexBusy")&&Field(view,"codexCatalog")!=null);
-   var data=(LobbyView.CodexCatalog)Field(view,"codexCatalog");if(!data.Valid()||data.items.Length!=6)throw new Exception("Incomplete catalog");
-   for(int i=0;i<5;i++){foreach(var b in host.GetComponentsInChildren<Button>())if(b.name=="ModalPrimary touch"){b.onClick.Invoke();break;}}
-   bool literature=false;foreach(var t in host.GetComponentsInChildren<Text>())if(t.text.Contains("文学与后世文化意象"))literature=true;
-   if(!literature)throw new Exception("Literature caption missing");view.Handle("ModalClosed");
-   Debug.Log("ENTRY CODEX PASS: real HTTP six entries, paging and C006 literature category");
+   yield return Until("codex HTTP",()=>FindObjectOfType<CodexPanel>()&&!(bool)Field(FindObjectOfType<CodexPanel>(),"busy")&&Field(FindObjectOfType<CodexPanel>(),"catalog")!=null);
+   var panel=FindObjectOfType<CodexPanel>();var data=(LobbyView.CodexCatalog)Field(panel,"catalog");
+   if(!data.Valid()||data.items.Length!=6)throw new Exception("Incomplete catalog");
+   int selected=Array.FindIndex(data.items,e=>e.entry_id=="C006");if(selected<0)throw new Exception("C006 missing");
+   typeof(CodexPanel).GetField("index",Flags).SetValue(panel,selected);
+   yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Read",Flags).Invoke(panel,null));
+   var detail=(CodexPanel.Detail)Field(panel,"detail");
+   if(detail==null||detail.entry_id!="C006"||detail.category!="LITERATURE"||string.IsNullOrEmpty(detail.category_note))throw new Exception("Literature caption missing");
+   Destroy(panel.gameObject);yield return null;
+   Debug.Log("ENTRY CODEX PASS: real HTTP six entries and C006 literature detail via current panel");
   }
+
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-appearance-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
    yield return Until("appearance HTTP",()=>!(bool)Field(host,"appearanceBusy")&&Field(host,"ownedAppearance")!=null);
@@ -303,9 +308,25 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   yield return Until("Windows room started",()=>FindObjectOfType<RoomPreviewPage>()&&(bool)Field(FindObjectOfType<RoomPreviewPage>(),"enteredWorld"));
   page=FindObjectOfType<RoomPreviewPage>();var map=(RoomMapView)Field(page,"mapView");
   if(map.State==null||map.Gameplay==null||!map.Gameplay.self.alive||Field(page,"matchingView")!=null)throw new Exception("Invalid room handoff");
-  yield return new WaitForSeconds(7);
+  yield return new WaitForSeconds(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-expired-smoke")>=0?.5f:7);
   if(!(bool)Field(page,"connected")||Time.realtimeSinceStartup-(float)Field(page,"received")>1)throw new Exception("Room heartbeat or snapshots stopped");
   Debug.Log("ENTRY STEP PASS Windows WebSocket heartbeat and authoritative snapshots");
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-smoke")>=0){
+   string actor=map.State.self.actor_id;
+   object originalTicket=Field(page,"ticket");
+   string match=(string)originalTicket.GetType().GetField("match_id").GetValue(originalTicket);
+   ((System.Net.WebSockets.ClientWebSocket)Field(page,"socket")).Abort();
+   yield return Until("Windows disconnected stops input",()=>!(bool)Field(page,"connected"));
+   bool expired=Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-expired-smoke")>=0;
+   yield return new WaitForSecondsRealtime(expired?17:1);
+   yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Enter",Flags).Invoke(page,null));
+   yield return Until("Windows reconnect fresh snapshot",()=>(bool)Field(page,"connected")&&map.State!=null&&map.Gameplay!=null&&Time.realtimeSinceStartup-(float)Field(page,"received")<1);
+   object restoredTicket=Field(page,"ticket");
+   if(map.State.self.actor_id!=actor||(string)restoredTicket.GetType().GetField("match_id").GetValue(restoredTicket)!=match)throw new Exception("Reconnect changed actor/match");
+   if(expired){if(map.Gameplay.self.alive||map.Gameplay.self.elimination_reason!="disconnect_timeout")throw new Exception("Expired reconnect revived actor or missing timeout reason");}
+   else if(!map.Gameplay.self.alive)throw new Exception("Grace reconnect lost alive state");
+   Debug.Log("ENTRY RECONNECT PASS: actual socket abort, same match and actor, expired="+expired+", alive="+map.Gameplay.self.alive);
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-room-smoke")>=0){
    stage="Windows 300 second room";deadline=Time.realtimeSinceStartup+315;bool entry=false,scan=false,warning=false;var phases=new System.Collections.Generic.HashSet<string>();
    while(!map.Gameplay.frozen){

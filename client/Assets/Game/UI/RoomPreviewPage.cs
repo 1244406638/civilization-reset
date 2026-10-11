@@ -273,6 +273,12 @@ namespace CivilizationReset
                 return true;
             }
             if(data.state!="pending")return false;
+            // A live round has no settlement yet. Do not replace a disconnect/retry
+            // message with a false settlement-in-progress notice from background polling.
+            if(data.phase=="round_active"){
+                nextResultPoll=Time.realtimeSinceStartup+Mathf.Clamp(data.next_poll_after_ms>0?data.next_poll_after_ms/1000f:1,1,30);
+                return true;
+            }
             var preview=data.preview;
             if(preview!=null&&preview.match_id==ticket.match_id&&!string.IsNullOrEmpty(preview.digest))resultPreview=preview;
             nextResultPoll=Time.realtimeSinceStartup+Mathf.Clamp(data.next_poll_after_ms>0?data.next_poll_after_ms/1000f:1,1,30);
@@ -415,7 +421,6 @@ namespace CivilizationReset
                 GUI.enabled=true;GUILayout.EndArea();return;
             }
             GUILayout.Space(12);GUI.enabled=!busy;
-            if(!connected&&GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}
             if(confirmLeave){
                 GUILayout.Label("确认放弃本局？角色将立即淘汰并掉落随身物品，不能重连复活。",style);
                 if(GUILayout.Button("确认放弃并返回大厅",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Leave());}
@@ -424,7 +429,13 @@ namespace CivilizationReset
                 if(snapshot!=null&&snapshot.room.status=="started"&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen)confirmLeave=true;
                 else{StopAllCoroutines();StartCoroutine(Leave());}
             }
-            GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
+            GUI.enabled=true;GUILayout.EndScrollView();
+            // Recovery is time-sensitive; keep its action visible without scrolling.
+            if(!connected){GUI.enabled=!busy&&!enteringMatch;
+                if(GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}
+                GUI.enabled=true;
+            }
+            GUILayout.EndArea();
         }
         private static Rect ActionRect(Rect rect,float width){return SettingsRuntime.LeftHanded?ControlLayout.Mirror(rect,width):rect;}
         private void CloseSocket(){heldTarget=null;heldSource=0;releaseInteraction=false;connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}

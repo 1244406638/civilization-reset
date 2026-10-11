@@ -740,3 +740,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 
 
 2026-10-11 用户要求实际运行整个游戏并对照两份规格/UI资源。Codex扩展构建驱动、修复大厅恢复竞态/1280布局/结算按钮比例；原生窗口捕获超时后使用构建内ScreenCapture。基线3ab2c962d7fd7faa65d1644033ca4578f4dd1090；实际范围与未通过项见tasks/game-full-flow-acceptance.md。人工修改未发生，人工审核待审核。
+
+2026-10-11 游戏恢复第二轮：基线36651a86d0374ee86fdb49f9439bdab680488bfb；AI修复活跃对局查询覆盖断线提示、固定重连入口，扩展真实Windows断线/超时及当前图鉴验收驱动。失败与复测见game-full-flow-acceptance.md。人工修改未发生，人工审核待审核。

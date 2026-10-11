@@ -1,0 +1,30 @@
+{
+  "baseline": "36651a86d0374ee86fdb49f9439bdab680488bfb",
+  "review": "待审核",
+  "input": "Continue incomplete game development and actual build validation",
+  "checks": {
+    "windows_build": "Succeeded errors=0",
+    "grace_reconnect": "same match/actor alive",
+    "expired_reconnect": "same actor disconnect_timeout, not revived",
+    "result_contracts": 30,
+    "codex": "6 entries and C006 literature detail passed",
+    "map": "summary/detail and mismatch blocks admission passed",
+    "notifications": "list/reopen passed"
+  },
+  "failures": "First expired scenario eliminated by patrol; isolated earlier disconnect passed. Next stale active ticket failed new-queue assumption; fresh QA DB passed. Legacy codex smoke failed; updated panel driver passed.",
+  "limitations": [
+    "Not full Windows victory/reward run",
+    "No WeChat/formal auth build",
+    "Not all UI states/modules accepted"
+  ],
+  "hashes": {
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "34e7c334c2d93654b6fcb90dc1ff1dadcb50e815dc106ac036bf53e9b3bd7c2e",
+    "tools/DesktopEntrySmoke.cs": "5b910413409920ce9d14f5ef251f1598d3a7b3fc736b27c212bf2d11614752bb",
+    "tools/ResultContractChecks.cs": "3a941c0d11aeb9dec192a63c28f96b644a96f23d34906f21ca6a015146a49ff6",
+    ".artifacts/game-flow-recovery-delivery-build.log": "ae7d35cd93ddc5edfc26c6943e6e0889cb0c078490296aa85beb5b938c8f961d",
+    ".artifacts/game-flow-reconnect-result-check.log": "73da7965048c231429ca3b0872f17d5ca1ff46fd8c81821b70144eed49b80ffa",
+    ".artifacts/game-flow-recovery-expired-clean.log": "d565be24a244a69e35492913f903ed69dc14e1d72a9e2c3febbec24c311c29b7",
+    ".artifacts/game-flow-recovery-modules.log": "3377a0739db1bf8d1e326506842b13c4f8bd8bed7e608aba4e3b53ce1d17ea21",
+    ".artifacts/game-flow-modules-final.log": "f386dfd80093990ef0a8919573e69b1b90fe84a7685ca7c55239ec062b605878"
+  }
+}
