@@ -1,0 +1,13 @@
+{
+  "baseline": "b283c9a54b95155358da79d07599fe028b383c2b",
+  "scope": "FD04 documentation status recheck",
+  "tests": {
+    "command": "python -m unittest test_api test_formal_world",
+    "passed": 82,
+    "log_sha256": "47f9da4fe0f40ac34927f15ab32ce561f94ff15671e0734abeeae9289ad1b342"
+  },
+  "initial_attempt": "failed: incorrect Node runtime path; corrected and full rerun passed",
+  "build": "not run",
+  "deployment": "not run",
+  "human_review": "pending"
+}
