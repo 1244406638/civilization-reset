@@ -730,3 +730,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 输入/来源：用户FD21及随后授权，UI06使用说明、appearance-v1；使用内置imagegen，最终提示词与资产路径见docs/tasks/FD21-generated-assets.md。人工修改/审核未发生，待审核。Git基线9851dabe3b46f192a46b233d9681f73cb857e525；哈希与测试证据见docs/releases/fd21-wardrobe-evidence.json。
 
 2026-10-11 Codex：按用户FD22规格生成服务端/客户端/24张中文文本故事卡及测试；基线92a6079。现实文物短说明核对博物馆网页，未复制图片；原创剧情明确标识。验收及待完成项见FD22-codex-stories.md。人工修改未发生，人工审核待审核。
+
+2026-10-11 Codex FD23：依据用户规格实现受限导演、愿望接口及大厅表单；基线8fb337c。测试代理仅返回候选ID，未连接真实模型供应商，愿望不进入导演输入。测试和未完成项见FD23-director-wishes.md。人工修改未发生，人工审核待审核。

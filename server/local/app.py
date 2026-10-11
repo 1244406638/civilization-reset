@@ -1,4 +1,5 @@
 """Loopback-only development API. No third-party dependencies or production login."""
+from wishes import Wishes
 from codex_stories import CodexStories
 from match_operations import MatchOperations
 from wechat_auth import configuration as wechat_configuration, exchange as wechat_exchange, AuthError as WechatAuthError
@@ -340,6 +341,7 @@ class LocalServer(ThreadingHTTPServer):
             self.announcements=Announcements(self.db)
             self.profile_settings=ProfileSettings(self.db)
             self.feedback=FeedbackStore(self.db)
+            self.wishes=Wishes(self.db)
             self.match_operations=MatchOperations(self.db)
             self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
@@ -1013,6 +1015,19 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path=='/v1/wishes':
+            account=self.session_token()
+            if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+            if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+            try:
+                if isinstance(data,dict) and 'match_id' in data:
+                    c=self.cosmetic_context(account)
+                    sql='SELECT 1 FROM result_inbox WHERE match_id=? AND player_id=?' if c['world']=='development-main' else 'SELECT 1 FROM fw_results WHERE match=? AND player=?'
+                    if not isinstance(data['match_id'],str) or not self.server.db.execute(sql,(data['match_id'],c['player'])).fetchone():return self.auth_reply(400,code='INVALID_ARGUMENT')
+                return self.auth_reply(200,self.server.wishes.submit(account,self.headers.get('Idempotency-Key'),data,time.time()))
+            except ValueError as e:return self.auth_reply(429 if str(e)=='WISH_DAILY_LIMIT' else 409 if str(e)=='IDEMPOTENCY_CONFLICT' else 400,code=str(e))
+            except sqlite3.Error:return self.auth_reply(503,code='WISH_UNAVAILABLE')
+
         if urlsplit(self.path).path=='/v1/shop/purchases':return self.shop_request(data)
         if urlsplit(self.path).path=='/v1/feedback':
             account=self.session_token()

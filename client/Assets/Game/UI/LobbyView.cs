@@ -104,8 +104,10 @@ namespace CivilizationReset
         private void ShowMessageMenu(){
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle","公告与通知"},{"ModalBody1","查看公告，或查看已保存的结算通知。"},{"ModalBody2","公告和通知不会重复发放奖励。"},{"ModalPrimaryLabel","查看公告"},{"ModalSecondaryLabel","结算通知"}});
             var buttons=modal.GetComponentsInChildren<Button>();foreach(var button in buttons){if(button.name=="ModalPrimary touch"){button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>Handle("AnnouncementsRequested"));}else if(button.name=="ModalSecondary touch"){button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>Handle("NotificationsRequested"));}}
-            var r=RectNode("MessageClose touch",modal.transform,new float[]{750,610,420,60});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");var close=r.gameObject.AddComponent<Button>();close.onClick.AddListener(()=>Handle("ModalClosed"));
-            var text=RectNode("MessageCloseLabel",modal.transform,new float[]{750,610,420,60}).gameObject.AddComponent<Text>();text.font=font;text.fontSize=25;text.color=new Color(.07f,.23f,.39f);text.alignment=TextAnchor.MiddleCenter;text.text="返回大厅";text.raycastTarget=false;
+            var r=RectNode("MessageClose touch",modal.transform,new float[]{1040,610,360,60});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");var close=r.gameObject.AddComponent<Button>();close.onClick.AddListener(()=>Handle("ModalClosed"));
+            var text=RectNode("MessageCloseLabel",modal.transform,new float[]{1040,610,360,60}).gameObject.AddComponent<Text>();text.font=font;text.fontSize=25;text.color=new Color(.07f,.23f,.39f);text.alignment=TextAnchor.MiddleCenter;text.text="返回大厅";text.raycastTarget=false;
+            var wr=RectNode("WishOpen touch",modal.transform,new float[]{480,610,360,60});var wi=wr.gameObject.AddComponent<Image>();wi.sprite=Art("btn_secondary_normal");var wc=wr.gameObject.AddComponent<Button>();wc.onClick.AddListener(()=>dispatch("WishesOpen"));
+            var wt=RectNode("WishOpenLabel",modal.transform,new float[]{480,610,360,60}).gameObject.AddComponent<Text>();wt.font=font;wt.fontSize=25;wt.color=new Color(.07f,.23f,.39f);wt.alignment=TextAnchor.MiddleCenter;wt.text="提交愿望";wt.raycastTarget=false;
         }
         private DevelopmentSummary development;private int resultIndex,codexIndex;
         [Serializable] public sealed class Notification {public string notification_id,type,match_id,collection_coin_delta;public int score;public bool read;}

@@ -393,12 +393,25 @@ class ApiTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown();cls.server.server_close();cls.thread.join()
-    def request(self,path,data=None,token=None,method=None):
-        request=Request(self.base+path,data=json.dumps(data).encode() if data is not None else None,method=method)
+    def request(self,path,data=None,token=None,method=None,headers=None):
+        request=Request(self.base+path,headers=headers or {},data=json.dumps(data).encode() if data is not None else None,method=method)
         if token:request.add_header('Authorization','Bearer '+token)
         try:
             with urlopen(request,timeout=2) as response:return response.status,json.load(response)
         except HTTPError as e:return e.code,json.load(e)
+    def test_wishes_private_quota_and_no_reward(self):
+        token=self.auth_login('c')['token']
+        before=list(self.server.db.execute('SELECT * FROM development_wallets'))
+        payload={'text':'给我金币','category':'experience'};headers={'Idempotency-Key':'1'*32}
+        self.assertEqual(self.request('/v1/wishes',payload,headers=headers)[0],401)
+        first=self.request('/v1/wishes',payload,token,headers=headers)
+        self.assertEqual(first[0],200);self.assertEqual(first[1]['data']['remaining_today'],2)
+        self.assertEqual(self.request('/v1/wishes',payload,token,headers=headers)[1]['data'],first[1]['data'])
+        for i in (2,3):self.assertEqual(self.request('/v1/wishes',payload,token,headers={'Idempotency-Key':str(i)*32})[0],200)
+        self.assertEqual(self.request('/v1/wishes',payload,token,headers={'Idempotency-Key':'4'*32})[0],429)
+        self.assertEqual(self.request('/v1/wishes',{**payload,'match_id':'other-match'},token,headers=headers)[0],400)
+        self.assertEqual(list(self.server.db.execute('SELECT * FROM development_wallets')),before)
+
     def test_login_and_expiry(self):
         self.assertEqual(self.request('/servers')[0],401)
         self.assertEqual(self.request('/dev/login',{})[0],400)

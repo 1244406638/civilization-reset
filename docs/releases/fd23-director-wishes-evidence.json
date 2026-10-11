@@ -1,0 +1,40 @@
+{
+  "baseline": "8fb337c233f3269ecd877104a18833f0a1aa6e01",
+  "source_sha256": {
+    "server/room/director.ts": "ed2e7c880f81a94e0eb5cd05b078993e1c60e56b80b637552642ed21e427376b",
+    "server/room/director-provider.ts": "c2a12236ab3533c587817c8345de880574f731553a7d65bed60c310179b144e3",
+    "server/room/gameplay.ts": "cb3196f96720d7d8112966456a7d4f58f18dc1b2c921a8ddf441e7c46cf4df32",
+    "server/room/final-boss.ts": "a19fbaad33054006362586ec59c18ba6ecfa9877c6aa8fd9e0b7501920bc6871",
+    "server/room/host.ts": "95aefdde5b2b31101ae7b56d7464e5827979c6f106c08f70cb19abb392f263a9",
+    "server/tests/director.test.ts": "3b408bbab73a6cd464cdf1f54691c567364b16391f31641162bf71b7d4f51652",
+    "server/local/wishes.py": "0575f45629e3fa330181c4ec98231d5d8591599562024c06d5fa440572729ca6",
+    "server/local/test_wishes.py": "5ebe1768681b1ba9ad6be5be3e7d031f3651f50378f1d9f42d3e7cb4c50de470",
+    "server/local/app.py": "bc8644623772f9a6ef70c527a941a7bdc0830e2ed66eb197eac1a69e3bfd7342",
+    "server/local/test_api.py": "74190f7591246d2bc08886478c9a8c9c69bcf9450c70aa198f84346d2b999219",
+    "client/Assets/Game/UI/WishPanel.cs": "fc39dbccdfbf38f611405fd251716e3b22cc783cbb430b13849eef6de7c4b9cf",
+    "client/Assets/Game/UI/WishPanel.cs.meta": "3f8da457310272671f5793c50b91b32fb859ed8130b8c3a5c0193a24326b551d",
+    "client/Assets/Game/UI/LobbyView.cs": "3af9568495a878c2f5da19385f805ee92503db32556987b152d3a4596a968e31",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "ad4c6077f5129d722b0e0866652789b5e04d1fc9e7bce23576674463878814fa",
+    "tools/WishChecks.cs": "1612e179884edac7deb464992765450fd2ead65e7bdfd681e16e2341ac6f441f",
+    "tools/deploy.py": "75221dc87ae6cd168d381238f9e7375c4bab8ff47193071422abd686d593e560",
+    "tools/tests/test_deploy.py": "a9271121207c60c7c249fea04d97833c7f384ba7f23e16a248729115aab92b92",
+    "tools/protocols/director-wishes-v1.md": "be5f0eb22b582fe5728e9707842ab979dacc08ebd31563c65cf01ea11f8a29bd"
+  },
+  "tests": {
+    "director_bots": 8,
+    "combat_boss_match": 48,
+    "wishes": 3,
+    "deploy_tools": 5,
+    "api": "69 run / 68 passed / 1 skipped in deployment gate",
+    "client_unicode": 2,
+    "captures": 2,
+    "windows_build": "Succeeded errors=0"
+  },
+  "deployment_id": "fada258115d041c2a3145a213e033940",
+  "human_review": "待审核",
+  "unverified": [
+    "真实模型供应方未配置",
+    "正式身份完整端到端",
+    "愿望聚合提案与审核发布后台未完成"
+  ]
+}

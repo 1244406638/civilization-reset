@@ -436,3 +436,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-11 FD21：三套外穿马甲由内置imagegen按用户授权生成，无外部艺术家/品牌引用；提示词、路径与局限见docs/tasks/FD21-generated-assets.md。复用项目UI06与男女PlayerAnimations，其原来源不变。新增共用灰度shader与挂点代码由AI生成，人工审核待完成。
 
 2026-10-11 FD22：文物简短事实说明参考湖北省博物馆 https://hbww.org.cn/zgzb/p/4694.html 与河南博物院长信宫灯特展 https://www.chnmus.net/sitesources/hnsbwy/page_pc/bwzl/zxgd/ 。仅自行简述资料，无第三方图片/视频拷贝。24张文本卡为AI原创开发草稿，人工文化审校待完成；C006类别边界直接依据用户规格。
+
+2026-10-11 FD23：复用现有UI06按钮，新增代码无新依赖/第三方素材；未配置真实模型供应方，未对外发送玩家愿望或隐私数据。

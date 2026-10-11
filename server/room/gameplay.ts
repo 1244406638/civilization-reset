@@ -1,3 +1,5 @@
+import { Director } from './director.ts';
+import type { DirectorProvider } from './director.ts';
 import { FinalBoss } from './final-boss.ts';
 import { Bots } from './bots.ts';
 import { roomOf } from './objectives.ts';
@@ -47,18 +49,18 @@ export class Gameplay {
     private footprints:{x:number;y:number;expires:number}[]=[];
     private closed=new Set<string>();
     private rule='R000';private epoch=0;private warning:Plan|null=null;private now=0;private lastBoundary=-1;private frozen=false;private serial=0;
-    private seed:string;
+    private seed:string;private director:Director;private directorBossFrozen=false;private recentRules:string[]=[];
     private nextMemoryClue=Infinity;
     private eventSeq=0;private events:{type:string;seq:number;tick:number;audience:string[];data:Record<string,unknown>}[]=[];
     private emit(type:string,now:number,audience:string[],data:Record<string,unknown>){this.events.push({type,seq:++this.eventSeq,tick:Math.floor(now/map.tick_ms),audience,data});if(this.events.length>512)this.events.shift();}
-    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={}){
+    constructor(ids:string[],seed:string,movement=new Movement(ids),inventory:Record<string,Inventory>={},patrols=new Patrols(),humanIds:readonly string[]=ids,matchId?:string,identities:Record<string,{name:string;appearance:string;isBot:boolean}>={},directorProvider?:DirectorProvider){
         this.identities=structuredClone(identities);this.boss=new FinalBoss(seed,map.decorative_doors as {id:string;kind:"decoration";x:number;y:number}[]);this.bots=new Bots(ids.filter(id=>!humanIds.includes(id)),seed);
         this.objectives=new Objectives(seed,(type,now,who,data)=>this.emit(type,now,who,data));
         this.matchId=matchId??createHash('sha256').update(seed).digest('hex').slice(0,24);this.results=new RoundResults(this.matchId,humanIds);this.contribution=new ContributionEvidence(humanIds);
         if(humanIds.some(id=>!ids.includes(id))||new Set(humanIds).size!==humanIds.length)throw Error('INVALID_HUMAN_ROSTER');
         this.supply=new RoundItems(seed,humanIds);
         this.patrols=patrols;
-        this.movement=movement;this.seed=seed;const itemIds=new Set<string>();
+        this.movement=movement;this.seed=seed;this.director=new Director(e=>this.fallbackRule(e),this.boss.candidate,directorProvider);const itemIds=new Set<string>();
         for(const id of ids){const held=structuredClone(inventory[id]??{memory:0,items:[]});
             if(!Number.isSafeInteger(held.memory)||held.memory<0||new Set(held.items.map(i=>i.id)).size!==held.items.length||held.items.some(i=>!i.id||!['relic','box','story'].includes(i.kind)))throw Error('INVALID_INVENTORY');
             for(const item of held.items){if(itemIds.has(item.id))throw Error('DUPLICATE_ITEM');itemIds.add(item.id);this.instances.set(item.id,{...item,match_id:this.matchId,amount:1,state:'carried',owner:id,position:null,spawn_tick:0,expire_tick:R.DurationSeconds*1000/map.tick_ms,pickup_lock_actor_id:'',pickup_lock_until_tick:0});}
@@ -68,8 +70,9 @@ export class Gameplay {
     private objectiveActors(){return [...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,role:a.role,...this.movement.position(a.id),items:a.inventory.items,...this.identities[a.id]}));}
     private refreshObjectives(now:number){this.objectives.refresh(now,this.objectiveActors());}
     private hash(key:string){return createHash('sha256').update(this.seed+'|'+key).digest('hex');}
+    private fallbackRule(effective:number){return effective===240000?'R000':parseInt(this.hash('memory-rule:'+effective).slice(0,8),16)%5===0?'R004':['R000','R001','R002','R003'][parseInt(this.hash('rule:'+effective).slice(0,8),16)%4];}
     private plan(effective:number):Plan {
-        const rule=effective===240000?'R000':parseInt(this.hash('memory-rule:'+effective).slice(0,8),16)%5===0?'R004':['R000','R001','R002','R003'][parseInt(this.hash('rule:'+effective).slice(0,8),16)%4];
+        const rule=this.director.select(effective,this.fallbackRule(effective));
         const closing:string[]=[];
         if(rule==='R003'){
             const remaining=new Map<string,number>();
@@ -91,7 +94,7 @@ export class Gameplay {
         for(const a of this.actors.values()){a.role=chosen.has(a.id)?'pursuer':'survivor';a.epoch=this.epoch;a.enabled=effective+R.RoleAttackDelayMs;a.attack=null;
             this.emit('role.changed',effective,[a.id],{role_epoch:a.epoch,effective_tick:effective/map.tick_ms,role:a.role,attack_enabled_tick:a.enabled/map.tick_ms});}
         if(effective===R.SafetyEndsSeconds*1000)this.objectives.assign(effective,this.objectiveActors());
-        const plan=this.warning?.effective===effective?this.warning:this.plan(effective);this.rule=plan.rule;this.closed=new Set(plan.closing);this.warning=null;this.footprints=[];
+        const plan=this.warning?.effective===effective?this.warning:this.plan(effective);this.rule=plan.rule;this.recentRules.push(plan.rule);this.closed=new Set(plan.closing);this.warning=null;this.footprints=[];
         this.nextMemoryClue=this.rule==='R004'?effective+R.MemoryTrackingIntervalMs:Infinity;
         this.emit('rule.changed',effective,[...this.actors.keys()],{rule_id:this.rule,effective_tick:effective/map.tick_ms});
         for(const a of this.actors.values())if(a.hide&&this.closed.has(a.hide)){this.exitHide(a,effective);a.protect=Math.max(a.protect,effective+R.ForcedExitProtectionMs);}
@@ -239,7 +242,9 @@ export class Gameplay {
             else if(now-since>=R.ReconnectGraceMs)this.eliminate(id,'disconnect_timeout',now);
         }
         if(freeze||now>=R.DurationSeconds*1000)this.frozen=true;
-        if(this.frozen){this.contributionFrozen=this.contribution.freeze([...this.actors.values()].map(a=>({id:a.id,victory:a.health>0&&!this.disconnected.has(a.id)&&this.objectives.view(a.id,now).objective?.state==='accepted',stories:a.inventory.items.filter(i=>i.kind==='story').map(i=>i.id)})));this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);this.boss.advance(now,[],[],[],()=>{},()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
+        if(this.frozen){this.director.dispose();this.contributionFrozen=this.contribution.freeze([...this.actors.values()].map(a=>({id:a.id,victory:a.health>0&&!this.disconnected.has(a.id)&&this.objectives.view(a.id,now).objective?.state==='accepted',stories:a.inventory.items.filter(i=>i.kind==='story').map(i=>i.id)})));this.results.freeze([...this.actors.values()].map(a=>({id:a.id,alive:a.health>0,online:!this.disconnected.has(a.id),accepted:this.objectives.view(a.id,now).objective?.state==='accepted',memory:a.inventory.memory,stories:a.inventory.items.filter(i=>i.kind==='story'&&i.variant).map(i=>i.variant!)})));this.patrols.advance(now,[],[],()=>{},true);this.boss.advance(now,[],[],[],()=>{},()=>{},true);for(const a of this.actors.values()){a.attack=null;a.interaction=null;this.movement.stop(a.id);}this.movement.advance(now,true);return;}
+        this.director.advance(now,[...this.actors.values()].filter(a=>a.health>0).length,this.recentRules,map.decorative_doors.length?['B001','B002','B003']:['B001','B002']);
+        if(now>=225000&&!this.directorBossFrozen){const candidate=this.director.boss(this.boss.candidate);this.boss.selectCandidate(candidate);this.directorBossFrozen=true;}
         for(const effective of switches){
             const warning=effective-R.IdentityWarningSeconds*1000;
             if(warning>this.lastBoundary&&warning<=now){this.warning=this.plan(effective);this.emit('role.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms});this.emit('rule.warning',warning,[...this.actors.keys()],{effective_tick:effective/map.tick_ms,rule_id:this.warning.rule,closing_hides:this.warning.closing});}

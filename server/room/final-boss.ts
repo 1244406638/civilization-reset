@@ -8,7 +8,7 @@ export interface BossPoint {x:number;y:number;}
 export interface BossActor extends BossPoint {id:string;}
 export interface DecorativeDoor extends BossPoint {id:string;kind:'decoration';}
 export class FinalBoss {
-    private seed:string;readonly candidate:string;
+    private seed:string;candidate:string;
     private position:BossPoint|null=null;private state='waiting';private now=0;private until=0;
     private aim={x:1,y:0};private target='';private chaseSince=0;private lastTarget='';
     private destination:BossPoint|null=null;private path:BossPoint[]=[];private pathKey='';
@@ -30,6 +30,7 @@ export class FinalBoss {
         if(candidate&&!allowed.includes(candidate))throw Error('UNAVAILABLE_BOSS');
         this.candidate=candidate??allowed[this.number('candidate')%allowed.length];
     }
+    selectCandidate(candidate:string){if(this.now>=225000)throw Error('BOSS_SELECTION_FROZEN');if(!(this.doors.length?['B001','B002','B003']:['B001','B002']).includes(candidate))throw Error('UNAVAILABLE_BOSS');this.candidate=candidate;}
     private number(key:string){return parseInt(createHash('sha256').update(this.seed+'|boss|'+key).digest('hex').slice(0,8),16);}
     private distance(a:BossPoint,b:BossPoint){return Math.hypot(a.x-b.x,a.y-b.y);}
     private perceived(actors:readonly BossActor[]){const p=this.position!;return actors.filter(a=>this.distance(a,p)<=map.visibility&&lineOfSight(p.x,p.y,a.x,a.y)).sort((a,b)=>this.distance(a,p)-this.distance(b,p)||a.id.localeCompare(b.id));}

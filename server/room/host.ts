@@ -1,3 +1,4 @@
+import { configuredDirector } from './director-provider.ts';
 import { createInterface } from 'node:readline';
 import { randomBytes } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -27,7 +28,7 @@ function room(player:string,id:string){
         // Anchor to the coordinator's start, not the first network snapshot.
         let initial=true;const start=value.startedAt!;
         timelines.set(id,new RoundTimeline(()=>{if(initial){initial=false;return start;}return clock();}));
-        games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id,Object.fromEntries(value.seats.map((s,i)=>[s.actorId,{name:s.appearance.display_name??(s.isBot?'机器人 '+(i+1):s.actorId),appearance:s.appearance.base_avatar_id??'',isBot:s.isBot}]))));
+        games.set(id,new Gameplay(value.seats.map(s=>s.actorId),value.seed,undefined,{},undefined,value.seats.filter(s=>!s.isBot).map(s=>s.actorId),value.id,Object.fromEntries(value.seats.map((s,i)=>[s.actorId,{name:s.appearance.display_name??(s.isBot?'机器人 '+(i+1):s.actorId),appearance:s.appearance.base_avatar_id??'',isBot:s.isBot}])) ,configuredDirector()));
         startDeliveries.set(id,{event:{event:'match.started',match_id:id,world_id:value.pool.worldId,started_ms:Math.floor(epoch+start),players:value.seats.filter(s=>!s.isBot).map(s=>s.actorId)},next:0});
         resultRosters.set(id,{world:value.pool.worldId,players:value.seats.filter(s=>!s.isBot).map(s=>s.actorId)});
         for(const seat of value.seats)if(!seat.isBot&&!connections.has(seat.actorId))games.get(id)!.disconnect(seat.actorId,clock()-start);
