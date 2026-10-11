@@ -146,6 +146,42 @@ class FormalTests(unittest.TestCase):
         before=self.s.leaderboard('a','s1','2026-10-05')['self'];self.finish('low',public=0,victory=False)
         after=self.s.leaderboard('a','s2','2026-10-05')['self']
         self.assertEqual(before,after);self.assertEqual(after['total_score'],820)
+    def test_top100_pagination_self_outside_and_snapshot_metadata(self):
+        for i in range(104):self.s.provision('account'+str(i),'s1','p'+str(i).zfill(3),{**BODY,'base_avatar_id':'appearance_female_01'})
+        players=['p'+str(i).zfill(3) for i in range(104)]+['p']
+        with self.db:
+            for i,player in enumerate(players):
+                self.db.execute('INSERT INTO fw_scores(match,world,player,week,rule,score,victory,public_score,started,committed) VALUES(?,?,?,?,?,?,?,?,?,?)',('match'+player,'world-main',player,'2026-10-05',self.s.rule,60 if i<104 else 0,1 if i<104 else 0,0,STAMP,STAMP))
+        seen=[]
+        for cursor in (0,20,40,60,80):
+            page=self.s.leaderboard('a','s1','2026-10-05',cursor,20)
+            self.assertEqual(page['self']['rank'],105)
+            self.assertEqual(page['next_cursor'],cursor+20 if cursor<80 else None)
+            self.assertEqual(page['entries'][0]['avatar_summary']['base_avatar_id'],'appearance_female_01')
+            self.assertEqual(page['week_end_at']-page['week_start_at'],7*24*3600000)
+            self.assertEqual(page['current_week_key'],'2026-10-05')
+            seen.extend(e['player_id'] for e in page['entries'])
+        self.assertEqual(len(set(seen)),100)
+        self.assertEqual(len(self.s.leaderboard('a','s1','2026-10-05',95,20)['entries']),5)
+        self.assertEqual(page['updated_at'],STAMP);self.now+=1000
+        newer=self.s.leaderboard('a','s1','2026-10-05')
+        self.assertEqual(newer['updated_at'],STAMP);self.assertEqual(newer['generated_at'],self.now)
+
+    def test_best_ten_selection_and_achievement_replay_ties(self):
+        self.s.provision('b','s1','q',BODY)
+        with self.db:
+            for player in ('p','q'):
+                for i in range(11):
+                    self.db.execute('INSERT INTO fw_scores(match,world,player,week,rule,score,victory,public_score,started,committed) VALUES(?,?,?,?,?,?,?,?,?,?)',(player+str(i),'world-main',player,'2026-10-05',self.s.rule,60,int(i>0),4 if i>0 else 20,STAMP+i,STAMP+i))
+        result=self.s.leaderboard('a','s1','2026-10-05')
+        self.assertEqual([e['player_id'] for e in result['entries']],['p','q'])
+        own=result['self'];self.assertEqual((own['total_score'],own['victory_count'],own['public_task_score']),(600,10,40))
+        self.assertEqual(own['achieved_at'],STAMP+10)
+        with self.db:self.db.execute('INSERT INTO fw_scores(match,world,player,week,rule,score,victory,public_score,started,committed) VALUES(?,?,?,?,?,?,?,?,?,?)',('later','world-main','p','2026-10-05',self.s.rule,60,1,4,STAMP+50,STAMP+100))
+        self.assertEqual(self.s.leaderboard('a','s1','2026-10-05')['self'],own)
+        rebuilt=FormalWorldStore(self.db,DIRECTORY,lambda:self.now)
+        self.assertEqual(rebuilt.leaderboard('a','s2','2026-10-05')['self'],own)
+
     def test_abort_compensation_once_no_score_and_active_seat_guard(self):
         self.s.started(start())
         with self.assertRaisesRegex(ValueError,'ACTIVE_FORMAL_MATCH'):self.s.started(start('second'))

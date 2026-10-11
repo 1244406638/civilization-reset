@@ -9,3 +9,5 @@ GET /v1/leaderboards/overall?week_key=YYYY-MM-DD&cursor=N&limit=20：会话身�
 
 接入补充：`CR_FORMAL_SERVER_CONFIG`指向JSON对象（server_id到world_id）；默认不配置、正式世界关闭。GET /v1/profile/world从会话及已选server_id读取中央档案/钱包/图鉴，不接受查询参数。/v1/servers/enter仅允许白名单且已有中央档案的账号进入；不自动创建正式档案。/v1/match/*在已选正式服务器时取中央角色及世界进入现有认证房间通道；开始持久化确认前不处理正式局输入/推进模拟。结果查询复用GET /v1/matches/{match_id}/result，返回scope=formal；正式开局与冻结通过既有受信任子进程通道投递，不增加公网写入接口。
 `provision`仍需要正式身份/角色权威服务调用，不能直接把开发登录账号灌入正式档案。HTTP测试仅使用隔离fixture预置身份，不改变正式上线认证要求。现有客户端页面尚未整体适配正式世界档案字段，不宣称可在现有开发大厅直接完成正式世界上线。
+
+FD20展示补充（2026-10-11）：overall响应增加current_week_key（服务器当前北京时间周）、week_start_at/week_end_at（毫秒，右端为下一周周一不含）、generated_at（本次查询服务器毫秒）。updated_at仍为所选周/规则的最近结算提交毫秒，空榜为null；UI不得拿本机时间冒充更新时间。avatar_summary增加base_avatar_id，沿用当前档案appearance槽位。既有字段兼容；cursor仍为0—99整数偏移，客户端limit=20，self可在100名以外；没有正式成绩时self=null。新增字段均为展示元数据，不改变结算、分数或达成时间。

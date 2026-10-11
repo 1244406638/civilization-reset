@@ -298,6 +298,6 @@ CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
                 if values.get(p)!=value:achieved[p]=committed
                 values[p]=value
             ordered=sorted(values,key=lambda p:(-values[p][0],-values[p][1],-values[p][2],achieved[p],p))
-            entries=[dict(rank=i+1,player_id=p,display_name=profiles[p][1].get('display_name',''),avatar_summary=profiles[p][1].get('appearance',{}),total_score=values[p][0],victory_count=values[p][1],public_task_score=values[p][2],achieved_at=achieved[p]) for i,p in enumerate(ordered)]
+            entries=[dict(rank=i+1,player_id=p,display_name=profiles[p][1].get('display_name',''),avatar_summary={**profiles[p][1].get('appearance',{}),'base_avatar_id':profiles[p][1].get('base_avatar_id')},total_score=values[p][0],victory_count=values[p][1],public_task_score=values[p][2],achieved_at=achieved[p]) for i,p in enumerate(ordered)]
             end=min(cursor+limit,100,len(entries))
-            return dict(week_key=week,score_rule_version=self.rule,updated_at=max((r[6] for r in rows),default=None),entries=entries[cursor:end],self=next((e for e in entries if e['player_id']==own),None),next_cursor=end if end<min(100,len(entries)) else None)
+            return dict(week_key=week,current_week_key=calendar(self.clock())[1],week_start_at=int(datetime.combine(day,datetime.min.time(),TZ).timestamp()*1000),week_end_at=int(datetime.combine(day+timedelta(days=7),datetime.min.time(),TZ).timestamp()*1000),generated_at=self.clock(),score_rule_version=self.rule,updated_at=max((r[6] for r in rows),default=None),entries=entries[cursor:end],self=next((e for e in entries if e['player_id']==own),None),next_cursor=end if end<min(100,len(entries)) else None)

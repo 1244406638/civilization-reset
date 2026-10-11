@@ -1,0 +1,46 @@
+{
+  "baseline": "a08873fd1333586d7ad2f7b66c5b1ab2bf06055a",
+  "source_sha256": {
+    "server/local/formal_world.py": "b5d356fc21a0ef54b039d5b9cbfabf9eb4cc4481f0accd28654053b686495174",
+    "server/local/test_formal_world.py": "e473736d79a7ced905ab4d0c6481599d8b8cb17cc84d4dfe4de9d5dae249e89e",
+    "client/Assets/Game/UI/ServiceEndpoint.cs": "ea8d9063fa63ff9c2d2dbc6f9f4690b8f5d02e9f098bed996f6b9555cc47a6f1",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "89ed563426c88561882be83a05f1331a6a70046cde8f9048694bc1f785f77722",
+    "client/Assets/Game/UI/WeeklyRankingPanel.cs": "b6d5771be97c0faf31e30067cd9370b3dfe3e784e60d693ab60b55b584288e38",
+    "tools/WeeklyRankingChecks.cs": "0ac1bd7ef4ec8310e6b3ce6c11c258d41f0933dadedcbc941a7fefd09ec00b10",
+    "tools/protocols/formal-integrity-v1.md": "d3efb1af9d54464cf526d17cc6619b2e7392cd25dff99d6a7e915404186e916e"
+  },
+  "tests": {
+    "python_regression": 112,
+    "formal_world_subset": 27,
+    "client_contract": 9,
+    "synthetic_captures": 8
+  },
+  "logs_sha256": {
+    "fd20-server.log": "6d0108687e362af568979d84233e82d990291138921407db1b6bcf09bbae3a7b",
+    "fd20-regression.log": "e788011e0a64c82e0545291935ea9202c24c38c794bb7d765752f382d889501c",
+    "fd20-client.log": "ab5a2370763fffeb7d7da16cd21ea7e1ca3e0cbf269fff4e06c3f24b027949e9",
+    "fd20-build.log": "575bd0b9e7f190b8539438ebcabdc38b54984ccdc80edb56c7b1d8d72bc28908",
+    "fd20-deploy.log": "0e9fd45d8ff292c11be5dc7484602646690d9240ead59ddf5a8d9ceb1c3bef5c"
+  },
+  "captures_sha256": {
+    "fd20-1280-empty.png": "1bee861638dc1905d8efcc3f3780a3f0eb6289f9f69b3e9ba114f3db7a91ef1b",
+    "fd20-1280-failed.png": "1755ab1a8de7580e9439b1baa4da1e64f4367037d3867765b704b3e017f95232",
+    "fd20-1280-rules.png": "fb59426aac932bb3768f2ebabfeafd9c536c2d962b47d0cba046edea2ea55741",
+    "fd20-1280-scores.png": "d2eca7d4da49e122a18034f50756f399696c6f92e14c3cf7bdd235a7488a3534",
+    "fd20-640-empty.png": "9d6137e52be4b6bcb66bba9035658b9e82846cb8b77e50bd208be2f856d60786",
+    "fd20-640-failed.png": "1c53f32c030234b27e0b711c5076c77256a18fa5c8d305a8003aa2786dd59fd3",
+    "fd20-640-rules.png": "7299e781456481d1e0d1732f5b1fe3d3ec86eca708e7310cba30e3179a5fe655",
+    "fd20-640-scores.png": "27939e6e4f6cbbf4b92ace93a8cd4d4d03993d4d694ac699b8383a778f348a4a"
+  },
+  "windows_build": "Succeeded errors=0",
+  "client_exe_sha256": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f",
+  "deployment": "7f6392a0c36541d68fbc4e650c44037f",
+  "deployment_status": "passed",
+  "human_review": "pending",
+  "pending": [
+    "formal identity and full lobby end-to-end",
+    "WeChat device acceptance",
+    "human visual acceptance"
+  ],
+  "formal_world_enabled": false
+}
