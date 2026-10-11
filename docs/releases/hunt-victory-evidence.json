@@ -1,0 +1,69 @@
+{
+  "baseline": "3da9b72c12771b816faa1a32d9408d73d60115c2",
+  "scope": "controlled initial-seed Windows QA; one Windows client, one stationary protocol client, 48 bots; normal 300 seconds; not random human playtest",
+  "fixture": {
+    "seed": "windows-hunt-fixture-522",
+    "match_id": "6d164590-4db9-400d-9a46-6686c2e4208e",
+    "kind": "initial seed fixture; normal clock and rules"
+  },
+  "objective": "O001",
+  "states": [
+    "active",
+    "ready",
+    "accepted"
+  ],
+  "result": {
+    "codex_unlocked": [],
+    "collection_coin_delta": "4",
+    "digest": "e7d51b81575aea59461aa5f9a475a2fec5e135a58fcd76b8d55aeb9293ba8da5",
+    "match_id": "6d164590-4db9-400d-9a46-6686c2e4208e",
+    "objective_completed": true,
+    "outcome": "victory",
+    "score": 68,
+    "score_breakdown": {
+      "memory": 4,
+      "objective": 20,
+      "public_task": 4,
+      "trick": 0,
+      "victory": 40
+    },
+    "world_contribution": 0
+  },
+  "wallet_before": "20",
+  "wallet_after": "24",
+  "wallet_entry_count": 1,
+  "result_reads": 10,
+  "restart": "passed after restoring ordinary host; same results and wallet; notification read twice",
+  "builds": {
+    "hunt-build1": "Succeeded errors=0",
+    "hunt-build2": "Succeeded errors=0; used for successful run and restart"
+  },
+  "tests": {
+    "objectives": 11,
+    "gameplay_results": 26,
+    "development_settlement": 12
+  },
+  "failures": [
+    "first Windows attempt: QA empty hunt_hint room caused exception; corrected and rerun",
+    "first Python command used repository root; import failed; rerun from server/local passed"
+  ],
+  "review": "待审核",
+  "not_covered": [
+    "random human hunt playtest",
+    "WeChat",
+    "production contribution/rewards",
+    "complete UI visual acceptance"
+  ],
+  "sha256": {
+    "tools/DesktopVictoryPilot.cs": "fcde69384d002d48831905e6433ed5b0c6ab6dc5c5a98e25a41f5b14250c271d",
+    "tools/qa_hunt_fixture.mts": "b389d45a409012530a76e15ad5bf3bdc3b46628ed7aefcafb8d818a4d6c02729",
+    "tools/qa_story_companions.mjs": "f7439fb66daf799f76878cb49264d25abf70ec2ba5f3de3a36580b3e5fe9b14b",
+    ".artifacts/hunt-player1.log": "47d8cf0df8044125388766a28ec83527103bdf6cc83f4caa052fff1e5b95563b",
+    ".artifacts/hunt-player2.log": "b3afb2b6b8d201565ece53c829f5bb8ceba12166a18ca7bf0218ad8e8ab0f670",
+    ".artifacts/hunt-restore.log": "c1462363b5573febc12f05b97e590a046f62b856c49ae447fde5e7e3b8f5c698",
+    ".artifacts/hunt-build1.log": "e7b896cf821d6270a282e85848548310581b920b49cdfbc4e5c180eb5b06f629",
+    ".artifacts/hunt-build2.log": "2e3f2620c06970f955c3207bce8fb370473d5c5158349d98ac26e0556ecc1ab9",
+    ".artifacts/hunt-win/result.png": "576579d0a0e4a18707fc73600d5b5f8a8cb6df3162949b7d5e0024b5c4acbcb4",
+    ".artifacts/hunt-win/accepted.png": "7e4350feb6ac0da42cc1d5f67ad5f8e302248e0f8a22cd92e9be2da52ce90e01"
+  }
+}

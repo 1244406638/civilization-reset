@@ -721,3 +721,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 
 
 2026-10-12 遗物验收复用.artifacts/story-build5.log对应既有Windows开发构建，本轮未执行新构建。正常300秒O002/RV02胜利68分/4测试币、10次结果查询、服务/客户端重启与通知重复读取通过；26项相关回归通过。未做生产部署/微信/人工验收。摘要relic-victory-evidence.json；人工审核待审核。
+
+2026-10-12 追猎QA隔离Windows构建2次Succeeded errors=0，最终build2完成O001正常300秒胜利68分/4测试币；固定初始种子、2测试客户端及48机器人。49项相关回归通过，首次QA空房间提示错误保留。无生产部署/微信构建/人工验收，摘要hunt-victory-evidence.json；人工审核待审核。

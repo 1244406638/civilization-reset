@@ -35,6 +35,7 @@ public static class DesktopVictoryPilot {
  }
  public static IEnumerator Run(RoomPreviewPage page,RoomMapView map){
   bool storyRun=Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-smoke")>=0;
+  bool huntRun=Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-hunt-smoke")>=0;
   var searchedStoryRooms=new HashSet<string>();
   var visited=new HashSet<string>();Vector2 goal=Pos(map);var path=new List<Vector2>();float replan=0,nextAction=0,nextTrace=0;string last="";int wander=0;
   while(!map.Gameplay.frozen){
@@ -44,6 +45,14 @@ public static class DesktopVictoryPilot {
    if(Time.realtimeSinceStartup>=nextTrace){nextTrace=Time.realtimeSinceStartup+15;Debug.Log("VICTORY TRACE pos="+p+" goal="+goal+" hp="+self.health+" memory="+self.memory+" held="+string.Join(",",self.items.Select(x=>x.kind+":"+x.variant)));ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../victory-live.png"));}
    var o=self.objective;string state=o==null?"waiting":o.type+":"+o.state+":"+o.current_count;
    if(state!=last){last=state;Debug.Log("VICTORY OBJECTIVE "+state);}
+   if(huntRun&&!string.IsNullOrEmpty(o?.type)&&o.type!="O001")throw new Exception("HUNT ATTEMPT wrong or converted objective: "+o.type);
+   var prey=o?.type=="O001"&&o.state=="active"?(map.State.visible??new RoomMapView.Actor[0]).FirstOrDefault(a=>a.actor_id==o.target_actor_id):null;
+   if(self.pending_attack||self.stone_remaining_ms>0){yield return Move(page,Vector2.zero);continue;}
+   if(prey!=null&&self.role=="pursuer"&&self.cooldown_remaining_ms<=0&&Vector2.Distance(p,new Vector2(prey.x,prey.y))<1150&&Time.realtimeSinceStartup>nextAction){
+    yield return Move(page,Vector2.zero);var aim=(new Vector2(prey.x,prey.y)-p).normalized;
+    if(aim.sqrMagnitude>.01f){typeof(RoomPreviewPage).GetField("aim",F).SetValue(page,aim);typeof(RoomPreviewPage).GetMethod("QueueAttack",F).Invoke(page,null);Debug.Log("HUNT attack intention toward visible target");}
+    nextAction=Time.realtimeSinceStartup+.5f;yield return new WaitForSecondsRealtime(.1f);continue;
+   }
    var npcs=g.npcs??new RoomGameplay.Npc[0];var danger=npcs.Where(n=>Vector2.Distance(p,new Vector2(n.x,n.y))<3200&&n.state!="recover").OrderBy(n=>Vector2.Distance(p,new Vector2(n.x,n.y))).FirstOrDefault();
    if(danger!=null){
     Vector2 away=(p-new Vector2(danger.x,danger.y)).normalized,best=Vector2.zero;float score=float.NegativeInfinity;
@@ -57,7 +66,10 @@ public static class DesktopVictoryPilot {
    if(relevant&&Time.realtimeSinceStartup>nextAction){yield return Move(page,Vector2.zero);typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);nextAction=Time.realtimeSinceStartup+1;yield return new WaitForSecondsRealtime(.15f);continue;}
    if(Time.realtimeSinceStartup>=replan){
     var targets=new List<Tuple<string,Vector2>>();
-    if(storyRun&&!self.items.Any(x=>x.kind=="story")&&(g.items??new RoomGameplay.Point[0]).Any(x=>x.kind=="story"))foreach(var t in g.items.Where(x=>x.kind=="story"))targets.Add(Tuple.Create(t.id,new Vector2(t.x,t.y)));
+    if(prey!=null)targets.Add(Tuple.Create(prey.actor_id,new Vector2(prey.x,prey.y)));
+    else if(o?.type=="O001"&&o.state=="active"&&!string.IsNullOrEmpty(self.hunt_hint?.room)){var r=map.Map.rooms.First(x=>x.id==self.hunt_hint.room);targets.Add(Tuple.Create("hunt-room",new Vector2(r.x+r.w/2,r.y+r.h/2)));}
+    else if(huntRun&&string.IsNullOrEmpty(o?.type))targets.Add(Tuple.Create("hunt-staging",new Vector2(9000,3000)));
+    else if(storyRun&&!self.items.Any(x=>x.kind=="story")&&(g.items??new RoomGameplay.Point[0]).Any(x=>x.kind=="story"))foreach(var t in g.items.Where(x=>x.kind=="story"))targets.Add(Tuple.Create(t.id,new Vector2(t.x,t.y)));
     else if(storyRun&&!self.items.Any(x=>x.kind=="story")&&searchedStoryRooms.Count<2){
      foreach(string id in new[]{"C","K"}){var r=map.Map.rooms.First(x=>x.id==id);var anchor=new Vector2(r.x+4500,r.y+4500);if(Vector2.Distance(p,anchor)<1500)searchedStoryRooms.Add(id);if(!searchedStoryRooms.Contains(id))targets.Add(Tuple.Create("story-search-"+id,anchor));}
     }
@@ -82,6 +94,7 @@ public static class DesktopVictoryPilot {
   yield return Move(page,Vector2.zero);
   if(map.Gameplay.result_preview?.outcome!="victory")throw new Exception("VICTORY ATTEMPT frozen without victory");
   if(storyRun&&!map.Gameplay.self.items.Any(x=>x.kind=="story"))throw new Exception("STORY ATTEMPT no story carried at victory");
+  if(huntRun&&(map.Gameplay.self.objective?.type!="O001"||map.Gameplay.self.objective.state!="accepted"))throw new Exception("HUNT ATTEMPT not accepted as O001");
   Debug.Log("VICTORY REALTIME PASS: server froze victory after normal 300-second clock");
  }
 }
