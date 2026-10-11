@@ -23,6 +23,10 @@ def result(match='m',players=('p',),public=4,victory=True):
 
 def start(match='m',players=('p',),stamp=STAMP):return dict(event='match.started',match_id=match,world_id='world-main',started_ms=stamp,players=list(players))
 
+def era_config(revision=1,threshold=2,released=False):
+    titles=['开天','补天与逐日','文明曙光','春秋战国','秦汉','三国','隋唐宋','元明清','近现代']
+    return dict(revision=revision,eras=[dict(era_id=f'E{i:03}',title=title,threshold=0 if i==0 else threshold if i==1 else None,released=i==0 or i==1 and released,map_ids=['M001'] if i==0 else ['M002'] if i==1 else [],story_preview='测试故事预告' if i==1 else '') for i,title in enumerate(titles)])
+
 class FormalTests(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(':memory:');self.now=STAMP;self.s=FormalWorldStore(self.db,DIRECTORY,lambda:self.now)
@@ -30,6 +34,57 @@ class FormalTests(unittest.TestCase):
     def tearDown(self):self.db.close()
     def finish(self,match='m',public=4,victory=True):
         self.s.started(start(match,stamp=self.now));self.now+=300000;self.s.commit(result(match,public=public,victory=victory))
+    def test_world_progress_preparing_release_rollback_and_idempotence(self):
+        self.s.configure_eras('world-main',era_config())
+        self.assertEqual(self.s.world_progress('a','world-main')['total_points'],0)
+        self.finish('m1');self.finish('m2')
+        for _ in range(10):self.s.commit(result('m2'))
+        waiting=self.s.world_progress('a','world-main')
+        self.assertEqual(waiting['total_points'],2);self.assertEqual(waiting['content_state'],'preparing')
+        self.assertEqual(waiting['current_era_id'],'E000');self.assertEqual(waiting['opened_maps'],['M001'])
+        self.assertEqual(sum(r['points'] for r in waiting['recent_contributions']),2)
+        self.s.configure_eras('world-main',era_config(2,released=True))
+        opened=self.s.world_progress('a','world-main')
+        self.assertEqual(opened['current_era_id'],'E001');self.assertEqual(opened['content_state'],'configuration_required')
+        self.assertIsNone(opened['next_threshold']);self.assertEqual(opened['opened_maps'],['M001','M002'])
+        self.s.configure_eras('world-main',era_config())
+        self.assertEqual(self.s.world_progress('a','world-main'),opened)
+        self.s.configure_eras('world-main',era_config(3,threshold=5000,released=False))
+        stable=self.s.world_progress('a','world-main')
+        self.assertEqual(stable['current_era_id'],'E001');self.assertEqual(stable['total_points'],2)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_era_opened').fetchone()[0],2)
+        reopened=FormalWorldStore(self.db,DIRECTORY,lambda:self.now)
+        self.assertEqual(reopened.world_progress('a','world-main'),stable)
+        with tempfile.TemporaryDirectory() as root:
+            path=str(Path(root)/'world.db')
+            with closing(sqlite3.connect(path)) as disk:self.db.backup(disk)
+            with closing(sqlite3.connect(path)) as disk:
+                recovered=FormalWorldStore(disk,DIRECTORY,lambda:self.now)
+                self.assertEqual(recovered.world_progress('a','world-main'),stable)
+
+    def test_world_configuration_and_identity_fail_closed(self):
+        with self.assertRaisesRegex(ValueError,'WORLD_CONFIG_REQUIRED'):self.s.world_progress('a','world-main')
+        for change in ['threshold','order','revision']:
+            config=era_config()
+            if change=='threshold':config['eras'][1]['threshold']=0
+            if change=='order':config['eras'].reverse()
+            if change=='revision':config['revision']=True
+            with self.assertRaises(ValueError):self.s.configure_eras('world-main',config)
+        self.s.configure_eras('world-main',era_config())
+        with self.assertRaisesRegex(ValueError,'ERA_CONFIG_CONFLICT'):self.s.configure_eras('world-main',era_config(threshold=3))
+        with self.assertRaisesRegex(ValueError,'PROFILE_NOT_FOUND'):self.s.world_progress('outsider','world-main')
+        with self.assertRaisesRegex(ValueError,'WORLD_NOT_FOUND'):self.s.world_progress('a','development-main')
+
+    def test_world_opening_is_in_same_result_transaction(self):
+        self.s.configure_eras('world-main',era_config(threshold=1,released=True))
+        self.s.started(start());self.now+=300000
+        self.db.execute("CREATE TRIGGER fail_era BEFORE INSERT ON fw_era_opened WHEN NEW.era='E001' BEGIN SELECT RAISE(ABORT,'injected'); END")
+        with self.assertRaises(sqlite3.IntegrityError):self.s.commit(result())
+        self.assertEqual(self.s.world_progress('a','world-main')['total_points'],0)
+        self.assertIsNone(self.s.result('m','p'))
+        self.db.execute('DROP TRIGGER fail_era');self.db.commit();self.s.commit(result())
+        self.assertEqual(self.s.world_progress('a','world-main')['current_era_id'],'E001')
+
     def test_same_world_profile_wallet_codex_and_rank_from_two_independent_connections(self):
         with tempfile.TemporaryDirectory() as root:
             path=str(Path(root)/'central.db');a=sqlite3.connect(path);b=sqlite3.connect(path)
@@ -262,6 +317,19 @@ class FormalHttpTests(unittest.TestCase):
         self.assertEqual(body['data']['result']['outcome'],'aborted')
         self.assertEqual(body['data']['result']['collection_coin_delta'],'0')
         self.assertEqual(self.call('/v1/matches/'+match+'/result')[0],401)
+
+    def test_world_http_shared_and_authenticated(self):
+        self.assertEqual(self.call('/v1/worlds/world-main')[0],401)
+        self.assertEqual(self.call('/v1/worlds/world-main',token=self.token)[0],503)
+        self.server.formal_world.configure_eras('world-main',era_config())
+        replies=[]
+        for server in ('s1','s2'):
+            self.call('/v1/servers/enter',{'server_id':server,'client_build':1},self.token)
+            status,body=self.call('/v1/worlds/world-main',token=self.token)
+            self.assertEqual(status,200);replies.append(body['data'])
+        self.assertEqual(replies[0],replies[1])
+        self.assertEqual(self.call('/v1/worlds/world-other',token=self.token)[0],404)
+        self.assertEqual(self.call('/v1/worlds/development-main',token=self.token)[0],404)
 
     def test_two_server_admissions_share_authoritative_profile_and_ranking(self):
         visible=self.call('/v1/servers',token=self.token)[1]['data']['servers']

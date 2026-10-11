@@ -1,0 +1,81 @@
+{
+  "test-world": {
+    "revision": 1,
+    "eras": [
+      {
+        "era_id": "E000",
+        "title": "开天",
+        "threshold": 0,
+        "released": true,
+        "map_ids": [
+          "M001"
+        ],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E001",
+        "title": "补天与逐日",
+        "threshold": 5000,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E002",
+        "title": "文明曙光",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E003",
+        "title": "春秋战国",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E004",
+        "title": "秦汉",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E005",
+        "title": "三国",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E006",
+        "title": "隋唐宋",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E007",
+        "title": "元明清",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      },
+      {
+        "era_id": "E008",
+        "title": "近现代",
+        "threshold": null,
+        "released": false,
+        "map_ids": [],
+        "story_preview": ""
+      }
+    ]
+  }
+}

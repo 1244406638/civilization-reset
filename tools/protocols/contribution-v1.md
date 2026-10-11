@@ -14,3 +14,6 @@
 
 
 2026-10-10补充：正式中央账本分支已在可信match.started/results.frozen通道接入资格预留与贡献重算；默认正式世界关闭。细节见formal-integrity-v1.md，旧开发分支仍为0贡献。
+
+2026-10-11世界查询：GET /v1/worlds/{world_id}，须有效会话及该世界档案，返回data对象：world_id,total_points,current_era_id,eras[],next_threshold（未配置/全部开放为null）,content_state（collecting/preparing/configuration_required/complete）,revision,updated_at；增加opened_maps、next_story_preview、recent_contributions[{match_id,points}]。eras每项era_id/title/threshold（null表示待运营配置）/released/map_ids/story_preview/state。状态published不可因配置回滚撤销。
+配置CR_WORLD_ERA_CONFIG为仓库外JSON，world_id映射{revision,eras}。必须含E000—E008顺序；E000门槛0且已发布，后续已配置累计门槛严格递增；null之后不得再有数值。仅可信运营配置标记released，不接受客户端发布请求。相同revision不同内容拒绝、较低revision沿用持久配置。配置版本与开放事件持久化；不回写或重算既有贡献。测试例仅E001=5000，其余待定。

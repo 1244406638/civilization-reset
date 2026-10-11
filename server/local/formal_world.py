@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS fw_scores(seq INTEGER PRIMARY KEY AUTOINCREMENT, matc
 CREATE TABLE IF NOT EXISTS fw_contributions(match TEXT NOT NULL, world TEXT NOT NULL, points INTEGER NOT NULL, evidence TEXT NOT NULL, PRIMARY KEY(match,world));
 CREATE TABLE IF NOT EXISTS fw_outbox(match TEXT NOT NULL, player TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(match,player));
 CREATE TABLE IF NOT EXISTS fw_conflicts(match TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(match,digest));
+CREATE TABLE IF NOT EXISTS fw_era_config(world TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS fw_era_opened(world TEXT NOT NULL, era TEXT NOT NULL, body TEXT NOT NULL, opened INTEGER NOT NULL, PRIMARY KEY(world,era));
 CREATE INDEX IF NOT EXISTS fw_eligibility_day ON fw_eligibility(account,day,eligible);
 CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
 ''')
@@ -189,6 +191,7 @@ CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
                     self.db.execute('INSERT INTO fw_outbox VALUES(?,?,?)',(match,player,encoded(dict(type='result_committed',result=result))))
                 self.db.execute('INSERT INTO fw_contributions VALUES(?,?,?,?)',(match,start[0],total,encoded(evidence)))
                 self.db.execute("UPDATE fw_starts SET state='committed' WHERE match=?",(match,))
+                self._advance_world(start[0])
         if conflict:raise ValueError('RESULT_DIGEST_CONFLICT')
     def contribution(self,match,evidence,previews):
         if not isinstance(evidence,dict) or set(evidence)!={'scope','facts','calculation'} or evidence['scope']!='formal':raise ValueError('INVALID_CONTRIBUTION')
@@ -214,6 +217,69 @@ CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
     def result(self,match,player):
         row=self.db.execute('SELECT body FROM fw_results WHERE match=? AND player=?',(match,player)).fetchone()
         return json.loads(row[0]) if row else None
+    def configure_eras(self,world,config):
+        if world not in self.servers.values() or not isinstance(config,dict) or set(config)!={'revision','eras'}:raise ValueError('INVALID_ERA_CONFIG')
+        revision=config['revision'];eras=config['eras']
+        if type(revision) is not int or not 1<=revision<=1000000000 or not isinstance(eras,list) or len(eras)!=9:raise ValueError('INVALID_ERA_CONFIG')
+        prior=-1;missing=False
+        for i,e in enumerate(eras):
+            if not isinstance(e,dict) or set(e)!={'era_id','title','threshold','released','map_ids','story_preview'} or e['era_id']!=f'E{i:03}':raise ValueError('INVALID_ERA_CONFIG')
+            if not isinstance(e['title'],str) or not 1<=len(e['title'])<=40 or not isinstance(e['story_preview'],str) or len(e['story_preview'])>200 or type(e['released']) is not bool:raise ValueError('INVALID_ERA_CONFIG')
+            if not isinstance(e['map_ids'],list) or len(e['map_ids'])>20 or len(set(e['map_ids']))!=len(e['map_ids']) or any(not identity(m) for m in e['map_ids']):raise ValueError('INVALID_ERA_CONFIG')
+            threshold=e['threshold']
+            if threshold is None:missing=True
+            elif type(threshold) is not int or not 0<=threshold<=9007199254740991 or missing or threshold<=prior:raise ValueError('INVALID_ERA_CONFIG')
+            else:prior=threshold
+            if i==0 and (threshold!=0 or not e['released']):raise ValueError('INVALID_ERA_CONFIG')
+            if threshold is None and e['released']:raise ValueError('INVALID_ERA_CONFIG')
+        body=encoded(eras)
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            old=self.db.execute('SELECT revision,body FROM fw_era_config WHERE world=?',(world,)).fetchone()
+            if old and revision==old[0] and body!=old[1]:raise ValueError('ERA_CONFIG_CONFLICT')
+            if not old or revision>old[0]:
+                self.db.execute('INSERT INTO fw_era_config VALUES(?,?,?,?) ON CONFLICT(world) DO UPDATE SET revision=excluded.revision,body=excluded.body,updated=excluded.updated',(world,revision,body,self.clock()))
+            self._advance_world(world)
+
+    def _advance_world(self,world):
+        row=self.db.execute('SELECT body FROM fw_era_config WHERE world=?',(world,)).fetchone()
+        if not row:return
+        total=self.db.execute('SELECT coalesce(sum(points),0) FROM fw_contributions WHERE world=?',(world,)).fetchone()[0]
+        opened={r[0] for r in self.db.execute('SELECT era FROM fw_era_opened WHERE world=?',(world,))}
+        for e in json.loads(row[0]):
+            if e['era_id'] in opened:continue
+            if e['threshold'] is None or total<e['threshold'] or not e['released']:break
+            self.db.execute('INSERT OR IGNORE INTO fw_era_opened VALUES(?,?,?,?)',(world,e['era_id'],encoded(e),self.clock()))
+
+    def world_progress(self,account,world):
+        if world not in self.servers.values():raise ValueError('WORLD_NOT_FOUND')
+        with self.db:
+            self.db.execute('BEGIN')
+            profile=self.db.execute('SELECT player FROM fw_profiles WHERE account=? AND world=?',(account,world)).fetchone()
+            if not profile:raise ValueError('PROFILE_NOT_FOUND')
+            config=self.db.execute('SELECT revision,body,updated FROM fw_era_config WHERE world=?',(world,)).fetchone()
+            if not config:raise ValueError('WORLD_CONFIG_REQUIRED')
+            total,count=self.db.execute('SELECT coalesce(sum(points),0),count(*) FROM fw_contributions WHERE world=?',(world,)).fetchone()
+            opened={era:(json.loads(body),stamp) for era,body,stamp in self.db.execute('SELECT era,body,opened FROM fw_era_opened WHERE world=?',(world,))}
+            eras=[];next_era=None;maps=[];current=None
+            for configured in json.loads(config[1]):
+                e=dict(opened.get(configured['era_id'],(configured,None))[0]);is_open=e['era_id'] in opened
+                e['state']='published' if is_open else 'configuration_required' if e['threshold'] is None else 'preparing' if total>=e['threshold'] else 'collecting'
+                if is_open:
+                    current=e['era_id'];maps.extend(m for m in e['map_ids'] if m not in maps)
+                elif next_era is None:next_era=e
+                else:e['state']='locked'
+                eras.append(e)
+            recent=[]
+            for match,body in self.db.execute('SELECT r.match,r.body FROM fw_results r JOIN fw_scores s ON s.match=r.match AND s.player=r.player WHERE r.player=? AND s.world=? ORDER BY s.seq DESC LIMIT 10',(profile[0],world)):
+                recent.append(dict(match_id=match,points=json.loads(body)['world_contribution']))
+            committed=self.db.execute('SELECT max(committed) FROM fw_scores WHERE world=?',(world,)).fetchone()[0] or 0
+            stamp=max(config[2],committed,max((v[1] for v in opened.values()),default=0))
+            return dict(world_id=world,total_points=total,current_era_id=current,eras=eras,
+                next_threshold=next_era['threshold'] if next_era else None,content_state=next_era['state'] if next_era else 'complete',
+                revision=config[0]+count+len(opened),updated_at=datetime.fromtimestamp(stamp/1000,timezone.utc).isoformat(),
+                opened_maps=maps,next_story_preview=next_era['story_preview'] if next_era else '',recent_contributions=recent)
+
     def leaderboard(self,account,server,week=None,cursor=0,limit=20):
         world=self.world(server);week=week or calendar(self.clock())[1]
         try:day=datetime.strptime(week,'%Y-%m-%d').date()

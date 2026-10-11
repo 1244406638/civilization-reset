@@ -259,12 +259,14 @@ namespace CivilizationReset
             while(isActiveAndEnabled&&destination=="lobby"){
                 if(!foreground||!connected||snapshot==null||Time.realtimeSinceStartup<nextCampaign){yield return null;continue;}
                 nextCampaign=Time.realtimeSinceStartup+30;var scope=LobbyScope();int generation=requestGeneration;
-                string url;if(!ServiceEndpoint.TryUrl("/lobby/campaign",out url)){progressStale=true;if(lobbyView!=null)lobbyView.CampaignFailed(ServiceEndpoint.ConfigurationError);continue;}
-                using(var r=new UnityWebRequest(url,"POST")){
-                    campaignRequest=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=6;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
+                string world=snapshot.role?.world_id;bool formal=!string.IsNullOrEmpty(world)&&world!="development-main";
+                string url;if(!ServiceEndpoint.TryUrl(formal?"/v1/worlds/"+Uri.EscapeDataString(world):"/lobby/campaign",out url)){progressStale=true;if(lobbyView!=null)lobbyView.CampaignFailed(ServiceEndpoint.ConfigurationError);continue;}
+                using(var r=new UnityWebRequest(url,formal?"GET":"POST")){
+                    campaignRequest=r;if(!formal)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=6;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
                     yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);campaignRequest=null;
                     if(!foreground||!isActiveAndEnabled||generation!=requestGeneration)continue;
                     var reply=ParseLobby(r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null,scope);
+                    if(formal){reply=null;try{var value=r.responseCode==200?JsonUtility.FromJson<WorldProgressReply>(r.downloadHandler.text)?.data?.Campaign(world):null;if(value!=null)reply=new LobbyReply{kind="ready",campaign=value};}catch{}}
                     bool ready=reply!=null&&reply.kind=="ready"&&reply.campaign!=null&&reply.campaign.Valid();
                     if(ready&&campaigns.Current!=null&&campaigns.Current.campaign_id==reply.campaign.campaign_id&&reply.campaign.revision<campaigns.Current.revision)ready=false;
                     progressStale=!ready;if(ready)campaigns.Apply(reply.campaign);

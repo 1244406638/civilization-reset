@@ -270,23 +270,39 @@ namespace CivilizationReset
             campaign=value;campaignError=error;
             campaignStale=stale;
             SetLabel("NextZone",value==null?"全服进度暂不可用":value.next_zone_name+" · "+LobbyCampaign.StateName(value.release_state));
-            SetLabel("GlobalPercentage",value==null?"—":Math.Floor(Math.Min(100,100.0*value.current/value.target))+"%");
-            SetLabel("GlobalContributionCount",value==null?"数据暂不可用":value.current.ToString("N0")+" / "+value.target.ToString("N0"));
-            if(progress){progress.enabled=value!=null;progress.fillAmount=value==null?0:(float)Math.Min(1,(double)value.current/value.target);}
+            SetLabel("GlobalPercentage",value==null?"—":value.target==0?"—":Math.Floor(Math.Min(100,100.0*value.current/value.target))+"%");
+            SetLabel("GlobalContributionCount",value==null?"数据暂不可用":value.current.ToString("N0")+(value.target==0?" · "+LobbyCampaign.StateName(value.release_state):" / "+value.target.ToString("N0")));
+            if(progress){progress.enabled=value!=null&&value.target>0;progress.fillAmount=value==null||value.target==0?0:(float)Math.Min(1,(double)value.current/value.target);}
             if(stale&&value!=null){SetLabel("NextZone","进度待刷新 · "+value.next_zone_name);SetLabel("GlobalContributionCount","旧数据 · 点击长卷重试");}
             if(modalState=="growth")ShowGrowth();
             TryReleaseNotice();
         }
+        private int growthPage;
         private void ShowGrowth()
         {
             var copy=new Dictionary<string,string>{{"GrowthSubtitle",campaign==null?campaignError:campaignStale?"旧进度，仅供参考 · 点击下方重新读取":campaign.release_state=="preparing"?"达标，等待开放 · 以服务端发布为准":"全服共享进度 · "+LobbyCampaign.StateName(campaign.release_state)}};
-            for(int i=0;i<4;i++){
-                bool exists=campaign!=null&&i<campaign.stages.Length;
-                copy["EraTitle"+i]=exists?campaign.stages[i].title:"待公布";
-                copy["EraState"+i]=exists?LobbyCampaign.StateName(campaign.stages[i].state):"待接入";
-                copy["EraSubtitle"+i]=exists?(campaign.stages[i].category=="history"?"历史文明":campaign.stages[i].category=="myth"?"神话文明":"架空文明"):"开放状态以服务端发布为准";
+            int pages=campaign==null?1:(campaign.stages.Length+3)/4;growthPage=Mathf.Clamp(growthPage,0,pages-1);
+            if(campaign!=null&&!string.IsNullOrEmpty(campaign.world_id)){
+                copy["GrowthSubtitle"]="当前："+campaign.current_era_name+" · 累计 "+campaign.current+" · "+(campaign.release_state=="preparing"?"已达成，内容筹备中":LobbyCampaign.StateName(campaign.release_state));
+                copy["ContributionRule"]="已开放："+string.Join("、",campaign.opened_maps)+" · 本人最近10局贡献："+campaign.recent_contribution;
             }
+            for(int i=0;i<4;i++){
+                int at=growthPage*4+i;
+                bool exists=campaign!=null&&at<campaign.stages.Length;
+                copy["EraNumber"+i]=exists?(at+1).ToString("00"):"";
+                copy["EraTitle"+i]=exists?campaign.stages[at].title:"";
+                copy["EraState"+i]=exists?LobbyCampaign.StateName(campaign.stages[at].state):"待接入";
+                copy["EraSubtitle"+i]=exists?(campaign.stages[at].category=="history"?"历史文明":campaign.stages[at].category=="myth"?"神话文明":"架空文明"):"开放状态以服务端发布为准";
+            }
+            if(campaign!=null&&!string.IsNullOrEmpty(campaign.world_id))for(int i=0;i<4;i++)if(growthPage*4+i<campaign.stages.Length&&campaign.stages[growthPage*4+i].title==campaign.next_zone_name)copy["EraSubtitle"+i]=string.IsNullOrEmpty(campaign.next_story_preview)?"故事预告待公布":campaign.next_story_preview;
+            if(pages>1)copy["GrowthTitle"]="文明长卷 · "+(growthPage+1)+" / "+pages;
             Show("growth",copy);
+            if(campaign!=null)for(int i=0;i<4;i++)if(growthPage*4+i>=campaign.stages.Length)foreach(var prefix in new[]{"EraPlaque","EraNumber","EraTitle","EraState","EraSubtitle"}){var empty=modal.transform.Find(prefix+i);if(empty)empty.gameObject.SetActive(false);}
+            if(pages>1){
+                var next=RectNode("Era page",modal.transform,new float[]{1170,250,220,55});var image=next.gameObject.AddComponent<Image>();image.sprite=Art("btn_compact_normal");
+                var b=next.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>{growthPage=(growthPage+1)%pages;ShowGrowth();});
+                var text=RectNode("Label",next,new float[]{0,0,220,55}).gameObject.AddComponent<Text>();text.font=font;text.fontSize=24;text.text=growthPage==pages-1?"回到首页":"下一页";text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;
+            }
             if(campaign==null||campaignStale){
                 var refresh=RectNode("Progress retry",modal.transform,new float[]{610,786,700,50});var touch=refresh.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;
                 var button=refresh.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>{dispatch("CampaignRetryRequested");});

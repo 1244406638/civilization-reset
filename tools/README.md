@@ -249,3 +249,5 @@ ContentReleaseChecks.Run与ContentRuntimeChecks.Run使用临时内存密钥，�
 FD03：AuthHttpChecks.RunSession在隔离工程、独立18793开发API验证会话恢复及登录页实际路由；使用随包模式，不带QA ContentConfig。原Run综合测试保留大厅/训练覆盖，本轮大厅设置旧断言失败不计通过。
 
 FD06：SessionRecoveryHttpChecks.Run在.artifacts/ui05-visual-check隔离团结工程、独立18795开发API验证统一进入原票据/actor、页面重建和原票据丢失返回。随包资源模式运行，QA签名ContentConfig临时移出后必须恢复。room-http.test.ts验证进入查询不撤销凭据；objective-http.test.ts使用隔离时钟验证结算与服务重启恢复。部署前清除本机CR_ROOM_NODE/CR_ROOM_SCRIPT测试覆盖，勿让打包目录使用本机默认相对host路径。
+
+FD19世界配置：CR_WORLD_ERA_CONFIG可指定仓库外world_id到{revision,eras}的JSON，须对应CR_FORMAL_SERVER_CONFIG中的世界。服务启动时验证并持久化，运营改变内容必须提高revision；低版本保留已持久配置。测试例tools/examples/world-eras.test.example.json不可直接当正式配置。缺少正式累计门槛、审核发布与地图/故事清单时保持未配置，不自动启用世界。WorldProgressChecks.Run在隔离工程验证9阶段和三页UI；原始日志/图仅存.artifacts。

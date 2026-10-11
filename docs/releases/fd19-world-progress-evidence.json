@@ -1,0 +1,46 @@
+{
+  "baseline": "eb8f6f0ad94324f6d2333a5f75b91565f37b6124",
+  "source_sha256": {
+    "server/local/formal_world.py": "c50b19132231b5c2b2eb177bb15513de74dae62253bdfe16cd6e0e8785bb1959",
+    "server/local/app.py": "03fd818786ae0bfd164bf7ba82dac63e6e79c5e47cb510ec4641bf57ff64ca58",
+    "server/local/test_formal_world.py": "e32c74851fee7ebc3d9cecf5e94b48af79d2d3c4b7845846ce655b402e92a3ed",
+    "client/Assets/Game/UI/LobbyCampaign.cs": "f8143ded6b9745c35d674f8fb27902df7eeeeea091e86dfdc848b4f97ad4e113",
+    "client/Assets/Game/UI/LobbyView.cs": "38dc8d2cdcf885b37a0704fc5ff414a2a31c5a4f0d2e034a7959bb112e9ff01e",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "941664c27ff09b8f05d8137ad610e1dd62e8e9d1b99b9bd20d37c4ce94f2f5fe",
+    "tools/WorldProgressChecks.cs": "2a130d1712dc511aa09c5b1d2290223f51e56c67234faca4a79c1866273e1c4a",
+    "tools/protocols/contribution-v1.md": "582e4681ade29d0c2d337722d7e257550af88c5d414732c623a06533dd35d0cc",
+    "tools/examples/world-eras.test.example.json": "0a30ad4c621692ef2d1fb59885c1011aa4a566252dda9994ef3bbac192ab449b"
+  },
+  "tests": {
+    "python": 116,
+    "node": 15,
+    "client": 13,
+    "synthetic_captures": 6
+  },
+  "logs_sha256": {
+    "fd19-python.log": "d0255a04c3e7626b3695b1f5ffd5d9cd0272921eb06b7420e8d68a104f972d5c",
+    "fd19-node.log": "274c27869e0a55cfbea581d49db7f5a61cab81fa83acb7082a386df1ae4996d1",
+    "fd19-final-build.log": "b52715c369fea234a0519baf1e35d0bc1c62ec1123c1716be7fa25a4685a9c15",
+    "fd19-deploy.log": "001014c9937bc96b5c4ff3b1e2aa51c803353a9e2821c622162c49b0c4c192cb"
+  },
+  "captures_sha256": {
+    "page-0-0.65.png": "247972b8cd1273d381cb07380a1ec653a50e9a2052a2b4c3f03ba517c2c3f903",
+    "page-0-1.png": "2c97cedb94e2733e76a1d5420188aad2cb6c39704c105f5627915633a1e258b0",
+    "page-1-0.65.png": "5de21a28d63d6d31a015f0e154573aa8a5717acad43faad89a719edeb36d79fc",
+    "page-1-1.png": "627bc2b5496039f1243d5efac499d71e2f734907ee36bf0543162e8f9aa76665",
+    "page-2-0.65.png": "70f1bd2ad89fb410e88d6ea80af991be3ecda1df5d667de5c52d3d6141b7c714",
+    "page-2-1.png": "1702bbcee33809b41a823b0d11a0dcc3f5acab2360614fc499d4695dc8d77d98"
+  },
+  "windows_build": "Succeeded errors=0",
+  "client_exe_sha256": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f",
+  "deployment": "61d8dbb804d842f5ab3ceba6dd4b0abc",
+  "deployment_status": "passed",
+  "human_review": "pending",
+  "pending": [
+    "formal thresholds and reviewed stage content",
+    "formal identity and lobby end-to-end",
+    "WeChat device acceptance",
+    "production multi-host topology"
+  ],
+  "test_config_deployed": false
+}

@@ -325,6 +325,9 @@ class LocalServer(ThreadingHTTPServer):
             formal_path=os.environ.get('CR_FORMAL_SERVER_CONFIG')
             formal_servers=json.loads(Path(formal_path).read_text(encoding='utf-8')) if formal_path else {}
             self.formal_world=FormalWorldStore(self.db,formal_servers)
+            era_path=os.environ.get('CR_WORLD_ERA_CONFIG')
+            if era_path:
+                for world,config in json.loads(Path(era_path).read_text(encoding='utf-8')).items():self.formal_world.configure_eras(world,config)
             self.room_owner=hashlib.sha256((socket.gethostname()+'|'+str(Path(state_path).resolve()) if state_path else secrets.token_hex(16)).encode()).hexdigest()
             self.db.execute('CREATE TABLE IF NOT EXISTS owned_room_matches(match TEXT PRIMARY KEY, owner TEXT NOT NULL)')
             self.db.commit()
@@ -714,6 +717,14 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
 
     def do_GET(self):
+        if re.fullmatch(r'/v1/worlds/[A-Za-z0-9_-]{1,128}',urlsplit(self.path).path):
+            with self.server.lock:
+                account=self.session_token()
+                if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+                if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+                try:return self.auth_reply(200,self.server.formal_world.world_progress(account,urlsplit(self.path).path.rsplit('/',1)[1]))
+                except ValueError as error:return self.auth_reply(404 if str(error) in ('WORLD_NOT_FOUND','PROFILE_NOT_FOUND') else 503,code=str(error))
+                except sqlite3.Error:return self.auth_reply(503,code='WORLD_UNAVAILABLE')
         if urlsplit(self.path).path=='/v1/profile/world':
             with self.server.lock:
                 account=self.session_token()
