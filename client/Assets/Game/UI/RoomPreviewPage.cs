@@ -327,6 +327,8 @@ namespace CivilizationReset
             int size=Mathf.RoundToInt(Mathf.Clamp(viewHeight/30,16,22));
             var style=new GUIStyle(GUI.skin.label){font=font,fontSize=size,wordWrap=true};
             var button=RoomHudButton(Mathf.Max(18,size));
+            // Keep result actions near the wing artwork's original 4.5:1 ratio.
+            if(resultPreview!=null){button.fixedWidth=Mathf.Min(288,viewWidth-48);button.stretchWidth=false;}
             bool showMap=resultPreview==null&&mapView!=null&&mapView.State!=null;
             bool observing=mapView!=null&&mapView.Gameplay!=null&&!mapView.Gameplay.self.alive;
             bool panel=details||!showMap||(observing&&spectatorMap.State==null)||resultPreview!=null||confirmLeave||!connected;
@@ -396,7 +398,7 @@ namespace CivilizationReset
                 }
             }
             if(ticket!=null&&!string.IsNullOrEmpty(ticket.match_id)&&(resultPreview!=null||ticket.status=="finished"||(mapView.Gameplay!=null&&mapView.Gameplay.frozen))){
-                GUI.enabled=!queryingResult&&!busy;if(GUILayout.Button("重新查询权威结果",button,GUILayout.Height(42)))StartCoroutine(QueryResult());GUI.enabled=true;
+                GUI.enabled=!queryingResult&&!busy;if(GUILayout.Button("重新查询权威结果",button,GUILayout.Height(resultPreview!=null?64:42)))StartCoroutine(QueryResult());GUI.enabled=true;
             }
             if(resultPreview==null&&snapshot!=null&&snapshot.spectator!=null){
                 var watch=snapshot.spectator;var candidates=watch.candidates??new RoomGameplay.SpectatorCandidate[0];
@@ -409,7 +411,7 @@ namespace CivilizationReset
             }
             if(resultPreview!=null){
                 GUILayout.EndScrollView();GUI.enabled=!busy;
-                if(GUILayout.Button("返回大厅",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Leave());}
+                if(GUILayout.Button("返回大厅",button,GUILayout.Height(64))){StopAllCoroutines();StartCoroutine(Leave());}
                 GUI.enabled=true;GUILayout.EndArea();return;
             }
             GUILayout.Space(12);GUI.enabled=!busy;

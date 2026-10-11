@@ -28,6 +28,8 @@ public static class LobbyCompactChecks
             view.SetDevelopment(null);view.ApplyCompact(scale);
             Require(content.Find("Compact lobby/Server").GetComponent<Text>().text.Contains("测试币 —"),"Unknown wallet displayed as balance");
             view.ApplyCompact(1);
+            view.ApplyCompact(1280f/1920f);
+            Require(content.Find("Compact lobby")==null,"1280x720 must retain the reference artwork layout");
             view.SetProfileIdentity("player-qa-owned");
             if(i==1)view.SetConnection(false,"12:00",false);
             if(i==2)view.Handle("HelpRequested");

@@ -17,7 +17,8 @@ namespace CivilizationReset
         {
             logicalScale=Mathf.Max(.1f,logicalScale);
             var removed=new List<Transform>();foreach(var pair in desktopScales)if(!pair.Key)removed.Add(pair.Key);foreach(var item in removed)desktopScales.Remove(item);
-            if(logicalScale>=.67f){
+            // 1280x720 is exactly two-thirds of the reference canvas, not .67.
+            if(logicalScale>=2f/3f-.001f){
                 if(!compactRoot)return;
                 foreach(var pair in desktopScales)if(pair.Key)pair.Key.localScale=pair.Value;
                 desktopScales.Clear();compactRoot.gameObject.SetActive(false);DestroyOwned(compactRoot.gameObject);compactRoot=null;compactSignature=null;return;

@@ -12,8 +12,8 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
  static object Field(object o,string key)=>o.GetType().GetField(key,Flags).GetValue(o);
  static void Action(object o,string key,params object[] args)=>o.GetType().GetMethod(key,Flags).Invoke(o,args);
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]static void Launch(){if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-entry-smoke")>=0)new GameObject("Development entry smoke").AddComponent<DesktopEntrySmoke>();}
- void Update(){if(!finished&&Time.realtimeSinceStartup>deadline){var role=FindObjectOfType<CharacterPage>();var server=FindObjectOfType<ServerSelectPage>();Debug.LogError("ENTRY SMOKE FAIL timeout: "+stage+" role="+(role!=null)+" server="+(server!=null)+" message="+(role?Field(role,"message"):server?Field(server,"message"):"none"));finished=true;Application.Quit(1);}}
- IEnumerator Until(string name,Func<bool> ready){stage=name;deadline=Time.realtimeSinceStartup+30;while(!ready())yield return null;Debug.Log("ENTRY STEP PASS "+name);}
+ void Update(){if(!finished&&Time.realtimeSinceStartup>deadline){var role=FindObjectOfType<CharacterPage>();var server=FindObjectOfType<ServerSelectPage>();var lobby=FindObjectOfType<TutorialEntryPage>();if(lobby)Debug.LogError("ENTRY LOBBY DIAGNOSTIC busy="+Field(lobby,"busy")+" admission="+Field(lobby,"admissionBusy")+" foreground="+Field(lobby,"foreground")+" connected="+Field(lobby,"connected")+" snapshotPresent="+(Field(lobby,"snapshot")!=null));var room=FindObjectOfType<RoomPreviewPage>();if(room)Debug.LogError("ENTRY ROOM DIAGNOSTIC message="+Field(room,"message")+" connected="+Field(room,"connected")+" busy="+Field(room,"busy")+" ready="+Field(room,"readySent"));Debug.LogError("ENTRY SMOKE FAIL timeout: "+stage+" role="+(role!=null)+" server="+(server!=null)+" message="+(role?Field(role,"message"):server?Field(server,"message"):"none"));finished=true;Application.Quit(1);}}
+ IEnumerator Until(string name,Func<bool> ready){stage=name;deadline=Time.realtimeSinceStartup+30;while(!ready())yield return null;Debug.Log("ENTRY STEP PASS "+name);if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-flow-captures")>=0){yield return new WaitForEndOfFrame();var safe=System.Text.RegularExpressions.Regex.Replace(name,"[^A-Za-z0-9_-]","_");ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../flow-"+safe+".png"));}}
  static void Click(Component page,string id){var button=page.transform.Find(id).GetComponentInChildren<Button>(true);if(!button.interactable)throw new Exception("Disabled "+id);button.onClick.Invoke();}
  static TrainingPage.State Snapshot(TrainingPage page)=>(TrainingPage.State)Field(page,"state");
  static void Steer(TrainingPage page,Vector2 direction){
@@ -316,6 +316,7 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    if(!entry||!scan||!warning||map.Gameplay.result_preview==null||map.Bots.Count!=49)throw new Exception("Missing final boss phase or frozen result");
    ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../boss-frozen.png"));
    Debug.Log("ENTRY FULL ROOM PASS: actual Windows 300s, 49 bots, warning/entry/scan/freeze and authoritative result; outcome="+map.Gameplay.result_preview.outcome);
+   yield return Until("Windows result committed",()=>(bool)Field(page,"developmentCommitted")||(bool)Field(page,"formalCommitted"));
   }
 
   typeof(RoomPreviewPage).GetField("confirmLeave",Flags).SetValue(page,true);

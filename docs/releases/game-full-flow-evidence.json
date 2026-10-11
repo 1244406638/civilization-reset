@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-11",
+  "baseline": "3ab2c962d7fd7faa65d1644033ca4578f4dd1090",
+  "review": "待审核",
+  "scope": "Isolated Windows development game; actual 300s eliminated result; not full project acceptance",
+  "sources": {
+    "client/Assets/Game/UI/LobbyView.Compact.cs": "4b186ea718370cd512e66ba67d08da377b69a1c27660ca19d02cda6e5da5f446",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "966d81d88ae9434a516365a0bff47c4cefa92a4fb64a11083704be94d160e982",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "197c39091248e529c700888213503bde8109cc5d59d06a1a2260764c8a95f3f4",
+    "tools/DesktopDevelopmentBuild.cs": "1938a3fab412d6956030c372e076d2e5160be1f4c2d013f777f2939af0ed3b0c",
+    "tools/DesktopEntrySmoke.cs": "54b1b00eeb340a7d50b92f47d0b01b50c432f0aec8ff8956a93a7e75f710db7d",
+    "tools/LobbyCompactChecks.cs": "c2d2fb07bf3b3b9a3f4a02469ae1933af56c37cf7c9a6270ed4e8bd4267a5739"
+  },
+  "local_evidence": {
+    ".artifacts/game-flow-build-final.log": "dfa4e37156a3b671e5ae9bcb777d5b359a1b22ed46af474aa3db1c2a4c2dd672",
+    ".artifacts/game-flow-final-player.log": "144869690cdecb0cdfb04c712bb271b702685e521b5de011421e753158246781",
+    ".artifacts/game-flow-restore.log": "7dbb77c2b4337279e1f0a75480d69ae9fc7fa079466ecbf63ea14fc9aa731117",
+    ".artifacts/game-flow-room-tests.log": "c4071f2e9b53bcc6fde1bcbba0155654461394659c9ebdf7b5d01e356369796d",
+    ".artifacts/game-flow-http-tests.log": "6eba22d7ee6083372251bafcefd629e1ee3d3c4a9d742e9c57fbb2fbae4e5180",
+    ".artifacts/game-flow-api-tests.log": "572db84b4a289289a4456e2d7b6632c899ddfa8be6b0d7931c1d1d3c4f2f9741",
+    ".artifacts/game-flow-visual.log": "6acc115fe9f2b7ad67a68a44c6892a1c1d80c0c538d29adfb381c672420c402e",
+    ".artifacts/game-flow-result-visual.log": "82652f708e4737c265f5d9ac292ae1fd2434029206042812ef73d17709fb4288",
+    ".artifacts/desktop-flow-check/flow-Windows_result_committed.png": "be45d477c85edaa8dff2576e4f6956297af06cfaf81d7cf4be0b4cb3e5b963b3"
+  },
+  "checks": {
+    "windows_build": "Succeeded errors=0",
+    "windows_full_training_and_300s_room": "passed eliminated, committed, lobby",
+    "windows_restart": "passed completed tutorial restored",
+    "node": "138 pass first run; 4 HTTP env failures then all 4 pass with CR_TEST_PYTHON",
+    "python_api": "69 pass 1 skipped",
+    "lobby": "41 states x 2 sizes passed",
+    "result": "25 contracts and 4 synthetic captures passed"
+  },
+  "database_summary": {
+    "profiles": 1,
+    "results": 1,
+    "wallet_entries": 1,
+    "coin_delta": "0",
+    "codex": 0,
+    "outbox": 1,
+    "conflicts": 0
+  },
+  "limitations": [
+    "No native mouse validation: capture timed out",
+    "No real Windows victory/reward or reconnect run",
+    "No WeChat build/formal auth/CDN validation",
+    "Not all UI states and modules reviewed"
+  ]
+}

@@ -10,6 +10,8 @@ using UnityEngine.EventSystems;
 using CivilizationReset;
 public static class DesktopDevelopmentBuild {
  private static bool trainingValidation;
+ private static bool flowValidation;
+ public static void RunFlowValidation(){flowValidation=true;trainingValidation=true;Run();}
  public static void RunTrainingValidation(){trainingValidation=true;Run();}
  public static void Run(){
   if(!Path.GetFullPath(Application.dataPath).Replace('\\','/').Contains("/.artifacts/"))throw new Exception("Build only in isolated artifacts project");
@@ -22,7 +24,9 @@ public static class DesktopDevelopmentBuild {
   EditorSceneManager.SaveScene(scene,"Assets/DesktopEntry.unity");
   PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="DesktopEntryQA";PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone,ScriptingImplementation.Mono2x);PlayerSettings.insecureHttpOption=InsecureHttpOption.DevelopmentOnly;PlayerSettings.runInBackground=true;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=720;
   if(trainingValidation)PlayerSettings.productName="TrainingFlowQA";
+  if(flowValidation)PlayerSettings.productName="EndToEndFlowQA";
   string output=Path.GetFullPath(trainingValidation?"../desktop-training-check/CivilizationResetQA.exe":"../desktop-entry/CivilizationResetQA.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));
+  if(flowValidation){output=Path.GetFullPath("../desktop-flow-check/CivilizationResetQA.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));}
   var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/DesktopEntry.unity"},locationPathName=output,target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development,extraScriptingDefines=new[]{"CR_DESKTOP_LOCAL_TEST"}});
   Debug.Log("DESKTOP BUILD "+result.summary.result+" errors="+result.summary.totalErrors);EditorApplication.Exit(result.summary.result==BuildResult.Succeeded?0:1);
  }
