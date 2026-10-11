@@ -37,6 +37,7 @@ namespace CivilizationReset.Protocol
         public const int PatrolSpeed = 2500;
         public const int PatrolChaseSpeed = 4100;
         public const int PatrolSight = 7000;
+        public const int PatrolSoundRange = 7000;
         public const int PatrolForgetMs = 4000;
         public const int PatrolWindupMs = 800;
         public const int PatrolAttackRange = 1200;

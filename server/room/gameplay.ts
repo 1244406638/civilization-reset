@@ -167,6 +167,7 @@ export class Gameplay {
             if(a.role!=='pursuer'||p.role_epoch!==a.epoch||now<a.enabled)return 'ATTACK_NOT_ALLOWED';
             if(a.stone>now||a.hide||a.attack)return 'ACTOR_BUSY';if(now<a.cooldown)return 'ATTACK_COOLDOWN';
             a.interaction=null;const length=Math.hypot(p.aim_x,p.aim_y);a.attack={due:now+R.AttackWindupMs,x:p.aim_x/length,y:p.aim_y/length,epoch:a.epoch};
+            const sound=this.movement.position(id);this.patrols.hearAttack({x:sound.x,y:sound.y},now);
             a.cooldown=now+R.AttackCooldownMs;this.movement.stop(id);this.movement.block(id,true);return 'OK';
         }
         const p=value.payload;

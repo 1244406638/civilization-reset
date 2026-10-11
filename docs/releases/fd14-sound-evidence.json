@@ -1,0 +1,18 @@
+{
+  "baseline": "8eaf51dbdfb25a9fc6c8a3d761dfa921fdf986b7",
+  "approval": "User approved Demo sound radius 7 grids with wall occlusion",
+  "room_tests": 131,
+  "rules_tests": 4,
+  "room_log_sha256": "144789727acde1688d4597c19fa798967594d8eb534913f22da2494a50470e6f",
+  "deploy_run": "51dbc45cef604f40b1ae45a5cb64934c",
+  "deploy_status": "passed",
+  "prior_deploy": "203fcec3d7264a29a757f057edad395a failed on remote dependency download timeout",
+  "prior_tests": "unconfigured Python caused full-suite failures/timeouts; rerun sequentially with configured interpreter passed",
+  "client_build": "not run",
+  "human_review": "pending",
+  "sources": {
+    "server\\room\\patrol.ts": "421fc0f6af54b7c7336db3630df79364ce43d1777312b6655d9625d5d05f46bc",
+    "server\\room\\gameplay.ts": "b449cdca97d47d73c7d5a9dd76d88d6f9eef41e6680ebe4dda3eb3eae9f07904",
+    "tools\\protocols\\fd1-rules-v1.json": "54c74918d0bd1c8d0527ab3263554f0cdd8d04a2d7beca66282df529b711d0e4"
+  }
+}

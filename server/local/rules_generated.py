@@ -32,6 +32,7 @@ PatrolCount = 3
 PatrolSpeed = 2500
 PatrolChaseSpeed = 4100
 PatrolSight = 7000
+PatrolSoundRange = 7000
 PatrolForgetMs = 4000
 PatrolWindupMs = 800
 PatrolAttackRange = 1200

@@ -85,3 +85,37 @@ test('indirect attribution expires after four seconds and never fabricates credi
     assert.equal(g.view('v').gameplay.events.find(e=>e.type==='actor.eliminated')!.data.attacker_id,'');
     assert.equal(g.view('v').gameplay.events.filter(e=>e.type==='item.spawned').length,0);
 });
+
+
+test('approved Demo attack sounds respect seven-grid boundary and walls',()=>{
+ for(const fixture of [
+  {guard:{x:6000,y:6000},sound:{x:13000,y:6000},heard:true},
+  {guard:{x:6000,y:6000},sound:{x:13001,y:6000},heard:false},
+  {guard:{x:17400,y:6000},sound:{x:18600,y:6000},heard:false}
+ ]){
+  const p=new Patrols([fixture.guard]);p.advance(22000,[],[],()=>{});
+  p.hearAttack(fixture.sound,22000);p.advance(22050,[],[],()=>{});
+  assert.equal(p.view(fixture.guard,8000)[0].state,fixture.heard?'investigate':'patrol');
+ }
+});
+
+test('sound copies a location, forgets after four seconds and is ignored after retirement',()=>{
+ const origin={x:6000,y:6000},sound={x:6500,y:6000};const p=new Patrols([origin]);
+ p.advance(22000,[],[],()=>{});p.hearAttack(sound,22000);sound.x=12000;
+ for(let now=22050;now<=25950;now+=50)p.advance(now,[],[],()=>{});
+ assert.equal(p.view(origin,8000)[0].x,6500);
+ assert.equal(p.view(origin,8000)[0].state,'investigate');
+ p.advance(26000,[],[],()=>{});assert.equal(p.view(origin,8000)[0].state,'patrol');
+ p.advance(240000,[],[],()=>{});p.hearAttack(sound,240000);assert.deepEqual(p.view(origin,8000),[]);
+});
+
+test('only accepted attack intent emits sound; rejected or replayed attacks emit none',()=>{
+ class Heard extends Patrols {sounds:{x:number;y:number}[]=[];hearAttack(p:{x:number;y:number},now:number){this.sounds.push({...p});super.hearAttack(p,now);}}
+ const p=new Heard(),g=new Gameplay(['a','b'],'seed',undefined,{},p);g.advance(22000);
+ const id=['a','b'].find(id=>g.view(id).gameplay.self.role==='pursuer')!;
+ const message={type:'action.attack',seq:1,payload:{role_epoch:1,aim_x:1000,aim_y:0}};
+ assert.equal(g.action(id,message,22000),'OK');assert.equal(p.sounds.length,1);
+ assert.equal(g.action(id,message,22000),'ACTION_ALREADY_PROCESSED');
+ assert.equal(g.action(id,{...message,seq:2},22000),'ACTOR_BUSY');assert.equal(p.sounds.length,1);
+ assert.deepEqual(p.sounds[0],{x:g.view(id).motion.self.x,y:g.view(id).motion.self.y});
+});

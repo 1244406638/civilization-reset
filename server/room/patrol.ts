@@ -53,6 +53,13 @@ export class Patrols {
     constructor(points:readonly Point[]=developmentRoute){
         if(!points.length||points.some(p=>!walkable(p.x,p.y)))throw Error('INVALID_PATROL_ROUTE');this.points=points.map(p=>({...p}));
     }
+    /** Approved Demo sound: a one-shot position, never an actor tracker. */
+    hearAttack(point:Point,now:number){
+        if(this.retired||now<R.SafetyEndsSeconds*1000||now>=R.FinalStartsSeconds*1000)return;
+        for(const g of this.guards)if(distance(g,point)<=R.PatrolSoundRange&&lineOfSight(g.x,g.y,point.x,point.y)){
+            g.lastPoint={x:point.x,y:point.y};g.lastSeen=now;
+        }
+    }
     private walk(g:Guard,to:Point,speed:number,dt:number){
         const destination=Math.floor(to.x/cell)+':'+Math.floor(to.y/cell);
         if(clearPath(g,to)){g.path=[{...to}];g.destination=destination;}

@@ -33,6 +33,7 @@ export const PatrolCount = 3;
 export const PatrolSpeed = 2500;
 export const PatrolChaseSpeed = 4100;
 export const PatrolSight = 7000;
+export const PatrolSoundRange = 7000;
 export const PatrolForgetMs = 4000;
 export const PatrolWindupMs = 800;
 export const PatrolAttackRange = 1200;
