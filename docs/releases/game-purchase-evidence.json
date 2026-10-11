@@ -1,0 +1,34 @@
+{
+  "baseline": "99f096272f2a30981df8ac2eaa49b582bdccf4a2",
+  "review": "待审核",
+  "fixture": "60 test coins in isolated .artifacts/game-recovery-validation.sqlite3, not gameplay earnings",
+  "checks": [
+    "Windows build success",
+    "buy 20, balance 40",
+    "duplicate no debit",
+    "equip updates lobby",
+    "reopen same state",
+    "API and client restart persistence",
+    "actual room self appearance matches saved outfit"
+  ],
+  "database": {
+    "purchase_rows": 1,
+    "owned_rows": 1,
+    "balance": "40",
+    "outfit": "bronze-watch"
+  },
+  "not_tested": [
+    "purchase network response loss",
+    "full Windows victory/reward",
+    "WeChat build",
+    "production art review"
+  ],
+  "hashes": {
+    "tools/DesktopEntrySmoke.cs": "ec472818b8ea225d16e56f463570186cf4eca239b30429670d36e7fa04b60124",
+    ".artifacts/game-purchase-build.log": "75015b000d3d09a927a55b045252495b6e5c4ba2df4a76b58d888d2af924ba37",
+    ".artifacts/game-purchase-player.log": "0bd44a4cbda9381b891164f841848787a1aab62b46f065d07297cac8b50c4898",
+    ".artifacts/game-purchase-restore-build.log": "6f52090063d2a1e95cc30057e5c4cd049a9ac666e247aa9f400302ad9af8d966",
+    ".artifacts/game-purchase-restore-player.log": "5545b632a2a5cc42e8ba9cb4274eeb25bf99f68d41a202551b62ed4bfd85a58f",
+    ".artifacts/desktop-flow-check/flow-purchased_outfit_saved.png": "9f7f3ce5d91774b170509a72b3540d93d55d9481c320a199e3c42252e80dc32b"
+  }
+}

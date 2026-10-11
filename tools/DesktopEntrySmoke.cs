@@ -187,6 +187,13 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    yield return Until("cancel restore returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
    Debug.Log("ENTRY CANCEL RESTORE PASS: player/service restart, original ticket missing, no automatic requeue");
   }
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-purchase-restore")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
+   yield return Until("purchased outfit restart restore",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);
+   var panel=FindObjectOfType<WardrobePanel>();var outfit=panel.appearance?.slots.outfit;
+   if(string.IsNullOrEmpty(outfit)||outfit=="local-initial"||Array.IndexOf(panel.appearance.entitlements,outfit)<0||panel.shop.collection_coin!="40"||(string)Field(host,"lobbyOutfit")!=outfit)throw new Exception("Purchased state not restored after restart");
+   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE RESTORE PASS: purchased outfit, entitlement, 40-coin balance and lobby restored");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("CodexRequested");
@@ -202,6 +209,24 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    Debug.Log("ENTRY CODEX PASS: real HTTP six entries and C006 literature detail via current panel");
   }
 
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-purchase-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
+   yield return Until("shop funded fixture loaded",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);
+   var panel=FindObjectOfType<WardrobePanel>();var offer=Array.Find(panel.shop.items,i=>!i.owned&&i.slot=="outfit");
+   if(panel.shop.collection_coin!="60"||offer==null||offer.price!="20")throw new Exception("Expected isolated 60-coin fixture and 20-coin offer");
+   string body="{\"offer_id\":\""+offer.offer_id+"\",\"offer_version\":"+offer.offer_version+"}";
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST",body}));
+   if(panel.shop?.collection_coin!="40"||Array.IndexOf(panel.appearance.entitlements,offer.item_id)<0)throw new Exception("Purchase did not commit correct balance and entitlement");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST",body}));
+   if(panel.shop?.collection_coin!="40"||(string)Field(panel,"status")!="已拥有该外观，未重复扣款。")throw new Exception("Duplicate purchase not safely rejected");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/profile/appearance","PUT",WardrobePanel.SaveRequest(panel.appearance,offer.item_id)}));
+   if(panel.appearance?.slots.outfit!=offer.item_id||(string)Field(host,"lobbyOutfit")!=offer.item_id)throw new Exception("Purchased outfit not applied to lobby");
+   yield return Until("purchased outfit saved",()=>!(bool)Field(panel,"busy"));
+   Destroy(panel.gameObject);yield return null;view.Handle("OutfitRequested");
+   yield return Until("purchased outfit reopened",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().appearance!=null);
+   panel=FindObjectOfType<WardrobePanel>();if(panel.appearance.slots.outfit!=offer.item_id||panel.shop?.collection_coin!="40")throw new Exception("Purchased outfit/balance not restored");
+   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE PASS: real HTTP purchase, duplicate rejection, equip, lobby and reopen; fixture funds");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-appearance-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
    yield return Until("appearance HTTP",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().appearance!=null&&FindObjectOfType<WardrobePanel>().shop!=null);
@@ -321,6 +346,15 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   yield return Until("Windows room started",()=>FindObjectOfType<RoomPreviewPage>()&&(bool)Field(FindObjectOfType<RoomPreviewPage>(),"enteredWorld"));
   page=FindObjectOfType<RoomPreviewPage>();var map=(RoomMapView)Field(page,"mapView");
   if(map.State==null||map.Gameplay==null||!map.Gameplay.self.alive||Field(page,"matchingView")!=null)throw new Exception("Invalid room handoff");
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-purchase-restore")>=0){
+   var snapshot=Field(page,"snapshot");var room=snapshot.GetType().GetField("room").GetValue(snapshot);
+   var seats=(Array)room.GetType().GetField("seats").GetValue(room);bool found=false;
+   foreach(var seat in seats)if((string)seat.GetType().GetField("actorId").GetValue(seat)==map.State.self.actor_id){
+    var appearance=seat.GetType().GetField("appearance").GetValue(seat);
+    if((string)appearance.GetType().GetField("outfit_id").GetValue(appearance)!=(string)Field(lobby,"lobbyOutfit"))throw new Exception("Room outfit snapshot differs from saved outfit");found=true;
+   }
+   if(!found)throw new Exception("Own appearance seat missing");Debug.Log("ENTRY OUTFIT ROOM PASS: saved outfit present in actual room appearance snapshot");
+  }
   yield return new WaitForSeconds(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-reconnect-expired-smoke")>=0?.5f:7);
   if(!(bool)Field(page,"connected")||Time.realtimeSinceStartup-(float)Field(page,"received")>1)throw new Exception("Room heartbeat or snapshots stopped");
   Debug.Log("ENTRY STEP PASS Windows WebSocket heartbeat and authoritative snapshots");
