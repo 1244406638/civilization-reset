@@ -1,0 +1,10 @@
+{
+  "baseline": "03f9a9209202d56051eb933c15a2f608fba8123e",
+  "tests": 38,
+  "passed": 38,
+  "log_sha256": "29e345227558ffe9cd325c8536c77fdb83ac53a8d9c3bd6039d688940b385607",
+  "runtime_changes": false,
+  "build": "not run",
+  "human_review": "pending",
+  "remaining": "Full equipped appearance preservation while petrified is not verified or complete"
+}

@@ -173,3 +173,19 @@ test('freeze precedes overdue attacks; public state cannot mutate authority',()=
     assert.equal(g.view('a').gameplay.self.health,3);assert.equal(g.view('b').gameplay.self.health,3);assert.equal(g.view('a').gameplay.frozen,true);
     const view=g.view('a');view.gameplay.self.health=0;assert.equal(g.view('a').gameplay.self.health,3);assert.equal(attack(g,'a',2,300001),'ROUND_FROZEN');
 });
+
+
+test('windup locks position and aim despite movement and a second attack intent',()=>{
+    const g=game();g.advance(22000);const p=pursuer(g),v=p==='a'?'b':'a',aim=p==='a'?1000:-1000;
+    const before={...g.view(p).motion.self};
+    assert.equal(attack(g,p,1,22000,aim),'OK');
+    g.input(p,{type:'move',seq:1,x:0,y:1},22050);
+    assert.equal(attack(g,p,2,22100,-aim),'ACTOR_BUSY');
+    g.advance(22250);
+    const state=g.view(p);
+    assert.equal(state.motion.self.x,before.x);assert.equal(state.motion.self.y,before.y);
+    assert.equal(state.gameplay.self.attack_aim_x,aim/1000);assert.equal(state.gameplay.self.attack_aim_y,0);
+    assert.equal(g.view(v).gameplay.self.health,3);
+    g.advance(22300);assert.equal(g.view(v).gameplay.self.health,2);
+    assert.equal(g.view(p).gameplay.self.cooldown_remaining_ms,7700);
+});
