@@ -712,3 +712,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-11 装扮第三轮：隔离团结Windows构建Succeeded errors=0；实际装扮拒绝/同值保存/重开及注销旧令牌401通过；9项契约、2张小窗截图生成。完整胜利领奖与成功购买未验收。详见game-wardrobe-validation-evidence.json；人工审核待审核。
 
 2026-10-11 第四轮购买链路：隔离Windows构建Succeeded errors=0，实际成功购买/重复拒绝/保存/重启恢复/房间外观快照通过，1购买流水。使用fixture资金，不代表完整胜利奖励或正式微信验收。game-purchase-evidence.json；人工审核待审核。
+
+2026-10-11 第五轮隔离Windows构建成功；真实HTTP故障注入两次通过，响应丢失不重复扣款、刷新失败未知钱包保护及恢复通过。代理已停止，非生产部署/微信/完整胜利验收。game-shop-network-evidence.json；人工审核待审核。

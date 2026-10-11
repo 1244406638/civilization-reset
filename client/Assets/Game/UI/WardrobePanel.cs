@@ -50,7 +50,7 @@ namespace CivilizationReset {
    foreach(var item in appearance?.owned_items??new Item[0])if(item.slot==category&&!items.Exists(x=>x.item_id==item.item_id))items.Add(item);
    scroll=GUI.BeginScrollView(new Rect(470,200,535,282),scroll,new Rect(0,0,510,Mathf.Max(270,items.Count*82)));
    if(items.Count==0)GUI.Label(new Rect(10,20,480,80),"此分类暂无已发布装扮。",label);
-   for(int i=0;i<items.Count;i++){var item=items[i];GUI.Label(new Rect(4,i*82,310,36),item.name+(Owned(item.item_id)?" · 已拥有":" · "+item.price+"币"),label);if(GUI.Button(new Rect(330,i*82,155,56),selection==item.item_id?"预览中":"预览",button)){selection=item.item_id;status=Owned(selection)?"预览不会自动保存。":CanAfford(shop?.collection_coin,item.price)?"未拥有外观仅供预览。":"当前余额不足或未知，可预览但不能购买。";}}
+   for(int i=0;i<items.Count;i++){var item=items[i];GUI.Label(new Rect(4,i*82,310,36),item.name+(appearance==null?" · 资料待恢复":Owned(item.item_id)?" · 已拥有":string.IsNullOrEmpty(item.price)?" · 未上架":" · "+item.price+"币"),label);if(GUI.Button(new Rect(330,i*82,155,56),selection==item.item_id?"预览中":"预览",button)){selection=item.item_id;status=Owned(selection)?"预览不会自动保存。":CanAfford(shop?.collection_coin,item.price)?"未拥有外观仅供预览。":"当前余额不足或未知，可预览但不能购买。";}}
    GUI.EndScrollView();if(cursor>0&&GUI.Button(new Rect(470,488,160,36),"上一页",button)){cursor=Math.Max(0,cursor-20);StartCoroutine(Refresh());}if(shop!=null&&shop.next_cursor>0&&GUI.Button(new Rect(645,488,160,36),"下一页",button)){cursor=shop.next_cursor;StartCoroutine(Refresh());}
    var selected=items.Find(i=>i.item_id==selection);bool owned=Owned(selection);GUI.enabled=!busy&&appearance!=null&&owned;
    if(GUI.Button(new Rect(470,536,170,48),"保存装扮",button))StartCoroutine(Mutate("/v1/profile/appearance","PUT",SaveRequest(appearance,selection)));
@@ -67,7 +67,7 @@ namespace CivilizationReset {
    appearance=next!=null&&next.slots!=null&&next.entitlements!=null&&next.revision>0?next:null;shop=offers!=null&&offers.items!=null&&appearance!=null&&offers.player_id==appearance.player_id?offers:null;
    if(appearance!=null){selection=appearance.slots.outfit;saved?.Invoke(selection);}status=appearance==null||shop==null?"读取不完整，请刷新。余额未知时不能购买。":"仅改变外观；保存用于大厅和下一局，本局外观保持不变。";
   }
-  IEnumerator Mutate(string path,string method,string body){if(busy)yield break;busy=true;status="正在提交，请勿重复操作…";long code=0;string error=null;yield return Fetch(path,method,body,(c,b)=>{code=c;try{error=JsonUtility.FromJson<Error>(b).code;}catch{}});yield return Read();status=code==200?(method=="PUT"?"装扮已保存。":"购买成功，外观已拥有；选择后保存即可装备。"):error=="INSUFFICIENT_BALANCE"?"收藏币不足。":error=="ALREADY_OWNED"?"已拥有该外观，未重复扣款。":error=="OFFER_CHANGED"?"商品价格或版本已变化，请重新查看。":error=="APPEARANCE_INCOMPATIBLE"?"未拥有或不兼容，不能装备。":error=="REVISION_CONFLICT"?"装扮已变化，已重新读取。":"操作结果未确认，请刷新核对权益和余额。";busy=false;}
+  IEnumerator Mutate(string path,string method,string body){if(busy)yield break;busy=true;status="正在提交，请勿重复操作…";long code=0;string error=null;yield return Fetch(path,method,body,(c,b)=>{code=c;try{error=JsonUtility.FromJson<Error>(b).code;}catch{}});yield return Read();status=code==200&&(appearance==null||shop==null)?"请求已成功，但资料刷新失败，请刷新核对权益和余额。":code==200?(method=="PUT"?"装扮已保存。":"购买成功，外观已拥有；选择后保存即可装备。"):error=="INSUFFICIENT_BALANCE"?"收藏币不足。":error=="ALREADY_OWNED"?"已拥有该外观，未重复扣款。":error=="OFFER_CHANGED"?"商品价格或版本已变化，请重新查看。":error=="APPEARANCE_INCOMPATIBLE"?"未拥有或不兼容，不能装备。":error=="REVISION_CONFLICT"?"装扮已变化，已重新读取。":"操作结果未确认，请刷新核对权益和余额。";busy=false;}
   void OnDestroy(){if(request!=null)request.Abort();}
  }
 }

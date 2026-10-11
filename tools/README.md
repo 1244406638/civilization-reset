@@ -263,3 +263,5 @@ FD21：server/local运行python -m unittest test_cosmetics test_api test_formal_
 FD23：CR_DIRECTOR_ENDPOINT可选HTTPS内部选择网关，CR_DIRECTOR_API_KEY仅放服务器环境，不提交仓库。未配置时采用种子回退，不影响基本对局。愿望存储模块已加入部署与回滚；不提供客户端审核/发布权限。
 
 FD24账号删除：CR_ACCOUNT_DELETION_POLICY指向仓库外政策配置，结构见tools/protocols/account-deletion-policy.schema.json；无默认政策，未配置禁用申请。/policies隐私与申请说明同源；本轮不部署政策，不执行档案删除。申请/通知模块已加入测试、部署和回滚。
+
+装扮网络故障验收：`wardrobe_fault_proxy.py --mode-file .artifacts/shop-network-mode.txt`仅监听127.0.0.1:8790并转发127.0.0.1:8791的隔离QA API；不支持WebSocket，不部署生产。模式healthy正常、drop_purchase在购买提交后断开响应并拒绝资料GET、fail_refresh保留写入响应但拒绝后续资料GET、reads_fail持续拒绝资料GET。只用于DesktopEntrySmoke的--cr-shop-network-smoke，需隔离余额至少20币/未拥有20币商品fixture。结束后恢复healthy并停代理，恢复原隔离API端口。代理不记录请求头/载荷。

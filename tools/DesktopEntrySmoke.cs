@@ -209,6 +209,31 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    Debug.Log("ENTRY CODEX PASS: real HTTP six entries and C006 literature detail via current panel");
   }
 
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-shop-network-smoke")>=0){
+   string modeFile=System.IO.Path.GetFullPath(Application.dataPath+"/../../shop-network-mode.txt");
+   System.IO.File.WriteAllText(modeFile,"healthy");
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
+   yield return Until("network shop loaded",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);
+   var panel=FindObjectOfType<WardrobePanel>();var offer=Array.Find(panel.shop.items,i=>!i.owned&&i.slot=="outfit");
+   if(offer==null||!WardrobePanel.CanAfford(panel.shop.collection_coin,"20")||offer.price!="20")throw new Exception("Expected funded isolated fixture");
+   string remaining=(decimal.Parse(panel.shop.collection_coin)-20).ToString(System.Globalization.CultureInfo.InvariantCulture);
+   string body="{\"offer_id\":\""+offer.offer_id+"\",\"offer_version\":"+offer.offer_version+"}";
+   System.IO.File.WriteAllText(modeFile,"drop_purchase");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST",body}));
+   if((bool)Field(panel,"busy")||panel.shop!=null||!((string)Field(panel,"status")).Contains("未确认")||WardrobePanel.CanAfford(panel.shop?.collection_coin,"20"))throw new Exception("Lost response not safely shown as unknown");
+   yield return Until("lost purchase response safe",()=>!(bool)Field(panel,"busy"));
+   System.IO.File.WriteAllText(modeFile,"healthy");yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Refresh",Flags).Invoke(panel,null));
+   if(panel.shop?.collection_coin!=remaining||Array.IndexOf(panel.appearance.entitlements,offer.item_id)<0)throw new Exception("Lost response purchase not recovered");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST",body}));
+   if(panel.shop?.collection_coin!=remaining||(string)Field(panel,"status")!="已拥有该外观，未重复扣款。")throw new Exception("Lost response retry charged twice");
+   string save=WardrobePanel.SaveRequest(panel.appearance,offer.item_id);System.IO.File.WriteAllText(modeFile,"fail_refresh");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/profile/appearance","PUT",save}));
+   if(panel.shop!=null||(bool)Field(panel,"busy")||!((string)Field(panel,"status")).Contains("刷新失败"))throw new Exception("Successful write concealed failed refresh");
+   yield return Until("save refresh failure visible",()=>!(bool)Field(panel,"busy"));
+   System.IO.File.WriteAllText(modeFile,"healthy");yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Refresh",Flags).Invoke(panel,null));
+   if(panel.appearance?.slots.outfit!=offer.item_id||panel.shop?.collection_coin!=remaining)throw new Exception("Save refresh recovery failed");
+   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY SHOP NETWORK PASS: committed response lost, unknown balance, refresh recovery, duplicate no debit, save refresh failure/recovery");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-purchase-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
    yield return Until("shop funded fixture loaded",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);

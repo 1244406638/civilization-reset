@@ -1,0 +1,34 @@
+{
+  "baseline": "c47b6f69fd87350cfd530a1f774210b6bb08862a",
+  "review": "待审核",
+  "checks": [
+    "Windows build succeeded",
+    "purchase committed but response dropped",
+    "unknown balance disables purchase",
+    "refresh recovers entitlement and balance",
+    "duplicate retry no debit",
+    "save 200/read 503 visible warning",
+    "refresh saved outfit recovery"
+  ],
+  "fixture": "Existing isolated test balance 40 ->20 ->0, total 3 distinct purchases including prior round",
+  "database": {
+    "purchases": 3,
+    "balances": [
+      "0"
+    ]
+  },
+  "cleanup": "fault proxy stopped, isolated API restored to 8790",
+  "limits": [
+    "no Windows victory reward validation",
+    "no production or WeChat run"
+  ],
+  "hashes": {
+    "client/Assets/Game/UI/WardrobePanel.cs": "3128d099eb753102567d8ff7cc87f2b44a96cffb812904781e11ff99c2388a49",
+    "tools/DesktopEntrySmoke.cs": "e38756bc20ac8cadc2f0258776510cd0e1a56d156a061348bd1fe52586c08c54",
+    "tools/wardrobe_fault_proxy.py": "0966120dca8fc5897436181c0a36c73b67d88ab35d6e211fa32423e999b3ccdf",
+    ".artifacts/game-shop-network-final-build.log": "471c57ffe988f877dd1437712cb1be5139651a153538e5c5036162befc5bb9f1",
+    ".artifacts/game-shop-network-player.log": "d766febb3d436bb5b06a37d47e67f87968d76694b23d1d3a07f5af58c80e2557",
+    ".artifacts/game-shop-network-final-player.log": "86a2cec9eff3a16dc7638a1d1ced2ff4f8d86622e4c36307e9e36978a5dd53be",
+    ".artifacts/desktop-flow-check/flow-save_refresh_failure_visible.png": "c1ecd98e3831fea12e572c7acf6750f8d8683828246c62d44746da8a61ee7032"
+  }
+}
