@@ -1,0 +1,11 @@
+{
+  "baseline": "ffff661b4f2a994978047763ab599d096c547719",
+  "command": "node --test --test-concurrency=1 server/tests/connection-lifecycle.test.ts server/tests/spectating.test.ts server/tests/match-coordinator.test.ts server/tests/room-http.test.ts",
+  "passed": 32,
+  "log_sha256": "b20e853566669f04a0f79a9f60bd5c5aa0ef1e67a2327886509bf261abe0c763",
+  "runtime_changed": false,
+  "deployment": "not needed",
+  "client_build": "not run",
+  "production_wss": "not tested",
+  "human_review": "pending"
+}

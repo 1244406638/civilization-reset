@@ -29,3 +29,25 @@ test('abandon drops all remaining items once and prevents movement/action/reviva
  const g=game();g.advance(0);const position=g.view('a').motion.self;g.eliminate('a','abandoned',100);g.eliminate('a','abandoned',200);g.reconnect('a',300);g.input('a',{type:'move',seq:1,x:1,y:0},300);g.advance(500);
  assert.equal(g.view('a').motion.self.x,position.x);assert.equal(g.view('a').gameplay.self.items.length,0);assert.equal(g.view('a').gameplay.self.memory,0);assert.equal(g.isAlive('a'),false);assert.equal(g.view('a').gameplay.events.filter(e=>e.type==='actor.eliminated').length,1);
 });
+
+
+test('disconnected actor remains attackable and reconnect preserves the resulting stone state',()=>{
+ const g=game();g.advance(22000);const p=['a','b'].find(id=>g.view(id).gameplay.self.role==='pursuer')!,v=p==='a'?'b':'a';
+ g.disconnect(v,22000);
+ assert.equal(g.action(p,{type:'action.attack',seq:1,payload:{role_epoch:1,aim_x:p==='a'?1000:-1000,aim_y:0}},22000),'OK');
+ g.advance(22300);assert.equal(g.view(v).gameplay.self.health,2);
+ assert.equal(g.view(v).gameplay.self.connection_state,'disconnected');
+ g.reconnect(v,22400);g.advance(22400);
+ assert.equal(g.view(v).motion.self.actor_id,v);assert.equal(g.view(v).gameplay.self.health,2);
+ assert.equal(g.view(v).gameplay.self.stone_remaining_ms,2400);
+ assert.equal(g.view(v).gameplay.self.protection_remaining_ms,2900);
+});
+
+test('reconnect does not restart anti-idle warning or objective identity',()=>{
+ const g=game();g.advance(20000);const objective=g.view('a').gameplay.self.objective!.objective_id;
+ g.advance(50000);assert.equal(g.view('a').gameplay.self.idle_warning,5000);
+ g.disconnect('a',51000);g.advance(52000);g.reconnect('a',53000);g.advance(54950);
+ assert.equal(g.view('a').gameplay.self.idle_warning,50);
+ assert.equal(g.view('a').gameplay.self.objective!.objective_id,objective);
+ assert.equal(g.view('a').gameplay.self.connection_state,'online');
+});
