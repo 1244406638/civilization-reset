@@ -125,6 +125,14 @@ CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
             if row[0]=='committed':raise ValueError('ALREADY_COMMITTED')
             self.db.execute("UPDATE fw_starts SET state='aborted' WHERE match=?",(match,))
             self.db.execute('INSERT OR IGNORE INTO fw_refunds SELECT match,account FROM fw_eligibility WHERE match=? AND eligible=1',(match,))
+            for (player,) in self.db.execute('SELECT player FROM fw_eligibility WHERE match=?',(match,)).fetchall():
+                result=dict(match_id=match,outcome='aborted',objective_completed=False,score=0,
+                    score_breakdown=dict(victory=0,objective=0,public_task=0,memory=0,trick=0),
+                    collection_coin_delta='0',codex_unlocked=[],world_contribution=0)
+                digest=hashlib.sha256(encoded(result).encode()).hexdigest();result['digest']=digest
+                self.db.execute('INSERT OR IGNORE INTO fw_results VALUES(?,?,?,?)',(match,player,digest,encoded(result)))
+                self.db.execute('INSERT OR IGNORE INTO fw_outbox VALUES(?,?,?)',(match,player,encoded(dict(type='result_aborted',result=result))))
+
     @staticmethod
     def validate(preview,match):
         if not isinstance(preview,dict) or set(preview)!=set(FIELDS)|{'digest'} or preview['match_id']!=match:raise ValueError('INVALID_RESULT')

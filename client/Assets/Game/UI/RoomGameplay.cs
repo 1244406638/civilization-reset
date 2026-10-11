@@ -24,7 +24,7 @@ namespace CivilizationReset
         [Serializable] public sealed class Spectator {public string target_actor_id;public SpectatorCandidate[] candidates;public RoomMapView.Motion motion;public SpectatorWorld world;}
         [Serializable] public sealed class ScoreBreakdown {public int victory,objective,public_task,memory,trick;}
         [Serializable] public sealed class ResultPreview {public string match_id,actor_id,outcome,digest,proposed_collection_coin_delta;public bool objective_completed;public int score,frozen_tick;public string[] proposed_codex_unlocks;public ScoreBreakdown score_breakdown;}
-        public static string Outcome(string outcome){switch(outcome){case "victory":return "胜利条件已达成";case "survived_unqualified":return "未达成胜利条件";case "eliminated":return "已淘汰";default:return "等待服务器结果";}}
+        public static string Outcome(string outcome){switch(outcome){case "victory":return "胜利条件已达成";case "survived_unqualified":return "未达成胜利条件";case "eliminated":return "已淘汰";case "aborted":return "对局已作废";default:return "等待服务器结果";}}
         [Serializable] public sealed class Decoration {public string id,kind;public float x,y;public bool destroyed;}
         [Serializable] public sealed class BossPhase {public string candidate_id,state;public float scan_warning_ms;}
         [Serializable] public sealed class State {public BossPhase boss_phase;public Decoration[] decorative_doors;public ResultPreview result_preview;public Self self;public GoalPoint[] submit_points,survey_points;public Node[] nodes;public int public_progress;public string rule_id;public Warning warning;public string[] closed_hides;public Visible[] visible;public Point[] footprints,items;public Event[] events;public Npc[] npcs;public bool frozen;}

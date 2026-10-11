@@ -1,0 +1,21 @@
+{
+  "baseline": "9da1926c9936772eee542227fc631fb4d3b1efa3",
+  "tests": {
+    "node": 26,
+    "python": 38
+  },
+  "logs": {
+    "fd18-result-tests.log": "94b523a12930f793be8c1253a2c46c63aeba0548f85a63835659f05a0a5dad59",
+    "fd18-persistence-tests.log": "a59634dd3d5954f7300dd8d5e98322fefcbcbdd673d8f8ae072cb0498b3f000f"
+  },
+  "source_sha256": "56954683cdff761286e4025b81fe432e97146b3716efc32f3953c8b1faab2209",
+  "deployment": "b6ebc215a3a947e2a33c82b99e41914d",
+  "deployment_status": "passed",
+  "client_build": "not run",
+  "human_review": "pending",
+  "remaining": [
+    "automatic unrecoverable-match detection",
+    "formal client aborted result integration"
+  ],
+  "first_http_attempt": "incomplete base-avatar fixture rejected; repaired and full Python tests rerun"
+}

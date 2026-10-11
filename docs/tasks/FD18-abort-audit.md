@@ -1,0 +1,4 @@
+
+2026-10-11作废补齐验收：仅服务端FormalWorldStore.abort确认不可恢复后，在原事务内写每位开局玩家的零奖励aborted结果与result_aborted发件箱；资格补偿仍match/account唯一。GET沿用已提交事务state=committed、scope=formal，result.outcome=aborted；score及分项/奖励/贡献为0，objective_completed=false代表本局作废不验收。无钱包/图鉴/排行写入，不开放客户端作废入口；重试及重启保持同一结果，拒绝改写已committed正常比赛。自动故障识别/正式客户端完整接入仍未完成。
+
+2026-10-11 FD18复核：输入为用户结算与奖励全文，基线9da1926。补齐服务端确认作废时的持久aborted结果和result_aborted通知，与唯一资格退款同事务；正常已提交结果不可作废，零正常奖励/排行。补充十次幂等、磁盘重开、未授权查询、HTTP查询、通知失败全事务回滚。26项Node及38项Python通过；新增HTTP初测因夹具缺base_avatar_id得到503，补全夹具后重跑通过。RoomGameplay增加作废文案映射；正式客户端QueryResult仍只完成开发奖励接入，不能宣称正式作废页面已通。自动故障判定及运维入口仍未补齐。未做引擎编译/客户端构建/微信真机/人工验收。无新素材/依赖，人工修改无，人工审核待审核。部署b6ebc215a3a947e2a33c82b99e41914d远端测试、安装/健康、摘要上传通过（部署后额外增加的HTTP测试仅在本机重跑，运行源码未再变化）。

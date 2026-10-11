@@ -17,3 +17,5 @@ GET结果优先查询认证player_id的持久记录，新增durable:true；房�
 开发结算兼容扩展：内部match.started={event,match_id,world_id,started_ms,players}保存名单和开始时间，重复载荷必须相同；冻结结果与贡献证据存在且名单一致才允许提交开发事务。match.started可重试，确认op=start_saved。仅development-main，正式资格hook未启用。
 
 GET结果新增state=committed、scope=development、result={match_id,outcome,objective_completed,score,score_breakdown,collection_coin_delta:string,codex_unlocked:string[],world_contribution:0,digest}，保留preview/durable:true。pending旧形态不变。旧客户端忽略新增字段继续显示未到账，不会误改钱包；新客户端仅在scope=development且committed时显示测试奖励到账。开发余额/流水/成绩不代表正式钱包/排行。六类账本在同一个SQLite事务提交，match+player唯一；出错重试不重复到账。历史没有match.started的结果不补奖励。
+
+2026-10-11作废补齐验收：仅服务端FormalWorldStore.abort确认不可恢复后，在原事务内写每位开局玩家的零奖励aborted结果与result_aborted发件箱；资格补偿仍match/account唯一。GET沿用已提交事务state=committed、scope=formal，result.outcome=aborted；score及分项/奖励/贡献为0，objective_completed=false代表本局作废不验收。无钱包/图鉴/排行写入，不开放客户端作废入口；重试及重启保持同一结果，拒绝改写已committed正常比赛。自动故障识别/正式客户端完整接入仍未完成。

@@ -99,6 +99,34 @@ class FormalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'MATCH_ABORTED'):self.s.commit(result())
         self.s.started(start('second',stamp=self.now));self.now+=300000;self.s.commit(result('second'))
         with self.assertRaisesRegex(ValueError,'ALREADY_COMMITTED'):self.s.abort('second')
+    def test_aborted_result_is_durable_idempotent_and_never_rewards_or_ranks(self):
+        self.s.started(start())
+        for _ in range(10):self.s.abort('m')
+        saved=self.s.result('m','p')
+        self.assertEqual(saved['outcome'],'aborted');self.assertEqual(saved['score'],0)
+        self.assertEqual(saved['collection_coin_delta'],'0');self.assertEqual(saved['codex_unlocked'],[])
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'aborted.sqlite3'
+            with closing(sqlite3.connect(path)) as disk:self.db.backup(disk)
+            with closing(sqlite3.connect(path)) as reopened:
+                self.assertEqual(saved,FormalWorldStore(reopened,DIRECTORY).result('m','p'))
+        self.assertIsNone(self.s.result('m','stranger'))
+        for table in ('fw_results','fw_outbox','fw_refunds'):
+            self.assertEqual(self.db.execute('SELECT count(*) FROM '+table).fetchone()[0],1)
+        for table in ('fw_wallet_entries','fw_codex','fw_scores','fw_contributions'):
+            self.assertEqual(self.db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+        self.assertEqual(self.s.leaderboard('a','s1')['entries'],[])
+
+    def test_abort_notification_failure_rolls_back_result_and_refund(self):
+        self.s.started(start())
+        self.db.execute("CREATE TRIGGER fail_abort BEFORE INSERT ON fw_outbox BEGIN SELECT RAISE(ABORT,'injected'); END")
+        with self.assertRaises(sqlite3.IntegrityError):self.s.abort('m')
+        self.assertIsNone(self.s.result('m','p'))
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fw_refunds').fetchone()[0],0)
+        self.assertEqual(self.db.execute("SELECT state FROM fw_starts WHERE match='m'").fetchone()[0],'started')
+        self.db.execute('DROP TRIGGER fail_abort');self.s.abort('m')
+        self.assertEqual(self.s.result('m','p')['outcome'],'aborted')
+
     def test_midnight_and_invalid_values(self):
         self.assertEqual(calendar(STAMP+60000),('2026-10-12','2026-10-12'))
         for fields in ({'players':[]},{'world_id':'development-main'},{'started_ms':True}):
@@ -171,6 +199,17 @@ class FormalHttpTests(unittest.TestCase):
         try:
             with urlopen(request,timeout=3) as response:return response.status,json.load(response)
         except HTTPError as response:return response.code,json.load(response)
+    def test_aborted_result_is_queryable_over_authenticated_http(self):
+        match='12345678-1234-1234-1234-123456789abc'
+        with self.server.db:self.server.db.execute("UPDATE fw_profiles SET body=? WHERE player='p'",(json.dumps(dict(BODY,base_avatar_id='appearance_male_01')),))
+        self.call('/v1/servers/enter',{'server_id':'s1','client_build':1},self.token)
+        self.server.formal_world.started(start(match));self.server.formal_world.abort(match)
+        status,body=self.call('/v1/matches/'+match+'/result',token=self.token)
+        self.assertEqual(status,200);self.assertEqual(body['data']['state'],'committed')
+        self.assertEqual(body['data']['result']['outcome'],'aborted')
+        self.assertEqual(body['data']['result']['collection_coin_delta'],'0')
+        self.assertEqual(self.call('/v1/matches/'+match+'/result')[0],401)
+
     def test_two_server_admissions_share_authoritative_profile_and_ranking(self):
         visible=self.call('/v1/servers',token=self.token)[1]['data']['servers']
         self.assertEqual({entry['server_id'] for entry in visible},{'local-1','s1','s2'})
