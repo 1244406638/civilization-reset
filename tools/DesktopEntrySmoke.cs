@@ -99,7 +99,13 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   yield return Until("role context",()=>FindObjectOfType<CharacterPage>()&&Field(FindObjectOfType<CharacterPage>(),"context")!=null&&!(bool)Field(FindObjectOfType<CharacterPage>(),"busy"));
   var role=FindObjectOfType<CharacterPage>();
   if(Field(role,"selected")==null){role.GetComponentInChildren<InputField>(true).text="构建验证";Click(role,"PrimaryAction");yield return Until("role created",()=>Field(role,"selected")!=null&&!(bool)Field(role,"busy"));}
-  Click(role,"PrimaryAction");yield return Until("entry restored",()=>FindObjectOfType<TrainingPage>()||(FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")));
+  Click(role,"PrimaryAction");yield return Until("entry restored",()=>FindObjectOfType<RoomPreviewPage>()||FindObjectOfType<TrainingPage>()||(FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy")));
+  var restoredRoom=FindObjectOfType<RoomPreviewPage>();
+  if(restoredRoom){
+   yield return Until("restored previous committed result",()=>(bool)Field(restoredRoom,"developmentCommitted")||(bool)Field(restoredRoom,"formalCommitted"));
+   yield return restoredRoom.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",Flags).Invoke(restoredRoom,null));
+   yield return Until("previous result returned lobby",()=>FindObjectOfType<TutorialEntryPage>()&&Field(FindObjectOfType<TutorialEntryPage>(),"snapshot")!=null&&!(bool)Field(FindObjectOfType<TutorialEntryPage>(),"busy"));
+  }
   var entry=FindObjectOfType<TutorialEntryPage>();
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-pending-restore")>=0){
    string pendingPath=System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../pending-journal-path.txt"));
@@ -158,6 +164,24 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-victory-restore")>=0){
+   var expected=JsonUtility.FromJson<LobbyView.DevelopmentSummary>(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../victory-receipt.json")));
+   var restored=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");
+   var actual=(LobbyView.DevelopmentSummary)restored.GetType().GetField("development_summary").GetValue(restored);
+   if(!actual.Valid()||actual.balance!=expected.balance||string.Join(",",actual.codex_ids)!=string.Join(",",expected.codex_ids))throw new Exception("Restart changed wallet/codex");
+   foreach(var result in expected.results)if(!Array.Exists(actual.results,r=>r.match_id==result.match_id&&r.state==result.state&&r.outcome==result.outcome&&r.score==result.score&&r.collection_coin_delta==result.collection_coin_delta))throw new Exception("Restart changed result");
+   var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");
+   view.Handle("NotificationsRequested");yield return Until("victory notification restored",()=>!(bool)Field(host,"notificationBusy")&&Field(view,"notifications")!=null);
+   var notices=(LobbyView.Notifications)Field(view,"notifications");
+   if(!notices.Valid()||!Array.Exists(notices.items,n=>n.type=="result_committed"))throw new Exception("Reward notification missing");
+   var notice=Array.Find(notices.items,n=>n.type=="result_committed");
+   for(int i=0;i<2;i++)yield return host.StartCoroutine((IEnumerator)typeof(TutorialEntryPage).GetMethod("LoadNotifications",Flags).Invoke(host,new object[]{"NotificationRead:"+notice.notification_id}));
+   if(Field(view,"notificationError")!=null)throw new Exception("Read reward notification failed");
+   view.Handle("ModalClosed");
+   Debug.Log("ENTRY VICTORY RESTART PASS: server/player restart restored wallet, codex and identical result; notification read twice");
+   yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../victory-restored-lobby.png"));
+   yield return new WaitForSeconds(1);finished=true;Application.Quit(0);yield break;
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-join-stage")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","MatchPrepareRequested");
    yield return Until("join staging ticket",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null);
@@ -361,7 +385,10 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   CheckLobbyKind("in_progress");if(System.IO.File.Exists(journalPath))throw new Exception("Confirmed journal not cleared");
  }
  IEnumerator RoomFlow(){
-  var lobby=FindObjectOfType<TutorialEntryPage>();Action(lobby,"LobbyEvent","MatchPrepareRequested");
+  var lobby=FindObjectOfType<TutorialEntryPage>();
+  var prior=(LobbyView.DevelopmentSummary)Field(lobby,"snapshot").GetType().GetField("development_summary").GetValue(Field(lobby,"snapshot"));
+  long previousBalance=long.Parse(prior.balance);string victoryMatch=null;long victoryCoins=0;
+  Action(lobby,"LobbyEvent","MatchPrepareRequested");
   yield return Until("Windows UI07 waiting",()=>FindObjectOfType<RoomPreviewPage>()&&Field(FindObjectOfType<RoomPreviewPage>(),"ticket")!=null);
   var page=FindObjectOfType<RoomPreviewPage>();var ticket=Field(page,"ticket");
   if((string)ticket.GetType().GetField("status").GetValue(ticket)!="waiting"||Field(page,"matchingView")==null)throw new Exception("UI07 waiting view missing");
@@ -399,6 +426,17 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else if(!map.Gameplay.self.alive)throw new Exception("Grace reconnect lost alive state");
    Debug.Log("ENTRY RECONNECT PASS: actual socket abort, same match and actor, expired="+expired+", alive="+map.Gameplay.self.alive);
   }
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-victory-smoke")>=0){
+   stage="Windows real-time victory";deadline=Time.realtimeSinceStartup+360;
+   yield return DesktopVictoryPilot.Run(page,map);
+   yield return Until("Windows victory committed",()=>(bool)Field(page,"developmentCommitted")||(bool)Field(page,"formalCommitted"));
+   var result=(RoomGameplay.ResultPreview)Field(page,"resultPreview");
+   if(result.outcome!="victory"||!result.objective_completed)throw new Exception("Committed result not victory");
+   victoryMatch=result.match_id;victoryCoins=long.Parse((string)Field(page,"settledCoins"));
+   if(victoryCoins<=0)throw new Exception("Victory has no positive reward; reward acceptance incomplete");
+   for(int i=0;i<10;i++)yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("QueryResult",Flags).Invoke(page,null));
+   Debug.Log("ENTRY VICTORY RESULT PASS: accepted objective, committed victory and ten result reads");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-full-room-smoke")>=0){
    stage="Windows 300 second room";deadline=Time.realtimeSinceStartup+315;bool entry=false,scan=false,warning=false;var phases=new System.Collections.Generic.HashSet<string>();
    while(!map.Gameplay.frozen){
@@ -415,6 +453,13 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   typeof(RoomPreviewPage).GetField("confirmLeave",Flags).SetValue(page,true);
   yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",Flags).Invoke(page,null));
   yield return Until("Windows confirmed abandon returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&FindObjectOfType<TutorialEntryPage>()&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(victoryMatch!=null){
+   var restored=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");
+   var summary=(LobbyView.DevelopmentSummary)restored.GetType().GetField("development_summary").GetValue(restored);
+   if(long.Parse(summary.balance)!=previousBalance+victoryCoins||!Array.Exists(summary.results,r=>r.match_id==victoryMatch&&r.state=="committed"&&r.outcome=="victory"))throw new Exception("Lobby reward reconciliation failed");
+   Debug.Log("ENTRY VICTORY WALLET PASS: before="+previousBalance+" delta="+victoryCoins+" after="+summary.balance);
+   System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath,"../victory-receipt.json"),JsonUtility.ToJson(summary));
+  }
   Debug.Log("ENTRY ROOM PASS: Windows matching cancellation, start, heartbeat, confirmed leave");
  }
 }

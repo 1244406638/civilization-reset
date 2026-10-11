@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-12",
+  "baseline": "622eba34d3dcae2f802a41caaeb0f2dfe7086bea",
+  "review": "待审核",
+  "scope": "actual Windows development player, isolated API and ledger; normal 300-second clock; 1 human +49 bots",
+  "checks": [
+    "O004 two surveys and accepted submission",
+    "public task gives 4 carried memory",
+    "online survival at normal 300-second freeze",
+    "victory committed 68 points and +4 coins",
+    "10 HTTP result queries, one winning ledger and outbox",
+    "API/player restart same wallet/result",
+    "reward notification read twice, balance unchanged"
+  ],
+  "result": {
+    "codex_unlocked": [],
+    "collection_coin_delta": "4",
+    "digest": "2a7d3944d0b455e7fdd4480a1ae8cc9598b38dace414ea416b61ff243df5233f",
+    "match_id": "0517c562-9ca7-4c3b-8d6a-16230f588e1f",
+    "objective_completed": true,
+    "outcome": "victory",
+    "score": 68,
+    "score_breakdown": {
+      "memory": 4,
+      "objective": 20,
+      "public_task": 4,
+      "trick": 0,
+      "victory": 40
+    },
+    "world_contribution": 0
+  },
+  "wallet_before": "0",
+  "wallet_after": "4",
+  "ledger_count": 1,
+  "failed_attempts": [
+    "full 300 seconds survived_unqualified, zero reward",
+    "restored result unsupported by old QA driver, timeout",
+    "QA pathfinding stuck near wall; stopped QA client, disconnect eliminated"
+  ],
+  "limits": [
+    "development ledger only, no formal WeChat acceptance",
+    "no story carried; new codex unlock not covered",
+    "not full UI visual or hot-update acceptance"
+  ],
+  "hashes": {
+    "tools/DesktopVictoryPilot.cs": "5b0cd6493d9447789846a4541ddd2185ba0ad1a7ee95892e488a061df273804c",
+    "tools/DesktopEntrySmoke.cs": "672e8b2176175d9c11e4e5e28668c506c32a0314033e14fc159dc76b3df62525",
+    ".artifacts/game-victory-build2.log": "76bdbae36e696273d754b3a4d7902dd87b99c1f3460c89dcb94c2eb67a675a34",
+    ".artifacts/game-victory-build3.log": "7d0058436d529b6fa097f52ed098b6c8212491c5d10afdd6fac1a90e5307848e",
+    ".artifacts/game-victory-build4.log": "83e03e5ddac4d3060d287ca4751615abf9a6fdbbaf3bbb95bc79242af317f00d",
+    ".artifacts/game-victory-build5.log": "dd3388b540e70d77d77033b35053f4f3dae9c1b502b088c9b32c001b044f6de5",
+    ".artifacts/game-victory-build6.log": "4cbea7b4197349f650a034c9e5d7685e5e281d44905f8b5fa8fa53de24347291",
+    ".artifacts/game-victory-build.log": "2e4862d8676361fc7451bfbb5be9026a8f2baaa497316d83bd21658e7133e3f3",
+    ".artifacts/game-victory-player1.log": "209aa4117c59329151773c4385d2b6e45a17ac619ec7ce1f968ed080f34723d9",
+    ".artifacts/game-victory-player2.log": "81d3d8525eda76e07c3f5a2f730e1b41421564c7a82a69a6938f221bf4875858",
+    ".artifacts/game-victory-player3.log": "70b9bfb2edb2b028fddd7697116b7859c61eb50457b73fdd25b4c46a0a6b9e89",
+    ".artifacts/game-victory-player4.log": "f98bbc00421176160ace4b4257e4fffafc74039c7eebb7fff8bf5503e912a8f4",
+    ".artifacts/game-victory-restore.log": "0f2d9aa839a640b19f97ee248f2c03f5344ea2d870ef8d3bc3b7398b0a8cb921",
+    ".artifacts/game-victory-database-before-restart.json": "2d1482b7f172e8a24c213574d7b886925596a4473b71ae87b0ea2d5623587e8a",
+    ".artifacts/game-victory-database-after-restart.json": "250694ac5271fa144d220cd12d41f51b2e7ce9e4b188b87e2f5a95f0b6bf9cce",
+    ".artifacts/desktop-flow-check/flow-Windows_victory_committed.png": "f7d2c959818d7659bfc2dbe132fe1d1f58a86f28615ab676348170737bcfeb23",
+    ".artifacts/desktop-flow-check/victory-restored-lobby.png": "5fab98ed2200518f606eab7435919196bc4fe07ee69a11721cab0058dfcfb965"
+  }
+}

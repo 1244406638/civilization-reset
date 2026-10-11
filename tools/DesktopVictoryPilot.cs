@@ -1,0 +1,81 @@
+#if UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using CivilizationReset;
+
+// QA input driver only. Reads public map/filtered snapshots and sends intentions.
+// No test clock, authority mutation, immunity, result injection or reward write.
+public static class DesktopVictoryPilot {
+ const BindingFlags F=BindingFlags.Instance|BindingFlags.NonPublic;
+ static object Field(object o,string k)=>o.GetType().GetField(k,F).GetValue(o);
+ static Vector2 Pos(RoomMapView m)=>new Vector2(m.State.self.x,m.State.self.y);
+ static bool Clear(RoomMapView m,Vector2 a,Vector2 b){
+  int steps=Mathf.CeilToInt(Vector2.Distance(a,b)/150);
+  for(int i=0;i<=steps;i++){var p=Vector2.Lerp(a,b,steps==0?0:(float)i/steps);
+   if(p.x<300||p.y<300||p.x>m.Map.width-300||p.y>m.Map.height-300)return false;
+   foreach(var w in m.Map.walls)if(p.x>w.x-300&&p.x<w.x+w.w+300&&p.y>w.y-300&&p.y<w.y+w.h+300)return false;
+  }return true;
+ }
+ static List<Vector2> Route(RoomMapView m,Vector2 a,Vector2 b){
+  const int step=1000;int width=(int)m.Map.width/step,height=(int)m.Map.height/step;
+  Func<int,Vector2> point=n=>new Vector2((n%width+.5f)*step,(n/width+.5f)*step);
+  Func<Vector2,int> cell=p=>Mathf.Clamp((int)(p.y/step),0,height-1)*width+Mathf.Clamp((int)(p.x/step),0,width-1);
+  int start=cell(a),end=cell(b);var q=new Queue<int>();var prev=new Dictionary<int,int>();q.Enqueue(start);prev[start]=-1;
+  while(q.Count>0&&!prev.ContainsKey(end)){int n=q.Dequeue();foreach(int d in new[]{1,-1,width,-width}){int k=n+d;if(k<0||k>=width*height||Math.Abs(k%width-n%width)>1||prev.ContainsKey(k)||!Clear(m,n==start?a:point(n),k==end?b:point(k)))continue;prev[k]=n;q.Enqueue(k);}}
+  if(!prev.ContainsKey(end))return new List<Vector2>();var result=new List<Vector2>{b};for(int n=end;n!=start;n=prev[n])result.Add(n==end?b:point(n));result.Reverse();return result;
+ }
+ static IEnumerator Move(RoomPreviewPage page,Vector2 direction){
+  typeof(RoomPreviewPage).GetField("nextInput",F).SetValue(page,Time.realtimeSinceStartup+2);
+  if(!(bool)Field(page,"sending"))typeof(RoomPreviewPage).GetMethod("SendMove",F).Invoke(page,new object[]{direction,(int)Field(page,"socketGeneration")});
+  yield return new WaitForSecondsRealtime(.05f);
+ }
+ public static IEnumerator Run(RoomPreviewPage page,RoomMapView map){
+  var visited=new HashSet<string>();Vector2 goal=Pos(map);var path=new List<Vector2>();float replan=0,nextAction=0,nextTrace=0;string last="";int wander=0;
+  while(!map.Gameplay.frozen){
+   var g=map.Gameplay;var self=g.self;var p=Pos(map);
+   if(!self.alive)throw new Exception("VICTORY ATTEMPT eliminated: "+self.elimination_reason);
+   if(!(bool)Field(page,"connected"))throw new Exception("VICTORY ATTEMPT disconnected");
+   if(Time.realtimeSinceStartup>=nextTrace){nextTrace=Time.realtimeSinceStartup+15;Debug.Log("VICTORY TRACE pos="+p+" goal="+goal+" hp="+self.health+" memory="+self.memory+" held="+string.Join(",",self.items.Select(x=>x.kind+":"+x.variant)));ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../victory-live.png"));}
+   var o=self.objective;string state=o==null?"waiting":o.type+":"+o.state+":"+o.current_count;
+   if(state!=last){last=state;Debug.Log("VICTORY OBJECTIVE "+state);}
+   var npcs=g.npcs??new RoomGameplay.Npc[0];var danger=npcs.Where(n=>Vector2.Distance(p,new Vector2(n.x,n.y))<3200&&n.state!="recover").OrderBy(n=>Vector2.Distance(p,new Vector2(n.x,n.y))).FirstOrDefault();
+   if(danger!=null){
+    Vector2 away=(p-new Vector2(danger.x,danger.y)).normalized,best=Vector2.zero;float score=float.NegativeInfinity;
+    for(int i=0;i<16;i++){var v=new Vector2(Mathf.Cos(i*Mathf.PI/8),Mathf.Sin(i*Mathf.PI/8));if(!Clear(map,p,p+v*1300))continue;
+     float value=Vector2.Dot(v,away);if(danger.state=="charge"||danger.state=="charge_warning")value+=Mathf.Abs(Vector2.Dot(v,new Vector2(-danger.aim_y,danger.aim_x)))*2;
+     if(value>score){score=value;best=v;}}
+    yield return Move(page,best);replan=0;continue;
+   }
+   if(self.interaction_remaining_ms>0||self.stone_remaining_ms>0){yield return Move(page,Vector2.zero);continue;}
+   string kind=self.context?.kind;bool relevant=kind=="memory"&&self.memory<4||kind=="story"&&!self.items.Any(x=>x.kind=="story")||kind=="submit"&&o?.state=="ready"||kind=="survey"&&o?.type=="O004"&&o.state=="active"||kind=="relic"&&o?.type=="O002"&&o.state=="active"&&(g.items??new RoomGameplay.Point[0]).Any(x=>x.id==self.context.id&&x.variant==o.target_variant_id)||kind=="box"&&o?.type=="O003"&&o.state=="active"||kind=="health"&&self.health<3||kind=="public"&&self.memory<4;
+   if(relevant&&Time.realtimeSinceStartup>nextAction){yield return Move(page,Vector2.zero);typeof(RoomPreviewPage).GetMethod("QueueInteract",F).Invoke(page,null);nextAction=Time.realtimeSinceStartup+1;yield return new WaitForSecondsRealtime(.15f);continue;}
+   if(Time.realtimeSinceStartup>=replan){
+    var targets=new List<Tuple<string,Vector2>>();
+    if(self.memory<4&&g.nodes.Any(n=>!n.completed))foreach(var n in g.nodes.Where(n=>!n.completed))targets.Add(Tuple.Create(n.id,new Vector2(n.x,n.y)));
+    else if(o?.state=="ready"&&(g.submit_points?.Length??0)>0)foreach(var t in g.submit_points)targets.Add(Tuple.Create(t.id,new Vector2(t.x,t.y)));
+    else if(o?.type=="O004"&&o.state=="active")foreach(var id in o.survey_room_ids.Except(o.survey_completed_room_ids??new string[0])){var r=map.Map.rooms.First(x=>x.id==id);targets.Add(Tuple.Create("survey-"+id,new Vector2(r.x+r.w/2,r.y+r.h/2)));}
+    else {
+     foreach(var t in g.items??new RoomGameplay.Point[0])if(t.kind=="memory"&&self.memory<4||t.kind=="story"&&!self.items.Any(x=>x.kind=="story")||t.kind=="relic"&&o?.type=="O002"&&o.state=="active"&&t.variant==o.target_variant_id||t.kind=="box"&&o?.type=="O003"&&o.state=="active")targets.Add(Tuple.Create(t.id,new Vector2(t.x,t.y)));
+     if(targets.Count==0){
+      // Explore fixed public development-map anchors; never inspect hidden actors/items.
+      foreach(var r in map.Map.rooms){Vector2 anchor=new Vector2(r.x+4500,r.y+(o?.type=="O002"&&o.state=="active"?12000:4500));string id="explore-"+state+"-"+r.id;
+       if(Vector2.Distance(p,anchor)<800)visited.Add(id);if(!visited.Contains(id))targets.Add(Tuple.Create(id,anchor));}
+     }
+    }
+    if(targets.Count>0)goal=targets.OrderBy(t=>Vector2.Distance(p,t.Item2)).First().Item2;
+    else {var r=map.Map.rooms[(wander++)%map.Map.rooms.Length];goal=new Vector2(r.x+r.w/2,r.y+r.h/2);}
+    path=Route(map,p,goal);replan=Time.realtimeSinceStartup+1;
+   }
+   Vector2 next=p;for(int i=path.Count-1;i>=0;i--)if(Clear(map,p,path[i])){next=path[i];break;}
+   yield return Move(page,Vector2.Distance(p,goal)<650?Vector2.zero:(next-p).normalized);
+  }
+  yield return Move(page,Vector2.zero);
+  if(map.Gameplay.result_preview?.outcome!="victory")throw new Exception("VICTORY ATTEMPT frozen without victory");
+  Debug.Log("VICTORY REALTIME PASS: server froze victory after normal 300-second clock");
+ }
+}
+#endif

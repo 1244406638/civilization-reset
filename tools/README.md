@@ -265,3 +265,5 @@ FD23：CR_DIRECTOR_ENDPOINT可选HTTPS内部选择网关，CR_DIRECTOR_API_KEY�
 FD24账号删除：CR_ACCOUNT_DELETION_POLICY指向仓库外政策配置，结构见tools/protocols/account-deletion-policy.schema.json；无默认政策，未配置禁用申请。/policies隐私与申请说明同源；本轮不部署政策，不执行档案删除。申请/通知模块已加入测试、部署和回滚。
 
 装扮网络故障验收：`wardrobe_fault_proxy.py --mode-file .artifacts/shop-network-mode.txt`仅监听127.0.0.1:8790并转发127.0.0.1:8791的隔离QA API；不支持WebSocket，不部署生产。模式healthy正常、drop_purchase在购买提交后断开响应并拒绝资料GET、fail_refresh保留写入响应但拒绝后续资料GET、reads_fail持续拒绝资料GET。只用于DesktopEntrySmoke的--cr-shop-network-smoke，需隔离余额至少20币/未拥有20币商品fixture。结束后恢复healthy并停代理，恢复原隔离API端口。代理不记录请求头/载荷。
+
+Windows完整胜利验收：隔离QA工程同时复制DesktopEntrySmoke.cs及DesktopVictoryPilot.cs至Assets/Game，以RunFlowValidation构建，使用独立8790开发API/SQLite。参数`--cr-entry-smoke --cr-room-smoke --cr-victory-smoke --cr-flow-captures`运行正常300秒、49机器人，发送普通移动/交互意图；随机目标/危险可导致失败，不保证每局胜利，不修改服务器权威状态。必须正数胜利奖励并与大厅余额核对才输出通过。成功写入构建目录victory-receipt.json（测试产物勿提交）；重启同一隔离服务和客户端后用`--cr-entry-smoke --cr-victory-restore --cr-flow-captures`验证钱包、结果和通知。仅开发包宏启用，不复制到正式工程，不以此替代微信或人工视觉验收。
