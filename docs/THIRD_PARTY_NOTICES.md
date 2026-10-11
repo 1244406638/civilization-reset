@@ -431,3 +431,6 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 
 
 2026-10-11 FD20：周榜面板复用已有UI06边框、按钮和男女头像及GameUI中文字体，来源沿用原资源记录；无新增第三方素材或依赖。AI生成代码，人工审核待完成。
+
+
+2026-10-11 FD21：三套外穿马甲由内置imagegen按用户授权生成，无外部艺术家/品牌引用；提示词、路径与局限见docs/tasks/FD21-generated-assets.md。复用项目UI06与男女PlayerAnimations，其原来源不变。新增共用灰度shader与挂点代码由AI生成，人工审核待完成。

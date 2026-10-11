@@ -67,14 +67,14 @@ namespace CivilizationReset
             var key=npc.kind=="patrol"?"P001":npc.boss_id;var atlas=Load(key);if(atlas==null)return false;
             var pose=Sample(npc);DrawFrame(key,pose.frame,pose.flip,feet,height);return true;
         }
-        public void DrawFrame(string boss,int index,bool flip,Vector2 feet,float height){
+        public void DrawFrame(string boss,int index,bool flip,Vector2 feet,float height,bool stone=false){
             var a=Load(boss);if(a==null)return;var f=a.frames[Mathf.Clamp(index,0,7)];float scale=height/a.reference_height;
             flip=flip^f.faces_right;
             float pivot=flip?f.w-f.pivot_x:f.pivot_x;
             var rect=new Rect(feet.x-pivot*scale,feet.y-f.pivot_y*scale,f.w*scale,f.h*scale);
             var uv=new Rect(f.x/a.width,1-(f.y+f.h)/a.height,f.w/a.width,f.h/a.height);
             if(flip){uv.x+=uv.width;uv.width=-uv.width;}
-            GUI.DrawTextureWithTexCoords(rect,textures[boss],uv,true);
+            GUI.DrawTextureWithTexCoords(rect,stone?StoneTexture.Get(textures[boss]):textures[boss],uv,true);
         }
     }
 }

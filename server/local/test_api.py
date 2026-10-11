@@ -892,6 +892,27 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.stop_server();self.start_server();token=self.login()
         self.assertEqual(self.request('/v1/profile/appearance',token=token)[1]['data'],data)
 
+    def test_fd21_shop_http_purchase_save_and_restart(self):
+        token=self.login();self.request('/v1/profile/roles',self.profile_payload(),token)
+        role=self.server.roles[(self.server.accounts[token],'local-1')][0]
+        with self.server.lock,self.server.db:self.server.db.execute('INSERT INTO development_wallets VALUES(?,?)',(role['player_id'],'50'))
+        self.assertEqual(self.request('/v1/shop/offers')[0],401)
+        self.assertEqual(self.request('/v1/shop/offers?player_id=other',token=token)[0],400)
+        offers=self.request('/v1/shop/offers?cursor=0&limit=2',token=token)[1]['data'];self.assertEqual(len(offers['items']),2)
+        buy={'offer_id':'demo-star-atlas','offer_version':1}
+        self.assertEqual(self.request('/v1/shop/purchases',dict(buy,price='0'),token)[0],400)
+        response=self.request('/v1/shop/purchases',buy,token);self.assertEqual(response[0],200,response);self.assertEqual(response[1]['data']['collection_coin'],'30')
+        self.assertEqual(self.request('/v1/shop/purchases',buy,token)[1]['code'],'ALREADY_OWNED')
+        a=self.request('/v1/profile/appearance',token=token)[1]['data'];self.assertIn('star-atlas',a['entitlements'])
+        save={'slots':{'head':None,'outfit':'star-atlas','back':None},'expected_revision':a['revision']}
+        response=self.request('/v1/profile/appearance',save,token,'PUT');self.assertEqual(response[0],200,response)
+        self.assertEqual(response[1]['data']['revision'],2)
+        self.stop_server();self.start_server();token=self.login()
+        a=self.request('/v1/profile/appearance',token=token)[1]['data'];self.assertEqual(a['slots']['outfit'],'star-atlas')
+        self.assertEqual(self.request('/v1/shop/offers',token=token)[1]['data']['collection_coin'],'30')
+        with self.server.lock,self.server.db:self.server.db.execute("UPDATE development_wallets SET balance='unknown' WHERE player_id=?",(role['player_id'],))
+        self.assertEqual(self.request('/v1/shop/offers',token=token)[0],503)
+
     def test_fd08_development_map_is_static_and_bridge_scoped(self):
         from unittest.mock import Mock
         from map_summary_generated import MAP_SUMMARY

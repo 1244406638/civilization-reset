@@ -195,6 +195,8 @@ namespace CivilizationReset
         }
         private string playerId,accountServer;private bool logoutBusy;
         public void SetProfileIdentity(string uid){playerId=uid;}
+        private Image costumePortrait;private RawImage costumeOverlay;private string costumeId;
+        public void SetCostume(string id){costumeId=id;if(labels.ContainsKey("OutfitLabel"))labels["OutfitLabel"].text=id=="star-atlas"?"星图旅装":id=="bronze-watch"?"青铜守望":id=="frost-rover"?"霜蓝巡游":"初始旅装";if(!costumePortrait)return;if(costumeOverlay)UnityEngine.Object.Destroy(costumeOverlay.gameObject);if(!CosmeticArt.Known(id))return;var r=new GameObject("Saved outfit",typeof(RectTransform),typeof(RawImage)).GetComponent<RectTransform>();r.SetParent(costumePortrait.transform,false);r.anchorMin=new Vector2(.44f,.56f);r.anchorMax=new Vector2(.68f,.77f);r.offsetMin=r.offsetMax=Vector2.zero;costumeOverlay=r.GetComponent<RawImage>();costumeOverlay.raycastTarget=false;costumeOverlay.texture=new CosmeticArt().Texture(id);costumeOverlay.uvRect=new Rect(1f/3,0,1f/3,1);}
         private void Draw(Transform root,string state,bool overlay,Dictionary<string,string> copy)
         {
             foreach(var s in catalog.states){if(s.name!=state)continue;bool inModal=false;
@@ -214,7 +216,7 @@ namespace CivilizationReset
                         if(n.svg.Contains("stroke=")){var outline=r.gameObject.AddComponent<Outline>();outline.effectColor=new Color32(36,69,102,255);outline.effectDistance=new Vector2(1.5f,-1.5f);}
                     }else{
                         var image=r.gameObject.AddComponent<Image>();image.color=Color.white;image.raycastTarget=n.id=="ModalScrim";
-                        if(!string.IsNullOrEmpty(n.asset)){image.sprite=Art(n.asset);if(n.asset=="panel_celestial")image.type=Image.Type.Sliced;}
+                        if(!string.IsNullOrEmpty(n.asset)){image.sprite=Art(n.asset);if(!overlay&&(n.asset=="portrait_female"||n.asset=="portrait_male")){costumePortrait=image;SetCostume(costumeId);}if(n.asset=="panel_celestial")image.type=Image.Type.Sliced;}
                         else image.color=Color.clear;
                         if(!overlay&&n.id=="GlobalProgressFill"){progress=image;r.sizeDelta=new Vector2(322,r.sizeDelta.y);image.type=Image.Type.Filled;image.fillMethod=Image.FillMethod.Horizontal;image.fillAmount=0;image.enabled=false;}
                         if(n.type=="button"){

@@ -1,0 +1,46 @@
+{
+  "development-main": [
+    {
+      "offer_id": "demo-star-atlas",
+      "offer_version": 1,
+      "item_id": "star-atlas",
+      "name": "星图旅装",
+      "slot": "outfit",
+      "price": "20",
+      "base_avatars": [
+        "appearance_female_01",
+        "appearance_male_01"
+      ],
+      "asset_id": "star-atlas",
+      "active": true
+    },
+    {
+      "offer_id": "demo-bronze-watch",
+      "offer_version": 1,
+      "item_id": "bronze-watch",
+      "name": "青铜守望",
+      "slot": "outfit",
+      "price": "20",
+      "base_avatars": [
+        "appearance_female_01",
+        "appearance_male_01"
+      ],
+      "asset_id": "bronze-watch",
+      "active": true
+    },
+    {
+      "offer_id": "demo-frost-rover",
+      "offer_version": 1,
+      "item_id": "frost-rover",
+      "name": "霜蓝巡游",
+      "slot": "outfit",
+      "price": "20",
+      "base_avatars": [
+        "appearance_female_01",
+        "appearance_male_01"
+      ],
+      "asset_id": "frost-rover",
+      "active": true
+    }
+  ]
+}

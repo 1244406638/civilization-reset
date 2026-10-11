@@ -31,9 +31,10 @@ namespace CivilizationReset {
             if(clock()-t.received>.25f)return 0;if(clock()<t.release)return 4;
             return t.moving?1+(int)(clock()*7)%2:0;
         }
-        public bool Draw(string id,string appearance,Vector2 feet,float height,bool left,Color tint){
+        readonly CosmeticArt cosmetics=new CosmeticArt();
+        public bool Draw(string id,string appearance,Vector2 feet,float height,bool left,Color tint,string outfit=null){
             var key=appearance=="sprite_male"?"M001":appearance=="sprite_female"?"F001":null;if(key==null||atlas.Load(key)==null)return false;
-            var old=GUI.color;GUI.color=tint;atlas.DrawFrame(key,Sample(id),left,feet,height);GUI.color=old;return true;
+            var old=GUI.color;GUI.color=tint;Track track;bool stone=tracks.TryGetValue(id,out track)&&track.stone;atlas.DrawFrame(key,Sample(id),left,feet,height,stone);cosmetics.Draw(outfit,key=="M001",Sample(id),left,feet,height,stone);GUI.color=old;return true;
         }
     }
 }

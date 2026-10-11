@@ -22,6 +22,7 @@ from result_inbox import ResultInbox
 from contribution_eligibility import ContributionEligibility
 from development_settlement import DevelopmentSettlement
 from formal_world import FormalWorldStore
+from cosmetics import Cosmetics
 from announcements import Announcements
 from profile_settings import ProfileSettings, VersionConflict
 from feedback import FeedbackStore, FeedbackConflict
@@ -325,6 +326,8 @@ class LocalServer(ThreadingHTTPServer):
             formal_path=os.environ.get('CR_FORMAL_SERVER_CONFIG')
             formal_servers=json.loads(Path(formal_path).read_text(encoding='utf-8')) if formal_path else {}
             self.formal_world=FormalWorldStore(self.db,formal_servers)
+            cosmetic_path=os.environ.get("CR_COSMETIC_CATALOG")
+            self.cosmetics=Cosmetics(self.db,json.loads(Path(cosmetic_path).read_text(encoding="utf-8")) if cosmetic_path else None)
             era_path=os.environ.get('CR_WORLD_ERA_CONFIG')
             if era_path:
                 for world,config in json.loads(Path(era_path).read_text(encoding='utf-8')).items():self.formal_world.configure_eras(world,config)
@@ -558,6 +561,9 @@ class Handler(BaseHTTPRequestHandler):
                         if not any(r.get('group')=='map:M001' and r.get('required') is True for r in manifest['resources']):raise ValueError()
                     except (OSError,ValueError,KeyError,TypeError,AttributeError):return self.auth_reply(503,code='CONTENT_NOT_READY')
                 if {k:data[k] for k in ('map_id','content_version','protocol_version')}!={'map_id':'M001','content_version':content_version,'protocol_version':'local-test-v0'}:return self.auth_reply(409,code='MATCH_VERSION_UNSUPPORTED')
+                wardrobe=self.server.cosmetics.appearance(self.cosmetic_context(account))
+                outfit=wardrobe['slots']['outfit']
+                role={**role,'appearance':{**role['appearance'],'outfit_id':outfit,**{k:v for k,v in wardrobe['slots'].items() if k!='outfit' and v is not None}}}
                 request=dict(pool={'worldId':role['world_id'],'mapId':'M001','clientCompatibility':'editor-development-1','protocolVersion':'local-test-v0','rulesVersion':'fd1-baseline-1','contentVersion':content_version},appearance={'base_avatar_id':role['base_avatar_id'],**role['appearance'],'display_name':role['display_name']})
                 try:result=self.server.match_operations.begin(player,data,bridge,request) if durable else bridge.call('create',player=player,**request)
                 except ValueError as error:return self.auth_reply(409,code=str(error))
@@ -616,10 +622,42 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_reply(409,code='CONTENT_NOT_PUBLISHED')
         return self.auth_reply(200,{**item,'catalog_version':CATALOG['catalog_version'],'story_available':False,'sources_available':False,'media':[]})
 
+    def cosmetic_context(self,account):
+        selected=self.server.server_selections.get(account,{}).get('last_server_id')
+        if selected in self.server.formal_world.servers:
+            p=self.server.formal_world.identity_profile(account,selected);r=p['profile']
+            return dict(world=p['world_id'],player=p['player_id'],role=r.get('role_id',p['player_id']),name=r['display_name'],avatar=r['base_avatar_id'],owned=r.get('owned_outfits',[]),slots={'head':None,'outfit':r['appearance']['outfit_id'],'back':None},revision=p['revision'])
+        if self.server.auth_sessions.get(self.server.access_sessions.get(self.headers.get('Authorization','').removeprefix('Bearer ')),{}).get('mode')=='wechat-mini':raise ValueError('FORMAL_WORLD_UNAVAILABLE')
+        roles=self.server.world_roles(account,'development-main');p=self.server.profiles.get((account,'development-main'))
+        if len(roles)!=1 or not p or p.get('player_id')!=roles[0].get('player_id'):raise ValueError('ROLE_NOT_FOUND')
+        r=roles[0]
+        return dict(world='development-main',player=r['player_id'],role=r['role_id'],name=r['display_name'],avatar=r['base_avatar_id'],owned=p['default_entitlements'],slots=r.get('appearance_slots',{'head':None,'outfit':r['appearance']['outfit_id'],'back':None}),revision=r.get('appearance_revision',1))
+
+    def shop_request(self,data=None):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+        try:
+            c=self.cosmetic_context(account);query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+            if data is None:
+                if set(query)-{'cursor','limit'} or any(len(v)!=1 or not re.fullmatch(r'[0-9]{1,8}',v[0]) for v in query.values()):raise ValueError('INVALID_ARGUMENT')
+                result=self.server.cosmetics.offers(c,int(query.get('cursor',['0'])[0]),int(query.get('limit',['20'])[0]))
+            else:
+                if query:raise ValueError('INVALID_ARGUMENT')
+                result=self.server.cosmetics.purchase(c,data)
+            return self.auth_reply(200,result)
+        except ValueError as e:return self.auth_reply(400 if str(e)=='INVALID_ARGUMENT' else 503 if str(e) in ('WALLET_UNAVAILABLE','FORMAL_WORLD_UNAVAILABLE') else 404 if str(e)=='ROLE_NOT_FOUND' else 409,code=str(e))
+        except (sqlite3.Error,KeyError,TypeError):return self.auth_reply(503,code='SHOP_UNAVAILABLE')
+
     def appearance_request(self,data=None):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
         if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        try:
+            c=self.cosmetic_context(account)
+            if c['world']!='development-main' or self.server.cosmetics.has_saved(c) or data is not None and isinstance(data,dict) and isinstance(data.get('slots'),dict) and data['slots'].get('outfit')!='local-initial':
+                return self.auth_reply(200,self.server.cosmetics.appearance(c) if data is None else self.server.cosmetics.save(c,data))
+        except ValueError as e:return self.auth_reply(404 if str(e)=='ROLE_NOT_FOUND' else 400 if str(e)=='INVALID_ARGUMENT' else 409,code=str(e))
+        except (sqlite3.Error,KeyError,TypeError,AttributeError):return self.auth_reply(503,code='APPEARANCE_UNAVAILABLE')
         roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
         if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
         if len(roles)!=1 or not profile or profile.get('role_id')!=roles[0]['role_id'] or profile.get('player_id')!=roles[0].get('player_id'):return self.auth_reply(503,code='APPEARANCE_UNAVAILABLE')
@@ -638,7 +676,7 @@ class Handler(BaseHTTPRequestHandler):
                     role['appearance_slots']=dict(allowed);role['appearance_revision']=revision;self.server.persist()
                 except (OSError,sqlite3.Error):
                     role.clear();role.update(before);return self.auth_reply(503,code='SAVE_FAILED')
-        return self.auth_reply(200,{'scope':'development','role_id':role['role_id'],'player_id':role['player_id'],'base_avatar_id':role['base_avatar_id'],'slots':slots,'revision':revision,'entitlements':owned})
+        return self.auth_reply(200,{'scope':'development','role_id':role['role_id'],'player_id':role['player_id'],'base_avatar_id':role['base_avatar_id'],'slots':slots,'revision':revision,'entitlements':sorted(set(owned)|set(self.server.cosmetics.owned(c))),'owned_items':list(self.server.cosmetics.owned(c).values())})
 
     def settings_request(self, data=None):
         account=self.session_token()
@@ -717,6 +755,8 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/shop/offers':
+            with self.server.lock:return self.shop_request()
         if re.fullmatch(r'/v1/worlds/[A-Za-z0-9_-]{1,128}',urlsplit(self.path).path):
             with self.server.lock:
                 account=self.session_token()
@@ -970,6 +1010,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path=='/v1/shop/purchases':return self.shop_request(data)
         if urlsplit(self.path).path=='/v1/feedback':
             account=self.session_token()
             if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))

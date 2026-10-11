@@ -254,3 +254,6 @@ FD19世界配置：CR_WORLD_ERA_CONFIG可指定仓库外world_id到{revision,era
 
 
 FD20：将WeeklyRankingChecks.cs复制至隔离QA项目Assets/Editor，连同现有RoomVisualRunner，使用团结引擎-executeMethod WeeklyRankingChecks.Run（图形模式）执行9项DTO/URL检查及8张合成画面采集。仅允许.artifacts/ui05-visual-check项目，不调用真实排行榜接口；产物不提交。服务端验证：在server/local执行python -m unittest test_formal_world test_development_settlement test_result_inbox test_api，CR_ROOM_NODE指向已配置Node。
+
+
+FD21：server/local运行python -m unittest test_cosmetics test_api test_formal_world test_development_settlement（房间测试需CR_ROOM_NODE）。隔离QA工程导入tools/WardrobeChecks.cs，图形模式执行WardrobeChecks.Run采集22张合成画面、6项契约检查，RunCompact补2张640×360。不要在主工程运行。商店配置见examples/cosmetics.demo.example.json，CR_COSMETIC_CATALOG为外部JSON文件路径；默认仅开发世界3套20币，正式目录为空。已发布同offer版本内容不可改变，更新须递增版本；下架active=false保留权益。替换资产仍需重新构建/验证，当前asset_id白名单仅三套。

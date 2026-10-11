@@ -19,7 +19,7 @@ namespace CivilizationReset
         [Serializable] private sealed class QueueSummary {public string candidate_id,phase;public long revision;public int capacity,human_slots,bot_slots;public bool can_cancel;}
         [Serializable] private sealed class Ticket { public string ticket_id,status,match_id,room_ticket,room_endpoint;public QueueSummary queue; }
         [Serializable] private sealed class Envelope { public Ticket data;public string code;public JoinReceipt operation; }
-        [Serializable] private sealed class Appearance {public string base_avatar_id;}
+        [Serializable] private sealed class Appearance {public string base_avatar_id,outfit_id;}
         [Serializable] private sealed class Seat {public string actorId;public bool isBot;public Appearance appearance;}
         [Serializable] private sealed class Room {public string id,status;public Seat[] seats;}
         [Serializable] private sealed class Timeline {public float remaining_ms;public string phase;}
@@ -179,9 +179,9 @@ namespace CivilizationReset
                     foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
                 }
                 snapshot=next;
-                mapView.Appearances.Clear();spectatorMap.Appearances.Clear();mapView.Bots.Clear();spectatorMap.Bots.Clear();
+                mapView.Outfits.Clear();spectatorMap.Outfits.Clear();mapView.Appearances.Clear();spectatorMap.Appearances.Clear();mapView.Bots.Clear();spectatorMap.Bots.Clear();
                 foreach(var seat in next.room.seats??new Seat[0])if(!string.IsNullOrEmpty(seat.actorId)&&seat.appearance!=null){if(seat.isBot){mapView.Bots.Add(seat.actorId);spectatorMap.Bots.Add(seat.actorId);}
-                    mapView.Appearances[seat.actorId]=seat.appearance.base_avatar_id;spectatorMap.Appearances[seat.actorId]=seat.appearance.base_avatar_id;}
+                    mapView.Outfits[seat.actorId]=seat.appearance.outfit_id;spectatorMap.Outfits[seat.actorId]=seat.appearance.outfit_id;mapView.Appearances[seat.actorId]=seat.appearance.base_avatar_id;spectatorMap.Appearances[seat.actorId]=seat.appearance.base_avatar_id;}
                 var watch=next.spectator;
                 if(watch!=null&&watch.motion!=null&&watch.motion.self!=null&&watch.world!=null&&watch.world.target!=null&&watch.motion.self.actor_id==watch.target_actor_id){
                     var world=watch.world;spectatorMap.State=watch.motion;
