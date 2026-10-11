@@ -24,6 +24,12 @@ namespace CivilizationReset {
   void Awake(){buttonTexture=Content.ContentAssets.Load<Texture2D>("UI06/btn_secondary_normal");font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");background=Content.ContentAssets.Load<Texture2D>("UI06/panel_celestial");
    blocker=new GameObject("Wardrobe input shield",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.GraphicRaycaster));blocker.transform.SetParent(transform);var canvas=blocker.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=108;var r=new GameObject("Shield",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();r.SetParent(blocker.transform,false);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;r.GetComponent<Image>().color=new Color(0,0,0,.55f);}
   public static bool CanAfford(string balance,string price){decimal b,p;return decimal.TryParse(balance,out b)&&decimal.TryParse(price,out p)&&b>=0&&p>=0&&decimal.Truncate(b)==b&&decimal.Truncate(p)==p&&b>=p;}
+  public static string SaveRequest(Appearance current,string outfit){
+   // Unity JsonUtility writes null strings as empty strings; optional slots must
+   // remain JSON null so the server does not treat them as unowned item IDs.
+   return JsonUtility.ToJson(new Save{slots=new Slots{head=current.slots.head,outfit=outfit,back=current.slots.back},expected_revision=current.revision})
+    .Replace("\"head\":\"\"","\"head\":null").Replace("\"back\":\"\"","\"back\":null");
+  }
   bool Owned(string id){return appearance?.entitlements!=null&&Array.IndexOf(appearance.entitlements,id)>=0;}
   int Frame(){return mode=="移动"?1+(int)(Time.realtimeSinceStartup*7)%2:mode=="攻击"?3+(int)(Time.realtimeSinceStartup*3)%2:mode=="石化"?frozenFrame:0;}
   void Mode(string value){if(value=="石化")frozenFrame=Frame();mode=value;}
@@ -47,7 +53,7 @@ namespace CivilizationReset {
    for(int i=0;i<items.Count;i++){var item=items[i];GUI.Label(new Rect(4,i*82,310,36),item.name+(Owned(item.item_id)?" · 已拥有":" · "+item.price+"币"),label);if(GUI.Button(new Rect(330,i*82,155,56),selection==item.item_id?"预览中":"预览",button)){selection=item.item_id;status=Owned(selection)?"预览不会自动保存。":CanAfford(shop?.collection_coin,item.price)?"未拥有外观仅供预览。":"当前余额不足或未知，可预览但不能购买。";}}
    GUI.EndScrollView();if(cursor>0&&GUI.Button(new Rect(470,488,160,36),"上一页",button)){cursor=Math.Max(0,cursor-20);StartCoroutine(Refresh());}if(shop!=null&&shop.next_cursor>0&&GUI.Button(new Rect(645,488,160,36),"下一页",button)){cursor=shop.next_cursor;StartCoroutine(Refresh());}
    var selected=items.Find(i=>i.item_id==selection);bool owned=Owned(selection);GUI.enabled=!busy&&appearance!=null&&owned;
-   if(GUI.Button(new Rect(470,536,170,48),"保存装扮",button))StartCoroutine(Mutate("/v1/profile/appearance","PUT",JsonUtility.ToJson(new Save{slots=new Slots{head=appearance.slots.head,outfit=selection,back=appearance.slots.back},expected_revision=appearance.revision})));
+   if(GUI.Button(new Rect(470,536,170,48),"保存装扮",button))StartCoroutine(Mutate("/v1/profile/appearance","PUT",SaveRequest(appearance,selection)));
    GUI.enabled=!busy&&!owned&&selected!=null&&!string.IsNullOrEmpty(selected.offer_id)&&CanAfford(shop?.collection_coin,selected.price);
    if(GUI.Button(new Rect(650,536,170,48),"购买预览外观",button))StartCoroutine(Mutate("/v1/shop/purchases","POST",JsonUtility.ToJson(new Purchase{offer_id=selected.offer_id,offer_version=selected.offer_version})));
    GUI.enabled=!busy;if(GUI.Button(new Rect(830,536,175,48),"刷新资料",button))StartCoroutine(Refresh());GUI.enabled=true;

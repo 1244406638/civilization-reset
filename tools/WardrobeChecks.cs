@@ -10,7 +10,9 @@ using UnityEngine;
  public static void Run(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated project required");
   if(!WardrobePanel.CanAfford("20","20")||WardrobePanel.CanAfford(null,"20")||WardrobePanel.CanAfford("19","20")||WardrobePanel.CanAfford("20","-1"))throw new Exception("Wallet guard failed");
   string url;if(!ServiceEndpoint.TryCombine("https://api.example.com","/v1/shop/offers?cursor=0&limit=20",out url)||ServiceEndpoint.TryCombine("https://api.example.com","/v1/shop/offers?price=0",out url))throw new Exception("Shop URL invalid");
-  Debug.Log("FD21 CLIENT CONTRACT PASS: 6 checks");SessionState.SetBool("WardrobeChecks",true);EditorApplication.isPlaying=true;
+  var save=WardrobePanel.SaveRequest(new WardrobePanel.Appearance{revision=1,slots=new WardrobePanel.Slots{outfit="local-initial"}},"local-initial");
+  if(!save.Contains("\"head\":null")||!save.Contains("\"back\":null")||!save.Contains("\"outfit\":\"local-initial\""))throw new Exception("Empty cosmetic slots must serialize as null");
+  Debug.Log("FD21 CLIENT CONTRACT PASS: 9 checks");SessionState.SetBool("WardrobeChecks",true);EditorApplication.isPlaying=true;
  }
 }
 public sealed class WardrobeRunner:MonoBehaviour {

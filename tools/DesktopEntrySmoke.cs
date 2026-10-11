@@ -204,15 +204,28 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
 
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-appearance-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
-   yield return Until("appearance HTTP",()=>!(bool)Field(host,"appearanceBusy")&&Field(host,"ownedAppearance")!=null);
-   var data=(LobbyView.OwnedAppearance)Field(host,"ownedAppearance");if(!data.Valid())throw new Exception("Appearance response invalid");
-   foreach(var b in host.GetComponentsInChildren<Button>())if(b.name=="ModalPrimary touch"){b.onClick.Invoke();break;}
-   yield return Until("appearance saved",()=>!(bool)Field(host,"appearanceBusy")&&Field(view,"appearanceNotice")!=null);
-   if(Field(view,"appearanceError")!=null)throw new Exception("Appearance save failed");view.Handle("ModalClosed");view.Handle("InventoryRequested");
-   yield return Until("owned inventory HTTP",()=>!(bool)Field(host,"appearanceBusy"));
-   if(Field(view,"appearanceError")!=null||((LobbyView.OwnedAppearance)Field(host,"ownedAppearance")).revision!=data.revision)throw new Exception("Appearance changed on repeated save");view.Handle("ModalClosed");
-   Debug.Log("ENTRY APPEARANCE PASS: real HTTP owned outfit, PUT save and inventory reload");
+   yield return Until("appearance HTTP",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().appearance!=null&&FindObjectOfType<WardrobePanel>().shop!=null);
+   var panel=FindObjectOfType<WardrobePanel>();var data=panel.appearance;var shop=panel.shop;
+   string original=JsonUtility.ToJson(data.slots);int revision=data.revision;
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/profile/appearance","PUT",WardrobePanel.SaveRequest(data,data.slots.outfit)}));
+   var saved=panel.appearance;
+   if(saved==null||saved.revision!=revision||JsonUtility.ToJson(saved.slots)!=original||(string)Field(panel,"status")!="装扮已保存。")throw new Exception("Same outfit save changed revision or failed: "+(string)Field(panel,"status"));
+   var offer=Array.Find(shop.items,i=>!i.owned&&i.slot=="outfit");if(offer==null)throw new Exception("No unowned demo outfit for rejection check");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/profile/appearance","PUT","{\"slots\":{\"head\":null,\"outfit\":\""+offer.item_id+"\",\"back\":null},\"expected_revision\":"+revision+"}"}));
+   if((string)Field(panel,"status")!="未拥有或不兼容，不能装备。")throw new Exception("Unowned outfit not rejected");
+   if(shop.collection_coin!="0")throw new Exception("This rejection scenario requires an isolated zero-balance account");
+   yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST","{\"offer_id\":\""+offer.offer_id+"\",\"offer_version\":"+offer.offer_version+"}"}));
+   saved=panel.appearance;shop=panel.shop;
+   if((string)Field(panel,"status")!="收藏币不足。"||shop.collection_coin!="0"||saved.revision!=revision||JsonUtility.ToJson(saved.slots)!=original||Array.IndexOf(saved.entitlements,offer.item_id)>=0)throw new Exception("Rejected purchase changed account");
+   yield return Until("appearance insufficient balance verified",()=>!(bool)Field(panel,"busy"));
+   Destroy(panel.gameObject);yield return null;view.Handle("OutfitRequested");
+   yield return Until("appearance reopened",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().appearance!=null);
+   panel=FindObjectOfType<WardrobePanel>();saved=panel.appearance;
+   if(saved.revision!=revision||JsonUtility.ToJson(saved.slots)!=original)throw new Exception("Appearance changed after reopen");
+   Destroy(panel.gameObject);yield return null;
+   Debug.Log("ENTRY APPEARANCE PASS: current panel real HTTP same-save, unowned rejection, insufficient balance and reopen");
   }
+
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-lobby-map-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");var aggregate=Field(host,"snapshot");var map=(LobbyView.DevelopmentMap)aggregate.GetType().GetField("development_map").GetValue(aggregate);
    if(map==null||!map.Compatible())throw new Exception("Real map summary unavailable or mismatched");view.Handle("MapInfoRequested");yield return new WaitForSeconds(.5f);

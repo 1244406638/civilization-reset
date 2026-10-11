@@ -1,0 +1,25 @@
+{
+  "baseline": "891bfeb0e72304ac14e6c0aac55800c057ed308d",
+  "review": "待审核",
+  "tests": {
+    "build": "Succeeded errors=0",
+    "actual_windows": "same save, unowned rejection, insufficient balance unchanged, reopen, logout token 401 passed",
+    "contracts": 9,
+    "small_captures": 2
+  },
+  "failures": "First harness used private reflection for public fields; corrected. Same-save then failed due to JsonUtility optional strings; fixed and rerun passed.",
+  "limits": [
+    "isolated development account",
+    "no successful purchase or Windows victory run",
+    "no WeChat build/manual acceptance"
+  ],
+  "hashes": {
+    "client/Assets/Game/UI/WardrobePanel.cs": "1578dac46ee44dd0eab8628683aff5f06d210a173f51fe6130078deb727a7d10",
+    "tools/DesktopEntrySmoke.cs": "6aa1cc89e242dfd8ad30a3b22901cbc645ff33b7a57b5c01ea9a223b3e053645",
+    "tools/WardrobeChecks.cs": "ae5c5835d617d35c3f4f991e594d66958c5e2c0e3095ac05490a9227339bbe8c",
+    ".artifacts/game-wardrobe-fixed-build.log": "a0629c5eb8a3d436f40ebc21587c0310dd0e3a3ce0ee546f80e1be9dc4545648",
+    ".artifacts/game-wardrobe-fixed-player.log": "1a23b190de92a8774fda4f5516b568429d6823736ae0c486ad635b03e9bfb0c1",
+    ".artifacts/game-wardrobe-checks.log": "28f5f847c0db9ae7ef3769819970f422b5df973c4d78c07089fedcbdca2d1ccc",
+    ".artifacts/desktop-flow-check/flow-appearance_insufficient_balance_verified.png": "3824ece550406a5a94fccee668a3561a0e3bffb048f13d852e2796a1879e4d1d"
+  }
+}

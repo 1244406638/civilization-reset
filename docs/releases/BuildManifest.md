@@ -708,3 +708,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-11 游戏流程复验：隔离团结2022.3.62t16 Windows开发构建Succeeded errors=0；新档案完整训练和300秒淘汰结算/重启恢复通过。未运行Windows胜利全链、微信包或正式账号验收。详情../tasks/game-full-flow-acceptance.md，摘要game-full-flow-evidence.json。人工审核待审核。
 
 2026-10-11 游戏恢复第二轮：隔离Windows开发构建成功，实际宽限内重连及超时淘汰重连通过；30项结果契约检查通过。非微信/正式身份/完整胜利验收。证据game-recovery-evidence.json；人工审核待审核。
+
+2026-10-11 装扮第三轮：隔离团结Windows构建Succeeded errors=0；实际装扮拒绝/同值保存/重开及注销旧令牌401通过；9项契约、2张小窗截图生成。完整胜利领奖与成功购买未验收。详见game-wardrobe-validation-evidence.json；人工审核待审核。
