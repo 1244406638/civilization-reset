@@ -264,7 +264,7 @@ export class Gameplay {
         for(const a of living){const room=roomOf(this.movement.position(a.id));roomCounts.set(room,(roomCounts.get(room)??0)+1);}
         this.boss.advance(now,living.filter(a=>!a.hidden).map(a=>({id:a.id,...this.movement.position(a.id)})),living.map(a=>this.movement.position(a.id)),[...roomCounts].map(([room,count])=>({room,count})),(id,source)=>this.npcEliminate(id,source,now),hide=>{
             const id=this.occupied.get(hide),a=id?this.actors.get(id):null;if(a){this.exitHide(a,now);a.protect=Math.max(a.protect,now+R.ForcedExitProtectionMs);this.emit('boss.hide_opened',now,[a.id],{hide_id:hide});}
-        });
+        },false,this.objectives.aiClues(now));
         this.objectives.advance(now,this.objectiveActors());
         for(const a of [...this.actors.values()].sort((a,b)=>(a.interaction?.due??Infinity)-(b.interaction?.due??Infinity)||compare(a.id,b.id))){
             if(a.stone>0&&a.stone<=now&&a.health>0){a.stone=0;this.emit('actor.stone_changed',now,[a.id],{actor_id:a.id,stone:false});}

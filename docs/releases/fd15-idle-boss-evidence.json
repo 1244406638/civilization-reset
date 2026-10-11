@@ -1,0 +1,19 @@
+{
+  "baseline": "ce1fee215c6e0222ca4f6d35585174be62fee0b5",
+  "tests": {
+    "objective_boss_results": 31,
+    "memory_patrol_http": 16
+  },
+  "logs": {
+    "fd15-objective-audit.log": "236ecbb3441b33b902dd88c105797740bc924548683682cce5a89b812ea0245c",
+    "fd15-integration.log": "b32d17311609883e39492e78932faa3d476cfb064494943f032abd1a765f0cbd"
+  },
+  "sources": {
+    "server/room/final-boss.ts": "7e01028cdef00b2bb1442ba2a8d48ad4da232652f87dda32543e5eb475a88fae",
+    "server/room/gameplay.ts": "e93e6b7ac34bf02e6ab2e301e2167cff274ad21459b3efa043ef64b47375340a"
+  },
+  "deploy_run": "9e7e134fa4684270be62ed71cfd2feca",
+  "deploy_status": "passed",
+  "client_build": "not run",
+  "human_review": "pending"
+}

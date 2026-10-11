@@ -14,7 +14,7 @@ export class FinalBoss {
     private destination:BossPoint|null=null;private path:BossPoint[]=[];private pathKey='';
     private nextSpecial=0;private charged=0;private marker:BossPoint|null=null;private markedId='';
     private scans=new Set<number>();private scanRooms:{room:string;count:number}[]=[];
-    private memoryRooms:string[]=[];
+    private memoryRooms:string[]=[];private idleRoom='';
     /** Demo: latest room-only sample is retained until investigated; never a player tracker. */
     rememberRooms(rooms:readonly string[]){
         if(this.now>=R.FinalStartsSeconds*1000||this.state==='frozen')return;
@@ -55,7 +55,7 @@ export class FinalBoss {
         }
         this.nextSpecial=this.now+R.BossSpecialIntervalMs;this.path=[];return true;
     }
-    advance(now:number,actors:readonly BossActor[],spawnAvoid:readonly BossPoint[],roomCounts:readonly {room:string;count:number}[],kill:(id:string,source:string)=>void,openHide:(id:string)=>void,freeze=false){
+    advance(now:number,actors:readonly BossActor[],spawnAvoid:readonly BossPoint[],roomCounts:readonly {room:string;count:number}[],kill:(id:string,source:string)=>void,openHide:(id:string)=>void,freeze=false,idleClues:readonly {room:string}[]=[]){
         if(now<this.now)throw Error('BACKWARDS_BOSS_CLOCK');const dt=Math.min(map.tick_ms,now-this.now);this.now=now;
         if(freeze||now>=R.DurationSeconds*1000){this.state='frozen';return;}
         if(now<R.FinalStartsSeconds*1000||this.state==='frozen')return;
@@ -90,9 +90,15 @@ export class FinalBoss {
         }
         let target=seen.find(a=>a.id===this.target);
         if(!this.target){target=seen.find(a=>a.id!==this.lastTarget)??seen[0];if(target){this.target=target.id;this.chaseSince=now;}}
-        if(target)this.destination={x:target.x,y:target.y};
+        if(target){this.idleRoom='';this.destination={x:target.x,y:target.y};}
         if(this.special(seen))return;
         if(target&&this.distance(p,target)<=R.BossAttackRange){const d=this.distance(p,target);this.aim={x:d?(target.x-p.x)/d:1,y:d?(target.y-p.y)/d:0};this.state='telegraph';this.until=now+R.BossWindupMs;return;}
+        // Only room-level, currently valid anti-idle clues; never interrupt locked actions.
+        if(!this.target){
+            const room=map.rooms.filter(r=>idleClues.some(c=>c.room===r.id)).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)[0];
+            if(room){this.idleRoom=room.id;this.destination={x:room.x+room.w/2,y:room.y+room.h/2};}
+            else if(this.idleRoom){this.idleRoom='';this.destination=null;}
+        }
         if(!this.destination||this.distance(p,this.destination)<100){const memory=this.memoryRooms.shift(),clue=memory??this.scanRooms.shift()?.room;const room=clue?map.rooms.find(r=>r.id===clue)!:map.rooms[this.number('roam:'+Math.floor(now/1000))%map.rooms.length];this.destination={x:room.x+room.w/2,y:room.y+room.h/2};}
         this.move(this.destination,dt);
     }

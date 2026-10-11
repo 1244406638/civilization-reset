@@ -73,3 +73,15 @@ test('movement/disconnect cancels submission and300s exact completion cannot con
         if(reason==='move')g.input(id,{type:'move',seq:1,x:1,y:0},start+100);if(reason==='disconnect')g.disconnect(id,start+100);g.advance(start+3000);
         assert.notEqual(g.view(id).gameplay.self.objective!.state,'accepted');assert.equal(g.view(id).gameplay.self.items[0].id,'proof');}
 });
+
+
+test('dropping and picking the same box never accumulates count; accepted survives inventory loss',()=>{
+ const {o,a}=system(),p=a.find(p=>o.view(p.id,20000).objective!.type==='O003')!;
+ for(let n=0;n<4;n++){
+  p.items=[{id:'same',kind:'box'}];o.refresh(30000+n*100,a);assert.equal(o.view(p.id,30000).objective!.current_count,1);
+  p.items=[];o.refresh(30050+n*100,a);assert.equal(o.view(p.id,30050).objective!.current_count,0);
+ }
+ p.items=['same','second','third'].map(id=>({id,kind:'box'}));
+ assert.deepEqual(o.accept(p.id,p,183000),['same','second','third']);
+ p.items=[];p.alive=false;o.refresh(184000,a);assert.equal(o.view(p.id,184000).objective!.state,'accepted');
+});

@@ -97,3 +97,24 @@ test('all five scans warn exactly two seconds ahead and expose no room counts',(
   }
  }
 });
+
+
+test('anti-idle clues drive a room-center investigation and expire without exposing a player',()=>{
+ const b=enter('B001'),p=locate(b);
+ const room=map.rooms.find(r=>Math.hypot(r.x+r.w/2-p.x,r.y+r.h/2-p.y)>20000)!;
+ b.advance(242000,[],[],[],noop,noop,false,[{room:room.id}]);
+ const internals=b as unknown as {idleRoom:string;destination:{x:number;y:number}};
+ assert.equal(internals.idleRoom,room.id);
+ assert.deepEqual(internals.destination,{x:room.x+room.w/2,y:room.y+room.h/2});
+ assert.equal('idleRoom' in b.publicPhase(),false);assert.equal('idleClues' in locate(b),false);
+ b.advance(246000,[],[],[],noop,noop,false,[]);assert.equal(internals.idleRoom,'');
+});
+
+test('Gameplay forwards only currently valid room clues to final Boss',()=>{
+ const g=new Gameplay(['human'],'idle-clue-integration');g.advance(240000);
+ const boss=(g as any).boss as FinalBoss,original=boss.advance.bind(boss);let received:any[]=[];
+ boss.advance=(...args:Parameters<FinalBoss['advance']>)=>{received=[...(args[7]??[])];original(...args);};
+ g.advance(240050);assert.ok(received.length>0);
+ for(const clue of received)assert.deepEqual(Object.keys(clue),['room']);
+ g.advance(244000);assert.deepEqual(received,[]);
+});
