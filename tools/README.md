@@ -259,3 +259,5 @@ FD20：将WeeklyRankingChecks.cs复制至隔离QA项目Assets/Editor，连同现
 FD21：server/local运行python -m unittest test_cosmetics test_api test_formal_world test_development_settlement（房间测试需CR_ROOM_NODE）。隔离QA工程导入tools/WardrobeChecks.cs，图形模式执行WardrobeChecks.Run采集22张合成画面、6项契约检查，RunCompact补2张640×360。不要在主工程运行。商店配置见examples/cosmetics.demo.example.json，CR_COSMETIC_CATALOG为外部JSON文件路径；默认仅开发世界3套20币，正式目录为空。已发布同offer版本内容不可改变，更新须递增版本；下架active=false保留权益。替换资产仍需重新构建/验证，当前asset_id白名单仅三套。
 
 FD23：CR_DIRECTOR_ENDPOINT可选HTTPS内部选择网关，CR_DIRECTOR_API_KEY仅放服务器环境，不提交仓库。未配置时采用种子回退，不影响基本对局。愿望存储模块已加入部署与回滚；不提供客户端审核/发布权限。
+
+FD24账号删除：CR_ACCOUNT_DELETION_POLICY指向仓库外政策配置，结构见tools/protocols/account-deletion-policy.schema.json；无默认政策，未配置禁用申请。/policies隐私与申请说明同源；本轮不部署政策，不执行档案删除。申请/通知模块已加入测试、部署和回滚。

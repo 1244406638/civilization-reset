@@ -110,25 +110,27 @@ namespace CivilizationReset
             var wt=RectNode("WishOpenLabel",modal.transform,new float[]{480,610,360,60}).gameObject.AddComponent<Text>();wt.font=font;wt.fontSize=25;wt.color=new Color(.07f,.23f,.39f);wt.alignment=TextAnchor.MiddleCenter;wt.text="提交愿望";wt.raycastTarget=false;
         }
         private DevelopmentSummary development;private int resultIndex,codexIndex;
-        [Serializable] public sealed class Notification {public string notification_id,type,match_id,collection_coin_delta;public int score;public bool read;}
+        [Serializable] public sealed class Notification {public string notification_id,type,match_id,collection_coin_delta,title,body;public int score;public bool read;}
         [Serializable] public sealed class Notifications {
             public bool available;public string scope,next_cursor;public Notification[] items;public int unread_count;
             public bool Valid(){
-                long cursor;if(!available||scope!="development"||items==null||items.Length>20||unread_count<0||(!string.IsNullOrEmpty(next_cursor)&&(!long.TryParse(next_cursor,out cursor)||cursor<=0)))return false;
-                foreach(var n in items){Guid id;long amount;if(n==null||!Guid.TryParse(n.notification_id,out id)||n.match_id!=n.notification_id||n.type!="development.result_committed"||n.score<0||n.score>100||!long.TryParse(n.collection_coin_delta,out amount)||amount<0)return false;}return true;
+                long cursor;if(!available||(scope!="development"&&scope!="account")||items==null||items.Length>20||unread_count<0||(!string.IsNullOrEmpty(next_cursor)&&(!long.TryParse(next_cursor,out cursor)||cursor<=0)))return false;
+                foreach(var n in items){if(scope=="account"){Guid key;if(n==null||!Guid.TryParse(n.notification_id,out key)||string.IsNullOrEmpty(n.title)||string.IsNullOrEmpty(n.body)||n.body.Length>8000||(n.type!="result_committed"&&n.type!="world_opened"&&n.type!="wish_adopted"&&n.type!="feedback_resolved"))return false;continue;}Guid id;long amount;if(n==null||!Guid.TryParse(n.notification_id,out id)||n.match_id!=n.notification_id||n.type!="development.result_committed"||n.score<0||n.score>100||!long.TryParse(n.collection_coin_delta,out amount)||amount<0)return false;}return true;
             }
         }
-        private Notifications notifications;private int notificationIndex;private bool notificationBusy;private string notificationError;
-        public void SetNotifications(Notifications value,bool reset=true){notifications=value!=null&&value.Valid()?value:null;if(reset)notificationIndex=0;notificationError=null;if(modalState=="development_notifications")ShowNotifications();}
+        private Notifications notifications;private int notificationIndex,notificationPage;private bool notificationBusy;private string notificationError;
+        public void SetNotifications(Notifications value,bool reset=true){notifications=value!=null&&value.Valid()?value:null;if(reset){notificationIndex=0;notificationPage=0;}notificationError=null;if(modalState=="development_notifications")ShowNotifications();}
         public void NotificationRequest(bool busy,string error=null){notificationBusy=busy;notificationError=error;if(modalState=="development_notifications")ShowNotifications();}
         private void ShowNotifications(){
             var items=notifications==null?null:notifications.items;int count=items==null?0:items.Length;if(count>0)notificationIndex=Math.Min(notificationIndex,count-1);
             var item=count>0?items[notificationIndex]:null;string label="刷新",body="通知暂不可用。",detail="这里展示开发结算通知，公告请从公告入口查看。";
             if(notifications!=null){body=item==null?"暂无结算通知。":(item.read?"已读":"未读")+" · 奖励已入账 · 测试币 +"+item.collection_coin_delta;detail=item==null?detail:"本局 "+item.score+"分；点击已读不会再次发奖。";label=item==null?"刷新":!item.read?"标为已读":notificationIndex+1<count?"下一条":!string.IsNullOrEmpty(notifications.next_cursor)?"更早通知":"返回大厅";}
+            if(notifications?.scope=="account"){body=item==null?"暂无通知。":(item.read?"已读 · ":"未读 · ")+item.title;detail=item==null?"奖励、展区开放、愿望及反馈处理结果将在此显示。":item.body;}
             if(notificationError!=null){detail=notificationError;label="重试";}
-            Show("match_failed",new Dictionary<string,string>{{"ModalTitle","测试通知"+(notifications==null?"":" · 未读 "+notifications.unread_count)},{"ModalBody1",body},{"ModalBody2",notificationBusy?"正在查询服务器…":detail},{"ModalPrimaryLabel",label}});modalState="development_notifications";
+            var storyText=new System.Globalization.StringInfo(detail);int textPages=Math.Max(1,(storyText.LengthInTextElements+119)/120);notificationPage=Math.Min(notificationPage,textPages-1);if(textPages>1){detail=storyText.SubstringByTextElements(notificationPage*120,Math.Min(120,storyText.LengthInTextElements-notificationPage*120))+"（"+(notificationPage+1)+"/"+textPages+"）";if(notificationPage+1<textPages)label="下一页";}
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",(notifications?.scope=="account"?"通知":"测试通知")+(notifications==null?"":" · 未读 "+notifications.unread_count)},{"ModalBody1",body},{"ModalBody2",notificationBusy?"正在查询服务器…":detail},{"ModalPrimaryLabel",label}});modalState="development_notifications";foreach(var plain in modal.GetComponentsInChildren<Text>())plain.supportRichText=false;
             var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.interactable=!notificationBusy;
-            b.onClick.AddListener(()=>{if(notificationError!=null||notifications==null||item==null)dispatch("NotificationsRefresh");else if(!item.read)dispatch("NotificationRead:"+item.notification_id);else if(notificationIndex+1<count){notificationIndex++;ShowNotifications();}else if(!string.IsNullOrEmpty(notifications.next_cursor))dispatch("NotificationsPage:"+notifications.next_cursor);else CloseModal();});
+            b.onClick.AddListener(()=>{if(notificationError!=null||notifications==null||item==null)dispatch("NotificationsRefresh");else if(notificationPage+1<textPages){notificationPage++;ShowNotifications();}else if(!item.read)dispatch("NotificationRead:"+item.notification_id);else if(notificationIndex+1<count){notificationIndex++;notificationPage=0;ShowNotifications();}else if(!string.IsNullOrEmpty(notifications.next_cursor))dispatch("NotificationsPage:"+notifications.next_cursor);else CloseModal();});
         }
         private string walletServer;
         public void SetDevelopment(DevelopmentSummary value){
@@ -189,6 +191,7 @@ namespace CivilizationReset
         }
         private void ShowAccount(bool confirm,string error=null){
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle",confirm?"确认退出登录？":"账号信息"},{"ModalBody1",confirm?"退出当前登录会话，保留角色和已保存进度。":"UID："+(playerId??"暂不可用")},{"ModalBody2",error??(confirm?"再次进入时需要重新登录。":"当前服务器："+(accountServer??"暂不可用"))},{"ModalPrimaryLabel",confirm?"确认退出":"退出登录"},{"ModalSecondaryLabel",confirm?"取消":"返回大厅"}});
+            if(!confirm){var dr=RectNode("Deletion touch",modal.transform,new float[]{750,620,420,52});dr.gameObject.AddComponent<Image>().sprite=Art("btn_secondary_normal");dr.gameObject.AddComponent<Button>().onClick.AddListener(()=>dispatch("DeletionOpen"));var dt=RectNode("Deletion label",modal.transform,new float[]{750,620,420,52}).gameObject.AddComponent<Text>();dt.font=font;dt.fontSize=22;dt.color=new Color(.07f,.23f,.39f);dt.alignment=TextAnchor.MiddleCenter;dt.text="账号删除申请与查询";dt.raycastTarget=false;}
             modalState="account_logout";var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{if(logoutBusy)return;if(confirm)dispatch("LogoutConfirmed");else ShowAccount(true);});
         }
         public void LogoutState(bool pending,string error=null){

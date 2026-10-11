@@ -1,0 +1,42 @@
+{
+  "baseline": "968fb2bd5dce9090e86c5cdb3b0b4a3cd528c9d6",
+  "source_sha256": {
+    "server/local/account_deletion.py": "cd3fd2d927ec417a1c54aba8d3c7133ba0973c8d74a76948eb3f0e385c4e5a0d",
+    "server/local/account_notifications.py": "bb1044572403ae4a0cee10cbffbc8ebfd32f0ad5fbe476a0e3666c99d6657bc8",
+    "server/local/test_account_deletion.py": "78ac70554cf407ee77e8ad8502c2c0680ab1aa5b4303a7e1727ace25af2978b8",
+    "server/local/test_account_notifications.py": "8a94d66307a3f2fbcc85b584b4e1a8df10fcfcb5c7590f479a1322b3a09021ae",
+    "server/local/app.py": "0a1d7cf9f4fc64d28f4e1578282bfa433ee0daa97e0ecce249d9825fbdcbbc8e",
+    "server/local/test_api.py": "79e2202534ae3214910b18fecad7d5fedb3f78bae1392ef340c43b6146d11e7b",
+    "client/Assets/Game/UI/AccountDeletionPanel.cs": "0a94117f43f8873e74c6fcd2984331e59c23fbc366d22b65cc5ed8bb89fcb983",
+    "client/Assets/Game/UI/AccountDeletionPanel.cs.meta": "fd027501cfb3ef5ace2b8d5c99c6559224651bbf6a461328e9631a665546c889",
+    "client/Assets/Game/UI/LobbyView.cs": "9f796e272cc8428d61d7d02405c4c885a447b92ffe90c5fab60929a5890995a4",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "a28463901330cba99b4953fae7dda39f47678b1f84482990a37827016d2ae480",
+    "client/Assets/Game/UI/ServiceEndpoint.cs": "568e2b01630be8e574183f9e3c110e4c273b517477e4ea5959e8a733e61b9ca7",
+    "client/Assets/Game/UI/ProfileSettingsPanel.Policy.cs": "5107a8fa1a8cd8f1914274a93a9916ac6399c764db376b4206610dafc5404118",
+    "tools/AccountChecks.cs": "fbc1a1256b623f1ee07cdae2f4d1396d41eea0749cc0fa32b726a5231aa2b591",
+    "tools/deploy.py": "5b24315fc1330aef6a8babe6758b5f72d1ae1708f6424639ca4ca2c75b82b5fe",
+    "tools/tests/test_deploy.py": "a2d7b64695b07f516c25573b473ec58a26514e78b811dc7f2658d88f724b393b",
+    "tools/protocols/account-deletion-v1.md": "298afec93c736413a4595732f84ec2e467ba9565e17853dcf6dd576efa494496",
+    "tools/protocols/account-deletion-policy.schema.json": "c2cad3e83140d0fe74eb276e60a9e81848529089bcc569aa66c30c7218acdaa4",
+    "tools/protocols/notifications-v1.md": "0bb4287d03473034b0ed71ecba4e67e6a4b4e1482a9bd590d3b2bd3b345ba74d"
+  },
+  "tests": {
+    "api_passed": 69,
+    "api_skipped": 1,
+    "account_units": 3,
+    "deployment_tools": 5,
+    "client_settings": 44,
+    "client_contract": 3,
+    "captures": 6,
+    "windows_build": "Succeeded errors=0"
+  },
+  "deployment": "1795d8b84e29462aba24abdde8036618",
+  "human_review": "待审核",
+  "limitations": [
+    "正式删除政策待提供",
+    "无实际删除执行器",
+    "客服后台未实现",
+    "微信真机/全页面大字/正式音频待完成",
+    "本轮未重跑缓存后角色恢复真人验收"
+  ]
+}

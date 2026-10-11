@@ -5,7 +5,7 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 namespace CivilizationReset {
  public sealed partial class ProfileSettingsPanel {
-  [Serializable] sealed class PolicyDocument {public bool is_production_document,allow_publish;public string version,terms,privacy;}
+  [Serializable] sealed class PolicyDocument {public bool is_production_document,allow_publish;public string version,terms,privacy,privacy_version;}
   bool policyOpen,privacy,policyBusy;string policyText,policyVersion;UnityWebRequest policyRequest;Coroutine policyJob;int policyGeneration;
   void OpenPolicy(bool isPrivacy){CancelPolicy();policyOpen=true;privacy=isPrivacy;policyText="正在加载…";policyVersion="";policyBusy=true;DrawPolicy();policyJob=StartCoroutine(LoadPolicy());}
   void CancelPolicy(){policyGeneration++;if(policyRequest!=null){policyRequest.Abort();policyRequest.Dispose();policyRequest=null;}if(policyJob!=null){StopCoroutine(policyJob);policyJob=null;}policyBusy=false;}
@@ -27,7 +27,7 @@ namespace CivilizationReset {
    if(r.result==UnityWebRequest.Result.Success&&r.downloadHandler.data.Length<=262144){try{document=JsonUtility.FromJson<PolicyDocument>(r.downloadHandler.text);}catch(ArgumentException){}}
    r.Dispose();policyRequest=null;policyBusy=false;policyJob=null;
    if(document==null||document.is_production_document||document.allow_publish||string.IsNullOrWhiteSpace(document.version)||document.version.Length>128||string.IsNullOrWhiteSpace(document.terms)||string.IsNullOrWhiteSpace(document.privacy)){policyText="加载失败，请检查网络后重新加载。";policyVersion="";}
-   else {policyText=privacy?document.privacy:document.terms;policyVersion=document.version;}
+   else {policyText=privacy?document.privacy:document.terms;policyVersion=privacy&&!string.IsNullOrEmpty(document.privacy_version)?document.privacy_version:document.version;}
    DrawPolicy();
   }
  }

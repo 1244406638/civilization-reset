@@ -1,4 +1,6 @@
 """Loopback-only development API. No third-party dependencies or production login."""
+from account_notifications import AccountNotifications
+from account_deletion import AccountDeletion
 from wishes import Wishes
 from codex_stories import CodexStories
 from match_operations import MatchOperations
@@ -342,6 +344,8 @@ class LocalServer(ThreadingHTTPServer):
             self.profile_settings=ProfileSettings(self.db)
             self.feedback=FeedbackStore(self.db)
             self.wishes=Wishes(self.db)
+            self.account_deletion=AccountDeletion(self.db)
+            self.account_notifications=AccountNotifications(self.db)
             self.match_operations=MatchOperations(self.db)
             self.development_settlement.recover()
             self.room_bridge=configured_bridge(self.receive_results)
@@ -605,6 +609,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def deletion_request(self,method,data=None):
+        account=self.session_token()
+        if not account:return self.auth_reply(401,code='SESSION_EXPIRED')
+        if urlsplit(self.path).query:return self.auth_reply(400,code='INVALID_ARGUMENT')
+        try:
+            store=self.server.account_deletion
+            if method=='GET':value=store.get(account,time.time())
+            elif method=='DELETE':
+                if data not in (None,{}):return self.auth_reply(400,code='INVALID_ARGUMENT')
+                value=store.cancel(account,time.time())
+            else:
+                token=self.headers.get('Authorization','').removeprefix('Bearer ')
+                if self.server.auth_sessions.get(self.server.access_sessions.get(token),{}).get('mode')=='wechat-mini':
+                    current=store.current()
+                    if not current or wechat_configuration()['agreement_versions']['privacy']!=current['version']:return self.auth_reply(503,code='DELETION_POLICY_UNAVAILABLE')
+                value=store.submit(account,data,time.time())
+            return self.auth_reply(200,value)
+        except ValueError as e:return self.auth_reply(400 if str(e)=='INVALID_ARGUMENT' else 404 if str(e)=='DELETION_REQUEST_NOT_FOUND' else 503 if str(e)=='DELETION_POLICY_UNAVAILABLE' else 409,code=str(e))
+        except (sqlite3.Error,OSError,KeyError):return self.auth_reply(503,code='DELETION_UNAVAILABLE')
+
     def codex_request(self,data=None):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
@@ -730,6 +754,17 @@ class Handler(BaseHTTPRequestHandler):
     def notification_request(self,method,data):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
+        query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
+        if method=='GET' and 'scope' in query:
+            if set(query)-{'scope','cursor'} or query['scope']!=['account'] or 'cursor' in query and (len(query['cursor'])!=1 or not re.fullmatch('[0-9]{1,18}',query['cursor'][0]) or int(query['cursor'][0])<=0):return self.auth_reply(400,code='INVALID_ARGUMENT')
+            try:return self.auth_reply(200,self.server.account_notifications.page(account,self.cosmetic_context(account),int(query['cursor'][0]) if 'cursor' in query else None))
+            except (ValueError,sqlite3.Error,KeyError,TypeError):return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
+        if method=='POST' and data=={} and not query:
+            parts=urlsplit(self.path).path.split('/')
+            if len(parts)==5 and parts[4]=='read':
+                try:receipt=self.server.account_notifications.read(account,parts[3])
+                except sqlite3.Error:return self.auth_reply(503,code='NOTIFICATION_UNAVAILABLE')
+                if receipt:return self.auth_reply(200,receipt)
         roles=self.server.world_roles(account,'development-main');profile=self.server.profiles.get((account,'development-main'))
         if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
         if len(roles)!=1 or not profile or profile.get('role_id')!=roles[0]['role_id'] or profile.get('player_id')!=roles[0].get('player_id'):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
@@ -760,6 +795,8 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
 
     def do_GET(self):
+        if urlsplit(self.path).path=='/v1/account/deletion-request':
+            with self.server.lock:return self.deletion_request('GET')
         if urlsplit(self.path).path=='/v1/shop/offers':
             with self.server.lock:return self.shop_request()
         if re.fullmatch(r'/v1/worlds/[A-Za-z0-9_-]{1,128}',urlsplit(self.path).path):
@@ -899,7 +936,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {'mode': 'local-test', 'protocol': 0,
                 'room_available':bool(self.server.room_bridge and self.server.room_bridge.process.poll() is None)})
         if self.path == '/policies':
-            return self.reply(200, {'is_production_document': False, 'allow_publish': False, 'version': 'local-test-v1', 'terms': '本地测试用户协议：仅用于验证勾选、登录和选服流程；不创建正式账号，不发放奖励。', 'privacy': '本地测试隐私说明：不读取微信身份；测试凭证仅存于本机服务内存，重启即失效。'})
+            try:deletion_policy=self.server.account_deletion.current()
+            except ValueError:return self.auth_reply(503,code='DELETION_POLICY_UNAVAILABLE')
+            return self.reply(200, {'is_production_document': False, 'allow_publish': False, 'version': 'local-test-v1', 'terms': '本地测试用户协议：仅用于验证勾选、登录和选服流程；不创建正式账号，不发放奖励。', 'privacy_version':deletion_policy['version'] if deletion_policy else 'local-test-v1', 'privacy': deletion_policy['privacy_text'] if deletion_policy else '本地测试隐私说明：不读取微信身份；测试凭证仅存于本机服务内存，重启即失效。'})
         if self.path == '/servers':
             token = self.headers.get('Authorization', '').removeprefix('Bearer ')
             with self.server.lock:
@@ -953,6 +992,10 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(status,value)
 
     def do_DELETE(self):
+        if urlsplit(self.path).path=='/v1/account/deletion-request':
+            data=self.body() if self.headers.get('Content-Length','0')!='0' else None
+            if data is None and self.headers.get('Content-Length','0')!='0':return self.auth_reply(400,code='INVALID_ARGUMENT')
+            with self.server.lock:return self.deletion_request('DELETE',data)
         if urlsplit(self.path).path.startswith(('/v1/match/','/v1/matches/')):
             with self.server.lock:return self.match_request('DELETE',None)
         if self.path!='/v1/auth/session':return self.reply(404,{'error':'not_found'})
@@ -1015,6 +1058,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if urlsplit(self.path).path=='/v1/account/deletion-request':return self.deletion_request('POST',data)
         if urlsplit(self.path).path=='/v1/wishes':
             account=self.session_token()
             if not account:return self.auth_reply(401,code='SESSION_EXPIRED')

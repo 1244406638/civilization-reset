@@ -1,0 +1,7 @@
+# FD24 删除申请 v1
+
+GET /v1/account/deletion-request：Bearer，无查询，返回policy（可为null）、request（可为null）、available及can_withdraw。POST仅{policy_version,confirmed:true}，确认当前版本及影响说明后建立本人申请；已有requested状态则返回原申请，不刷新期限。DELETE仅空JSON或无正文，按申请时政策中的withdrawal_seconds校验撤回时限。
+
+状态requested / cancelled。创建、撤回保留审计记录。服务端不执行物理删除，也不把已申请误报成已删除。账号ID来自有效会话，不接受客户端覆盖。policy未配置503 DELETION_POLICY_UNAVAILABLE，版本不符409 POLICY_CHANGED，不允许撤回409 WITHDRAWAL_NOT_ALLOWED。GET查询已有申请即使政策下线仍可查看和按原约定撤回。
+
+CR_ACCOUNT_DELETION_POLICY指向仓库外JSON，必需字段version、privacy_body、deletion_scope、retention_notice、cooldown_seconds、withdrawal_seconds（0表示不可撤回）。期限由服务端配置，客户端无默认政策值。服务端将删除范围、必要保留说明与秒数生成的期限说明附到privacy_body后；/policies 的privacy与privacy_version以及本接口policy.privacy_text同源。只配基础隐私正文不能开启申请。相同版本变更内容拒绝，需新版本。正式微信身份提交时还要求配置privacy版本与微信协议配置一致。现有申请保存完整政策快照，后续变更不追溯改变该申请条款。

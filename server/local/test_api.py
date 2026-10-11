@@ -412,6 +412,33 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request('/v1/wishes',{**payload,'match_id':'other-match'},token,headers=headers)[0],400)
         self.assertEqual(list(self.server.db.execute('SELECT * FROM development_wallets')),before)
 
+    def test_deletion_policy_http_and_private_inbox(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        token=self.auth_login('c')['token']
+        with patch.dict(os.environ,{'CR_ACCOUNT_DELETION_POLICY':''}):
+            self.assertFalse(self.request('/v1/account/deletion-request',token=token)[1]['data']['available'])
+            self.assertEqual(self.request('/v1/account/deletion-request',{'policy_version':'missing','confirmed':True},token)[0],503)
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'policy';p.write_text(json.dumps(dict(version='fixture-v1',privacy_body='测试隐私正文',deletion_scope='测试范围',retention_notice='测试保留',cooldown_seconds=60,withdrawal_seconds=30)),encoding='utf-8')
+            with patch.dict(os.environ,{'CR_ACCOUNT_DELETION_POLICY':str(p)}):
+                v=self.request('/v1/account/deletion-request',token=token)[1]['data']
+                self.assertEqual(self.request('/policies')[1]['privacy'],v['policy']['privacy_text'])
+                self.assertEqual(self.request('/v1/account/deletion-request',{'policy_version':'old','confirmed':True},token)[0],409)
+                result=self.request('/v1/account/deletion-request',{'policy_version':'fixture-v1','confirmed':True},token)[1]['data']
+                self.assertEqual(result['request']['status'],'requested')
+                self.assertEqual(self.request('/v1/account/deletion-request',{},token,method='DELETE')[1]['data']['request']['status'],'cancelled')
+        context=self.request('/character/context',{'server_id':'local-1'},token)[1]
+        self.assertEqual(self.request('/characters',{'server_id':'local-1','session_handle':context['session_handle'],'mutation_id':'fd24-role','appearance_id':'appearance_male_01','normalized_name':'通知测试'},token)[0],200)
+        self.assertEqual(self.request('/v1/notifications?scope=account',token=token)[1]['data']['items'],[])
+        account=self.server.accounts[token]
+        with self.server.db:self.server.account_notifications.put(account,'','fixture','feedback_resolved','处理结果','已收到')
+        notice=self.request('/v1/notifications?scope=account',token=token)[1]['data']['items'][0]
+        for _ in range(2):self.assertEqual(self.request('/v1/notifications/'+notice['notification_id']+'/read',{},token)[0],200)
+        self.assertEqual(self.request('/v1/notifications?scope=account',token=token)[1]['data']['unread_count'],0)
+        self.assertEqual(self.request('/v1/account/deletion-request')[0],401)
+        self.assertEqual(self.request('/v1/account/deletion-request?account=other',token=token)[0],400)
+
     def test_login_and_expiry(self):
         self.assertEqual(self.request('/servers')[0],401)
         self.assertEqual(self.request('/dev/login',{})[0],400)
