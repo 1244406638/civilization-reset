@@ -36,7 +36,7 @@ namespace CivilizationReset
         private Vector2 aim=Vector2.right;private Vector2 scroll;
         private RoomMapView mapView;private RoomMapView spectatorMap;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
-        private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;private bool developmentCommitted;private float nextResultPoll;private string settledCoins;
+        private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;private bool developmentCommitted,formalCommitted;private float nextResultPoll;private string settledCoins;private int settledContribution;
         private Texture2D huntPortrait;private string huntAppearance;
         private bool details;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
@@ -163,7 +163,7 @@ namespace CivilizationReset
 #endif
         private void Update()
         {
-            if(resultPreview!=null&&!developmentCommitted&&!queryingResult&&Time.realtimeSinceStartup>=nextResultPoll){nextResultPoll=Time.realtimeSinceStartup+3;StartCoroutine(QueryResult());}
+            if(ticket!=null&&!string.IsNullOrEmpty(ticket.match_id)&&(resultPreview!=null||!connected)&&!developmentCommitted&&!formalCommitted&&!queryingResult&&!busy&&Time.realtimeSinceStartup>=nextResultPoll){nextResultPoll=Time.realtimeSinceStartup+3;StartCoroutine(QueryResult());}
             Incoming receivedMessage;while(incoming.TryDequeue(out receivedMessage)){
                 if(receivedMessage.generation!=socketGeneration)continue;string raw=receivedMessage.text;
                 if(raw=="disconnected"){connected=false;message="连接已断开，操作已停止。服务器保留15秒重连机会，角色仍可能受攻击。";continue;}
@@ -248,16 +248,43 @@ namespace CivilizationReset
                 if(status!=200){CloseSocket();message="就绪失败："+(reply==null?"连接不可用":reply.code)+"。请重新查询。";}
             });
         }
-        [Serializable] private sealed class SettledResult {public string match_id,digest,collection_coin_delta;}
-        [Serializable] private sealed class ResultStatus {public string state,phase,scope;public RoomGameplay.ResultPreview preview;public SettledResult result;}
+        [Serializable] private sealed class SettledResult {public string match_id,digest,collection_coin_delta,outcome;public bool objective_completed;public int score,world_contribution;public string[] codex_unlocked;public RoomGameplay.ScoreBreakdown score_breakdown;}
+        [Serializable] private sealed class ResultStatus {public string state,phase,scope;public int next_poll_after_ms;public RoomGameplay.ResultPreview preview;public SettledResult result;}
         [Serializable] private sealed class ResultEnvelope {public ResultStatus data;public string code;}
+        private bool ApplyResult(ResultStatus data){
+            if(data==null||ticket==null)return false;
+            if(developmentCommitted||formalCommitted)return true;
+            if(data.state=="committed"){
+                var r=data.result;var b=r==null?null:r.score_breakdown;
+                if(r==null||r.match_id!=ticket.match_id||string.IsNullOrEmpty(r.digest)||b==null||
+                    (data.scope!="formal"&&data.scope!="development")||r.score<0||r.score>100||
+                    Array.IndexOf(new[]{"victory","survived_unqualified","eliminated","aborted"},r.outcome)<0||
+                    string.IsNullOrEmpty(r.collection_coin_delta)||r.collection_coin_delta.Length>19||
+                    Array.Exists(r.collection_coin_delta.ToCharArray(),c=>c<'0'||c>'9')||
+                    b.victory<0||b.victory>40||b.objective<0||b.objective>20||b.public_task<0||b.public_task>20||b.memory<0||b.memory>10||b.trick<0||b.trick>10||
+                    (long)b.victory+b.objective+b.public_task+b.memory+b.trick!=r.score||r.codex_unlocked==null||r.world_contribution<0)return false;
+                if(r.outcome=="victory"&&!r.objective_completed||b.victory!=(r.outcome=="victory"?40:0)||b.objective!=(r.objective_completed?20:0))return false;
+                if(r.outcome!="victory"&&(r.collection_coin_delta!="0"||r.codex_unlocked.Length!=0||b.memory!=0))return false;
+                if(r.outcome=="aborted"&&(r.score!=0||r.objective_completed||r.world_contribution!=0))return false;
+                resultPreview=new RoomGameplay.ResultPreview{match_id=r.match_id,digest=r.digest,outcome=r.outcome,score=r.score,score_breakdown=b,objective_completed=r.objective_completed,proposed_collection_coin_delta=r.collection_coin_delta,proposed_codex_unlocks=r.codex_unlocked};
+                developmentCommitted=data.scope=="development";formalCommitted=data.scope=="formal";settledCoins=r.collection_coin_delta;settledContribution=r.world_contribution;
+                ticket.status="finished";confirmLeave=false;CloseSocket();
+                message=r.outcome=="aborted"?"对局已作废；本局不发放胜利奖励，贡献资格由服务器补偿。":developmentCommitted?"开发对局结算完成，测试奖励已到账。":"结算完成，奖励已由服务器处理。";
+                return true;
+            }
+            if(data.state!="pending")return false;
+            var preview=data.preview;
+            if(preview!=null&&preview.match_id==ticket.match_id&&!string.IsNullOrEmpty(preview.digest))resultPreview=preview;
+            nextResultPoll=Time.realtimeSinceStartup+Mathf.Clamp(data.next_poll_after_ms>0?data.next_poll_after_ms/1000f:1,1,30);
+            message="结算处理中，奖励尚未到账，可返回大厅稍后查看。";return true;
+        }
         private IEnumerator QueryResult(){
             if(queryingResult||ticket==null||string.IsNullOrEmpty(ticket.match_id))yield break;
             string url;if(!ServiceEndpoint.TryUrl("/v1/matches/"+ticket.match_id+"/result",out url))yield break;queryingResult=true;
             using(var r=UnityWebRequest.Get(url)){r.timeout=8;try{
                 yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
                 ResultEnvelope reply=null;try{reply=JsonUtility.FromJson<ResultEnvelope>(r.downloadHandler.text);}catch{}
-                if(r.responseCode==200&&reply!=null&&reply.data!=null){resultPreview=reply.data.preview!=null&&!string.IsNullOrEmpty(reply.data.preview.digest)&&reply.data.preview.match_id==ticket.match_id?reply.data.preview:null;developmentCommitted=resultPreview!=null&&reply.data.state=="committed"&&reply.data.scope=="development"&&reply.data.result!=null&&reply.data.result.match_id==ticket.match_id&&reply.data.result.digest==resultPreview.digest;settledCoins=developmentCommitted?reply.data.result.collection_coin_delta:null;message=resultPreview==null?"对局尚未结束。":developmentCommitted?"开发对局结算完成，测试奖励已到账。":"结算处理中，奖励尚未到账。";}
+                if(r.responseCode==200&&ApplyResult(reply?.data)){}
                 else message="结果暂不可用，可重试查询；不会本地补算奖励。";
             }finally{queryingResult=false;}}
         }
@@ -300,7 +327,7 @@ namespace CivilizationReset
             int size=Mathf.RoundToInt(Mathf.Clamp(viewHeight/30,16,22));
             var style=new GUIStyle(GUI.skin.label){font=font,fontSize=size,wordWrap=true};
             var button=RoomHudButton(Mathf.Max(18,size));
-            bool showMap=mapView!=null&&mapView.State!=null;
+            bool showMap=resultPreview==null&&mapView!=null&&mapView.State!=null;
             bool observing=mapView!=null&&mapView.Gameplay!=null&&!mapView.Gameplay.self.alive;
             bool panel=details||!showMap||(observing&&spectatorMap.State==null)||resultPreview!=null||confirmLeave||!connected;
             float width=showMap?Mathf.Min(viewWidth,Mathf.Max(260,viewWidth*.28f)):Mathf.Min(800,viewWidth-40);
@@ -316,13 +343,13 @@ namespace CivilizationReset
             GUILayout.BeginArea(new Rect(showMap?viewWidth-width:(viewWidth-width)/2,showMap?0:40,width,viewHeight-(showMap?0:80)),GUI.skin.box);
             scroll=GUILayout.BeginScrollView(scroll);GUILayout.Label("对局信息",style);GUILayout.Space(12);
             if(details&&GUILayout.Button("收起详情，返回对局",button,GUILayout.Height(44)))details=false;
-            GUILayout.Label("开发对局 · 奖励计入测试账本",style);
+            GUILayout.Label(formalCommitted?"正式对局 · 服务端结算记录":"开发对局 · 奖励计入测试账本",style);
             GUILayout.Space(18);GUILayout.Label(message,style);
             if(snapshot!=null){int humans=0,bots=0;foreach(var seat in snapshot.room.seats??new Seat[0]){if(seat.isBot)bots++;else humans++;}
                 GUILayout.Label("真人 "+humans+" / 机器人席位 "+bots,style);
                 if(snapshot.timeline!=null)GUILayout.Label("服务器剩余 "+Mathf.CeilToInt(snapshot.timeline.remaining_ms/1000)+" 秒 · "+snapshot.timeline.phase,style);
             }
-            if(mapView!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null){
+            if(resultPreview==null&&mapView!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null){
                 var game=mapView.Gameplay;var self=game.self;
                 GUILayout.Label("生命 "+self.health+" / 3 · "+(self.alive?(self.role=="pursuer"?"追击者":"求生者"):"已淘汰"),style);
                 GUILayout.Label(RoomGameplay.ObjectiveText(self.objective),style);
@@ -361,13 +388,17 @@ namespace CivilizationReset
                 GUILayout.Label(RoomGameplay.Outcome(resultPreview.outcome)+" · "+resultPreview.score+" 分",style);
                 var score=resultPreview.score_breakdown;
                 if(score!=null)GUILayout.Label("胜利 "+score.victory+" / 目标 "+score.objective+" / 公共任务 "+score.public_task+" / 记忆 "+score.memory+" / 巧妙操作 "+score.trick,style);
-                GUILayout.Label(developmentCommitted?"开发结算完成 · 测试奖励已到账":"结算处理中 · 奖励未到账",style);
-                GUILayout.Label(developmentCommitted?"本局测试收藏币："+settledCoins:"待事务处理收藏币："+resultPreview.proposed_collection_coin_delta,style);
+                GUILayout.Label(resultPreview.outcome=="aborted"?"对局作废 · 无胜利奖励":formalCommitted?"结算完成 · 服务器已处理":developmentCommitted?"开发结算完成 · 测试奖励已到账":"结算处理中 · 奖励未到账",style);
+                GUILayout.Label(formalCommitted?"本局收藏币："+settledCoins:developmentCommitted?"本局测试收藏币："+settledCoins:"待事务处理收藏币："+resultPreview.proposed_collection_coin_delta,style);
+                if(formalCommitted||developmentCommitted){
+                    GUILayout.Label("本局解锁图鉴："+(resultPreview.proposed_codex_unlocks.Length==0?"无":string.Join("、",resultPreview.proposed_codex_unlocks)),style);
+                    GUILayout.Label("全服贡献："+settledContribution,style);
+                }
             }
             if(ticket!=null&&!string.IsNullOrEmpty(ticket.match_id)&&(resultPreview!=null||ticket.status=="finished"||(mapView.Gameplay!=null&&mapView.Gameplay.frozen))){
                 GUI.enabled=!queryingResult&&!busy;if(GUILayout.Button("重新查询权威结果",button,GUILayout.Height(42)))StartCoroutine(QueryResult());GUI.enabled=true;
             }
-            if(snapshot!=null&&snapshot.spectator!=null){
+            if(resultPreview==null&&snapshot!=null&&snapshot.spectator!=null){
                 var watch=snapshot.spectator;var candidates=watch.candidates??new RoomGameplay.SpectatorCandidate[0];
                 GUILayout.Label(string.IsNullOrEmpty(watch.target_actor_id)?"未在观战 · 可选角色 "+candidates.Length:"正在有限观战 · 对象 "+(Array.FindIndex(candidates,c=>c.actor_id==watch.target_actor_id)+1),style);
                 GUILayout.Label("不显示他人身份、目标、背包和藏匿位置。",style);
@@ -375,6 +406,11 @@ namespace CivilizationReset
                 GUILayout.BeginHorizontal();if(GUILayout.Button("上一个",button,GUILayout.Height(45)))CycleSpectate(-1);if(GUILayout.Button("下一个 / 开始",button,GUILayout.Height(45)))CycleSpectate(1);GUILayout.EndHorizontal();
                 GUI.enabled=connected&&!busy&&!awaitingAction&&!string.IsNullOrEmpty(watch.target_actor_id)&&!mapView.Gameplay.frozen;
                 if(GUILayout.Button("停止观战",button,GUILayout.Height(40)))QueueSpectate("");
+            }
+            if(resultPreview!=null){
+                GUILayout.EndScrollView();GUI.enabled=!busy;
+                if(GUILayout.Button("返回大厅",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Leave());}
+                GUI.enabled=true;GUILayout.EndArea();return;
             }
             GUILayout.Space(12);GUI.enabled=!busy;
             if(!connected&&GUILayout.Button("重试查询 / 连接",button,GUILayout.Height(55))){StopAllCoroutines();StartCoroutine(Enter());}

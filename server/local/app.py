@@ -3,6 +3,7 @@ from match_operations import MatchOperations
 from wechat_auth import configuration as wechat_configuration, exchange as wechat_exchange, AuthError as WechatAuthError
 import json
 import secrets
+import socket
 import time
 import unicodedata
 import os
@@ -324,6 +325,10 @@ class LocalServer(ThreadingHTTPServer):
             formal_path=os.environ.get('CR_FORMAL_SERVER_CONFIG')
             formal_servers=json.loads(Path(formal_path).read_text(encoding='utf-8')) if formal_path else {}
             self.formal_world=FormalWorldStore(self.db,formal_servers)
+            self.room_owner=hashlib.sha256((socket.gethostname()+'|'+str(Path(state_path).resolve()) if state_path else secrets.token_hex(16)).encode()).hexdigest()
+            self.db.execute('CREATE TABLE IF NOT EXISTS owned_room_matches(match TEXT PRIMARY KEY, owner TEXT NOT NULL)')
+            self.db.commit()
+            self.recover_owned_rooms()
             self.announcements=Announcements(self.db)
             self.profile_settings=ProfileSettings(self.db)
             self.feedback=FeedbackStore(self.db)
@@ -424,12 +429,25 @@ class LocalServer(ThreadingHTTPServer):
     def receive_results(self,event):
         with self.lock:
             if event.get('world_id')!='development-main':
-                if event.get('event')=='match.started':self.formal_world.started(event)
+                if event.get('event')=='match.started':
+                    with self.db:self.db.execute('INSERT OR IGNORE INTO owned_room_matches VALUES(?,?)',(event['match_id'],self.room_owner))
+                    self.formal_world.started(event)
                 else:self.formal_world.commit(event)
                 return
             if event['event']=='match.started':self.development_settlement.started(event)
             else:self.result_inbox.receive(event)
             self.development_settlement.commit(event['match_id'])
+
+    def recover_owned_rooms(self):
+        with self.lock:
+            matches=self.db.execute("SELECT s.match FROM fw_starts s JOIN owned_room_matches o ON o.match=s.match WHERE o.owner=? AND s.state='started'",(self.room_owner,)).fetchall()
+            for (match,) in matches:self.formal_world.abort(match)
+
+    def service_actions(self):
+        bridge=self.room_bridge
+        if bridge:
+            try:bridge.recover_exited(self.recover_owned_rooms)
+            except (sqlite3.Error,OSError,ValueError,RoomError):pass  # No compensation on uncertain storage; retry.
 
     def server_close(self):
         if self.room_bridge:self.room_bridge.close()

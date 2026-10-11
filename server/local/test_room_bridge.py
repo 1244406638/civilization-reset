@@ -25,8 +25,29 @@ r.on('line',line=>{const c=JSON.parse(line);if(c.op==='results_saved')saved=true
                 deadline=time.monotonic()+2
                 while not bridge.call('health')['saved'] and time.monotonic()<deadline:time.sleep(.02)
                 self.assertTrue(bridge.call('health')['saved'])
+                time.sleep(.2)  # Retained retries already queued before the acknowledgement must drain.
                 count=len(attempts);time.sleep(.2);self.assertEqual(len(attempts),count)
             finally:bridge.close()
+
+    def test_exit_drains_results_before_recovery_and_retries_storage(self):
+        import sqlite3
+        bridge=self.start();seen=[];attempts=[]
+        try:
+            bridge.recover_exited(lambda:seen.append('premature'))
+            self.assertEqual(seen,[])
+            bridge.close();self.assertTrue(bridge.reader_done.wait(2))
+            bridge.events.put(dict(event='results.frozen',match_id='m'))
+            def receive(event):
+                attempts.append(event)
+                if len(attempts)==1:raise sqlite3.OperationalError('injected')
+                seen.append('committed')
+            bridge.result_handler=receive
+            with self.assertRaises(sqlite3.OperationalError):bridge.recover_exited(lambda:seen.append('abort'))
+            self.assertFalse(bridge.exit_recovered);self.assertEqual(seen,[])
+            bridge.recover_exited(lambda:seen.append('abort'))
+            bridge.recover_exited(lambda:seen.append('duplicate'))
+            self.assertEqual(seen,['committed','abort'])
+        finally:bridge.close()
 
     def test_child_failure_is_explicit(self):
         bridge=self.start()

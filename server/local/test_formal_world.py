@@ -182,6 +182,59 @@ class FormalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'INVALID_CONTRIBUTION_FACT'):self.s.commit(bad)
         self.assertEqual(self.db.execute('SELECT count(*) FROM fw_wallet_entries').fetchone()[0],0)
 
+class OwnedRoomRecoveryTests(unittest.TestCase):
+    def test_service_tick_waits_for_dead_bridge_and_retries_transaction(self):
+        from app import LocalServer
+        from unittest.mock import patch
+        from room_bridge import RoomBridge
+        import os
+        if not os.environ.get('CR_ROOM_NODE'):self.skipTest('pinned Node required')
+        with patch('app.configured_bridge',return_value=None):
+            server=LocalServer(('127.0.0.1',0))
+        try:
+            server.formal_world.servers.update(DIRECTORY)
+            server.formal_world.provision('a','s1','p',BODY)
+            server.room_bridge=RoomBridge(os.environ['CR_ROOM_NODE'],Path(__file__).resolve().parents[1]/'room/host.ts',server.receive_results)
+            server.receive_results(start(stamp=0));server.service_actions()
+            self.assertEqual(server.db.execute("SELECT state FROM fw_starts WHERE match='m'").fetchone()[0],'started')
+            server.room_bridge.close();self.assertTrue(server.room_bridge.reader_done.wait(2))
+            server.db.execute("CREATE TRIGGER fail_recovery BEFORE INSERT ON fw_outbox BEGIN SELECT RAISE(ABORT,'injected'); END");server.db.commit()
+            server.service_actions()
+            self.assertFalse(server.room_bridge.exit_recovered)
+            self.assertEqual(server.db.execute('SELECT count(*) FROM fw_refunds').fetchone()[0],0)
+            server.db.execute('DROP TRIGGER fail_recovery');server.db.commit();server.service_actions()
+            self.assertTrue(server.room_bridge.exit_recovered)
+            self.assertEqual(server.db.execute("SELECT state FROM fw_starts WHERE match='m'").fetchone()[0],'aborted')
+            server.service_actions();self.assertEqual(server.db.execute('SELECT count(*) FROM fw_refunds').fetchone()[0],1)
+        finally:server.server_close()
+
+    def test_restart_only_aborts_owned_started_rooms_and_refunds_once(self):
+        from app import LocalServer
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as root, patch('app.configured_bridge',return_value=None):
+            path=str(Path(root)/'state.db');server=LocalServer(('127.0.0.1',0),path)
+            try:
+                server.formal_world.servers.update(DIRECTORY)
+                server.formal_world.provision('a','s1','p',BODY)
+                for match in ['owned','foreign','unowned','finished']:
+                    server.formal_world.provision('a-'+match,'s1','p-'+match,BODY)
+                    server.formal_world.started(start(match,players=('p-'+match,),stamp=0))
+                with server.db:
+                    server.db.executemany('INSERT INTO owned_room_matches VALUES(?,?)', [('owned',server.room_owner),('foreign','other-node'),('finished',server.room_owner)])
+                server.formal_world.commit(result('finished',players=('p-finished',)))
+                owner=server.room_owner
+            finally:server.server_close()
+            reopened=LocalServer(('127.0.0.1',0),path)
+            try:
+                self.assertEqual(owner,reopened.room_owner)
+                reopened.recover_owned_rooms()
+                states=dict(reopened.db.execute('SELECT match,state FROM fw_starts'))
+                self.assertEqual(states,dict(owned='aborted',foreign='started',unowned='started',finished='committed'))
+                self.assertEqual(reopened.db.execute("SELECT count(*) FROM fw_refunds WHERE match='owned'").fetchone()[0],1)
+                saved=json.loads(reopened.db.execute("SELECT body FROM fw_results WHERE match='owned'").fetchone()[0])
+                self.assertEqual(saved['outcome'],'aborted');self.assertEqual(saved['collection_coin_delta'],'0')
+            finally:reopened.server_close()
+
 class FormalHttpTests(unittest.TestCase):
     def setUp(self):
         from app import LocalServer

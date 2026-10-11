@@ -1,0 +1,48 @@
+{
+  "baseline": "9171342bdde0c435b7dd92086073712175a25a66",
+  "scope": "FD18 owned embedded-room recovery and result presentation",
+  "source_sha256": {
+    "server/local/app.py": "6e6a61c78dc8a27b6318ef4237eee413ae6374d90ceb8547c0ba1a0522917716",
+    "server/local/room_bridge.py": "f25f17dc517eb08136792478b7898b1ebc182cb2dfb98c07d1c601763e79f967",
+    "server/local/test_room_bridge.py": "91f3ed29b8c7911a5c36157c139aa556db6106d79f66d5b29bde65a2b8e02dda",
+    "server/local/test_formal_world.py": "5c07e32f4ccb7d7c34640e57c7f4513e0e21acdc3b6d36af48be3baa40329de5",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "dd2eb8a0573eb84d40422dc46c9c3efe58f0b62633b7ffb6ddfeca6c004634eb",
+    "tools/ResultContractChecks.cs": "809d13c62beb85725f1b1dc07f4b0d7f736087594d595c57f49c572788ddf4cd",
+    "tools/ResultVisualChecks.cs": "d232efafa42d1e756bbe3ed8277896fbba625f9bc64044bd6221f610b816541e",
+    "tools/protocols/results-v1.md": "5240675220def0171a83df5142c74155758a295e9771eebc2346baaa4f9b67bf"
+  },
+  "logs_sha256": {
+    "fd18-node-results.log": "abda4ddcf7f3dfeaedc48a19ac02b692fb61bfa3ba1c87b076bc43a03c497460",
+    "fd18-result-contract.log": "6b1b36f9a65d9eac863dee31c5413ceafa6a80c4cf4691e3e61d2ecedebfa2ec",
+    "fd18-result-visual.log": "f5d57595bb823f760e4a30e8b3f4ea7c7982159c08c92ca989b97772b49ce611",
+    "fd18-build.log": "6a771f0ae2672ddde0b4811a7f857b18cefb9db88366782f746e080d1c664524",
+    "fd18-complete-deploy.log": "23e532c281179ff934d255d42ab8479a5627840e4043361f7119a4f71fb97d87"
+  },
+  "tests": {
+    "python_regression": 109,
+    "python_final_settlement_subset": 44,
+    "node": 26,
+    "client_contract": 25,
+    "synthetic_captures": 4
+  },
+  "deployment": "9395c7f58d7646248a279ec2e0676579",
+  "deployment_status": "passed",
+  "windows_build": "Succeeded errors=0",
+  "human_review": "pending",
+  "not_executed": [
+    "WeChat device",
+    "real formal identity end-to-end",
+    "human match acceptance"
+  ],
+  "limitations": [
+    "single embedded room service ownership; relocated or unowned legacy matches need operator review",
+    "formal world remains disabled pending prerequisites"
+  ],
+  "captures_sha256": {
+    "fd18-result-1280-aborted.png": "4ac102f0bf337e710cecd2d49c0f8642494419070a0862cf42a729c41a07d038",
+    "fd18-result-1280-victory.png": "aa0d2294a2144746caa3b7d2273c3048da7dc37aea8e3121e5c840cedec0f6aa",
+    "fd18-result-640-aborted.png": "905b6c33e5ee5f1dc4672f3a766ed61e7f1964775d2af768b66e19fbef4c9deb",
+    "fd18-result-640-victory.png": "c0e8988ce1e4cbc1a09b5dcc122ed3e2f0b010e60d5a2250553630dfe7f146fc"
+  },
+  "client_exe_sha256": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f"
+}

@@ -16,6 +16,10 @@ class RoomBridge:
     def __init__(self, node, script, result_handler=None):
         self.result_handler = result_handler
         self.events = queue.Queue(maxsize=64)
+        self.delivery_lock = threading.RLock()
+        self.reader_done = threading.Event()
+        self.pending_event = None
+        self.exit_recovered = False
         self.closed = threading.Event()
         self.lock = threading.Lock()
         self.responses = queue.Queue()
@@ -43,17 +47,33 @@ class RoomBridge:
         except (ValueError, OSError):
             pass
         self.responses.put(None)
+        self.reader_done.set()
+
+    def _dispatch(self):
+        if self.pending_event is None:
+            try:self.pending_event=self.events.get_nowait()
+            except queue.Empty:return False
+        event=self.pending_event
+        if self.result_handler:self.result_handler(event)
+        self.pending_event=None
+        if not self.closed.is_set() and self.process.poll() is None:
+            try:self.call('start_saved' if event['event']=='match.started' else 'results_saved',match=event['match_id'])
+            except RoomError:pass
+        return True
 
     def _deliver(self):
-        while not self.closed.is_set():
-            try:event = self.events.get(timeout=.2)
-            except queue.Empty:continue
-            if self.result_handler:
-                try:
-                    self.result_handler(event)
-                    if not self.closed.is_set():self.call('start_saved' if event['event']=='match.started' else 'results_saved', match=event['match_id'])
-                except (ValueError, OSError, RoomError):pass  # No acknowledgement on failed handoff.
-                except Exception:pass  # Database failures also remain retryable; never acknowledge.
+        while not self.closed.wait(.05):
+            try:
+                with self.delivery_lock:
+                    while self._dispatch():pass
+            except Exception:pass  # Retain the event for retry; never discard an uncommitted result.
+
+    def recover_exited(self,recover):
+        if self.exit_recovered or self.process.poll() is None or not self.reader_done.is_set():return
+        with self.delivery_lock:
+            while self._dispatch():pass
+            recover()
+            self.exit_recovered=True
 
     def call(self, op, **fields):
         with self.lock:
