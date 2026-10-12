@@ -1,0 +1,28 @@
+{
+  "baseline": "f0f2babe2ecd581f1d722aa7cfe4c739e761c525",
+  "input_summary": "继续补齐；FD23/FD25愿望匿名统计后台",
+  "tests": {
+    "python": 20,
+    "dom": "query routes, Chinese summary, stale result cleared",
+    "browser": "synthetic editor, 2026-10-12 one story wish, narrow viewport inspected"
+  },
+  "scope": "read-only aggregation; no wish transition, model, release or reward",
+  "not_executed": [
+    "engine build: no client changes",
+    "persistent admin deployment",
+    "formal identity verification",
+    "human review"
+  ],
+  "human_review": "待审核",
+  "sha256": {
+    "server/local/operations.py": "443b7af751bf79e8f4af9dbc4b4934da60be9cd9c3ebff76aa352e0210dbbcdb",
+    "server/local/operations_server.py": "13571163b78243656ee9a4c7c1a124414ce381e8e8a05142e096f4e3246e54f5",
+    "server/local/operations.html": "d87efd92f49c582fe1cfa3628e95b1fbe1b8c31ccf5007e9e33f4073eab1bdac",
+    "server/local/test_operations_wishes.py": "0e5118bbe4590bb3cffe2abebf6acacead0839c70751e3255a597326b0837868",
+    "tools/operations-query-check.mjs": "1e67a54440c9c92e1d28dd30d6ea97938b0d8d9e12d1519a48ed0b19df2aa23f",
+    "tools/protocols/operations-v1.md": "f4175303489f30ed10a65cb20508496a2603128f5cb6dcd6e5210b0b758e27e6",
+    ".artifacts/operations-wishes-tests.log": "774cab03c539124cb6a8c728a4a329299f930d18439d1c8a8fbc335146c395cc",
+    ".artifacts/operations-wishes-dom.log": "c6fa985f1d587b22e1e7039ffe88c6aa38f0703f1e9e8b27cef05cd705e3b501",
+    ".artifacts/operations-wishes-browser.png": "8a87f7a2a4bd6649d6815117b315ca891907868bf0dc85fccb07102753092fc9"
+  }
+}

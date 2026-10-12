@@ -6,6 +6,7 @@ import re
 import sqlite3
 import time
 import uuid
+from datetime import date
 
 ROLES = {'editor', 'reviewer', 'publisher', 'support', 'operations', 'auditor'}
 KINDS = {'map', 'boss', 'rule', 'task', 'codex', 'spirit', 'offer', 'era', 'announcement', 'proposal'}
@@ -150,6 +151,37 @@ class Operations:
                 WHERE c.world=? ORDER BY c.rowid DESC LIMIT 100''', (identity,)).fetchall()
             return dict(world_id=identity,total_points=total,scope='formal',limit=100,
                         entries=[dict(match_id=m,points=p,started_at_ms=t,match_state=s) for m,p,t,s in rows])
+
+    def wish_summary(self, actor, from_day, to_day):
+        self.permit(actor, 'editor', 'reviewer', 'operations')
+        if any(not isinstance(d, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) for d in (from_day,to_day)):
+            raise Fault(400, 'INVALID_DATE_RANGE')
+        try:
+            span = (date.fromisoformat(to_day)-date.fromisoformat(from_day)).days
+        except ValueError:
+            raise Fault(400, 'INVALID_DATE_RANGE')
+        if not 0 <= span <= 30:
+            raise Fault(400, 'INVALID_DATE_RANGE')
+        if self.game_db is None:
+            raise Fault(503, 'GAME_DATABASE_UNAVAILABLE')
+        # SQL returns only anonymous aggregates, never raw wish text or identity.
+        rows = self.game_db.execute('''SELECT day,json_extract(body,'$.category'),status,count(*)
+            FROM wishes WHERE day>=? AND day<=?
+            GROUP BY day,json_extract(body,'$.category'),status
+            ORDER BY day,json_extract(body,'$.category'),status''', (from_day,to_day)).fetchall()
+        categories = {'exhibit','story','item','npc','experience'}
+        statuses = {'received','aggregated','proposed','approved','rejected','released'}
+        if any(c not in categories or s not in statuses for d,c,s,n in rows):
+            raise Fault(503, 'INVALID_WISH_STORAGE')
+        result = dict(from_day=from_day,to_day=to_day,timezone='Asia/Shanghai',
+                      total=sum(n for d,c,s,n in rows),
+                      entries=[dict(day=d,category=c,status=s,count=n) for d,c,s,n in rows])
+        audit = dict(operation_id=uuid.uuid4().hex,operator_id=actor['operator_id'],permission='wish_summary',
+                     target_type='wish_summary',target_id=from_day+'/'+to_day,before_hash=digest(None),after_hash=digest(result),
+                     reason='aggregate_read',created_at=time.time(),request_id=uuid.uuid4().hex)
+        with self.db:
+            self.db.execute('INSERT INTO ops_audit(body) VALUES(?)',(encoded(audit),))
+        return result
 
     def mutate(self, actor, method, path, data, request_id):
         if not identifier(request_id) or not isinstance(data, dict):

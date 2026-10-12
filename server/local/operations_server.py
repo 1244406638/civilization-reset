@@ -40,6 +40,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise Fault(401, 'UNAUTHORIZED')
             actor = self.server.operations.authenticate(auth[7:])
             if self.command == 'GET':
+                if parsed.path == '/internal/v1/wishes/summary':
+                    query = parse_qs(parsed.query, keep_blank_values=True)
+                    if set(query) != {'from','to'} or any(len(v) != 1 for v in query.values()):
+                        raise Fault(400, 'INVALID_ARGUMENT')
+                    result = self.server.operations.wish_summary(actor, query['from'][0], query['to'][0])
+                    return self.respond(200, {'data': result})
                 after = 0
                 if parsed.query:
                     query = parse_qs(parsed.query, keep_blank_values=True)

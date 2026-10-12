@@ -13,3 +13,5 @@
 本轮测试：`cd server/local; python -B -m unittest -v test_operations`。无需升级依赖。未部署到公网或修改游戏服务；后续服务器部署必须走 tools/deploy.ps1 并增加后台专用服务/回退支持，不能将此服务直接塞入游戏公开端口。
 
 2026-10-12 新增客服查询类型“玩家贡献与资格”和“世界贡献”。分别输入player_id/world_id；需配置只读游戏库且具备support角色。显示最近100条；世界total_points是全量累计，个人points=null表示未结算，refunded表示贡献资格已退回。旧“贡献流水尚未接入”由此更新。重启使用新版源码的后台服务后可用；本轮没有自动重启既有用户后台。
+
+愿望聚合：重启新版后台后，editor/reviewer/operations使用“玩家愿望聚合”，填写北京时间起止日期（最多31天），读取主题/状态计数。需要--game-database且包含wishes表；不显示原文、不执行采纳或发布。此次仅验证临时18801隔离实例，没有重启8795常驻服务。
