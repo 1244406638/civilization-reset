@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../server/local/operations.html',import.meta.url),'utf8');
 const nodes=new Map();
-const node=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',add(){},replaceChildren(){},append(){}});return nodes.get(id);};
+const node=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',children:[],add(){},replaceChildren(){this.children=[];},append(child){this.children.push(child);},click(){return this.onclick();}});return nodes.get(id);};
 let requested='',fail=false;
 const context=vm.createContext({document:{getElementById:node,createElement:()=>({append(){}})},Option:function(){},AbortSignal,crypto:globalThis.crypto,
  fetch:async path=>{requested=path;assert.equal(node('queryResult').textContent,'');return {ok:!fail,json:async()=>fail?{code:'STORAGE_UNAVAILABLE'}:{data:{entries:[]}}};}});
@@ -21,3 +21,10 @@ fail=false;node('wishFrom').value=node('wishTo').value='2026-10-12';node('wishRe
 await node('wishSummary').onclick();assert.equal(requested,'/internal/v1/wishes/summary?from=2026-10-12&to=2026-10-12');assert.match(node('wishResult').textContent,/故事 · 已收到：2 条/);
 fail=true;await node('wishSummary').onclick();assert.equal(node('wishResult').textContent,'');
 console.log('PASS: anonymous wish summary route, Chinese display and stale result clearing');
+
+context.fetch=async path=>{requested=path;return {ok:true,json:async()=>({data:{entries:path.endsWith('/profiles')||path.endsWith('/profile')?[{player_id:'p1',world_id:'world1',display_name:'测试玩家',revision:1}]:[]}})};};
+for(const [kind,path] of [['account_profiles','accounts/account1/profiles'],['player_profile','players/account1/profile']]){
+ node('queryKind').value=kind;node('queryId').value='account1';await node('query').onclick();assert.equal(requested,'/internal/v1/'+path);assert.equal(node('profileLinks').children.length,2);
+}
+node('profileLinks').children[1].onclick();await new Promise(r=>setTimeout(r,0));assert.equal(requested,'/internal/v1/players/p1/contributions');assert.equal(node('profileLinks').children.length,0);
+console.log('PASS: account/player lookup routes and contribution drilldown');

@@ -91,6 +91,9 @@ class Operations:
         if path == '/internal/v1/content/drafts':
             self.permit(actor, 'editor', 'reviewer', 'publisher', 'operations')
             return {'entries': [self.row(r[0]) for r in self.db.execute('SELECT id FROM ops_drafts ORDER BY rowid DESC LIMIT 100')]}
+        profile = re.fullmatch(r'/internal/v1/(accounts|players)/([A-Za-z0-9_-]{1,128})/(profiles|profile)', path)
+        if profile and (profile[1],profile[3]) in (('accounts','profiles'),('players','profile')):
+            return self.profile_lookup(actor, profile[1], profile[2])
         match = re.fullmatch(r'/internal/v1/matches/([A-Za-z0-9_-]{1,128})', path)
         ledger = re.fullmatch(r'/internal/v1/players/([A-Za-z0-9_-]{1,128})/ledgers', path)
         feedback = re.fullmatch(r'/internal/v1/feedback/([a-f0-9]{32})', path)
@@ -123,6 +126,28 @@ class Operations:
                 self.db.execute('INSERT INTO ops_audit(body) VALUES(?)', (encoded(audit),))
             return result
         raise Fault(404, 'NOT_FOUND')
+
+    def profile_lookup(self, actor, kind, identity):
+        self.permit(actor, 'support')
+        if self.game_db is None:
+            raise Fault(503, 'GAME_DATABASE_UNAVAILABLE')
+        column = 'account' if kind == 'accounts' else 'player'
+        rows = self.game_db.execute('SELECT world,player,revision,body FROM fw_profiles WHERE '+column+'=? ORDER BY world,player LIMIT 101', (identity,)).fetchall()
+        if not rows:
+            raise Fault(404, 'NOT_FOUND')
+        try:
+            entries = [dict(world_id=w,player_id=p,revision=r,display_name=json.loads(b).get('display_name')) for w,p,r,b in rows[:100]]
+            if any(not isinstance(e['display_name'],str) for e in entries):
+                raise ValueError()
+        except (ValueError,AttributeError,TypeError):
+            raise Fault(503, 'INVALID_PROFILE_STORAGE')
+        result = dict(scope='formal',entries=entries,limit=100,truncated=len(rows)>100)
+        audit = dict(operation_id=uuid.uuid4().hex,operator_id=actor['operator_id'],permission='support',
+                     target_type=kind+'_profiles',target_id=digest(identity) if kind=='accounts' else identity,
+                     before_hash=digest(None),after_hash=digest(result),reason='profile_lookup',created_at=time.time(),request_id=uuid.uuid4().hex)
+        with self.db:
+            self.db.execute('INSERT INTO ops_audit(body) VALUES(?)',(encoded(audit),))
+        return result
 
     def contributions(self, kind, identity):
         # One read snapshot keeps the total, allocations and refunds consistent.

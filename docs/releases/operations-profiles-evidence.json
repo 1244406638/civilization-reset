@@ -1,0 +1,26 @@
+{
+  "baseline": "fbcbd0869d181472c79064aaaa91508bdfcaaa0a",
+  "input_summary": "继续补齐FD25客服账号查询",
+  "checks": {
+    "python": 21,
+    "dom": "account and player lookup; contribution drilldown; existing query regressions",
+    "http": "success, unsupported query, malformed identity",
+    "data": "readonly; minimized profile; hashed account audit; bounded 100 entries"
+  },
+  "not_executed": [
+    "browser visual acceptance",
+    "engine build: no client changes",
+    "persistent admin deployment",
+    "formal production identity"
+  ],
+  "human_review": "待审核",
+  "sha256": {
+    "server/local/operations.py": "b005f8c157b8b87acf034841d1366f38bb9541c2ed12cd48e7e6ff1a162fad22",
+    "server/local/operations.html": "8c52a05306f55e7047ad261111f761560d454121a9dffabd8c48c7cb8b14a747",
+    "server/local/test_operations_profiles.py": "8422c13de0326e8ee09d5879eea2f03560880f1f3c72cc8660534fc55482cbee",
+    "tools/protocols/operations-v1.md": "8a06e33c7186a6c80eeebfed71cf1f96cc2cb1d7e5799839422098ace5e43960",
+    "tools/operations-query-check.mjs": "d9e6243b4348e2e089e2120bea8681e3837798a7b2722fbce04aeec680da7c72",
+    ".artifacts/operations-profiles-tests.log": "a7ae057dbd7a1a2d491b42c5715350e08edc142ed894bfb044542c09c5b57f75",
+    ".artifacts/operations-profiles-dom.log": "608f2968cffb2ca72a1eb91f35a8506a3a0ceeef5491f28ffd933e530fd75019"
+  }
+}

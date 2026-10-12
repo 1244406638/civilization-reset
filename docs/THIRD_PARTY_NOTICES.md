@@ -479,3 +479,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-12 后台贡献查询：项目内AI生成实现与测试，沿用Python/SQLite及Node标准库，无新增依赖或外部素材；人工审核待审核。
 
 2026-10-12 愿望聚合使用既有Python/SQLite JSON函数、网页和Node测试，无新增外部依赖或美术；AI生成实现，人工审核待审核。
+
+2026-10-12 客服账号定位使用既有Python、SQLite和Node标准库；无新增依赖、美术或第三方代码。AI生成，人工审核待审核。
