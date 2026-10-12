@@ -18,6 +18,12 @@ def validate_catalog(catalog):
             ids.add(o['offer_id']);items.add(o['item_id'])
             if o['item_id']!=o['asset_id']:raise ValueError('INVALID_CATALOG')
 
+def check_offer_version(db,world,offer):
+    body=pack({k:v for k,v in offer.items() if k!='active'})
+    old=db.execute('SELECT version,body FROM cosmetic_catalog_versions WHERE scope=? AND offer=? ORDER BY version DESC LIMIT 1',(world,offer['offer_id'])).fetchone()
+    if old and (old[0]>offer['offer_version'] or old[0]==offer['offer_version'] and old[1]!=body):raise ValueError('CATALOG_VERSION_CONFLICT')
+    return body
+
 class Cosmetics:
     def __init__(self,db,catalog=None):
         self.db=db;self.catalog={'development-main':DEMO} if catalog is None else catalog
@@ -30,9 +36,7 @@ CREATE TABLE IF NOT EXISTS cosmetic_catalog_versions(scope TEXT,offer TEXT,versi
             db.execute('BEGIN IMMEDIATE')
             for world,offers in self.catalog.items():
                 for o in offers:
-                    body=pack({k:v for k,v in o.items() if k!='active'})
-                    old=db.execute('SELECT version,body FROM cosmetic_catalog_versions WHERE scope=? AND offer=? ORDER BY version DESC LIMIT 1',(world,o['offer_id'])).fetchone()
-                    if old and (old[0]>o['offer_version'] or old[0]==o['offer_version'] and old[1]!=body):raise ValueError('CATALOG_VERSION_CONFLICT')
+                    body=check_offer_version(db,world,o)
                     db.execute('INSERT OR IGNORE INTO cosmetic_catalog_versions VALUES(?,?,?,?)',(world,o['offer_id'],o['offer_version'],body))
     def table(self,c):return ('development_wallets','player_id') if c['world']=='development-main' else ('fw_wallets','player')
     def balance(self,c):

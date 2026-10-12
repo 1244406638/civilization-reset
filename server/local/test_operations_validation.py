@@ -5,7 +5,7 @@ import unittest
 from operations import Operations,Fault
 from operations_validation import validate,ROOT
 from test_operations import config
-from cosmetics import DEMO,validate_catalog
+from cosmetics import DEMO,validate_catalog,Cosmetics
 from announcements import validate_items
 
 
@@ -45,8 +45,35 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(validate(dict(kind='rule',payload=rules))['structural_valid'])
         rules['constants']['MinimumReadyHumans']=True
         self.assertFalse(validate(dict(kind='rule',payload=rules))['structural_valid'])
+
         rules['constants']['MinimumReadyHumans']=0
         self.assertFalse(validate(dict(kind='rule',payload=rules))['structural_valid'])
+
+    def test_offer_history_worlds_and_readonly(self):
+        game=sqlite3.connect(':memory:');admin=sqlite3.connect(':memory:')
+        try:
+            Cosmetics(game,{'world1':[dict(DEMO[0],offer_version=2)]})
+            game.execute('PRAGMA query_only=ON');changes=game.total_changes
+            ops=Operations(admin,config(),game);actor=ops.authenticate('editor'*40)
+            def check(offer,world=None):
+                row=ops.mutate(actor,'POST','/internal/v1/content/drafts',dict(expected_revision=0,reason='test',content=dict(kind='offer',title='test',payload=offer)),'create')
+                data=dict(expected_revision=1,reason='test')
+                if world is not None:data['world_id']=world
+                return ops.mutate(actor,'POST','/internal/v1/content/drafts/'+row['id']+'/validate',data,'check')
+            for offer in [DEMO[0],dict(DEMO[0],offer_version=2,price='21')]:
+                result=check(offer,'world1')
+                self.assertIn('OFFER_VERSION_CONFLICT',result['release_blockers'])
+                self.assertTrue(result['version_history_checked'])
+            for offer,world in [(dict(DEMO[0],offer_version=2,active=False),'world1'),(dict(DEMO[0],offer_version=3,price='21'),'world1'),(DEMO[0],'world2')]:
+                result=check(offer,world)
+                self.assertTrue(result['version_history_checked'])
+                self.assertNotIn('OFFER_VERSION_HISTORY_NOT_VERIFIED',result['release_blockers'])
+                self.assertFalse(result['release_ready'])
+            self.assertFalse(check(DEMO[0])['version_history_checked'])
+            ops.game_db=None
+            self.assertFalse(check(DEMO[0],'world1')['version_history_checked'])
+            self.assertEqual(changes,game.total_changes)
+        finally:game.close();admin.close()
 
     def test_map_rejects_unsafe_constants_and_types(self):
         for key,value in [('radius',-1),('width',False),('obstacles',[{}]*257),('decorative_doors',[None]),('map_version','')]:

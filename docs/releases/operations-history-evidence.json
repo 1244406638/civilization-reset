@@ -1,0 +1,27 @@
+{
+  "baseline": "4d5c3da21886f873f315094db798e1867cc2f6bc",
+  "tests": {
+    "operations": 29,
+    "cosmetics": 6,
+    "dom": "existing preflight regression passed"
+  },
+  "scope": "readonly world-specific offer history preflight",
+  "failure": "initial misplaced test code NameError repaired and rerun",
+  "not_executed": [
+    "release",
+    "deployment",
+    "engine build",
+    "browser visual"
+  ],
+  "human_review": "待审核",
+  "sha256": {
+    "server/local/operations.py": "0aa5771877a020e83473180acea62b121996575aca4a7d2d465de03117189129",
+    "server/local/cosmetics.py": "796d8924cb923aa4958029fcb6870b617a71e4bde89c7a12e813135b205780bc",
+    "server/local/operations.html": "a1d23dc54b3f1e1589db5eddee93f2c8970ef509dcd077238ab5e858a4574b45",
+    "server/local/test_operations_validation.py": "b4f557e3f5f54f5a44080a4b61c06d3ef5eccd82d7beb6cfc0dfc24cbe1f0015",
+    "tools/protocols/operations-v1.md": "82c8bf9b7148a00956383de816f32d4e16c7225d3a64663c34557386aa25170d",
+    ".artifacts/operations-history-tests2.log": "c86b2ac2c4bb53427787552ab181cbeb467b0d0965adb936d6680513c3d299e6",
+    ".artifacts/operations-history-cosmetics.log": "c9fba4e40658dccfa95003e739bb71286dda1214fa65bf42ff2b42a5246856a8",
+    ".artifacts/operations-history-dom.log": "ec3dbc0d78dc5bd2d0e09242cc8afdb7dd26908269180bb2b7afe33009cd8bc2"
+  }
+}

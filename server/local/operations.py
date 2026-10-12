@@ -8,6 +8,7 @@ import time
 import uuid
 from datetime import date
 from operations_validation import validate
+from cosmetics import check_offer_version
 
 ROLES = {'editor', 'reviewer', 'publisher', 'support', 'operations', 'auditor'}
 KINDS = {'map', 'boss', 'rule', 'task', 'codex', 'spirit', 'offer', 'era', 'announcement', 'proposal'}
@@ -220,7 +221,7 @@ class Operations:
         preflight = re.fullmatch(r'/internal/v1/content/drafts/([a-f0-9]{32})/validate',path) if method == 'POST' else None
         if preflight:
             self.permit(actor,'editor','reviewer','publisher','operations')
-            if set(data)-{'expected_revision','reason','operator_id'}:
+            if set(data)-{'expected_revision','reason','operator_id','world_id'}:
                 raise Fault(400,'INVALID_ARGUMENT')
             with self.db:
                 self.db.execute('BEGIN IMMEDIATE')
@@ -228,6 +229,22 @@ class Operations:
                 if row['revision'] != revision:
                     raise Fault(409,'REVISION_CONFLICT')
                 result=dict(validate(row['content']),draft_id=row['id'],revision=revision)
+                world=data.get('world_id')
+                if 'world_id' in data and (row['content']['kind']!='offer' or not isinstance(world,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',world)):
+                    raise Fault(400,'INVALID_ARGUMENT')
+                if row['content']['kind']=='offer':
+                    result.update(world_id=world,version_history_checked=False)
+                    if world and self.game_db is not None and result['structural_valid']:
+                        if self.game_db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cosmetic_catalog_versions'").fetchone():
+                            try:
+                                check_offer_version(self.game_db,world,row['content']['payload'])
+                            except ValueError:
+                                result['errors'].append('OFFER_VERSION_CONFLICT')
+                                result['release_blockers'].remove('OFFER_VERSION_HISTORY_NOT_VERIFIED')
+                                result['release_blockers'].append('OFFER_VERSION_CONFLICT')
+                            else:
+                                result['release_blockers'].remove('OFFER_VERSION_HISTORY_NOT_VERIFIED')
+                            result['version_history_checked']=True
                 audit=dict(operation_id=uuid.uuid4().hex,operator_id=actor['operator_id'],permission='content_validate',target_type='content_draft',target_id=row['id'],before_hash=digest(row),after_hash=digest(result),reason=reason.strip(),created_at=time.time(),request_id=request_id)
                 self.db.execute('INSERT INTO ops_audit(body) VALUES(?)',(encoded(audit),))
             return result
