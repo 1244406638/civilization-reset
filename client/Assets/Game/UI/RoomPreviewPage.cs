@@ -37,6 +37,7 @@ namespace CivilizationReset
         private RoomMapView mapView;private RoomMapView spectatorMap;private long inputSeq;private float nextInput;private bool sending;
         private Snapshot snapshot;private bool busy,connected,readySent;private float received;
         private RoomGameplay.ResultPreview resultPreview;private bool queryingResult;private bool developmentCommitted,formalCommitted;private float nextResultPoll;private string settledCoins;private int settledContribution;
+        private readonly RoomResultView resultView=new RoomResultView();private bool resultPending,resultFailed;private string resultNotice;
         private Texture2D huntPortrait;private string huntAppearance;
         private bool details;
         private Font font;private UnityWebRequest active;private CancellationTokenSource cancellation;
@@ -268,6 +269,7 @@ namespace CivilizationReset
                 if(r.outcome=="aborted"&&(r.score!=0||r.objective_completed||r.world_contribution!=0))return false;
                 resultPreview=new RoomGameplay.ResultPreview{match_id=r.match_id,digest=r.digest,outcome=r.outcome,score=r.score,score_breakdown=b,objective_completed=r.objective_completed,proposed_collection_coin_delta=r.collection_coin_delta,proposed_codex_unlocks=r.codex_unlocked};
                 developmentCommitted=data.scope=="development";formalCommitted=data.scope=="formal";settledCoins=r.collection_coin_delta;settledContribution=r.world_contribution;
+                resultPending=false;resultFailed=false;
                 ticket.status="finished";confirmLeave=false;CloseSocket();
                 message=r.outcome=="aborted"?"对局已作废；本局不发放胜利奖励，贡献资格由服务器补偿。":developmentCommitted?"开发对局结算完成，测试奖励已到账。":"结算完成，奖励已由服务器处理。";
                 return true;
@@ -280,23 +282,24 @@ namespace CivilizationReset
                 return true;
             }
             var preview=data.preview;
+            resultPending=true;resultFailed=false;
             if(preview!=null&&preview.match_id==ticket.match_id&&!string.IsNullOrEmpty(preview.digest))resultPreview=preview;
             nextResultPoll=Time.realtimeSinceStartup+Mathf.Clamp(data.next_poll_after_ms>0?data.next_poll_after_ms/1000f:1,1,30);
             message="结算处理中，奖励尚未到账，可返回大厅稍后查看。";return true;
         }
         private IEnumerator QueryResult(){
             if(queryingResult||ticket==null||string.IsNullOrEmpty(ticket.match_id))yield break;
-            string url;if(!ServiceEndpoint.TryUrl("/v1/matches/"+ticket.match_id+"/result",out url))yield break;queryingResult=true;
+            string url;if(!ServiceEndpoint.TryUrl("/v1/matches/"+ticket.match_id+"/result",out url)){resultFailed=true;message="结算服务地址不可用，请稍后重试。";yield break;}queryingResult=true;
             using(var r=UnityWebRequest.Get(url)){r.timeout=8;try{
                 yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
                 ResultEnvelope reply=null;try{reply=JsonUtility.FromJson<ResultEnvelope>(r.downloadHandler.text);}catch{}
                 if(r.responseCode==200&&ApplyResult(reply?.data)){}
-                else message="结果暂不可用，可重试查询；不会本地补算奖励。";
+                else {resultFailed=true;message="结果暂不可用，可重试查询；不会本地补算奖励。";}
             }finally{queryingResult=false;}}
         }
         private IEnumerator Leave()
         {
-            if(busy)yield break;busy=true;long status=200;
+            if(busy)yield break;busy=true;resultNotice=null;long status=200;
             if(ticket!=null){
                 if(string.IsNullOrEmpty(ticket.match_id)){
                     Envelope response=null;
@@ -309,8 +312,8 @@ namespace CivilizationReset
                     yield return Request("/v1/matches/"+ticket.match_id+"/leave","POST","{\"reason\":\"editor_exit\",\"confirm_abandon\":"+(confirmLeave?"true":"false")+"}",(s,r)=>status=s);
             }
             busy=false;
-            if(status!=200&&status!=404){message="退出结果未确认，请重试。";yield break;}
-            if(!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(owner.MatchRecoveryScope)){message="资源解锁失败，请重试。";yield break;}CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);
+            if(status!=200&&status!=404){resultNotice=message="退出结果未确认，请重试。";yield break;}
+            if(!CivilizationReset.Content.ContentRuntime.Instance.ReleaseMatch(owner.MatchRecoveryScope)){resultNotice=message="资源解锁失败，请重试。";yield break;}CloseSocket();owner.TrainingReturn(true);Destroy(gameObject);
         }
         private void LateUpdate()
         {
@@ -329,6 +332,12 @@ namespace CivilizationReset
         }
         private void DrawPage(float viewWidth,float viewHeight)
         {
+            if(resultPreview!=null||resultPending||ticket?.status=="finished"||mapView?.Gameplay?.frozen==true){
+                var action=resultView.Draw(viewWidth,viewHeight,font,new RoomResultView.Model{Result=resultPreview,Committed=developmentCommitted||formalCommitted,Development=developmentCommitted,Querying=queryingResult,Busy=busy,Failed=resultFailed,Coins=settledCoins,Contribution=settledContribution,Message=busy?"正在返回大厅…":resultNotice??(resultFailed?message:null)});
+                if(action==RoomResultView.Action.Retry)StartCoroutine(QueryResult());
+                if(action==RoomResultView.Action.Leave){StopAllCoroutines();StartCoroutine(Leave());}
+                return;
+            }
             var oldColor=GUI.color;GUI.color=new Color(.035f,.06f,.1f);GUI.DrawTexture(new Rect(0,0,viewWidth,viewHeight),Texture2D.whiteTexture);GUI.color=oldColor;
             int size=Mathf.RoundToInt(Mathf.Clamp(viewHeight/30,16,22));
             var style=new GUIStyle(GUI.skin.label){font=font,fontSize=size,wordWrap=true};

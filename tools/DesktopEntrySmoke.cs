@@ -167,6 +167,28 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-result-ui-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();var aggregate=Field(host,"snapshot");
+   var before=(LobbyView.DevelopmentSummary)aggregate.GetType().GetField("development_summary").GetValue(aggregate);
+   var expected=Array.Find(before.results,r=>r.state=="committed"&&r.outcome=="victory");
+   if(expected==null)throw new Exception("Result UI check requires an existing earned victory");
+   RoomPreviewPage.Open(host,(string)Field(host,"token"),recoveryResult:expected.match_id);
+   yield return Until("result HTTP restored",()=>FindObjectOfType<RoomPreviewPage>()&&(bool)Field(FindObjectOfType<RoomPreviewPage>(),"developmentCommitted"));
+   var page=FindObjectOfType<RoomPreviewPage>();var result=(RoomGameplay.ResultPreview)Field(page,"resultPreview");
+   if(result.match_id!=expected.match_id||result.score!=expected.score||(string)Field(page,"settledCoins")!=expected.collection_coin_delta)throw new Exception("Result UI differs from stored receipt");
+   for(int i=0;i<3;i++)yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("QueryResult",Flags).Invoke(page,null));
+   foreach(int width in new[]{1280,640}){
+    Screen.SetResolution(width,width*9/16,false);yield return new WaitForSeconds(1);
+    if(width==640)typeof(RoomResultView).GetField("scroll",Flags).SetValue(Field(page,"resultView"),new Vector2(0,10000));
+    yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../result-real-"+width+".png"));yield return new WaitForSeconds(.5f);
+   }
+   yield return page.StartCoroutine((IEnumerator)typeof(RoomPreviewPage).GetMethod("Leave",Flags).Invoke(page,null));
+   yield return Until("result returned lobby",()=>!FindObjectOfType<RoomPreviewPage>()&&(bool)Field(host,"connected")&&!(bool)Field(host,"busy"));
+   var refreshed=Field(host,"snapshot");var after=(LobbyView.DevelopmentSummary)refreshed.GetType().GetField("development_summary").GetValue(refreshed);
+   if(before.balance!=after.balance||string.Join(",",before.codex_ids)!=string.Join(",",after.codex_ids))throw new Exception("Result viewing changed wallet/codex");
+   Debug.Log("ENTRY RESULT UI PASS: existing earned victory via real HTTP, repeat queries, two sizes, return lobby, unchanged wallet/codex");
+   finished=true;Application.Quit(0);yield break;
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-victory-restore")>=0){
    var expected=JsonUtility.FromJson<LobbyView.DevelopmentSummary>(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../victory-receipt.json")));
    var restored=Field(FindObjectOfType<TutorialEntryPage>(),"snapshot");

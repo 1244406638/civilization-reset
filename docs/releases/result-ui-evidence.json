@@ -1,0 +1,57 @@
+{
+  "baseline": "dad2e0b95d756965d0d509261f4723eb7e72c725",
+  "scope": "FD18 result presentation; existing UI06 assets; protocol/server unchanged",
+  "checks": {
+    "engine_contract": 38,
+    "synthetic_captures": 16,
+    "node_results": 8,
+    "python_settlement": 12,
+    "windows_build": "Succeeded errors=0",
+    "actual_player": "existing earned 68 score / 4 coins result via real HTTP, three repeated reads, two sizes, return lobby preserves wallet/codex"
+  },
+  "failures": [
+    "initial isolated content config blocked asset loading; bundled mode rerun",
+    "footer text outside white panel corrected",
+    "first hidden-player 1280 screenshot black; visible-player rerun used"
+  ],
+  "not_covered": [
+    "new 300-second match this round",
+    "WeChat/production identity/economy",
+    "all UI or large text mode",
+    "human visual approval"
+  ],
+  "review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/RoomResultView.cs": "d17e4ee5d319f6ed145fd4e9f8db94d5066b7e279e3f48bacaef4750494e52a4",
+    "client/Assets/Game/UI/RoomResultView.cs.meta": "8e5d8eb82b9598a0fbbb2f4f942bf442de1d5749e454260cd5b599a1b9b92504",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "fca1982134e25f7b3e925ffb89ded628dd32f9f467aff39b83bcb38fc91f34b1",
+    "tools/ResultContractChecks.cs": "e38c5b923798f136558d6da2c978967c07d82ec5fdd55d893a88ef0426b41238",
+    "tools/ResultVisualChecks.cs": "34b8eb38a68fee3561b4271ce9819ed1a4e66a2e411dc6a7610b9f48db8396fd",
+    "tools/DesktopEntrySmoke.cs": "f6d32f4788ac9a4807ed4ebf39dcfa0a03ca82d9a630145ce05b4b2e3de9b80e",
+    ".artifacts/result-ui-build.log": "2c557ea1ca86e64f98224cb40984acef0a18ca448a160cd1f0e49a683675bade",
+    ".artifacts/result-ui-node.log": "14c58a2e91d92332e6c71a05530b10e195da4d80046fb6e92199e9561724254f",
+    ".artifacts/result-ui-python.log": "5eaf0273230011096ec0a49bf2a91f39e30fa063ecfaffbc1c731ec380770127",
+    ".artifacts/result-ui-player.log": "66038e779ad5a6e8578fed6ed755a8a8b412ceefe590a16c9cca06e34926838e",
+    ".artifacts/result-ui-player2.log": "090e6871f912f4854bde9704e8e87cf86c33fd24f996e116c84a1a382f88b421",
+    ".artifacts/result-visual-new.log": "890ca68c9e791ff871837dadd6fdbfb5eb852ef55f54e6281dce785edeb85363",
+    ".artifacts/result-visual-final2.log": "10aeeb3035c1318c8cf57db6da8dec06dcbff5363e3e23b3aff21c6f9680720b",
+    ".artifacts/desktop-flow-check/result-real-1280.png": "74531c65509b6fcb4a491234557b0469de393888199f689ab2a8b0fedf600c79",
+    ".artifacts/desktop-flow-check/result-real-640.png": "ca2e5d6277abfe999d3725386d90cb86a9fabb27a66a471cc41cbb8de14e074a",
+    ".artifacts/fd18-result-1280-aborted.png": "94088cea7461b443d31e54d83d448264b201a4546a41032b258473f2f2be6438",
+    ".artifacts/fd18-result-1280-development.png": "2679a1b27ea54d520a0c24561983daa872e1f0c8615183f669ffcebf39f0f623",
+    ".artifacts/fd18-result-1280-eliminated.png": "0e780941ff516f0c5ef68bfca1dfc00287ad588f02952bd4aa540da890463990",
+    ".artifacts/fd18-result-1280-failed.png": "e1ea42e02d9a98bbac826c8a863cf21d3ef11266b9d6010226350a67b47b0c97",
+    ".artifacts/fd18-result-1280-pending.png": "73df5303c1d72f81bdfa597ac251ec7d4327e68236f95eba16485f2fc2de3ffb",
+    ".artifacts/fd18-result-1280-preview.png": "99fd99f0d39022911df9b12d9402c29a2f709c1b7374cc0f5ac760e2ac5b1fdc",
+    ".artifacts/fd18-result-1280-survived_unqualified.png": "b885651a84e231b30a0efe218ef01a0fcdb3e437bea8d7f79684f20e791b036e",
+    ".artifacts/fd18-result-1280-victory.png": "75aa2ff79b7380b8c5b4258d53537a1e56127c037dd6751a1c6348dc01b9cf71",
+    ".artifacts/fd18-result-640-aborted.png": "55fd0237f3377ed72fee6f82cda5dedcaefe9efbefcf3ae1b21723fe63552630",
+    ".artifacts/fd18-result-640-development.png": "3cca62f40e43c94c8c57b3f43f037eeaa0d806019301b6a3b1010658a00f9dd6",
+    ".artifacts/fd18-result-640-eliminated.png": "3e6317f8fd5e16854a6a2cd008cc09e43c4bd34c899047dbe4faac312cceba3c",
+    ".artifacts/fd18-result-640-failed.png": "07d1222f37da14008ea818cec43e5b021fd7cdb979b9e5c0c389561f73f4a79a",
+    ".artifacts/fd18-result-640-pending.png": "a532666f2ac442126cb419ee25b64b10c503ca5cb9a06c2a2f42e54a66ff2100",
+    ".artifacts/fd18-result-640-preview.png": "d3a100f47f92f8cc3da6dac2e2a074c9bd02d436d4c103cc51b97b8b3c18faec",
+    ".artifacts/fd18-result-640-survived_unqualified.png": "6f97e2c3da8c745e788c90dfaaaf464a904dd2044115676fb17a23fe2a8f26e5",
+    ".artifacts/fd18-result-640-victory.png": "bb50fc014a2b85c7603fb6d816d9b73bad9584e39c3b04a099cc1371c581a411"
+  }
+}

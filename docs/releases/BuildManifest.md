@@ -725,3 +725,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-12 追猎QA隔离Windows构建2次Succeeded errors=0，最终build2完成O001正常300秒胜利68分/4测试币；固定初始种子、2测试客户端及48机器人。49项相关回归通过，首次QA空房间提示错误保留。无生产部署/微信构建/人工验收，摘要hunt-victory-evidence.json；人工审核待审核。
 
 2026-10-12 earned-build.log：隔离Windows开发构建Succeeded errors=0。实际24币胜利收入购买20币青铜守望，重复/不足拒绝、保存/重开/服务客户端重启及新房间外观快照通过；36项回归通过。初次隔离API未运行而启动超时，复跑通过。无生产部署或微信构建/人工验收，证据earned-purchase-evidence.json。
+
+2026-10-12 result-ui-build.log：隔离团结Windows开发构建Succeeded errors=0。38项引擎断言、16张合成截图、20项服务端结算测试通过。实际Windows真实HTTP恢复既有68分4币胜利、三次刷新、1280/640截图与返回大厅保持余额图鉴；隐藏窗口首次黑截图已复跑。无新300秒比赛/生产部署/微信构建，人工审核待审核，见result-ui-evidence.json。

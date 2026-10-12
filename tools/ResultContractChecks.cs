@@ -30,6 +30,12 @@ public static class ResultContractChecks {
    Check(Apply(live,"{\"state\":\"pending\",\"phase\":\"awaiting_transaction\"}"),"frozen pending accepted");
    Check(((string)T.GetField("message",F).GetValue(live)).Contains("结算处理中"),"frozen result must show pending notice");
   }finally{UnityEngine.Object.DestroyImmediate(live.gameObject);}
+  var model=new RoomResultView.Model{Result=new RoomGameplay.ResultPreview{outcome="victory",proposed_collection_coin_delta="999",proposed_codex_unlocks=new[]{"C001"}},Coins="999"};
+  Check(model.Title=="结算处理中"&&model.CoinText=="待确认"&&model.CodexText=="待确认","preview never presents victory or uncommitted rewards as final");
+  model.Failed=true;Check(model.Title=="结算查询失败"&&model.CoinText=="待确认","failed query cannot pay");
+  model.Committed=true;model.Coins="4";Check(model.Title=="胜利条件已达成"&&model.CoinText=="4","committed authoritative amount only");
+  foreach(string outcome in new[]{"survived_unqualified","eliminated","aborted"}){model.Result.outcome=outcome;Check(model.Title!="胜利条件已达成",outcome+" never victory");}
+  foreach(int width in new[]{640,1280}){var panel=RoomResultView.PanelRect(width,width*9/16);var footer=RoomResultView.FooterRect(panel);Check(panel.Contains(footer.min)&&panel.Contains(footer.max),"footer contained at "+width);}
   Debug.Log("FD18 RESULT CONTRACT PASS: "+count+" checks");
  }
 }
