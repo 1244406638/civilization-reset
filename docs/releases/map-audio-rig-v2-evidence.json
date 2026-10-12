@@ -1,0 +1,270 @@
+{
+  "date": "2026-10-12",
+  "baseline": "1201d9bdae6ca0d7f98ee208f008b9f60f21cfd7",
+  "human_review": "待审核",
+  "assets": [
+    {
+      "path": "client/Assets/Game/UI/GameAudio.cs",
+      "sha256": "3ef4ec616d86b5a119eab7897358eda51c5e980468b29dc21582c0ecef33c70c",
+      "bytes": 2524
+    },
+    {
+      "path": "client/Assets/Game/UI/ExplorerRig.cs",
+      "sha256": "096ae1f9fc3c071d1beb00c5480d9fce821fe61f05c2aa429f66ff76db831773",
+      "bytes": 5039
+    },
+    {
+      "path": "client/Assets/Game/Editor/ExplorerRigPreview.cs",
+      "sha256": "8b98c9451d3e7480415d8510061b29c1eaff8ad9abf730d12e798f3f3e723ebc",
+      "bytes": 1891
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs",
+      "sha256": "43ed130625e401a2a0401b63228d35a9af4b978b4a32c1f5a740c2852abc4189",
+      "bytes": 27992
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "1835c16dfb70a838dfd9b68799d79f2e8eb9ee3067ae248d96a2837cdd4d41a1",
+      "bytes": 44290
+    },
+    {
+      "path": "client/Assets/Game/UI/TrainingPage.cs",
+      "sha256": "1d93b65ca9a8977968c43f897cbe7532b7b3887c01aa5c87e982af95239f23db",
+      "bytes": 41012
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs",
+      "sha256": "70f96dbd8c150f99ca27c23449d738e13efc65095387c3f8af35c3d459eae20d",
+      "bytes": 9227
+    },
+    {
+      "path": "client/Assets/Resources/WorldArt/M001-floor-v2.png",
+      "sha256": "876b87323506d7afbbfe5779cd8026528a10f59882c5d2268699d0fa7bc5d3b2",
+      "bytes": 2896083
+    },
+    {
+      "path": "tools/generate_original_audio.py",
+      "sha256": "b3835e5f6bf0e6293a4df93567ac2c1aefd2d5cba60137f75d3ed3d5b4ff2e89",
+      "bytes": 2885
+    },
+    {
+      "path": "tools/inspect_rig_atlas.py",
+      "sha256": "0b3d54dd92dea0b72ae25106745ef381f98f391fd40f871fef808149a10148ff",
+      "bytes": 760
+    },
+    {
+      "path": "tools/AssetV2Checks.cs",
+      "sha256": "17ec67f111e1456bc06838307f429b3d97ef1f087c2d2715a538b959fec00ee4",
+      "bytes": 3819
+    },
+    {
+      "path": "tools/AudioPlaybackChecks.cs",
+      "sha256": "c66923abe3331958edbbfa0985d2a831fa06f8bc1012344353ad38d391b055fe",
+      "bytes": 2051
+    },
+    {
+      "path": "docs/tasks/map-audio-rig-v2.md",
+      "sha256": "8f794884ca2094f3caf3009c3361adee252848919195f099b9fd20900ffee6bc",
+      "bytes": 3238
+    },
+    {
+      "path": "docs/art/original-audio-v1.json",
+      "sha256": "3fc8903327a8248ce469f24f11c6f95abfa5e3674642e98b3a88bf757f9e3f62",
+      "bytes": 2113
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/confirm.wav",
+      "sha256": "8ae786fb6b5ef67fa0485473de0fe21d558128dd12b0e897fab53f3cde0e6741",
+      "bytes": 40616
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/exploration.wav",
+      "sha256": "63578948acb46611213e424c2d36f4f87d0055b3a47ae2e39136d1912f8b1639",
+      "bytes": 846764
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/gallery.wav",
+      "sha256": "9a4469238d2a60d71133d42c34059b0b3d9904362cfb0b5fdb2105aa2de847cf",
+      "bytes": 1058444
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/hit.wav",
+      "sha256": "4763ca3b9f78d01cfab047373b9f6bff98c22f83ea573064912714d088d045dc",
+      "bytes": 34442
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/pickup.wav",
+      "sha256": "6bcbde547d3c5f2f1cc8e3d032971700364dbb4b111579fc831ad6ed66cb324a",
+      "bytes": 34442
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/victory.wav",
+      "sha256": "8948f01719cbe1466e30292cb67ad040a2627507321833f3a660bbac43d64f74",
+      "bytes": 46790
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/warning.wav",
+      "sha256": "dc466baccda99f8d1fa05246235286348fe08d9d2f8d5c2977872539f2ceec4f",
+      "bytes": 34442
+    },
+    {
+      "path": "client/Assets/Resources/PlayerRig/explorer-front-v1.json",
+      "sha256": "4e4105a0f67a522ef690089489271207645798db4aae5fd36b193f3c4475844e",
+      "bytes": 1368
+    },
+    {
+      "path": "client/Assets/Resources/PlayerRig/explorer-front-v1.png",
+      "sha256": "32bb0895c4b49cf363394286217ff78c332eb03e19aff8f113b55170122f28f8",
+      "bytes": 1356595
+    },
+    {
+      "path": "client/Assets/Game/UI/GameAudio.cs.meta",
+      "sha256": "bfaaca1d88912de4346ae338321484e6f1ddcedca22e132ada41b8542a67fc9e",
+      "bytes": 275
+    },
+    {
+      "path": "client/Assets/Game/UI/ExplorerRig.cs.meta",
+      "sha256": "e853e588a854f62c7718c3732b50371e5bcaeb83a518467c235f95815c4c5d07",
+      "bytes": 275
+    },
+    {
+      "path": "client/Assets/Game/Editor/ExplorerRigPreview.cs.meta",
+      "sha256": "d0a9572d407eee2d8d639a9e7a3d6fe62f7b40578ba1b17d13109ad3ffd55fa6",
+      "bytes": 275
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomMapView.cs.meta",
+      "sha256": "a38d4c3d5d22949c1d7bed1b6a04314c02bf47c5667182796432a1a72cd5c7f3",
+      "bytes": 62
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs.meta",
+      "sha256": "29e4fe434bf234c2358bf4aef60fe70bb3b78c04ff9c798cce8728ced16d562a",
+      "bytes": 62
+    },
+    {
+      "path": "client/Assets/Game/UI/TrainingPage.cs.meta",
+      "sha256": "d67723455c8c1a43d8ed59d36e4882ba54f3efbd1efbf0398be5d556a914403e",
+      "bytes": 62
+    },
+    {
+      "path": "client/Assets/Game/UI/ProfileSettingsPanel.cs.meta",
+      "sha256": "0febb3168749de8599abf84e35349556c2024d07d753eacd9e100662a6a0bedd",
+      "bytes": 62
+    },
+    {
+      "path": "client/Assets/Resources/WorldArt/M001-floor-v2.png.meta",
+      "sha256": "198acf7f41c4e52324fc7d8788c55ce5946eef714ceb1bfed833e849c1800a60",
+      "bytes": 3715
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/confirm.wav.meta",
+      "sha256": "5641d55924a1a678cefdef0de0f4b9552d6a3047e5316d1ba89ef0f87308e57c",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/exploration.wav.meta",
+      "sha256": "030f6d13718850713e0473d69d8e2fb2e0927e4db8a5d2e71b8a887292568ad0",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/gallery.wav.meta",
+      "sha256": "d5400df3ae250a0ae578c409b762610d1462a4825ef2933af631e64c76e4fd17",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/hit.wav.meta",
+      "sha256": "432db2b07d7de34a31d15b4c17f5ef21b0097dfce96cb3d00beeadb83ba68811",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/pickup.wav.meta",
+      "sha256": "9bac1ef87b537f30ac415830053ce9d4e9e749f9eb163bec072d69ea161e4803",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/victory.wav.meta",
+      "sha256": "9bfd6c7956875af822bc3fcc5a6cae9009a664f9b77b535ee2524f7f1630e59e",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio/warning.wav.meta",
+      "sha256": "646fd6a8ed1962672c19e994d53fdb22d4809b119f21f5ea2c1e1e67ad1a5960",
+      "bytes": 529
+    },
+    {
+      "path": "client/Assets/Resources/PlayerRig/explorer-front-v1.json.meta",
+      "sha256": "9b492dad531b38e8c7d2fc67bd81a76ea6fd6257d24e7f1b6fd6b559458c931a",
+      "bytes": 186
+    },
+    {
+      "path": "client/Assets/Resources/PlayerRig/explorer-front-v1.png.meta",
+      "sha256": "7ebb89864d9057919bf62d8b32cad9c012a0fae33daa19f49b3a8251da35fe55",
+      "bytes": 4150
+    },
+    {
+      "path": "client/Assets/Resources/OriginalAudio.meta",
+      "sha256": "e04ceff5cc42f67415f77607e8e194215a5c449053c47d2eeff274fe4150bc61",
+      "bytes": 201
+    },
+    {
+      "path": "client/Assets/Resources/PlayerRig.meta",
+      "sha256": "5e88116faf06f0bc1c36a2af822c0b4a320cb351bc7c668ba2922d01160ee1ce",
+      "bytes": 201
+    }
+  ],
+  "logs": [
+    {
+      "path": ".artifacts/asset-v2-check.log",
+      "sha256": "0a4cf0cf2fd6cba8f1263117c2e2fc7af06d67251a5a124beab48603daf8ccd4",
+      "bytes": 96985
+    },
+    {
+      "path": ".artifacts/asset-v2-check-2.log",
+      "sha256": "231a771e25ca229c53073babd9528b5d1ef36207d99f64830e7275a711eec1bd",
+      "bytes": 95136
+    },
+    {
+      "path": ".artifacts/asset-v2-check-3.log",
+      "sha256": "048f19fee77f2f1831a1a139e18a66b0d25df89a42cf222a66a3fc4c6e8a98d0",
+      "bytes": 96442
+    },
+    {
+      "path": ".artifacts/asset-v2-TrainingAvatarChecks-Run.log",
+      "sha256": "893a0b939ab2b5ce1d454e8c20cf23c248706905545017252b5b8a1783d17ad3",
+      "bytes": 94645
+    },
+    {
+      "path": ".artifacts/asset-v2-RoomVisualChecks-Run.log",
+      "sha256": "babebca6395b77a2d0c073d96f13b9daade9d1651282efc902eac01811ce168c",
+      "bytes": 384490
+    },
+    {
+      "path": ".artifacts/asset-v2-AudioPlaybackChecks-Run.log",
+      "sha256": "2ae04374a30cfcc52bf829febbb505be26a3bd4a206a8a2ecba554e58e827d59",
+      "bytes": 213745
+    },
+    {
+      "path": ".artifacts/asset-v2-DesktopDevelopmentBuild-Run.log",
+      "sha256": "63f41521f9e889e3592e722c797449558fee0c4d7676a8c02217b478e97039e7",
+      "bytes": 268302
+    }
+  ],
+  "checks": {
+    "asset_rig_assertions": 33,
+    "training_assertions": 32,
+    "room_assertions": 85,
+    "room_captures": 56,
+    "rig_captures": 8,
+    "audio": "playback and volume/focus checks passed; no human listening review",
+    "windows_build": "Succeeded errors=0"
+  },
+  "not_completed": [
+    "full production map",
+    "back/side rig and skinning/outfit clipping acceptance",
+    "human listening",
+    "WeChat",
+    "live full match"
+  ]
+}

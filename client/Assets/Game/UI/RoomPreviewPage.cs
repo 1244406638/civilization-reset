@@ -177,6 +177,7 @@ namespace CivilizationReset
                 if(next.gameplay!=null&&next.gameplay.self!=null&&!string.IsNullOrEmpty(next.gameplay.self.role)){
                     if(next.gameplay.result_preview!=null&&(string.IsNullOrEmpty(next.gameplay.result_preview.digest)||next.gameplay.result_preview.match_id!=next.room.id))next.gameplay.result_preview=null;
                     mapView.Gameplay=next.gameplay;if(next.gameplay.result_preview!=null&&!string.IsNullOrEmpty(next.gameplay.result_preview.digest)&&next.gameplay.result_preview.match_id==next.room.id)resultPreview=next.gameplay.result_preview;actionSeq=Math.Max(actionSeq,next.gameplay.self.action_ack);
+                    if(snapshot?.gameplay?.self!=null&&snapshot.room.id==next.room.id&&Time.realtimeSinceStartup-received<1){var before=snapshot.gameplay.self;var after=next.gameplay.self;if(after.health<before.health)GameAudio.Cue("hit");else if(after.memory>before.memory)GameAudio.Cue("pickup");else if(after.objective?.state=="accepted"&&before.objective?.state!="accepted")GameAudio.Cue("confirm");}
                     foreach(var ev in next.gameplay.events??new RoomGameplay.Event[0])if(ev.seq>lastEvent){lastEvent=ev.seq;var notice=RoomGameplay.Notice(ev.type);if(notice!=null)actionMessage=notice;}
                 }
                 snapshot=next;
@@ -270,7 +271,7 @@ namespace CivilizationReset
                 resultPreview=new RoomGameplay.ResultPreview{match_id=r.match_id,digest=r.digest,outcome=r.outcome,score=r.score,score_breakdown=b,objective_completed=r.objective_completed,proposed_collection_coin_delta=r.collection_coin_delta,proposed_codex_unlocks=r.codex_unlocked};
                 developmentCommitted=data.scope=="development";formalCommitted=data.scope=="formal";settledCoins=r.collection_coin_delta;settledContribution=r.world_contribution;
                 resultPending=false;resultFailed=false;
-                ticket.status="finished";confirmLeave=false;CloseSocket();
+                if(r.outcome=="victory")GameAudio.Cue("victory");ticket.status="finished";confirmLeave=false;CloseSocket();
                 message=r.outcome=="aborted"?"对局已作废；本局不发放胜利奖励，贡献资格由服务器补偿。":developmentCommitted?"开发对局结算完成，测试奖励已到账。":"结算完成，奖励已由服务器处理。";
                 return true;
             }

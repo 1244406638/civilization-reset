@@ -1,0 +1,12 @@
+{
+  "tool": "built-in image_gen",
+  "source_reference": "client/Assets/Resources/WorldArt/M001-floor-v1.png",
+  "floor": "Top-down flat ivory/blue/gold museum floors, 2x2 atlas: bronze sun, five-color stones, astronomical arcs, jade clouds. No furniture, walls, steps, text or gameplay obstacles. Preserve calm low contrast and orthographic view.",
+  "rig": "Transparent 4x4 front-view anime ivory/navy/gold explorer parts: head, torso, pelvis, backpack; left upperarm/forearm/hand/circlet; right upperarm/forearm/hand/compass; left thigh/shin-boot, right thigh/shin-boot. Isolated parts, rounded joint overlap, no text.",
+  "outputs": [
+    "exec-770bdd9b-1b2d-4cb7-bb3e-45d9f71793ac.png",
+    "exec-bbdb957a-6d96-4e57-b21c-e6c94ca3467d.png"
+  ],
+  "pixel_edits": "none; alpha analysis and runtime UV cropping only",
+  "review": "待审核"
+}

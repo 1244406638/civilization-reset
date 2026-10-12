@@ -25,7 +25,7 @@ namespace CivilizationReset
         private bool smooth=true;
         private readonly BossAnimation bossAnimation;
         private readonly PlayerAnimation playerAnimation;
-        private Texture2D floorArt;private readonly MapArt mapArt;
+        private Texture2D floorArt;private Texture2D floorVariants;private readonly MapArt mapArt;
         private readonly DecorationView decorations;
         public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
         private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
@@ -134,7 +134,9 @@ namespace CivilizationReset
             var layers=new List<KeyValuePair<float,Action>>();
             Func<float,float,Vector2> point=(x,y)=>new Vector2((x-left)*scale+(viewport.width-worldW*scale)/2,viewport.height-(y-bottom)*scale-(viewport.height-worldH*scale)/2);
             foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);var rect=new Rect(p.x,p.y,room.w*scale,room.h*scale);
-                if(floorArt){GUI.DrawTexture(rect,floorArt,ScaleMode.StretchToFill);}else Fill(rect,new Color(.22f,.29f,.34f));
+                if(!floorVariants)floorVariants=CivilizationReset.Content.ContentAssets.Load<Texture2D>("WorldArt/M001-floor-v2");
+                if(floorVariants&&!FullMap){int variant=string.IsNullOrEmpty(room.id)?0:(room.id[0]-'A')%4;float split=578f/1254f;var uv=new Rect(variant%2*.5f,variant<2?1-split:0,.5f,variant<2?split:1-split);GUI.DrawTextureWithTexCoords(rect,floorVariants,uv);}
+                else if(floorArt){GUI.DrawTexture(rect,floorArt,ScaleMode.StretchToFill);}else Fill(rect,new Color(.22f,.29f,.34f));
                 if(FullMap){var center=point(room.x+room.w/2,room.y+room.h/2);var tag=new Rect(center.x-14,center.y-14,28,28);Fill(tag,new Color(.05f,.12f,.24f,.85f));ShadowLabel(tag,room.id,label);}
             }
             foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}

@@ -24,7 +24,7 @@ namespace CivilizationReset {
    Choice("text_size","设置页文字",240,width,new[]{"standard","large"},new[]{"标准","大"});
    Choice("control_layout","操作布局",320,width,new[]{"default","left_handed"},new[]{"默认：左摇杆","左手：右摇杆"});
    Label("Vibration",body,"振动：当前平台未接入，暂不可用",0,400,width,44,18);
-   Label("Scope",body,"音频素材尚未配置。文字大小当前仅适配本设置页。左手布局将动作按钮移到左侧。",0,452,width,110,17);
+   Label("Scope",body,"音乐与音效音量即时生效。文字大小当前仅适配本设置页。左手布局将动作按钮移到左侧。",0,452,width,110,17);
    Button(body,"用户协议",0,580,(width-12)/2,()=>OpenPolicy(false));Button(body,"隐私说明",(width+12)/2,580,(width-12)/2,()=>OpenPolicy(true));
    Button(body,"问题反馈",0,638,width,OpenFeedback);
    Button(body,"清理资源缓存",0,696,width,CleanResourceCache);

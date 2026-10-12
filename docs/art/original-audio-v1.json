@@ -1,0 +1,62 @@
+{
+  "method": "original additive synthesis; deterministic source tools/generate_original_audio.py",
+  "review": "待审核；未进行人工听感验收",
+  "assets": [
+    {
+      "file": "client/Assets/Resources/OriginalAudio/gallery.wav",
+      "sha256": "9a4469238d2a60d71133d42c34059b0b3d9904362cfb0b5fdb2105aa2de847cf",
+      "seconds": 24.0,
+      "peak": 0.21341593676564838,
+      "loop": true,
+      "endpoint_delta": 0
+    },
+    {
+      "file": "client/Assets/Resources/OriginalAudio/exploration.wav",
+      "sha256": "63578948acb46611213e424c2d36f4f87d0055b3a47ae2e39136d1912f8b1639",
+      "seconds": 19.2,
+      "peak": 0.20294808801538133,
+      "loop": true,
+      "endpoint_delta": 0
+    },
+    {
+      "file": "client/Assets/Resources/OriginalAudio/pickup.wav",
+      "sha256": "6bcbde547d3c5f2f1cc8e3d032971700364dbb4b111579fc831ad6ed66cb324a",
+      "seconds": 0.78,
+      "peak": 0.24188970610675375,
+      "loop": false,
+      "endpoint_delta": 0
+    },
+    {
+      "file": "client/Assets/Resources/OriginalAudio/confirm.wav",
+      "sha256": "8ae786fb6b5ef67fa0485473de0fe21d558128dd12b0e897fab53f3cde0e6741",
+      "seconds": 0.92,
+      "peak": 0.23966185491500594,
+      "loop": false,
+      "endpoint_delta": 0
+    },
+    {
+      "file": "client/Assets/Resources/OriginalAudio/warning.wav",
+      "sha256": "dc466baccda99f8d1fa05246235286348fe08d9d2f8d5c2977872539f2ceec4f",
+      "seconds": 0.78,
+      "peak": 0.19647816400646992,
+      "loop": false,
+      "endpoint_delta": 0
+    },
+    {
+      "file": "client/Assets/Resources/OriginalAudio/hit.wav",
+      "sha256": "4763ca3b9f78d01cfab047373b9f6bff98c22f83ea573064912714d088d045dc",
+      "seconds": 0.78,
+      "peak": 0.2118594927823725,
+      "loop": false,
+      "endpoint_delta": 0
+    },
+    {
+      "file": "client/Assets/Resources/OriginalAudio/victory.wav",
+      "sha256": "8948f01719cbe1466e30292cb67ad040a2627507321833f3a660bbac43d64f74",
+      "seconds": 1.06,
+      "peak": 0.249946592608417,
+      "loop": false,
+      "endpoint_delta": 0
+    }
+  ]
+}
