@@ -28,3 +28,9 @@ for(const [kind,path] of [['account_profiles','accounts/account1/profiles'],['pl
 }
 node('profileLinks').children[1].onclick();await new Promise(r=>setTimeout(r,0));assert.equal(requested,'/internal/v1/players/p1/contributions');assert.equal(node('profileLinks').children.length,0);
 console.log('PASS: account/player lookup routes and contribution drilldown');
+
+vm.runInContext("select({id:'draft1',revision:3,status:'approved',content:{kind:'map',title:'Test',payload:{}}})",context);
+node('reason').value='preflight';context.fetch=async(path,options)=>{requested=path;assert.equal(JSON.parse(options.body).expected_revision,3);return {ok:true,json:async()=>({data:{revision:3,structural_valid:true,errors:[],release_ready:false,release_blockers:['RELEASE_ADAPTER_UNAVAILABLE']}})};};
+await node('validate').onclick();assert.equal(requested,'/internal/v1/content/drafts/draft1/validate');assert.match(node('validation').textContent,/结构检查通过/);assert.match(node('validation').textContent,/发布仍被阻止/);
+vm.runInContext('select(null)',context);assert.equal(node('validation').textContent,'');
+console.log('PASS: preflight revision, blocked publication and clearing selected report');

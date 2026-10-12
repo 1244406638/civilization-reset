@@ -1,0 +1,28 @@
+{
+  "baseline": "aa042653b0a8d5aa885793bb6a827dbdd51d45ac",
+  "input_summary": "继续补齐FD25预检；复用已定义M001与图鉴规格",
+  "tests": {
+    "python": 25,
+    "dom": "preflight revision, release blocked, selection clears report"
+  },
+  "scope": "map and codex structural checks only; all release_ready false",
+  "not_executed": [
+    "actual release/rollback",
+    "other content validators",
+    "resource integrity and platform compatibility",
+    "browser visual QA",
+    "engine build",
+    "deployment"
+  ],
+  "human_review": "待审核",
+  "sha256": {
+    "server/local/operations.py": "03ca0019a48ce45d2421f0bd1dacde5bd007b3a1801bde06e33e4470ce467004",
+    "server/local/operations_validation.py": "90df48ae1806b3b8ac46b7f02c6e629f3b9adcd62d30f2595612e3e12cd15c29",
+    "server/local/operations.html": "cd51529ee4bd90cffef731fad66b7c28a25b5d8ca23b0a5d9dcd388f13ccb347",
+    "server/local/test_operations_validation.py": "4fde5bf3a6fe4e86aa9474ddb8ff56f71ce36319b85726d8f7bb1fd5f1e73a51",
+    "tools/protocols/operations-v1.md": "de2a98121b514542247e85a7902df618f894e14b2162bf2fce9d4326f67b7eb8",
+    "tools/operations-query-check.mjs": "b17bddc34318eb536874fad7d9c3c431b3923388715c29395438a3404e97dc7c",
+    ".artifacts/operations-validation-tests.log": "ec2988f8f160f739e29745cc2184c0caca77ce5bb4bf529b936e1f7682f540b3",
+    ".artifacts/operations-validation-dom.log": "ec3dbc0d78dc5bd2d0e09242cc8afdb7dd26908269180bb2b7afe33009cd8bc2"
+  }
+}

@@ -1,0 +1,57 @@
+import copy
+import json
+import sqlite3
+import unittest
+from operations import Operations,Fault
+from operations_validation import validate,ROOT
+from test_operations import config
+
+
+class PreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.map=json.loads((ROOT/'tools/protocols/map-movement-v1.json').read_text(encoding='utf-8'))
+        self.codex=json.loads((ROOT/'tools/protocols/codex-catalog-v1.json').read_text(encoding='utf-8'))['entries'][5]
+
+    def test_map_uses_navigation_and_never_ready(self):
+        result=validate(dict(kind='map',payload=self.map))
+        self.assertTrue(result['structural_valid'])
+        self.assertFalse(result['release_ready'])
+        self.assertIn('COLLISION_BUNDLE_NOT_VERIFIED',result['release_blockers'])
+        self.map['obstacles']=[dict(x=5000,y=5000,w=2000,h=2000)]
+        self.assertFalse(validate(dict(kind='map',payload=self.map))['structural_valid'])
+
+    def test_map_rejects_unsafe_constants_and_types(self):
+        for key,value in [('radius',-1),('width',False),('obstacles',[{}]*257),('decorative_doors',[None]),('map_version','')]:
+            payload=copy.deepcopy(self.map);payload[key]=value
+            self.assertFalse(validate(dict(kind='map',payload=payload))['structural_valid'])
+
+    def test_codex_classification_sources_cards_review(self):
+        self.codex['sources']=['合成测试来源，非正式文化审核']
+        self.assertTrue(validate(dict(kind='codex',payload=self.codex))['structural_valid'])
+        for key,value in [('category','RELIC'),('sources',[]),('cards',[]),('review_state','approved'),('category_note','')]:
+            payload=copy.deepcopy(self.codex);payload[key]=value
+            self.assertFalse(validate(dict(kind='codex',payload=payload))['structural_valid'])
+        self.assertEqual(validate(dict(kind='boss',payload={'ability':'arbitrary'}))['errors'],['VALIDATOR_UNAVAILABLE'])
+
+    def test_workflow_permission_revision_audit_and_no_state_change(self):
+        db=sqlite3.connect(':memory:');ops=Operations(db,config())
+        try:
+            actor=ops.authenticate('editor'*40)
+            row=ops.mutate(actor,'POST','/internal/v1/content/drafts',dict(expected_revision=0,reason='测试',content=dict(kind='codex',title='文化检查',payload=self.codex)),'create')
+            path='/internal/v1/content/drafts/'+row['id']+'/validate'
+            data=dict(expected_revision=1,reason='测试')
+            result=ops.mutate(actor,'POST',path,data,'validate')
+            self.assertFalse(result['release_ready']);self.assertEqual(ops.row(row['id']),row)
+            self.assertEqual(db.execute('SELECT count(*) FROM ops_audit').fetchone()[0],2)
+            for role in ('support','auditor'):
+                with self.assertRaises(Fault) as c:ops.mutate(ops.authenticate(role*40),'POST',path,data,'denied')
+                self.assertEqual(c.exception.status,403)
+            with self.assertRaises(Fault) as c:ops.mutate(actor,'POST',path,dict(data,expected_revision=0),'stale')
+            self.assertEqual(c.exception.status,409)
+            db.execute("CREATE TRIGGER fail BEFORE INSERT ON ops_audit BEGIN SELECT RAISE(ABORT,'test'); END")
+            with self.assertRaises(sqlite3.Error):ops.mutate(actor,'POST',path,data,'failed')
+            self.assertEqual(ops.row(row['id']),row)
+        finally:db.close()
+
+
+if __name__=='__main__':unittest.main()

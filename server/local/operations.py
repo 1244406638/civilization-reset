@@ -7,6 +7,7 @@ import sqlite3
 import time
 import uuid
 from datetime import date
+from operations_validation import validate
 
 ROLES = {'editor', 'reviewer', 'publisher', 'support', 'operations', 'auditor'}
 KINDS = {'map', 'boss', 'rule', 'task', 'codex', 'spirit', 'offer', 'era', 'announcement', 'proposal'}
@@ -216,6 +217,20 @@ class Operations:
         revision, reason = data.get('expected_revision'), data.get('reason')
         if type(revision) is not int or revision < 0 or not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 200:
             raise Fault(400, 'INVALID_ARGUMENT')
+        preflight = re.fullmatch(r'/internal/v1/content/drafts/([a-f0-9]{32})/validate',path) if method == 'POST' else None
+        if preflight:
+            self.permit(actor,'editor','reviewer','publisher','operations')
+            if set(data)-{'expected_revision','reason','operator_id'}:
+                raise Fault(400,'INVALID_ARGUMENT')
+            with self.db:
+                self.db.execute('BEGIN IMMEDIATE')
+                row=self.row(preflight[1])
+                if row['revision'] != revision:
+                    raise Fault(409,'REVISION_CONFLICT')
+                result=dict(validate(row['content']),draft_id=row['id'],revision=revision)
+                audit=dict(operation_id=uuid.uuid4().hex,operator_id=actor['operator_id'],permission='content_validate',target_type='content_draft',target_id=row['id'],before_hash=digest(row),after_hash=digest(result),reason=reason.strip(),created_at=time.time(),request_id=request_id)
+                self.db.execute('INSERT INTO ops_audit(body) VALUES(?)',(encoded(audit),))
+            return result
         # Restricted endpoints remain closed until real authoritative adapters exist.
         if path == '/internal/v1/content/releases' or re.fullmatch(r'/internal/v1/content/releases/[A-Za-z0-9_-]+/rollback', path):
             self.permit(actor, 'publisher')
