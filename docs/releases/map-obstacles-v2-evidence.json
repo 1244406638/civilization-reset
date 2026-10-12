@@ -1,0 +1,49 @@
+{
+  "build": "Succeeded errors=0",
+  "human_review": "pending",
+  "python_pass": 8,
+  "deployment": "not performed",
+  "files": [
+    {
+      "sha256": "5de74d05595302d92e396a6814f57d218a482c16caa5d91f7a81488f4194d43b",
+      "path": "tools/protocols/map-movement-v1.json"
+    },
+    {
+      "sha256": "40de7066f9cdf9e0f6961639070ebf9dd318b04affd3ce8aea39508f16ec65a8",
+      "path": "client/Assets/Resources/RoomMap.json"
+    },
+    {
+      "sha256": "33d545dedd1e107e531544722fa3a28beaf844b0e1cffb8012eb6f3371f59acf",
+      "path": "server/shared/map-generated.ts"
+    },
+    {
+      "sha256": "d8017708a1eeb78f06619f371463876909d49144b347c623f0a2ed7efdafc169",
+      "path": ".artifacts/map-v2-node-verified.log"
+    },
+    {
+      "sha256": "3516818d041b9a03d7733e21c94881133f4c9cdd165495ad7dd36311cf33c743",
+      "path": ".artifacts/map-v2-generator-final.log"
+    },
+    {
+      "sha256": "11073fc8d916578f706cc1cb45c94ad57b97d0fb2961cbff0b2f798ff3257b3a",
+      "path": ".artifacts/map-v2-RoomVisualChecks.Run.log"
+    },
+    {
+      "sha256": "7b5962860262612afe0367d1f51e3a2be1b9844c34c84f5b9d55a541b48a1469",
+      "path": ".artifacts/map-v2-DesktopDevelopmentBuild.Run.log"
+    },
+    {
+      "sha256": "98856564817f925fbe80b91dbb8682d33b91d8c1344f6441025bc811c2d0e3c1",
+      "path": ".artifacts/room-feedback-1280-normal.png"
+    },
+    {
+      "sha256": "a584b0a929d4bcfeea30a13a84fa315338d65322b88f37d28d0cdf79fc13bf81",
+      "path": ".artifacts/room-feedback-1280-map.png"
+    }
+  ],
+  "date": "2026-10-12",
+  "synthetic_captures": 64,
+  "node_pass": 145,
+  "baseline": "08407704a972c09c969d7ef03c742708d19801f0",
+  "client_assertions": 86
+}

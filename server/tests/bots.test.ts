@@ -21,7 +21,7 @@ test('visible enemy intent uses same server role/cooldown attack gate and keeps 
  assert.equal(actions.filter(v=>v.type==='action.attack').length,1);assert.ok(g.view(pursuer).gameplay.self.cooldown_remaining_ms>0);
 });
 test('49 autonomous bots use collision-safe movement, public reservation, goals/submission and freeze over 300s',()=>{
- const ids=Array.from({length:50},(_,i)=>'p'+i),g=new Gameplay(ids,'bot-probe',undefined,{},undefined,['p0']);const before=ids.map(id=>g.movement.position(id));
+ const ids=Array.from({length:50},(_,i)=>'p'+i),g=new Gameplay(ids,'bot-probe-map-v2',undefined,{},undefined,['p0']);const before=ids.map(id=>g.movement.position(id));
  let maxTick=0;const start=performance.now();
  for(let n=0;n<=300000;n+=50){const t=performance.now();g.advance(n);maxTick=Math.max(maxTick,performance.now()-t);
   if(n%1000===0)for(const id of ids)assert.ok(walkable(g.movement.position(id).x,g.movement.position(id).y));

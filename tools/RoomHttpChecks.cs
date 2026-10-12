@@ -110,7 +110,7 @@ public sealed class RoomHttpRunner:MonoBehaviour
         Check((bool)Field(page,"connected"),"reconnect actual page: "+Field(page,"message"));
         string before=ticket.Split(new[]{"\"ticket_id\":\""},StringSplitOptions.None)[1].Split('"')[0];
         Check(JsonUtility.ToJson(Field(page,"ticket")).Contains(before),"reconnect same ticket");
-        var map=(RoomMapView)Field(page,"mapView");Check(map.Valid("fd10-development-1"),"generated map loaded before ready");
+        var map=(RoomMapView)Field(page,"mapView");Check(map.Valid("fd10-development-2"),"generated map loaded before ready");
         Check(map.ActorArt(map.State.self.actor_id)=="sprite_male","server seat appearance selects actual player sprite");
         Check(map.Art("sprite_male")&&map.Art("sprite_female")&&map.Art("sprite_sentry"),"bundled world characters load");
         Check(map.ActorArt("unknown-actor")==null,"missing appearance is not guessed");

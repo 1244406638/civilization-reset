@@ -38,7 +38,7 @@ s=Fixture(('127.0.0.1',0));s.formal_world=FormalWorldStore(s.db,{'s1':'formal-fi
     const received:any[]=[];socket.on('message',raw=>received.push(JSON.parse(raw.toString())));
     socket.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));
     await new Promise(r=>setTimeout(r,250));assert.equal(events.length,0);assert.ok(received.some(s=>s.room?.status==='loading'));
-    await call('/v1/matches/'+ticket.match_id+'/ready',token,{...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd23-boss-bots-development-1'});
+    await call('/v1/matches/'+ticket.match_id+'/ready',token,{...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-2',gameplay_version:'fd23-boss-bots-development-1'});
     const deadline=Date.now()+5000;while(!events.length&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));
     assert.ok(events.length>0);assert.deepEqual(JSON.parse(events[0].slice(6)),{humans:1,world:'formal-fixture'});
     await new Promise(r=>setTimeout(r,250));assert.ok(received.some(s=>s.timeline?.elapsed_ms>0));

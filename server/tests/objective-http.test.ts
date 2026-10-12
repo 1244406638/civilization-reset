@@ -43,7 +43,7 @@ test('real HTTP/socket relic pickup ->3s objective submission ->reconnect accept
         for(const c of clients)c.ticket=(await call('/v1/match/tickets',c.token,versions)).data;
         await delay(5200);
         async function connect(c:any,ticket:any){const s=new WebSocket(origin.replace('http:','ws:')+'/room');c.socket=s;s.on('message',raw=>{const m=JSON.parse(raw.toString());if(m.type==='snapshot')c.state=m;});await once(s,'open',{signal:t.signal});s.send(JSON.stringify({type:'authenticate',room_ticket:ticket.room_ticket}));await until(()=>!!c.state);}
-        for(const c of clients){c.ticket=(await call('/v1/match/tickets/'+c.ticket.ticket_id,c.token)).data;await connect(c,c.ticket);await call('/v1/matches/'+c.ticket.match_id+'/ready',c.token,{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:GameplayVersion});}
+        for(const c of clients){c.ticket=(await call('/v1/match/tickets/'+c.ticket.ticket_id,c.token)).data;await connect(c,c.ticket);await call('/v1/matches/'+c.ticket.match_id+'/ready',c.token,{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-2',gameplay_version:GameplayVersion});}
         await until(()=>clients.every(c=>c.state?.room.status==='started'));writeFileSync(clock,'20000');await until(()=>clients.every(c=>c.state?.gameplay?.self.objective?.type));
         const candidates=clients.filter(c=>c.state.gameplay.self.objective.type==='O002');assert.equal(candidates.length,16);
         let chosen=candidates.find(c=>c.state.gameplay.items.some((i:any)=>i.kind==='relic'&&i.variant===c.state.gameplay.self.objective.target_variant_id))??candidates[0];

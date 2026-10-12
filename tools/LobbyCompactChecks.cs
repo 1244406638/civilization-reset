@@ -63,7 +63,7 @@ public static class LobbyCompactChecks
                 if(kind==5){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(a.read)throw new Exception("Announcement read without server");}
             }
             if(i>=24&&i<28){
-                int kind=i-24;var map=new LobbyView.DevelopmentMap{scope="development",map_id="M001",map_version="fd10-development-1",width=72000,height=54000,columns=4,rows=3,room_count=12,link_count=17,room_preview_available=kind==0};
+                int kind=i-24;var map=new LobbyView.DevelopmentMap{scope="development",map_id="M001",map_version="fd10-development-2",width=72000,height=54000,columns=4,rows=3,room_count=12,link_count=17,room_preview_available=kind==0};
                 if(!map.Compatible())throw new Exception("Generated map rejected");if(kind==2){map.map_version="different";if(map.Compatible())throw new Exception("Mismatched map accepted");}
                 view.SetMap(kind==3?null:map);view.Handle("MapInfoRequested");
                 if(kind==3){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(dispatched!="LobbyRetryRequested")throw new Exception("Map refresh missing");view.Handle("MapInfoRequested");}

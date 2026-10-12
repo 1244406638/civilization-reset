@@ -11,7 +11,8 @@ namespace CivilizationReset
         [Serializable] public sealed class Box {public string id;public float x,y,w,h;}
         [Serializable] public sealed class Point {public string id;public float x,y;}
         [Serializable] public sealed class Link {public string a,b;public float x,y;}
-        [Serializable] public sealed class Data {public string map_id,map_version;public float width,height;public Box[] walls,rooms;public Point[] spawns,hiding;public Link[] links;}
+        [Serializable] public sealed class Data {public string map_id,map_version;public float width,height;public Box[] walls,rooms,obstacles;public Point[] spawns,hiding;public Link[] links;}
+        private Texture2D obstacleArt;
         [Serializable] public sealed class Actor {public string actor_id;public float x,y;public long ack;}
         [Serializable] public sealed class Motion {public Actor self;public Actor[] visible;}
         public Data Map {get;private set;}
@@ -141,6 +142,21 @@ namespace CivilizationReset
             }
             foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}
             var ownFeet=point(camera.x,camera.y);var ownBody=new Rect(ownFeet.x-578*scale,ownFeet.y-1700*scale,1156*scale,1700*scale);
+            if(!FullMap){
+                if(!obstacleArt)obstacleArt=Content.ContentAssets.Load<Texture2D>("UI05/training_display_tall_v1");
+                foreach(var obstacle in Map.obstacles??new Box[0]){
+                    var p=point(obstacle.x,obstacle.y+obstacle.h);
+                    var rect=new Rect(p.x,p.y,obstacle.w*scale,obstacle.h*scale);
+                    // Exact authoritative footprint; keep the wall fallback if art is absent.
+                    layers.Add(new KeyValuePair<float,Action>(obstacle.y,()=>{
+                        if(!obstacleArt)return;
+                        var old=GUI.color;
+                        if(!Spectating)GUI.color=new Color(old.r,old.g,old.b,old.a*OcclusionOpacity(rect,ownBody,rect.yMax,ownBody.yMax));
+                        GUI.DrawTextureWithTexCoords(rect,obstacleArt,new Rect(286f/obstacleArt.width,109f/obstacleArt.height,503f/obstacleArt.width,1264f/obstacleArt.height),true);
+                        GUI.color=old;
+                    }));
+                }
+            }
             foreach(var hiding in Map.hiding){var p=point(hiding.x,hiding.y);bool closed=Gameplay!=null&&Array.IndexOf(Gameplay.closed_hides??new string[0],hiding.id)>=0;if(FullMap)Fill(new Rect(p.x-3,p.y-3,6,6),closed?Color.red:Color.green);else{Highlight(p,hiding.id);layers.Add(new KeyValuePair<float,Action>(hiding.y,()=>{if(!mapArt.Draw(closed?1:0,p,1600*scale,Spectating?(Rect?)null:ownBody))Picture(new Rect(p.x-17,p.y-26,34,34),"icon_shield",closed?Color.gray:new Color(.45f,1,.8f));}));}}
             if(!FullMap){
                 if(Gameplay!=null){

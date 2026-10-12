@@ -37,7 +37,7 @@ try{
   await until(()=>c.socket.readyState===WebSocket.OPEN);
   c.socket.send(JSON.stringify({type:'authenticate',room_ticket:c.ticket.room_ticket}));
   await until(()=>!!c.state);
-  await call('/v1/matches/'+c.ticket.match_id+'/ready',c.token,{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd23-boss-bots-development-1'});
+  await call('/v1/matches/'+c.ticket.match_id+'/ready',c.token,{...versions,rules_version:'fd1-baseline-1',map_version:'fd10-development-2',gameplay_version:'fd23-boss-bots-development-1'});
  }
  await until(()=>clients.every(c=>c.state?.room.status==='started'));
  console.log('Companions loaded; normal server clock, no movement or reward commands.');

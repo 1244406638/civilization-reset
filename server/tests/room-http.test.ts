@@ -47,7 +47,7 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         const restoring=(await call('/v1/sessions/enter',a,entryPayload)).data;
         assert.equal(restoring.entry_state,'reconnect');assert.equal(restoring.active_match.ticket_id,ticket.ticket_id);
         assert.equal(restoring.active_match.room_ticket,undefined); // Entry must not invalidate the previously issued grant.
-        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-1',gameplay_version:'fd23-boss-bots-development-1'};
+        const ready='/v1/matches/'+ticket.match_id+'/ready',versions={...fields,rules_version:'fd1-baseline-1',map_version:'fd10-development-2',gameplay_version:'fd23-boss-bots-development-1'};
         assert.equal((await call(ready,a,versions)).code,'ROOM_NOT_CONNECTED');
         async function connect(grant:string,autoPong=true){
             const ws=new WebSocket(origin.replace('http:','ws:')+'/room',{autoPong});
