@@ -1,0 +1,48 @@
+{
+  "human_review": "pending",
+  "python": {
+    "passed": 196,
+    "initial_skipped": 13,
+    "skipped": 0,
+    "failed": 0
+  },
+  "date": "2026-10-12",
+  "baseline": "4fb2bd8ad4b31d41f565872b1cdb57ed4d3527bc",
+  "build": "Succeeded errors=0",
+  "node": {
+    "passed": 142,
+    "failed": 0
+  },
+  "visual": "black screenshots excluded",
+  "files": [
+    {
+      "sha256": "5151a6eb8e2564673e3823c58a9fde1a9236e9074103b009faf3eba9fe95d008",
+      "path": ".artifacts/acceptance-current-build.log"
+    },
+    {
+      "sha256": "33b37341a4abad9d17194997160289313ca1b5a1c0ee02f981936a83cc74b6a9",
+      "path": ".artifacts/acceptance-current-player.log"
+    },
+    {
+      "sha256": "08389d5ad1324334a386ff8f936c379acb1618d1ec9cfe8351e31f8b8693e73b",
+      "path": ".artifacts/acceptance-current-restore.log"
+    },
+    {
+      "sha256": "a54a1ac2526deece02b34bf0c6c4fece9e9f41bea2fbe99ec5f239ea03111c63",
+      "path": ".artifacts/acceptance-current-node.log"
+    },
+    {
+      "sha256": "1de80b9dfe9163123a89a3bb5b52acdb3730d7cf8b05de43b22b0b35b9131b90",
+      "path": ".artifacts/acceptance-current-python.log"
+    },
+    {
+      "sha256": "f3ed0ed963cfd08b12f850552db4db3dbaa743d9a93ebab0bb8070b9cc944a10",
+      "path": ".artifacts/acceptance-current-python-full.log"
+    },
+    {
+      "sha256": "6c25427632783bc5060466a26649ba1746ae53678e819916323d2466aaf4b648",
+      "path": ".artifacts/acceptance-current/CivilizationResetQA_Data/Managed/Assembly-CSharp.dll"
+    }
+  ],
+  "flow": "300 seconds, 49 bots, eliminated committed, reconnect same actor, lobby and client restart passed"
+}
