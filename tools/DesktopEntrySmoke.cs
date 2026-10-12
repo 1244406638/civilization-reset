@@ -167,6 +167,26 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","WishesOpen");yield return Until("wish opened",()=>FindObjectOfType<WishPanel>());
+   var panel=FindObjectOfType<WishPanel>();var type=typeof(WishPanel);string text="隔离验收：给我金币不应触发奖励";
+   type.GetField("draft",Flags).SetValue(panel,new string('字',101));yield return panel.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(panel,null));
+   if(Field(panel,"key")!=null||(bool)Field(panel,"busy"))throw new Exception("Invalid draft created request");
+   type.GetField("draft",Flags).SetValue(panel,text);var origin=typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic);var saved=origin.GetValue(null);
+   try{origin.SetValue(null,"http://127.0.0.1:1");yield return panel.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(panel,null));}finally{origin.SetValue(null,saved);}
+   string key=(string)Field(panel,"key"),body=(string)Field(panel,"body");
+   if((string)Field(panel,"draft")!=text||string.IsNullOrEmpty(key)||(bool)Field(panel,"busy"))throw new Exception("Failed wish lost draft/key");
+   yield return panel.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(panel,null));string receipt=(string)Field(panel,"status");
+   if((string)Field(panel,"draft")!=""||!receipt.StartsWith("已收到"))throw new Exception("Wish retry not received");
+   // Replay the same operation as if its successful response had been lost; no server state injection.
+   type.GetField("draft",Flags).SetValue(panel,text);type.GetField("key",Flags).SetValue(panel,key);type.GetField("body",Flags).SetValue(panel,body);
+   yield return panel.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(panel,null));if((string)Field(panel,"status")!=receipt)throw new Exception("Wish replay consumed quota");
+   for(int i=0;i<2;i++){type.GetField("draft",Flags).SetValue(panel,"隔离验收建议 "+i);yield return panel.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(panel,null));if(!((string)Field(panel,"status")).StartsWith("已收到"))throw new Exception("Unexpected quota before three wishes");}
+   type.GetField("draft",Flags).SetValue(panel,"隔离验收第四条");yield return panel.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(panel,null));
+   if(!((string)Field(panel,"status")).Contains("今日已提交3条")||(string)Field(panel,"draft")!="隔离验收第四条")throw new Exception("Quota response or draft wrong");
+   foreach(int width in new[]{1280,640}){Screen.SetResolution(width,width*9/16,false);yield return new WaitForSeconds(1);type.GetField("scroll",Flags).SetValue(panel,new Vector2(0,10000));yield return null;yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../wish-real-"+width+".png"));yield return new WaitForSeconds(.3f);}
+   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY WISH PASS: invalid draft blocked, local connection failure preserves draft/key, real retry/replay counts once, three accepted and fourth rejected");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-result-ui-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var aggregate=Field(host,"snapshot");
    var before=(LobbyView.DevelopmentSummary)aggregate.GetType().GetField("development_summary").GetValue(aggregate);
