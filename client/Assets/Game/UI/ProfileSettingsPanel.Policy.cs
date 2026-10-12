@@ -12,7 +12,7 @@ namespace CivilizationReset {
   void ClosePolicy(){CancelPolicy();policyOpen=false;Build();}
   void DrawPolicy(){
    foreach(Transform child in panel){child.gameObject.SetActive(false);Destroy(child.gameObject);}training=null;
-   float w=panel.rect.width,h=panel.rect.height;Label("Policy title",panel,privacy?"隐私说明":"用户协议",42,22,w-84,40,27);
+   float w=panel.rect.width,h=panel.rect.height;Label("Policy title",panel,privacy?"隐私说明":"用户协议",68,22,w-136,40,27);
    Label("Policy version",panel,ServiceEndpoint.LocalDevelopment?"仅开发测试 · 非正式协议"+(string.IsNullOrEmpty(policyVersion)?"":" · "+policyVersion):"正式协议待配置",32,66,w-64,52,16);
    var view=Rect("Policy viewport",panel,32,124,w-64,Mathf.Max(50,h-190));view.gameObject.AddComponent<RectMask2D>();view.gameObject.AddComponent<Image>().color=Color.clear;var scroll=view.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=view;
    var text=Label("Policy body",view,policyText??"",4,0,w-80,50,19);text.horizontalOverflow=HorizontalWrapMode.Wrap;text.rectTransform.sizeDelta=new Vector2(w-80,Mathf.Max(view.rect.height,text.preferredHeight+24));scroll.content=text.rectTransform;

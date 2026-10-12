@@ -31,7 +31,7 @@ namespace CivilizationReset
                 foreach(var text in child.GetComponentsInChildren<Text>(false))signature.Append(text.name).Append(':').Append(text.text).Append('|');
                 foreach(var button in child.GetComponentsInChildren<Button>(false))signature.Append(button.name).Append(button.interactable);
             }
-            signature.Append(online).Append(ready).Append(modal?modal.GetInstanceID():0);
+            signature.Append(appearance).Append(costumeId).Append(online).Append(ready).Append(modal?modal.GetInstanceID():0);
             string key=signature.ToString();
             if(compactRoot&&Mathf.Abs(logicalScale-compactScale)<.001f&&key==compactSignature)return;
             compactScale=logicalScale;compactSignature=key;
@@ -39,7 +39,7 @@ namespace CivilizationReset
             float w=1920*logicalScale,h=1080*logicalScale;
             compactRoot=RectNode("Compact lobby",parent,new float[]{0,0,w,h});compactRoot.localScale=Vector3.one/logicalScale;
             var background=CompactBox("Background",compactRoot,0,0,w,h,Color.white);background.sprite=Art("bg_lobby_museum");
-            CompactBox("Shade",compactRoot,0,0,w,h,new Color(.015f,.065f,.13f,.78f));
+            CompactBox("Shade",compactRoot,0,0,w,h,new Color(.015f,.065f,.13f,.65f));
             var roleLabel=CompactText("Role",compactRoot,(fullRoleName??"")+" · "+Value("RoleLevel"),12,0,w-328,36,22);
             roleLabel.horizontalOverflow=HorizontalWrapMode.Overflow;
             string roleCopy=roleLabel.text;while(roleLabel.preferredWidth>w-328&&roleCopy.Length>1){roleCopy=roleCopy.Substring(0,roleCopy.Length-1);roleLabel.text=roleCopy+"…";}
@@ -49,12 +49,16 @@ namespace CivilizationReset
             CompactAction("Help",compactRoot,"帮助",w-152,8,68,44,()=>Handle("HelpRequested"),ready);
             CompactAction("Settings",compactRoot,"设置",w-76,8,68,44,()=>Handle("SettingsRequested"),ready);
             CompactAction("Campaign",compactRoot,Value("NextZone")+" · "+Value("GlobalPercentage"),8,64,w-16,44,()=>Handle("GrowthRequested"),ready);
-            CompactBox("Map panel",compactRoot,8,116,w-16,Mathf.Max(64,h-244),new Color(.035f,.13f,.24f,.94f));
-            CompactText("Map",compactRoot,Value("MapTitle"),20,120,w-40,28,22);
-            CompactText("Map status",compactRoot,Value("MapZone"),20,151,w-40,25,16);
-            CompactText("Connection",compactRoot,Value("RandomRuleCaption"),12,h-150,w-24,28,16);
+            float bodyHeight=Mathf.Max(64,h-244),heroWidth=Mathf.Min(150,w*.24f);
+            var hero=CompactBox("Character preview",compactRoot,12,112,heroWidth,bodyHeight+10,Color.white);hero.sprite=Art(appearance=="appearance_male_01"?"portrait_male":"portrait_female");hero.preserveAspect=true;
+            if(CosmeticArt.Known(costumeId)){var outfit=RectNode("Saved outfit",hero.transform,new float[]{heroWidth*.44f,bodyHeight*.23f,heroWidth*.24f,bodyHeight*.21f}).gameObject.AddComponent<RawImage>();outfit.texture=new CosmeticArt().Texture(costumeId);outfit.uvRect=new Rect(1f/3,0,1f/3,1);outfit.raycastTarget=false;}
+            float mapX=heroWidth+24,mapWidth=w-mapX-8;
+            var mapPanel=CompactBox("Map panel",compactRoot,mapX,116,mapWidth,bodyHeight,Color.white);mapPanel.sprite=Art("panel_celestial");mapPanel.type=Image.Type.Sliced;mapPanel.pixelsPerUnitMultiplier=6;
+            CompactText("Map",compactRoot,Value("MapTitle"),mapX+18,124,mapWidth-36,28,22).color=new Color(.07f,.23f,.39f);
+            CompactText("Map status",compactRoot,Value("MapZone"),mapX+18,155,mapWidth-36,25,16).color=new Color(.2f,.36f,.5f);
+            CompactText("Connection",compactRoot,Value("RandomRuleCaption"),mapX+18,h-172,mapWidth-36,28,16).color=new Color(.2f,.36f,.5f);
             CompactAction("Reconnect",compactRoot,online?"玩法说明":"重新连接",8,h-116,136,48,()=>Handle(online?"HelpRequested":"ReconnectRequested"),true);
-            CompactText("Rule",compactRoot,"存活并完成指定任务",156,h-112,Mathf.Max(1,w-384),46,16);
+            CompactText("Rule",compactRoot,"提交目标，并存活到结束",156,h-112,Mathf.Max(1,w-384),46,16);
             CompactAction("Match",compactRoot,Value("MatchStartLabel"),w-220,h-116,212,48,()=>Handle("MatchPrepareRequested"),ready&&online);
             string[] names={"角色装扮","背包","图鉴","综合排行"};string[] events={"OutfitRequested","InventoryRequested","CodexRequested","RankingRequested"};
             float buttonWidth=(w-40)/4;
@@ -69,32 +73,35 @@ namespace CivilizationReset
         }
         private Button CompactAction(string name,Transform root,string title,float x,float y,float w,float h,Action action,bool enabled)
         {
-            var image=CompactBox(name,root,x,y,w,h,new Color(.08f,.28f,.46f,1));image.raycastTarget=true;var button=image.gameObject.AddComponent<Button>();button.interactable=enabled;button.onClick.AddListener(()=>action());
-            var text=CompactText("Label",image.transform,title,6,0,w-12,h,18);text.alignment=TextAnchor.MiddleCenter;text.color=enabled?Color.white:new Color(.65f,.7f,.75f);return button;
+            var image=CompactBox(name,root,x,y,w,h,Color.clear);image.raycastTarget=true;var button=image.gameObject.AddComponent<Button>();button.interactable=enabled;button.onClick.AddListener(()=>action());
+            var art=CompactBox("Artwork",image.transform,0,0,w,h,Color.white);art.sprite=Art(w<90?"btn_icon_normal":"btn_compact_normal");art.preserveAspect=true;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchoredPosition=new Vector2(w/2,-h/2);button.targetGraphic=art;
+            button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Art(w<90?"btn_icon_pressed":"btn_compact_pressed")};
+            if(name=="Campaign"){art.sprite=Art("notice_ribbon");art.preserveAspect=false;}
+            var text=CompactText("Label",image.transform,title,8,0,w-16,h,18);text.alignment=TextAnchor.MiddleCenter;text.color=enabled?Color.white:new Color(.65f,.7f,.75f);return button;
         }
         private void BuildCompactModal(float w,float h)
         {
             var scrim=CompactBox("Compact modal scrim",compactRoot,0,0,w,h,new Color(0,0,0,.7f));scrim.raycastTarget=true;
-            var panel=CompactBox("Compact modal",compactRoot,8,8,w-16,h-16,new Color(.035f,.12f,.22f,1)).rectTransform;
+            var plate=CompactBox("Compact modal",compactRoot,8,8,w-16,h-16,Color.white);plate.sprite=Art("panel_celestial");plate.type=Image.Type.Sliced;plate.pixelsPerUnitMultiplier=6;var panel=plate.rectTransform;
             var buttons=modal.GetComponentsInChildren<Button>(false);
             var excluded=new HashSet<string>{"ModalTitle","HelpTitle","GrowthTitle"};
-            foreach(var button in buttons)excluded.Add(button.name.Replace(" touch","")+"Label");
+            foreach(var button in buttons){excluded.Add(button.name.Replace(" touch","")+"Label");excluded.Add(button.name.Replace(" touch","")+" label");}
             string title="大厅";var body=new StringBuilder();
             foreach(var text in modal.GetComponentsInChildren<Text>(false)){
                 if(text.name=="ModalTitle"||text.name=="HelpTitle"||text.name=="GrowthTitle"){title=text.text;continue;}
                 if(!excluded.Contains(text.name)&&!string.IsNullOrEmpty(text.text))body.AppendLine(text.text);
             }
-            CompactText("Title",panel,title,12,4,w-56,36,22);
+            CompactText("Title",panel,title,24,10,w-72,36,22).color=new Color(.07f,.23f,.39f);
             float available=w-40,buttonWidth=(available-Mathf.Max(0,buttons.Length-1)*8)/Mathf.Max(1,buttons.Length);
             for(int i=0;i<buttons.Length;i++){
-                var source=buttons[i];var label=modal.transform.Find(source.name.Replace(" touch","")+"Label");
+                var source=buttons[i];var label=modal.transform.Find(source.name.Replace(" touch","")+"Label")??modal.transform.Find(source.name.Replace(" touch","")+" label");
                 string caption=label?label.GetComponent<Text>().text:source.name=="Rank refresh"?"刷新排行":source.name=="Campaign retry"?"刷新进度":"重试";
                 CompactAction("Modal action "+i,panel,caption,12+i*(buttonWidth+8),h-76,buttonWidth,48,()=>{if(source&&source.interactable)source.onClick.Invoke();},source.interactable);
             }
             var viewport=RectNode("Scroll viewport",panel,new float[]{12,44,w-56,h-128});viewport.gameObject.AddComponent<RectMask2D>();
             var touch=viewport.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;
-            var textBody=CompactText("Body",viewport,body.ToString().TrimEnd(),0,0,w-60,1,16);textBody.alignment=TextAnchor.UpperLeft;textBody.raycastTarget=true;
+            var textBody=CompactText("Body",viewport,body.ToString().TrimEnd(),0,0,w-60,1,16);textBody.color=new Color(.07f,.23f,.39f);textBody.alignment=TextAnchor.UpperLeft;textBody.raycastTarget=true;
             var content=textBody.rectTransform;content.sizeDelta=new Vector2(w-60,Mathf.Max(h-128,textBody.preferredHeight+12));scroll.content=content;scroll.verticalNormalizedPosition=1;
         }
     }

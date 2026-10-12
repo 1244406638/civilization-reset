@@ -24,7 +24,9 @@ public sealed class WeeklyRankingRunner:MonoBehaviour {
     var go=new GameObject("Ranking fixture",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler),typeof(UnityEngine.UI.GraphicRaycaster));var panel=go.AddComponent<WeeklyRankingPanel>();panel.enabled=false;var t=typeof(WeeklyRankingPanel);
     var data=WeeklyRankingChecks.Fixture(state=="empty"?0:20);if(state=="empty")data.self=null;
     t.GetField("data",F).SetValue(panel,state=="failed"?null:data);t.GetField("rules",F).SetValue(panel,state=="rules");if(state=="failed")t.GetField("error",F).SetValue(panel,"排行暂不可用，请点击刷新重试。");
-    t.GetMethod("Initialize",F).Invoke(panel,null);yield return null;ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd20-"+width+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;Destroy(go);yield return null;
+    t.GetMethod("Initialize",F).Invoke(panel,null);yield return null;
+    if(state=="rules"){var rule=go.transform.Find("Panel/Viewport/Rows/Rules").GetComponent<UnityEngine.UI.Text>();var viewport=go.transform.Find("Panel/Viewport").GetComponent<RectTransform>();if(-rule.rectTransform.anchoredPosition.y>=viewport.rect.height)throw new Exception("Rules begin below visible viewport");if(rule.rectTransform.rect.height<rule.preferredHeight)throw new Exception("Rules clipped");}
+    ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd20-"+width+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;Destroy(go);yield return null;
    }
   }
   Debug.Log("FD20 RANK VISUAL PASS: 8 synthetic captures");EditorApplication.Exit(0);

@@ -7,6 +7,7 @@ namespace CivilizationReset
     {
         private RectTransform compactRoot,compactContent,compactViewport,compactModal;
         private ScrollRect compactScroll;
+        private Image compactPortrait;
         private readonly Dictionary<string,Button> compactButtons=new Dictionary<string,Button>();
         private readonly Dictionary<string,Text> compactTexts=new Dictionary<string,Text>();
         private readonly Dictionary<Transform,Vector3> originalScales=new Dictionary<Transform,Vector3>();
@@ -45,7 +46,15 @@ namespace CivilizationReset
                 SmallButton("Settings",compactRoot,"设置",w-156,8,44,44);SmallButton("Notice",compactRoot,"公告",w-104,8,44,44);SmallButton("Help",compactRoot,"帮助",w-52,8,44,44);
                 compactViewport=ServerListView.Rect("Viewport",compactRoot,12,64,w-24,h-76);compactViewport.gameObject.AddComponent<RectMask2D>();compactViewport.gameObject.AddComponent<Image>().color=Color.clear;
                 compactContent=ServerListView.Rect("Content",compactViewport,0,0,w-24,344);compactScroll=compactViewport.gameObject.AddComponent<ScrollRect>();compactScroll.viewport=compactViewport;compactScroll.content=compactContent;compactScroll.horizontal=false;compactScroll.movementType=ScrollRect.MovementType.Clamped;compactScroll.scrollSensitivity=36;
-                float cw=w-24;SmallText("Appearance",compactContent,"选择外观",0,0,cw,28,18);SmallButton("Appearance_female",compactContent,"女性",0,32,(cw-8)/2,44);SmallButton("Appearance_male",compactContent,"男性",(cw+8)/2,32,(cw-8)/2,44);
+                float totalWidth=w-24;float cw=w>=560?totalWidth*.62f:totalWidth;
+                float portraitX=w>=560?cw+12:totalWidth*.2f,portraitY=w>=560?4:304;
+                float portraitWidth=w>=560?totalWidth-cw-12:totalWidth*.6f;
+                float portraitHeight=w>=560?250:Mathf.Min(370,Mathf.Max(200,h-410));
+                compactContent.sizeDelta=new Vector2(totalWidth,w>=560?344:portraitY+portraitHeight+40);
+                var portraitRect=ServerListView.Rect("Character preview",compactContent,portraitX,portraitY,portraitWidth,portraitHeight);
+                compactPortrait=portraitRect.gameObject.AddComponent<Image>();compactPortrait.preserveAspect=true;compactPortrait.raycastTarget=false;
+                SmallText("Preview caption",compactContent,"初始旅装",portraitX,portraitY+portraitHeight,portraitWidth,28,16).alignment=TextAnchor.MiddleCenter;
+                SmallText("Appearance",compactContent,"选择外观",0,0,cw,28,18);SmallButton("Appearance_female",compactContent,"女性",0,32,(cw-8)/2,44);SmallButton("Appearance_male",compactContent,"男性",(cw+8)/2,32,(cw-8)/2,44);
                 SmallText("Name",compactContent,"昵称",0,88,cw-112,28,18);SmallText("Count",compactContent,"",cw-112,88,112,28,13);
                 var field=input.GetComponent<RectTransform>();inputParent=field.parent;inputPosition=field.anchoredPosition;inputSize=field.sizeDelta;inputFont=input.textComponent.fontSize;inputStyle=input.textComponent.fontStyle;inputTypeface=input.textComponent.font;var placeholder=(Text)input.placeholder;placeholderFont=placeholder.fontSize;placeholderTypeface=placeholder.font;
                 field.SetParent(compactContent,false);field.anchoredPosition=new Vector2(0,-120);field.sizeDelta=new Vector2(cw-116,48);input.textComponent.fontSize=18;input.textComponent.fontStyle=FontStyle.Normal;input.textComponent.rectTransform.offsetMin=new Vector2(8,0);input.textComponent.rectTransform.offsetMax=new Vector2(-8,0);input.textComponent.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");placeholder.fontSize=18;placeholder.font=input.textComponent.font;input.GetComponent<Image>().color=new Color(.95f,.98f,1,1);
@@ -59,6 +68,7 @@ namespace CivilizationReset
             }
             foreach(Transform child in transform){if(child==compactRoot||child.name=="Background"||child.name=="FooterShade"||information!=null&&child==information.Root)continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
             compactRoot.anchoredPosition=origin;compactRoot.localScale=Vector3.one*unit;
+            if(compactPortrait){compactPortrait.sprite=portraitReady?Art(appearance=="appearance_male_01"?"portrait_male":"portrait_female"):null;compactPortrait.enabled=compactPortrait.sprite;compactTexts["Preview caption"].text=portraitReady?"初始旅装":"立绘加载失败，请重试";}
             bool create=selected==null;foreach(var id in new[]{"Appearance","Name","Count"})compactTexts[id].gameObject.SetActive(create);foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName","FinishInput"})compactButtons[id].gameObject.SetActive(create);input.gameObject.SetActive(create);compactTexts["Role"].gameObject.SetActive(!create);
             compactTexts["Title"].text=create?"创建角色":"选择角色";compactTexts["Count"].text=NicknameCount(input.text)+" / 10";
             compactTexts["Message"].text=string.IsNullOrEmpty(message)?(create?"允许2—10个汉字、字母或数字":"角色资料以服务器返回为准。"):message;

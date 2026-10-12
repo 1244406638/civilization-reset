@@ -54,7 +54,12 @@ namespace CivilizationReset
         private Sprite Cached(string key){Sprite result;if(sprites.TryGetValue(key,out result))return result;var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>(key);if(!t)throw new InvalidOperationException("训练素材缺失："+key);result=Sprite.Create(t,new UnityEngine.Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);sprites[key]=result;return result;}
         private Button ArtButton(string asset,float x,float y,float w,float h,Action click){var i=Picture("UI05/"+asset,canvas,x,y,w,h);i.raycastTarget=true;var b=i.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>click());return b;}
         private Text LeftLabel(Transform parent,string text,float x,float y,float w,float h,int size){var t=Label(parent,text,x,y,w,h,size);t.alignment=TextAnchor.MiddleLeft;return t;}
-        private void Obstacle(float x,float y,float w,float h){var gold=new Color(1,.82f,.39f,.9f);Box(world,x+6,y+8,w,h,new Color(.02f,.06f,.12f,.08f));Box(world,x,y,w,h,new Color(.09f,.22f,.34f,.22f));Box(world,x,y,w,3,gold);Box(world,x,y+h-3,w,3,gold);Box(world,x,y,3,h,gold);Box(world,x+w-3,y,3,h,gold);Label(world,"展台 · 绕行",x,y+h/2-22,w,44,23);}
+        private void Obstacle(float x,float y,float w,float h){
+            // Presentation follows the generated authoritative footprint; no gameplay geometry is changed.
+            bool tall=h>w;string key=tall?"UI05/training_display_tall_v1":"UI05/training_display_v1";
+            if(!sprites.ContainsKey(key)){var texture=Content.ContentAssets.Load<Texture2D>(key);if(!texture)throw new InvalidOperationException("训练展台素材缺失");var bounds=tall?new UnityEngine.Rect(286,109,503,1264):new UnityEngine.Rect(195,197,1084,732);sprites[key]=Sprite.Create(texture,bounds,new Vector2(.5f,.5f),200);}
+            Picture(key,world,x,y,w,h).raycastTarget=false;
+        }
         private void Build()
         {
             visuals=new TrainingVisuals(font);

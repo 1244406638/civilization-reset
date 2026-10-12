@@ -81,7 +81,7 @@ namespace CivilizationReset
 
         private void Redraw()
         {
-            for(int i=root.childCount-1;i>=0;i--){var child=root.GetChild(i).gameObject;child.SetActive(false);DestroyOwned(child);}
+            for(int i=root.childCount-1;i>=0;i--){var child=root.GetChild(i).gameObject;child.SetActive(false);child.name="Retired "+i;DestroyOwned(child);}
             string state=seats==null?(transportAction=="cancel"?"queued":"joining"):seats.Phase=="allocated"?"locked":seats.Phase=="filling"?"filling":"queued";
             if(presentationStage!=null)state=presentationStage;
             var copy=new Dictionary<string,string>{

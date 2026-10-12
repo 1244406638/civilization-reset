@@ -180,7 +180,7 @@ namespace CivilizationReset
             walletServer=server;
             var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",(server??"")+" · 测试币 —"},
                 {"NextZone","全服进度暂不可用"},{"GlobalPercentage","—"},{"GlobalContributionCount","尚未接入进度服务"},
-                {"MyRank","正在加载排行…"},{"MyScore",""},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
+                {"MyRank","正在加载排行…"},{"MyScore",""},{"WinCondition","存活  +  已提交目标"},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
                 {"MatchStartLabel",loading?"加载中…":"开始匹配"},{"RandomRuleCaption","私人训练不计排行与全服进度"}};
             for(int i=0;i<3;i++){copy["RankNumber"+i]="";copy["RankName"+i]="";copy["RankScore"+i]="";}
             Draw(parent,loading?"loading":appearance=="appearance_male_01"?"ready_male":"ready",false,copy);
@@ -215,7 +215,7 @@ namespace CivilizationReset
                         text.alignment=n.center?TextAnchor.UpperCenter:TextAnchor.UpperLeft;text.horizontalOverflow=HorizontalWrapMode.Overflow;text.verticalOverflow=VerticalWrapMode.Overflow;
                         float width=n.rect[2];if(n.center)width=Mathf.Max(width,900);
                         r.anchoredPosition=new Vector2(n.center?n.anchorX-width/2:n.anchorX,-n.baseline);r.sizeDelta=new Vector2(width,Mathf.Max(100,n.rect[3]));
-                        text.contentWidth=n.id=="RoleName"?116:n.id=="ServerName"?285:n.id.StartsWith("RankName")?175:n.id.StartsWith("RankScore")||n.id=="MyScore"?100:n.id=="MyRank"?230:n.id=="NextZone"?330:n.id=="GlobalContributionCount"?210:n.id.StartsWith("EraTitle")?565:n.id.StartsWith("ModalBody")?800:0;
+                        text.contentWidth=n.id=="RoleName"?155:n.id=="ServerName"?285:n.id.StartsWith("RankName")?175:n.id.StartsWith("RankScore")||n.id=="MyScore"?100:n.id=="MyRank"?230:n.id=="NextZone"?330:n.id=="GlobalContributionCount"?210:n.id.StartsWith("EraTitle")?565:n.id.StartsWith("ModalBody")?800:0;
                         text.SetContent(text.text);
                         if(!overlay)labels[n.id]=text;
                         if(n.svg.Contains("stroke=")){var outline=r.gameObject.AddComponent<Outline>();outline.effectColor=new Color32(36,69,102,255);outline.effectDistance=new Vector2(1.5f,-1.5f);}
@@ -254,7 +254,7 @@ namespace CivilizationReset
             if(!online&&(evt=="MatchPrepareRequested"||evt=="TrainingRequested"))return;
             if(evt=="MatchPrepareRequested"){if(checking)return;checking=true;Show("match_check");dispatch(evt);return;}
             if(evt=="SettingsRequested"){dispatch("SettingsOpen");return;}
-            if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
+            if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"HelpExplanation0","完成并提交目标，且存活到结束。"},{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
             if(evt=="RoleSwitchRequested"){
                 Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2",development==null?"测试币：暂不可用。返回角色列表不会删除角色。":"测试币余额："+development.balance+"。与正式钱包隔离。"}});
                 var identity=modal.transform.Find("ModalBody1").GetComponent<RectTransform>();identity.anchoredPosition+=new Vector2(0,20);

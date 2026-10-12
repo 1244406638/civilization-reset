@@ -94,7 +94,7 @@ public static class LobbyRenderChecks
             }
             if(i>=44&&i<48){
                 int kind=i-44;var data=new LobbyView.CodexCatalog{scope="development",catalog_version="fd22-metadata-1",items=new[]{new LobbyView.CodexEntry{entry_id="C001",title="开天石影",category="MYTH",era_id="E000",unlocked=kind==0},new LobbyView.CodexEntry{entry_id="C006",title="青龙偃月刀意象",category="LITERATURE",era_id="E005"}}};
-                if(!data.Valid())throw new Exception("Catalog rejected");data.items[0].story_available=true;if(data.Valid())throw new Exception("Unpublished story accepted");data.items[0].story_available=false;
+                if(!data.Valid())throw new Exception("Catalog rejected");data.items[0].story_available=true;if(!data.Valid())throw new Exception("Available story metadata rejected");data.items[0].story_available=false;
                 view.SetCodex(kind==2?null:data);view.Handle("CodexRequested");
                 if(kind==1){content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();if(!content.Find("Lobby modal/ModalBody2").GetComponent<Text>().text.Contains("文学"))throw new Exception("C006 cultural label missing");}
                 if(kind==3)view.CodexRequest(false,"图鉴目录读取失败，请重试。");

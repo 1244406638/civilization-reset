@@ -21,6 +21,8 @@ public static class MatchCompactChecks
             if(state==7)view.ShowRejected("匹配服务尚未开放。\n"+new string('测',2000));
             if(state==8)view.Apply(Seats(1,"queued",false));
             var root=go.transform.Find("Match view");foreach(var b in root.GetComponentsInChildren<Button>()){var rect=b.GetComponent<RectTransform>().rect;Check(rect.width>=44&&rect.height>=44,"Small touch target");}foreach(var text in root.GetComponentsInChildren<Text>())Check(text.fontSize>=16&&!text.supportRichText,"Small/unsafe text");
+            Check(root.Find("Character preview").GetComponent<Image>().sprite!=null,"Missing compact character art");
+            if(w>=560)Check(root.Find("Wait")!=null,"Wait timer hidden inside scrolling status");
             if(state==0)Check(root.Find("Compact scroll/Content/Population").GetComponent<Text>().text=="— / 50","Unknown count invented");
             if(state==3||state==6||state==8)Check(!root.Find("Cancel").GetComponent<Button>().interactable&&!root.Find("Back").GetComponent<Button>().interactable,"Cannot cancel state still interactive");
             if(view.HasModal){Check(root.Find("Compact modal").GetComponent<Image>().raycastTarget,"Modal raycast missing");Check(!root.Find("Cancel").GetComponent<Button>().interactable&&!root.Find("Help").GetComponent<Button>().interactable,"Modal background enabled");}

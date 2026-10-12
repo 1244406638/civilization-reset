@@ -16,7 +16,7 @@ namespace CivilizationReset {
    var pixels=Screen.safeArea;var safe=new Rect(pixels.x/density,pixels.y/density,pixels.width/density,pixels.height/density);float w=Mathf.Min(900,safe.width-24),h=Mathf.Min(720,safe.height-20);panel=Rect("Settings panel",transform,safe.x+(safe.width-w)/2,Screen.height/density-safe.y-safe.height+(safe.height-h)/2,w,h);
    if(!plate){var tex=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI06/panel_celestial");plate=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),new Vector2(.5f,.5f),400,0,SpriteMeshType.FullRect,new Vector4(300,240,320,220));}
    var background=panel.gameObject.AddComponent<Image>();background.sprite=plate;background.type=Image.Type.Sliced;
-   Label("Title",panel,"设置",42,22,w-84,40,27);status=Label("Save status",panel,"",42,65,w-84,36,16);
+   Label("Title",panel,"设置",68,22,w-136,40,27);status=Label("Save status",panel,"",42,65,w-84,36,16);
    viewport=Rect("Viewport",panel,32,105,w-64,Mathf.Max(55,h-218));viewport.gameObject.AddComponent<RectMask2D>();var touch=viewport.gameObject.AddComponent<Image>();touch.color=Color.clear;
    var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;body=Rect("Rows",viewport,0,0,w-64,930);scroll.content=body;float width=w-64;Label("Scroll hint",panel,"上下滑动查看更多",w-202,24,160,32,14);
    Volume("music_volume","音乐音量",0,width);Volume("effects_volume","音效音量",80,width);

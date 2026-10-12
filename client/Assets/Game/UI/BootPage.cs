@@ -267,7 +267,8 @@ namespace CivilizationReset
                 panel.anchoredPosition=compact?new Vector2((safe.center.x-Screen.width/2f)*sx,(safe.center.y-Screen.height/2f)*sy):Vector2.zero;
                 UtilityPlace(title.rectTransform,24,20,pw-48,44);title.fontSize=compact?24:32;
                 UtilityPlace(view,24,78,pw-48,Mathf.Max(44,ph-(settings?214:156)));body.fontSize=compact?16:24;
-                body.rectTransform.sizeDelta=new Vector2(view.rect.width,Mathf.Max(view.rect.height,body.preferredHeight+12));
+                body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,view.rect.width);
+                body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Mathf.Max(view.rect.height,body.preferredHeight+12));
                 UtilityPlace(close.GetComponent<RectTransform>(),24,ph-68,pw-48,48);
                 if(toggle)UtilityPlace(toggle.GetComponent<RectTransform>(),24,ph-128,pw-48,48);
             };

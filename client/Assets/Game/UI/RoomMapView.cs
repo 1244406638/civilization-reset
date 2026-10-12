@@ -193,7 +193,7 @@ namespace CivilizationReset
                 foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);ShadowLabel(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
                 foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);ShadowLabel(new Rect(screen.x+8,screen.y-25,150,26),"调查 "+p.room,label);}
             }
-            if(Gameplay?.boss_phase!=null){var phase=Gameplay.boss_phase;string warning=phase.scan_warning_ms>0?"Boss扫描预警 · "+Mathf.CeilToInt(phase.scan_warning_ms/1000)+"秒":phase.state=="enter"?"终局Boss正在入场":phase.state=="waiting"&&!string.IsNullOrEmpty(phase.candidate_id)?"终局Boss即将入场":"";if(warning.Length>0){float width=Mathf.Min(420,viewport.width-24);var banner=new Rect((viewport.width-width)/2,48,width,32);Fill(banner,new Color(.3f,.05f,.03f,.95f));ShadowLabel(banner,warning,label);}}
+
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18,normal={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},hover={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},active={background=Art("btn_secondary_pressed"),textColor=new Color(.06f,.2f,.34f)}};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,44),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;

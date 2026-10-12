@@ -41,7 +41,9 @@ namespace CivilizationReset {
    Label(body,"Week",data!=null?data.Range():"由服务器读取当前周…",0,0,width,30,18);
    Label(body,"Updated",data!=null?"成绩更新："+WeeklyRanking.Stamp(data.updated_at)+" · 查询："+WeeklyRanking.Stamp(data.generated_at):"",0,30,width,30,15);
    float pw=(width-16)/3;float rowStart;
-   if(compact&&!options&&!rules){
+   if(rules){
+    Action(body,"返回榜单",0,65,width,()=>{rules=false;options=false;Draw();});rowStart=114;
+   }else if(compact&&!options){
     Action(body,"上一页",0,65,pw,()=>Select(week,Math.Max(0,cursor-20)),cursor>0);
     Action(body,"下一页",pw+8,65,pw,()=>Select(week,data.next_cursor),data!=null&&data.next_cursor>0);
     Action(body,"查询选项",2*(pw+8),65,pw,()=>{options=true;Draw();});rowStart=112;
@@ -51,9 +53,9 @@ namespace CivilizationReset {
     Action(body,"下一页",pw+8,115,pw,()=>Select(week,data.next_cursor),data!=null&&data.next_cursor>0);Action(body,rules?"返回榜单":"计分规则",2*(pw+8),115,pw,()=>{rules=!rules;Draw();});rowStart=210;
    }
    string state=busy?"正在读取…":error??(data!=null&&count==0?"本周还没有正式成绩":data!=null?"前100名 · 当前 "+(cursor+1)+"—"+(cursor+count):"");
-   if(!compact||options||rules)Label(body,"Status",state,0,162,width,44,16);
-   else if(busy||error!=null||count==0)Label(body,"Status",state,0,rowStart,width,44,16);
-   if(rules)Label(body,"Rules",Rules,0,210,width,390,19);
+   if(!rules&&(!compact||options))Label(body,"Status",state,0,162,width,44,16);
+   else if(!rules&&(busy||error!=null||count==0))Label(body,"Status",state,0,rowStart,width,44,16);
+   if(rules){var ruleText=Label(body,"Rules",Rules,0,rowStart,width,390,19);ruleText.alignment=TextAnchor.UpperLeft;ruleText.horizontalOverflow=HorizontalWrapMode.Wrap;float length=ruleText.preferredHeight+20;ruleText.rectTransform.sizeDelta=new Vector2(width,length);body.sizeDelta=new Vector2(width,rowStart+length);}
    else if(data!=null)for(int i=0;i<count;i++)Row(body,data.entries[i],rowStart+i*68,width);
    string mine=data==null?"本人名次：待查询":data.self==null?"本人：本周暂无正式成绩":"本人 第"+data.self.rank+"名 · "+data.self.total_score+"分 · "+data.self.victory_count+"胜";Label(panel,"Self",mine,40,h-94,w-80,32,17);
    // Closing never depends on a successful network request.

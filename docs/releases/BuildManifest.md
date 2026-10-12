@@ -748,3 +748,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 
 2026-10-12 商品历史预检完成：后台可传world_id，通过只读cosmetic_catalog_versions复用运行时check_offer_version；同版本非active改动与降版本冲突，active上下架允许，世界隔离。缺世界/库/表保留未验证；报告绑定修订/世界，检查通过不代表发布，仍需发布时重校验。29项后台、6项商品测试及既有DOM脚本通过。首轮测试函数插入位置导致NameError，修正后全量复跑，失败日志保留。无引擎构建/浏览器视觉/常驻后台部署，真实发布回滚补偿未完成；AI实现自检，人工修改未发生、人工审核待审核。 证据docs/releases/operations-history-evidence.json。
 2026-10-12 UI核查：仅隔离编辑器状态渲染，无客户端发布构建，无部署。存在测试失败与视觉缺项，见 tasks/ui-audit-2026-10-12.md；人工审核待审核。
+
+2026-10-12 UI全面核验与补齐：详见 docs/tasks/ui-complete-review.md（项目根相对路径）。本轮新增两张 imagegen 原创训练展台；复用已有蓝白金资源，修复小屏角色/大厅/匹配、排行规则、Boss预警和账号页。未改变权威玩法协议。真实测试、构建和哈希见 docs/releases/ui-complete-review-evidence.json；AI实现与视觉自检，人工修改未发生、人工审核待审核。不能视为微信/生产/全流程人工验收。

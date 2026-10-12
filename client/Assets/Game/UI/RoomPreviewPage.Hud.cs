@@ -42,6 +42,8 @@ namespace CivilizationReset {
    string phase=game.frozen?"对局已冻结":seconds<=60?"终局追猎":seconds>280?"安全准备":"身份轮换 · 生存对局";
    GUI.Label(new Rect(timer.x+10,timer.y+42,timer.width-20,25),phase,HudText(16,TextAnchor.MiddleCenter));
    if(GUI.Button(new Rect(width-96,18,84,44),details?"收起":"详情",button))details=!details;
+   var boss=game.boss_phase;string danger=boss==null?"":boss.scan_warning_ms>0?"Boss扫描预警 · "+Mathf.CeilToInt(boss.scan_warning_ms/1000)+"秒":boss.state=="enter"?"终局Boss正在入场":boss.state=="waiting"&&!string.IsNullOrEmpty(boss.candidate_id)?"终局Boss即将入场":"";
+   if(danger.Length>0){var banner=new Rect(12,84,Mathf.Max(160,width-180),40);var previous=GUI.color;GUI.color=new Color(.3f,.05f,.03f,1);GUI.DrawTexture(banner,Texture2D.whiteTexture);GUI.color=previous;HudShadow(new Rect(banner.x+8,banner.y,banner.width-16,banner.height),danger,HudText(18,TextAnchor.MiddleCenter));}
    if(observing||mapView.FullMap)return;
    HudMiniMap(new Rect(width-(compact?114:168),132,compact?100:154,compact?100:138));
    float cardWidth=Mathf.Min(compact?258:340,width-24),cardHeight=compact?100:138;var card=new Rect(12,compact?130:142,cardWidth,cardHeight);HudArt(card,"hud_task");HudArt(new Rect(card.x+14,card.y+12,22,22),"icon_target");
