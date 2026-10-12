@@ -1,0 +1,45 @@
+{
+  "baseline": "e750ca2e39ef8effe43c7eaf6e202df7e9934768",
+  "scope": "Windows local draft and pending wish recovery; protocol/server unchanged",
+  "checks": {
+    "storage": 17,
+    "input_validation": 12,
+    "python_wishes": 3,
+    "synthetic_captures": 32,
+    "build": "two succeeded; final build2 errors=0",
+    "actual_windows": "close/reopen draft; exit with failed pending request; next process same key; real HTTP accepted, cleared and reopen empty",
+    "database": {
+      "recovered_operation_rows": 1,
+      "reward_ledger_unchanged": true
+    }
+  },
+  "failures": [
+    "initial import transient CS0246 resolved by refresh; final build2 clean",
+    "first new QA profile clicked before enter button enabled; harness now waits and rerun passed"
+  ],
+  "not_covered": [
+    "WeChat/platform storage",
+    "hard-kill final debounce window",
+    "production identity/deployment",
+    "wish review/publication backend"
+  ],
+  "review": "待审核",
+  "sha256": {
+    "client/Assets/Game/UI/WishDraftStore.cs": "3f49458e008a31eee04820fd35a030f25c5424fb04bd57b800278ccd679130e2",
+    "client/Assets/Game/UI/WishDraftStore.cs.meta": "49d7dcddcc0eee2516c1ebd62eadb8c43ddae3d0e924de54c6bfcaee5487b0db",
+    "client/Assets/Game/UI/WishPanel.cs": "3ae33d40b3ff45934807a69072e586dc6f16c7d695713228cb746b488121f05c",
+    "tools/WishDraftChecks.cs": "53862c05ad0ec97b842dc95c74746a854c90251af00382bb34690da287af8843",
+    "tools/WishChecks.cs": "d6f9a72e5ca24ae540ad2fb2d8e4689f6357e045b632044f4b36b35cea25656c",
+    "tools/DesktopEntrySmoke.cs": "8c97ab76517276ca36290eb6edfede99ed408894120ce9c1d6a3220c3c2ce65c",
+    "tools/DesktopDevelopmentBuild.cs": "f60160dfaf0285b07b84482d0ff310e764364d583a6595a8866abe3fbe48c559",
+    ".artifacts/wish-draft-checks.log": "2820134df4a536cf2a07ce601e0a7d1dc8be4e90cafa3381b00b3033e8c35677",
+    ".artifacts/wish-draft-final-checks.log": "903e70bce9e57c02890d456db7c382edad2ea5a73daa38edbe347749905e1e8d",
+    ".artifacts/wish-draft-build.log": "484cde57f74afe269b3527d20c001b5a1bed73fd4e10de5fb2c1bceca2b7641f",
+    ".artifacts/wish-draft-build2.log": "946eaead82a6e2f51e7ce2308b4d3fecedc78c6523279efaf6a21be8112ec429",
+    ".artifacts/wish-draft-stage.log": "a1e2411bcff6b4081bf584f0967259bf55c9783dd360d12dbb2da588d1f45026",
+    ".artifacts/wish-draft-stage2.log": "38b4180eddff4bc9a8a5006a6d32996f97a9fdd22d8e8ea95f04f4ceea03fba9",
+    ".artifacts/wish-draft-restore.log": "251d7fa0cd1cd44486112abf03f3aca274ad242af139fa245d8099ab7f75a10c",
+    ".artifacts/wish-draft-db-check.json": "fd609ace866d3ac54b5db5ecc4fa61fabee114c9b71c3e990cace4c1a26bcbfc",
+    ".artifacts/desktop-flow-check/flow-wish_recovery_opened.png": "2b3ffa0c3e8333a8c3a6bc341998a0caec1e4aec6939a937bad124df0b843a5d"
+  }
+}

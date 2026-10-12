@@ -11,6 +11,8 @@ using CivilizationReset;
 public static class DesktopDevelopmentBuild {
  private static bool trainingValidation;
  private static bool flowValidation;
+ private static bool wishValidation;
+ public static void RunWishRecoveryValidation(){wishValidation=true;flowValidation=true;trainingValidation=true;Run();}
  public static void RunFlowValidation(){flowValidation=true;trainingValidation=true;Run();}
  public static void RunTrainingValidation(){trainingValidation=true;Run();}
  public static void Run(){
@@ -24,7 +26,7 @@ public static class DesktopDevelopmentBuild {
   EditorSceneManager.SaveScene(scene,"Assets/DesktopEntry.unity");
   PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="DesktopEntryQA";PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone,ScriptingImplementation.Mono2x);PlayerSettings.insecureHttpOption=InsecureHttpOption.DevelopmentOnly;PlayerSettings.runInBackground=true;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=720;
   if(trainingValidation)PlayerSettings.productName="TrainingFlowQA";
-  if(flowValidation)PlayerSettings.productName="EndToEndFlowQA";
+  if(flowValidation)PlayerSettings.productName=wishValidation?"WishRecoveryQA":"EndToEndFlowQA";
   string output=Path.GetFullPath(trainingValidation?"../desktop-training-check/CivilizationResetQA.exe":"../desktop-entry/CivilizationResetQA.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));
   if(flowValidation){output=Path.GetFullPath("../desktop-flow-check/CivilizationResetQA.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));}
   var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/DesktopEntry.unity"},locationPathName=output,target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development,extraScriptingDefines=new[]{"CR_DESKTOP_LOCAL_TEST"}});

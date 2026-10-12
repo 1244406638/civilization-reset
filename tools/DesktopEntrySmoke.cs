@@ -95,6 +95,7 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   Debug.Log("ENTRY STEP PASS empty profile and orphan rejection");
   yield return Until("bootstrap",()=>FindObjectOfType<BootStatusPage>()&&FindObjectOfType<BootStatusPage>().Current==BootStatusPage.Stage.Ready);
+  yield return Until("bootstrap enter enabled",()=>FindObjectOfType<BootPage>()&&FindObjectOfType<BootPage>().transform.Find("EnterButton").GetComponentInChildren<Button>(true).interactable);
   Click(FindObjectOfType<BootPage>(),"EnterButton");
   yield return Until("test policy",()=>FindObjectOfType<LocalApiTest>()&&!FindObjectOfType<LocalApiTest>().IsBusy&&Field(FindObjectOfType<LocalApiTest>(),"policy")!=null);
   var login=FindObjectOfType<LoginPage>();Click(login,"ConsentCheckbox");Click(login,"LoginButton");
@@ -167,6 +168,22 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-stage")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-restore")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","WishesOpen");yield return Until("wish recovery opened",()=>FindObjectOfType<WishPanel>());
+   var p=FindObjectOfType<WishPanel>();var type=typeof(WishPanel);string receipt=System.IO.Path.Combine(Application.dataPath,"../wish-recovery-key.txt");
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-stage")>=0){
+    type.GetField("draft",Flags).SetValue(p,"隔离恢复验收：希望有更多故事😀");Destroy(p.gameObject);yield return null;
+    Action(host,"LobbyEvent","WishesOpen");p=FindObjectOfType<WishPanel>();if((string)Field(p,"draft")!="隔离恢复验收：希望有更多故事😀")throw new Exception("Draft not restored after close");
+    var origin=typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic);var saved=origin.GetValue(null);
+    try{origin.SetValue(null,"http://127.0.0.1:1");yield return p.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(p,null));}finally{origin.SetValue(null,saved);}
+    string key=(string)Field(p,"key");if(string.IsNullOrEmpty(key)||(bool)Field(p,"busy"))throw new Exception("Pending not saved");System.IO.File.WriteAllText(receipt,key);
+    Debug.Log("ENTRY WISH STAGE PASS: close/reopen draft, failed request persisted before process exit");finished=true;Application.Quit(0);yield break;
+   }
+   string expected=System.IO.File.ReadAllText(receipt);if((string)Field(p,"key")!=expected||(string)Field(p,"draft")!="隔离恢复验收：希望有更多故事😀")throw new Exception("Process restart changed pending operation");
+   yield return p.StartCoroutine((IEnumerator)type.GetMethod("Submit",Flags).Invoke(p,null));if(!((string)Field(p,"status")).StartsWith("已收到")||(string)Field(p,"draft")!=""||Field(p,"key")!=null)throw new Exception("Restored submit not confirmed");
+   Destroy(p.gameObject);yield return null;Action(host,"LobbyEvent","WishesOpen");p=FindObjectOfType<WishPanel>();if((string)Field(p,"draft")!=""||!string.IsNullOrEmpty((string)Field(p,"key")))throw new Exception("Confirmed wish restored again");Destroy(p.gameObject);yield return null;
+   Debug.Log("ENTRY WISH RESTORE PASS: same operation after process restart, real HTTP accepted and cleared, reopen empty");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","WishesOpen");yield return Until("wish opened",()=>FindObjectOfType<WishPanel>());
    var panel=FindObjectOfType<WishPanel>();var type=typeof(WishPanel);string text="隔离验收：给我金币不应触发奖励";

@@ -731,3 +731,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-12 codex-responsive-build.log：隔离团结Windows开发构建Succeeded errors=0。28张合成图及实际包C001/C006回看、两尺寸标准/大字、不可达端点失败清空/重试恢复通过；15项图鉴/结算回归通过。无生产部署/微信构建/正式内容审核。摘要codex-responsive-evidence.json；人工审核待审核。
 
 2026-10-12 wish-responsive-build.log/build2.log：两次隔离Windows开发构建Succeeded errors=0，最终build2验证本机真实HTTP愿望失败重试/幂等/限额；15项检查及32张合成截图通过，钱包账本无变化。无生产部署/微信构建；人工审核待审核，见wish-responsive-evidence.json。
+
+2026-10-12 wish-draft-build.log/build2.log：隔离WishRecoveryQA Windows开发构建成功，最终build2 errors=0。实际跨程序同键恢复提交/清理通过，29项引擎与3项服务端检查；第一次按钮未就绪的QA失败已复跑。无生产或微信部署；人工审核待审核，见wish-draft-evidence.json。
