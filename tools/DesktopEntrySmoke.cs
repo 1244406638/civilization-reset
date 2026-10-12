@@ -267,6 +267,29 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    if(!detail.read)throw new Exception("Reading acknowledgement not saved");
    yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Read",Flags).Invoke(panel,null));
    if(!((CodexPanel.Detail)Field(panel,"detail")).read)throw new Exception("Reading acknowledgement not restored");
+   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-responsive")>=0){
+    bool oldLarge=SettingsRuntime.LargeText;
+    foreach(int width in new[]{1280,640})foreach(bool large in new[]{false,true}){
+     SettingsRuntime.LargeText=large;Screen.SetResolution(width,width*9/16,false);yield return new WaitForSeconds(1);
+     typeof(CodexPanel).GetField("showDetail",Flags).SetValue(panel,true);
+     foreach(int offset in new[]{0,150,10000}){
+      typeof(CodexPanel).GetField("scroll",Flags).SetValue(panel,new Vector2(0,offset));yield return null;yield return new WaitForEndOfFrame();
+      ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../codex-real-"+width+"-"+large+"-"+offset+".png"));yield return new WaitForSeconds(.3f);
+     }
+    }
+    SettingsRuntime.LargeText=oldLarge;
+    var origin=typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic);var savedOrigin=origin.GetValue(null);
+    try{
+     origin.SetValue(null,"http://127.0.0.1:1");
+     yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Load",Flags).Invoke(panel,null));
+     if(Field(panel,"catalog")!=null||Field(panel,"detail")!=null||Field(panel,"spirits")!=null||(bool)Field(panel,"busy"))throw new Exception("Failed refresh retained stale data or busy state");
+     yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../codex-real-failed.png"));yield return new WaitForSeconds(.3f);
+    }finally{origin.SetValue(null,savedOrigin);}
+    yield return panel.StartCoroutine((IEnumerator)typeof(CodexPanel).GetMethod("Load",Flags).Invoke(panel,null));
+    yield return Until("codex retry recovered",()=>!(bool)Field(panel,"busy")&&Field(panel,"detail")!=null);
+    if(!((CodexPanel.Detail)Field(panel,"detail")).read)throw new Exception("Retry lost persisted read acknowledgement");
+    Debug.Log("ENTRY CODEX RESPONSIVE PASS: two sizes, standard/large text, scroll captures, unreachable local endpoint clears stale state, HTTP retry restores read");
+   }
    Debug.Log("ENTRY STORY CODEX PASS: real C001 entitlement, four cards, repeated acknowledgement and reread");Destroy(panel.gameObject);yield return null;
   }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-codex-smoke")>=0){

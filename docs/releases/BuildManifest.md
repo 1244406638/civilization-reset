@@ -727,3 +727,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-12 earned-build.log：隔离Windows开发构建Succeeded errors=0。实际24币胜利收入购买20币青铜守望，重复/不足拒绝、保存/重开/服务客户端重启及新房间外观快照通过；36项回归通过。初次隔离API未运行而启动超时，复跑通过。无生产部署或微信构建/人工验收，证据earned-purchase-evidence.json。
 
 2026-10-12 result-ui-build.log：隔离团结Windows开发构建Succeeded errors=0。38项引擎断言、16张合成截图、20项服务端结算测试通过。实际Windows真实HTTP恢复既有68分4币胜利、三次刷新、1280/640截图与返回大厅保持余额图鉴；隐藏窗口首次黑截图已复跑。无新300秒比赛/生产部署/微信构建，人工审核待审核，见result-ui-evidence.json。
+
+2026-10-12 codex-responsive-build.log：隔离团结Windows开发构建Succeeded errors=0。28张合成图及实际包C001/C006回看、两尺寸标准/大字、不可达端点失败清空/重试恢复通过；15项图鉴/结算回归通过。无生产部署/微信构建/正式内容审核。摘要codex-responsive-evidence.json；人工审核待审核。

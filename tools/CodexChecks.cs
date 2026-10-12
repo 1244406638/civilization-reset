@@ -11,14 +11,18 @@ using UnityEngine;
 public sealed class CodexRunner:MonoBehaviour {
  const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Instance;
  IEnumerator Start(){
-  foreach(int width in new[]{1280,640}){
+  foreach(int width in new[]{1280,640})foreach(bool large in new[]{false,true}){
+   SettingsRuntime.LargeText=large;
    var helper=new GameObject("Size").AddComponent<RoomVisualRunner>();helper.enabled=false;typeof(RoomVisualRunner).GetMethod("Size",F).Invoke(helper,new object[]{width,width*9/16});Destroy(helper);yield return new WaitForSecondsRealtime(.5f);
    var p=new GameObject("Codex fixture").AddComponent<CodexPanel>();var t=typeof(CodexPanel);t.GetField("owner",F).SetValue(p,this);t.GetField("status",F).SetValue(p,"故事卡可随时回看；未配置视频，不影响阅读和奖励。");
-   var d=JsonUtility.FromJson<CodexPanel.Detail>(Resources.Load<TextAsset>("CodexFixture").text);d.unlocked=true;d.story_available=true;t.GetField("detail",F).SetValue(p,d);
+   var d=JsonUtility.FromJson<CodexPanel.Detail>(Resources.Load<TextAsset>("CodexFixture").text);d.unlocked=true;d.story_available=true;t.GetField("detail",F).SetValue(p,d);t.GetField("showDetail",F).SetValue(p,true);
    t.GetField("catalog",F).SetValue(p,new LobbyView.CodexCatalog{scope="development",catalog_version="fixture",items=new[]{new LobbyView.CodexEntry{entry_id="C006",title=d.title,category="LITERATURE",era_id="E005",unlocked=true}}});
-   for(int i=0;i<4;i++){t.GetField("card",F).SetValue(p,i);yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd22-"+width+"-"+i+".png");yield return new WaitForSecondsRealtime(.25f);}
+   for(int i=0;i<4;i++){t.GetField("card",F).SetValue(p,i);yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd22-responsive-"+width+"-"+large+"-"+i+".png");yield return new WaitForSecondsRealtime(.25f);}
+   t.GetField("scroll",F).SetValue(p,new Vector2(0,10000));yield return null;yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd22-responsive-"+width+"-"+large+"-bottom.png");yield return new WaitForSecondsRealtime(.25f);
+   t.GetField("showDetail",F).SetValue(p,false);yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd22-responsive-"+width+"-"+large+"-catalog.png");yield return new WaitForSecondsRealtime(.25f);
+   t.GetField("catalog",F).SetValue(p,null);t.GetField("detail",F).SetValue(p,null);t.GetField("status",F).SetValue(p,"读取失败，请重试。");yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd22-responsive-"+width+"-"+large+"-failed.png");yield return new WaitForSecondsRealtime(.25f);
    Destroy(p.gameObject);yield return null;
   }
-  Debug.Log("FD22 CODEX CAPTURE PASS 8");EditorApplication.Exit(0);
+  Debug.Log("FD22 CODEX CAPTURE PASS 28");EditorApplication.Exit(0);
  }
 }
