@@ -7,6 +7,9 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using CivilizationReset;
 public sealed class DesktopEntrySmoke : MonoBehaviour {
+ [Serializable] public sealed class PurchaseReceipt {public string outfit,before,after,price;}
+ static bool EarnedPurchase=>Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-earned-purchase")>=0;
+ static string PurchaseReceiptPath=>System.IO.Path.Combine(Application.dataPath,"../earned-purchase-receipt.json");
  const BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
  float deadline;string stage;bool finished,fullTrainingCompleted;
  static object Field(object o,string key)=>o.GetType().GetField(key,Flags).GetValue(o);
@@ -215,8 +218,9 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
    yield return Until("purchased outfit restart restore",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);
    var panel=FindObjectOfType<WardrobePanel>();var outfit=panel.appearance?.slots.outfit;
-   if(string.IsNullOrEmpty(outfit)||outfit=="local-initial"||Array.IndexOf(panel.appearance.entitlements,outfit)<0||panel.shop.collection_coin!="40"||(string)Field(host,"lobbyOutfit")!=outfit)throw new Exception("Purchased state not restored after restart");
-   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE RESTORE PASS: purchased outfit, entitlement, 40-coin balance and lobby restored");
+   var receipt=EarnedPurchase?JsonUtility.FromJson<PurchaseReceipt>(System.IO.File.ReadAllText(PurchaseReceiptPath)):null;
+   if(string.IsNullOrEmpty(outfit)||outfit=="local-initial"||Array.IndexOf(panel.appearance.entitlements,outfit)<0||panel.shop.collection_coin!=(receipt?.after??"40")||(receipt!=null&&receipt.outfit!=outfit)||(string)Field(host,"lobbyOutfit")!=outfit)throw new Exception("Purchased state not restored after restart");
+   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE RESTORE PASS: purchased outfit, entitlement, receipt balance and lobby restored");
   }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-room-smoke")>=0)yield return RoomFlow();
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-story-restore")>=0){
@@ -284,21 +288,31 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
   }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-purchase-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");
-   yield return Until("shop funded fixture loaded",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);
+   yield return Until("shop purchase balance loaded",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().shop!=null);
    var panel=FindObjectOfType<WardrobePanel>();var offer=Array.Find(panel.shop.items,i=>!i.owned&&i.slot=="outfit");
-   if(panel.shop.collection_coin!="60"||offer==null||offer.price!="20")throw new Exception("Expected isolated 60-coin fixture and 20-coin offer");
+   string before=panel.shop.collection_coin;
+   if(EarnedPurchase){var earned=JsonUtility.FromJson<LobbyView.DevelopmentSummary>(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../victory-receipt.json")));if(!earned.Valid()||earned.balance!=before)throw new Exception("Earned victory receipt and wallet differ");}
+   if((!EarnedPurchase&&before!="60")||offer==null||offer.price!="20"||!WardrobePanel.CanAfford(before,offer.price))throw new Exception("Expected affordable 20-coin offer and valid test balance");
+   string remaining=(decimal.Parse(before)-decimal.Parse(offer.price)).ToString(System.Globalization.CultureInfo.InvariantCulture);
    string body="{\"offer_id\":\""+offer.offer_id+"\",\"offer_version\":"+offer.offer_version+"}";
    yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST",body}));
-   if(panel.shop?.collection_coin!="40"||Array.IndexOf(panel.appearance.entitlements,offer.item_id)<0)throw new Exception("Purchase did not commit correct balance and entitlement");
+   if(panel.shop?.collection_coin!=remaining||Array.IndexOf(panel.appearance.entitlements,offer.item_id)<0)throw new Exception("Purchase did not commit correct balance and entitlement");
    yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST",body}));
-   if(panel.shop?.collection_coin!="40"||(string)Field(panel,"status")!="已拥有该外观，未重复扣款。")throw new Exception("Duplicate purchase not safely rejected");
+   if(panel.shop?.collection_coin!=remaining||(string)Field(panel,"status")!="已拥有该外观，未重复扣款。")throw new Exception("Duplicate purchase not safely rejected");
+   if(EarnedPurchase){
+    var other=Array.Find(panel.shop.items,i=>!i.owned&&i.slot=="outfit");
+    if(other==null||WardrobePanel.CanAfford(remaining,other.price))throw new Exception("Expected insufficient earned balance for second outfit");
+    yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/shop/purchases","POST","{\"offer_id\":\""+other.offer_id+"\",\"offer_version\":"+other.offer_version+"}"}));
+    if(panel.shop?.collection_coin!=remaining||Array.IndexOf(panel.appearance.entitlements,other.item_id)>=0||(string)Field(panel,"status")!="收藏币不足。")throw new Exception("Insufficient purchase changed wallet or entitlement");
+   }
    yield return panel.StartCoroutine((IEnumerator)typeof(WardrobePanel).GetMethod("Mutate",Flags).Invoke(panel,new object[]{"/v1/profile/appearance","PUT",WardrobePanel.SaveRequest(panel.appearance,offer.item_id)}));
    if(panel.appearance?.slots.outfit!=offer.item_id||(string)Field(host,"lobbyOutfit")!=offer.item_id)throw new Exception("Purchased outfit not applied to lobby");
    yield return Until("purchased outfit saved",()=>!(bool)Field(panel,"busy"));
    Destroy(panel.gameObject);yield return null;view.Handle("OutfitRequested");
    yield return Until("purchased outfit reopened",()=>FindObjectOfType<WardrobePanel>()&&!(bool)Field(FindObjectOfType<WardrobePanel>(),"busy")&&FindObjectOfType<WardrobePanel>().appearance!=null);
-   panel=FindObjectOfType<WardrobePanel>();if(panel.appearance.slots.outfit!=offer.item_id||panel.shop?.collection_coin!="40")throw new Exception("Purchased outfit/balance not restored");
-   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE PASS: real HTTP purchase, duplicate rejection, equip, lobby and reopen; fixture funds");
+   panel=FindObjectOfType<WardrobePanel>();if(panel.appearance.slots.outfit!=offer.item_id||panel.shop?.collection_coin!=remaining)throw new Exception("Purchased outfit/balance not restored");
+   if(EarnedPurchase)System.IO.File.WriteAllText(PurchaseReceiptPath,JsonUtility.ToJson(new PurchaseReceipt{outfit=offer.item_id,before=before,after=remaining,price=offer.price}));
+   Destroy(panel.gameObject);yield return null;Debug.Log("ENTRY PURCHASE PASS: real HTTP purchase, duplicate rejection, equip, lobby and reopen; earned="+EarnedPurchase+" before="+before+" after="+remaining);
   }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-appearance-smoke")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();var view=(LobbyView)Field(host,"lobbyView");view.Handle("OutfitRequested");

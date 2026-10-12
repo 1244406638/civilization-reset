@@ -1,0 +1,47 @@
+{
+  "baseline": "229600161a49e17f427f8c8f538ec284ac1bd2ca",
+  "scope": "isolated Windows development wallet, real previously earned match rewards; no credit/entitlement fixture",
+  "purchase": {
+    "outfit": "bronze-watch",
+    "before": "24",
+    "after": "4",
+    "price": "20"
+  },
+  "earned_ledger_total": 24,
+  "purchase_count": 1,
+  "owned_row_count": 1,
+  "wallet_after": "4",
+  "saved_slots": {
+    "back": null,
+    "head": null,
+    "outfit": "bronze-watch"
+  },
+  "checks": [
+    "duplicate purchase rejected without debit",
+    "second outfit rejected for insufficient balance",
+    "panel reopened with owned item and 4 coins",
+    "API and Windows restart restored purchase and equipped outfit",
+    "next normal room snapshot and screenshot show saved outfit"
+  ],
+  "build": "Succeeded errors=0; earned-build.log",
+  "tests": {
+    "cosmetics_and_development_settlement": 18,
+    "match_coordinator": 18
+  },
+  "failure": "first client bootstrap timed out because isolated API was stopped; no purchase occurred; restarted isolated API and reran successfully",
+  "review": "待审核",
+  "not_covered": [
+    "production wallet and WeChat",
+    "full outfit skeleton/skinning and human visual approval",
+    "new 300-second match with purchased outfit (join/snapshot/leave only)"
+  ],
+  "sha256": {
+    "tools/DesktopEntrySmoke.cs": "96a0f6dff98974f5ee56844228aa18dcf004093568eaf8466debebc15d5a9878",
+    ".artifacts/earned-build.log": "8ad0b69b6764bdb8e3c9c7a45c856a8a734db28a6bd9dd8a6a1f13ce489584a0",
+    ".artifacts/earned-purchase.log": "6d7d2c2157b8b52d209a4d9c7ef7c2b62de8df910cf6646b0e622338382d58ae",
+    ".artifacts/earned-purchase2.log": "72279ef8724045db3f08e334a33b820bec9f4379b678279f1b60be547374c718",
+    ".artifacts/earned-restore.log": "113d7311c7e2830820f843c43eca334034675705cecf1f8ec2284a8211ddfb7d",
+    ".artifacts/earned-purchase/shop.png": "f9d96b29caab1cdf69bc521c7a57be90e087865c47eb89d4a01f50a586712943",
+    ".artifacts/earned-purchase/room.png": "9c9c95ff780e8256271f279980cef3739fb09bf45c51541a21516f4e23900184"
+  }
+}
