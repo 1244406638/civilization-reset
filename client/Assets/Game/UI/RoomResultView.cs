@@ -26,7 +26,7 @@ namespace CivilizationReset {
     GUI.color=Color.white;if(background)GUI.DrawTexture(new Rect(0,0,width,height),background,ScaleMode.ScaleAndCrop);
     GUI.color=new Color(0,0,0,.55f);GUI.DrawTexture(new Rect(0,0,width,height),Texture2D.whiteTexture);GUI.color=Color.white;
     var p=PanelRect(width,height);Nine(p);bool compact=height<500;float inset=compact?36:60;
-    var title=new GUIStyle(GUI.skin.label){font=font,fontSize=compact?25:34,alignment=TextAnchor.MiddleCenter,wordWrap=true,normal={textColor=Ink}};
+    var title=new GUIStyle(GUI.skin.label){font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold")??font,fontSize=compact?25:34,alignment=TextAnchor.MiddleCenter,wordWrap=true,normal={textColor=Ink}};
     var text=new GUIStyle(GUI.skin.label){font=font,fontSize=compact?16:21,wordWrap=true,normal={textColor=Ink}};
     var small=new GUIStyle(text){fontSize=compact?16:18,alignment=TextAnchor.MiddleCenter};
     GUI.Label(new Rect(p.x+inset,p.y+32,p.width-2*inset,38),m.Title,title);
@@ -47,9 +47,9 @@ namespace CivilizationReset {
     GUILayout.Label("全服贡献    "+(m.Committed?m.Contribution.ToString():"待确认"),text);
     if(!string.IsNullOrEmpty(m.Message)){GUILayout.Space(12);GUILayout.Label(m.Message,text);}
     GUILayout.Space(8);GUILayout.EndScrollView();GUILayout.EndArea();
-    var button=new GUIStyle(GUI.skin.button){font=font,fontSize=compact?18:22,wordWrap=true,alignment=TextAnchor.MiddleCenter,padding=new RectOffset(20,20,4,4)};
+    var button=new GUIStyle(GUI.skin.button){font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold")??font,fontSize=compact?18:22,wordWrap=true,alignment=TextAnchor.MiddleCenter,padding=new RectOffset(20,20,4,4)};
     button.normal.background=button.hover.background=normal;button.active.background=pressed;button.normal.textColor=button.hover.textColor=button.active.textColor=Ink;
-    float bw=Mathf.Min(288,(footer.width-16)/2),bh=Mathf.Min(compact?48:54,bw/4.5f);float left=p.center.x-bw-8;
+    float bw=Mathf.Min(288,(footer.width-16)/2),bh=Mathf.Max(44,Mathf.Min(compact?48:54,bw/4.5f));float left=p.center.x-bw-8;
     GUI.enabled=!m.Busy&&!m.Querying;if(GUI.Button(new Rect(left,footer.y,bw,bh),m.Querying?"正在查询…":m.Failed?"重试查询":"刷新结果",button))action=Action.Retry;
     GUI.enabled=!m.Busy;if(GUI.Button(new Rect(p.center.x+8,footer.y,bw,bh),"返回大厅",button))action=Action.Leave;
     GUI.enabled=enabled;GUI.Label(new Rect(p.x+inset,p.yMax-73,p.width-2*inset,22),compact?"奖励自动入账 · 无需重复领取":"奖励由服务器自动处理，查看和刷新不会重复领取。",small);

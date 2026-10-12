@@ -29,20 +29,21 @@ namespace CivilizationReset {
     var panel=new Rect(Mathf.Max(8,(width-1120)/2),8,Mathf.Min(width-16,1120),height-16);Nine(panel,background);
     var ink=new Color(.06f,.2f,.34f);int size=SettingsRuntime.LargeText?22:compact?16:21;
     var label=new GUIStyle(GUI.skin.label){font=font,fixedHeight=0,fontSize=size,wordWrap=true,richText=false,normal={textColor=ink}};
-    var button=new GUIStyle(GUI.skin.button){font=font,fontSize=SettingsRuntime.LargeText?22:18,wordWrap=true,richText=false,padding=new RectOffset(15,15,3,3),normal={background=buttonTexture,textColor=ink},hover={background=buttonTexture,textColor=ink},active={background=buttonTexture,textColor=ink}};
-    GUI.Label(new Rect(panel.x+inset,panel.y+25,panel.width-2*inset,38),"文明图鉴 · 故事回看",new GUIStyle(label){fontSize=compact?24:28,alignment=TextAnchor.MiddleCenter});
+    var button=new GUIStyle(GUI.skin.button){font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold")??font,fontSize=SettingsRuntime.LargeText?22:18,wordWrap=true,richText=false,padding=new RectOffset(15,15,3,3),normal={background=buttonTexture,textColor=ink},hover={background=buttonTexture,textColor=ink},active={background=buttonTexture,textColor=ink}};
+    GUI.Label(new Rect(panel.x+inset,panel.y+25,panel.width-2*inset,38),"文明图鉴 · 故事回看",new GUIStyle(label){font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold")??font,fontSize=compact?24:28,alignment=TextAnchor.MiddleCenter});
     float x=panel.x+inset,w=panel.width-2*inset,top=panel.y+72,bottom=panel.yMax-88;
     if(compact){
-     if(GUI.Button(new Rect(x,top,w/2-4,38),showDetail?"条目目录":"条目目录 ✓",button))showDetail=false;
-     if(GUI.Button(new Rect(x+w/2+4,top,w/2-4,38),showDetail?"故事与说明 ✓":"故事与说明",button))showDetail=true;
-     top+=46;
+     if(GUI.Button(new Rect(x,top,w/2-4,44),"条目目录",button))showDetail=false;
+     if(GUI.Button(new Rect(x+w/2+4,top,w/2-4,44),"故事说明",button))showDetail=true;
+     top+=52;
      if(showDetail)DrawDetail(new Rect(x,top,w,bottom-top),label,button);else DrawCatalog(new Rect(x,top,w,bottom-top),label,button,true);
     }else{
      float listWidth=280;DrawCatalog(new Rect(x,top,listWidth,bottom-top),label,button,false);
      DrawDetail(new Rect(x+listWidth+24,top,w-listWidth-24,bottom-top),label,button);
     }
-    GUI.enabled=!busy;if(GUI.Button(new Rect(panel.center.x-240,panel.yMax-78,230,40),busy?"正在读取…":"刷新 / 重试",button))StartCoroutine(Load());
-    GUI.enabled=true;if(GUI.Button(new Rect(panel.center.x+10,panel.yMax-78,230,40),"跳过 / 返回大厅",button))Destroy(gameObject);
+    float footerWidth=Mathf.Min(230,(panel.width-2*inset-12)/2);
+    GUI.enabled=!busy;if(GUI.Button(new Rect(panel.center.x-footerWidth-6,panel.yMax-78,footerWidth,48),busy?"读取中…":"刷新重试",button))StartCoroutine(Load());
+    GUI.enabled=true;if(GUI.Button(new Rect(panel.center.x+6,panel.yMax-78,footerWidth,48),"返回大厅",button))Destroy(gameObject);
    }finally{GUI.matrix=matrix;GUI.skin.font=old;GUI.enabled=enabled;GUI.depth=depth;}
   }
   void DrawCatalog(Rect rect,GUIStyle label,GUIStyle button,bool compact){
@@ -50,7 +51,7 @@ namespace CivilizationReset {
    GUI.enabled=!busy;string[] categories={"全部","MYTH","RELIC","LITERATURE","ORIGINAL"},names={"全部","神话","文物","文学意象","原创"};
    for(int i=0;i<5;i++){
     if(i%2==0)GUILayout.BeginHorizontal();
-    if(GUILayout.Button(names[i]+(category==categories[i]?" ✓":""),button,GUILayout.Height(40))){category=categories[i];index=0;SelectFirst();}
+    if(GUILayout.Button(names[i]+(category==categories[i]?" ✓":""),button,GUILayout.Height(44))){category=categories[i];index=0;SelectFirst();}
     if(i%2==1||i==4)GUILayout.EndHorizontal();
    }
    GUILayout.Space(8);int count=0;

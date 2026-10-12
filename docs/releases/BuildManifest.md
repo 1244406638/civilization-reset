@@ -752,3 +752,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-12 UI全面核验与补齐：详见 docs/tasks/ui-complete-review.md（项目根相对路径）。本轮新增两张 imagegen 原创训练展台；复用已有蓝白金资源，修复小屏角色/大厅/匹配、排行规则、Boss预警和账号页。未改变权威玩法协议。真实测试、构建和哈希见 docs/releases/ui-complete-review-evidence.json；AI实现与视觉自检，人工修改未发生、人工审核待审核。不能视为微信/生产/全流程人工验收。
 
 2026-10-12 地图/音频/骨架第二版：内置imagegen生成四地面图集与正面分件角色；原创加法合成2段配乐5个音效（无第三方采样），接入游戏音量/配乐/权威状态提示。19节点正面刚性骨架仅开发预览，未替换正式角色，非完整多方向蒙皮。33资源骨架、32训练、85局内断言及音频播放检查通过，Windows构建Succeeded errors=0。两次骨架裁切/空截图问题修复后重测，失败日志保留；未做人耳、微信或本轮联网全流程验收。详见 docs/tasks/map-audio-rig-v2.md 与 docs/releases/map-audio-rig-v2-evidence.json。AI实现与自检；人工修改未发生，人工审核待审核。
+
+2026-10-12 UI操作复核第二轮：复跑UI01–07/设置/图鉴/结算/账号/排行/装扮/愿望状态测试，修复图鉴窄屏按钮与大字换行、结算按钮点击高度，接入既有粗体字库；放弃确认独立居中并阻止底层操作。图鉴42截图及6次同实例尺寸切换；HUD86断言64截图；Windows最终构建Succeeded errors=0。computer-use独立窗口取帧失败，真实鼠标与联网操作未验收。无新生成美术、第三方依赖、协议或服务端改动；人工修改未发生，人工审核待审核。见 docs/tasks/ui-followup-interaction-review.md 和 docs/releases/ui-followup-interaction-evidence.json。

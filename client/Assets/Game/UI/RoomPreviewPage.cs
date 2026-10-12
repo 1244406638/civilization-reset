@@ -213,7 +213,7 @@ namespace CivilizationReset
             finally{if(generation==socketGeneration)sending=false;}
         }
 #endif
-        private bool CanAct(){return connected&&!busy&&!awaitingAction&&queuedAction==null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen;}
+        private bool CanAct(){return connected&&!confirmLeave&&!busy&&!awaitingAction&&queuedAction==null&&mapView.Gameplay!=null&&mapView.Gameplay.self!=null&&mapView.Gameplay.self.alive&&!mapView.Gameplay.frozen;}
         [Serializable] private sealed class SpectateInput {public string type="spectate",target_actor_id;}
         private void QueueSpectate(string target){
             if(!connected||busy||awaitingAction||queuedAction!=null||mapView.Gameplay==null||mapView.Gameplay.self.alive||mapView.Gameplay.frozen)return;
@@ -343,6 +343,20 @@ namespace CivilizationReset
             int size=Mathf.RoundToInt(Mathf.Clamp(viewHeight/30,16,22));
             var style=new GUIStyle(GUI.skin.label){font=font,fontSize=size,wordWrap=true};
             var button=RoomHudButton(Mathf.Max(18,size));
+            if(confirmLeave){
+                var underlayEnabled=GUI.enabled;GUI.enabled=false;
+                if(mapView?.State!=null)mapView.Draw(new Rect(0,0,viewWidth,viewHeight),font,false);
+                GUI.enabled=underlayEnabled;
+                var color=GUI.color;var enabled=GUI.enabled;GUI.color=new Color(0,0,0,.7f);GUI.DrawTexture(new Rect(0,0,viewWidth,viewHeight),Texture2D.whiteTexture);GUI.color=color;
+                float w=Mathf.Min(560,viewWidth-24),h=Mathf.Min(270,viewHeight-24);var modal=new Rect((viewWidth-w)/2,(viewHeight-h)/2,w,h);HudArt(modal,"hud_task");
+                var heading=HudText(24,TextAnchor.MiddleCenter);heading.font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold")??font;
+                GUI.Label(new Rect(modal.x+20,modal.y+18,w-40,40),"确认放弃本局？",heading);
+                GUI.Label(new Rect(modal.x+24,modal.y+70,w-48,h-140),"确认后角色将立即淘汰并掉落随身物品，不能通过重连复活。",HudText(18));
+                float bw=(w-60)/2;GUI.enabled=!busy;
+                if(GUI.Button(new Rect(modal.x+24,modal.yMax-62,bw,44),"继续本局",button))confirmLeave=false;
+                if(GUI.Button(new Rect(modal.x+36+bw,modal.yMax-62,bw,44),busy?"正在离开…":"确认放弃",button)){StopAllCoroutines();StartCoroutine(Leave());}
+                GUI.enabled=enabled;return;
+            }
             // Keep result actions near the wing artwork's original 4.5:1 ratio.
             if(resultPreview!=null){button.fixedWidth=Mathf.Min(288,viewWidth-48);button.stretchWidth=false;}
             bool showMap=resultPreview==null&&mapView!=null&&mapView.State!=null;
