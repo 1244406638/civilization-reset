@@ -1,0 +1,25 @@
+{
+  "tests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "files": [
+    {
+      "path": "tools/codegen/generate_map.py",
+      "sha256": "2fd33019401fe8f54d42ddb9bc70607ce72d40f6c2a6113417d9aa8547154afc"
+    },
+    {
+      "path": "tools/tests/test_decorative_map.py",
+      "sha256": "1a78bdae7f2eab166f17bce004be6496cc9d5d48682b6461f3fbb4844ec3073e"
+    },
+    {
+      "path": ".artifacts/map-objective-tests.log",
+      "sha256": "d2aeb00c39d8055d219e0c5ce50d8993b7f1241ac3642c58a0401cce2fcb1f42"
+    }
+  ],
+  "human_review": "pending",
+  "engine_build": "not run: no runtime or generated data change",
+  "baseline": "3cbaffb05be464becbe4e19b06fc7c90885fd9a2",
+  "generation_check": "PASS unchanged",
+  "date": "2026-10-12"
+}

@@ -36,6 +36,11 @@ def generate(config):
     def walkable(x,y):
         radius=config['radius']
         return radius<=x<=width-radius and radius<=y<=height-radius and not any((x-max(w['x'],min(x,w['x']+w['w'])))**2+(y-max(w['y'],min(y,w['y']+w['h'])))**2<radius**2 for w in collision)
+    # Public/survey nodes and every possible submission room use its centre.
+    # Protect candidates too: submission rooms are selected from the match seed.
+    objective_points=[dict(x=r['x']+size//2,y=r['y']+size//2) for r in rooms]
+    for point in objective_points:
+        if not walkable(point['x'],point['y']):raise ValueError('Obstacle blocks objective point')
     for point in spawns+hiding:
         if not walkable(point['x'],point['y']):raise ValueError('Obstacle blocks spawn or hiding point')
     # Keep the entire three-grid doorway clear, not just its centre.
@@ -51,7 +56,7 @@ def generate(config):
         for dx,dy in ((1000,0),(-1000,0),(0,1000),(0,-1000)):
             # Sample each edge more finely than the feet diameter, catching thin walls.
             if all(walkable(x+dx*i/5,y+dy*i/5) for i in range(1,6)):pending.append((x+dx,y+dy))
-    if any((p['x'],p['y']) not in visited for p in spawns+hiding+links):raise ValueError('Map points disconnected')
+    if any((p['x'],p['y']) not in visited for p in spawns+hiding+links+objective_points):raise ValueError('Map points disconnected')
     decorations=config.get('decorative_doors',[])
     ids=set()
     protected=spawns+hiding+[dict(x=r['x']+size/2,y=r['y']+size/2) for r in rooms]

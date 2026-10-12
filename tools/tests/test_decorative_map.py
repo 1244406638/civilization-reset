@@ -31,4 +31,16 @@ class DecorativeMap(unittest.TestCase):
     def test_reject_duplicate(self):
         self.config['decorative_doors'].append(self.config['decorative_doors'][0])
         with self.assertRaises(ValueError):generate(self.config)
+    def test_reject_objective_blocked_in_every_room(self):
+        for row in range(3):
+            for col in range(4):
+                for offset in (0,200):
+                    with self.subTest(row=row,col=col,offset=offset):
+                        c=copy.deepcopy(self.config)
+                        c['obstacles']=[dict(x=col*18000+9000+offset,y=row*18000+8900,w=100,h=200)]
+                        with self.assertRaisesRegex(ValueError,'blocks objective'):generate(c)
+    def test_reject_walkable_but_enclosed_objective(self):
+        c=copy.deepcopy(self.config)
+        c['obstacles']=[dict(x=8000,y=8000,w=2000,h=100),dict(x=8000,y=9900,w=2000,h=100),dict(x=8000,y=8000,w=100,h=2000),dict(x=9900,y=8000,w=100,h=2000)]
+        with self.assertRaisesRegex(ValueError,'disconnected'):generate(c)
 if __name__=='__main__':unittest.main()

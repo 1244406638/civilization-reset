@@ -756,3 +756,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-12 UI操作复核第二轮：复跑UI01–07/设置/图鉴/结算/账号/排行/装扮/愿望状态测试，修复图鉴窄屏按钮与大字换行、结算按钮点击高度，接入既有粗体字库；放弃确认独立居中并阻止底层操作。图鉴42截图及6次同实例尺寸切换；HUD86断言64截图；Windows最终构建Succeeded errors=0。computer-use独立窗口取帧失败，真实鼠标与联网操作未验收。无新生成美术、第三方依赖、协议或服务端改动；人工修改未发生，人工审核待审核。见 docs/tasks/ui-followup-interaction-review.md 和 docs/releases/ui-followup-interaction-evidence.json。
 
 2026-10-12 当前源码流程复验：基线4fb2bd8，独立Windows构建0错误，新库完整训练、取消匹配再入场、断线恢复原actor、真实300秒49机器人与淘汰结算、返回大厅及客户端重启恢复通过。Node142、Python配置固定Node后196全部通过。隐藏窗口截图为黑屏，不计视觉验收；未复验胜利领奖、微信或生产环境。无业务实现/协议/新增第三方资源。AI测试与自检，人工审核待审核。见 docs/tasks/current-flow-reacceptance.md。
+
+2026-10-12 地图任务可达性修复：生成器新增十二房间中心保护，覆盖公共任务、调查和随机候选提交点，也保护Boss房间线索目的地。8项测试通过（含十二房间中心覆盖/脚底半径及封闭孤岛），generate_map.py --check通过，现有生成产物不变。未改变地图坐标、版本、协议字段或运行服务，未运行新引擎构建；正式地图布置仍未完成。AI实现与自检，人工修改未发生、人工审核待审核。见 docs/tasks/map-objective-reachability.md。
