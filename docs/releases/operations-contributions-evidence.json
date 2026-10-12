@@ -1,0 +1,27 @@
+{
+  "baseline": "d3ea025c5e22541f6f5aa814443a78361d76a50e",
+  "input_summary": "继续开发未完成项；FD25贡献流水只读查询",
+  "checks": {
+    "python": 40,
+    "skipped": 0,
+    "dom": "5 query routes; failed response clears prior content",
+    "http": "contribution success, query rejection, missing storage 503",
+    "read_only": "query_only connection and unchanged game total_changes"
+  },
+  "not_executed": [
+    "browser visual acceptance",
+    "engine build (no client changes)",
+    "production deployment",
+    "human review"
+  ],
+  "human_review": "待审核",
+  "sha256": {
+    "server/local/operations.py": "ca432076ce219c4a64e4ce2f7d125f6f6ae2830e9e75fbf163dfd043e9e1df22",
+    "server/local/operations.html": "cba92b8182a893f443fe9ddf4fe618e0dac2c109b2b4d8f53b72e90db7660efe",
+    "server/local/test_operations_contributions.py": "4de93dbfb4f9fdc5700b8781dc8ae0c1577a3ffb0b287bf16c7eea1541ec95fd",
+    "tools/operations-query-check.mjs": "d78b49cf416fdf82932da50761dc76209503900084f12e4c2c04ec11acee8ef7",
+    "tools/protocols/operations-v1.md": "506897f01d98c935386c07cd3be3673180d71a858e810f502a9a1a253599b905",
+    ".artifacts/operations-contributions-tests.log": "6600c62f050e1e993a0f990f7c8bf8d1a19815e30a087ccdc71203d4615f2fe8",
+    ".artifacts/operations-query-check.log": "6a64d2269a21971b068dc62c89d50e48f9d543ebb86e7856c1296658db2b4a78"
+  }
+}

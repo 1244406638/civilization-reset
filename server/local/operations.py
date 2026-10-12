@@ -93,11 +93,14 @@ class Operations:
         match = re.fullmatch(r'/internal/v1/matches/([A-Za-z0-9_-]{1,128})', path)
         ledger = re.fullmatch(r'/internal/v1/players/([A-Za-z0-9_-]{1,128})/ledgers', path)
         feedback = re.fullmatch(r'/internal/v1/feedback/([a-f0-9]{32})', path)
-        if match or ledger or feedback:
+        contribution = re.fullmatch(r'/internal/v1/(players|worlds)/([A-Za-z0-9_-]{1,128})/contributions', path)
+        if match or ledger or feedback or contribution:
             self.permit(actor, 'support')
             if self.game_db is None:
                 raise Fault(503, 'GAME_DATABASE_UNAVAILABLE')
-            if match:
+            if contribution:
+                result = self.contributions(contribution[1], contribution[2])
+            elif match:
                 row = self.game_db.execute('SELECT world,started,week,rule,state FROM fw_starts WHERE match=?', (match[1],)).fetchone()
                 if not row:
                     raise Fault(404, 'NOT_FOUND')
@@ -114,11 +117,39 @@ class Operations:
                 body = json.loads(row[0])
                 result = dict(feedback_id=feedback[1], **{k: body.get(k) for k in ('category', 'text', 'match_id', 'error_id', 'client_build')})
             # Audit access without copying personal content to the audit record.
-            audit = dict(operation_id=uuid.uuid4().hex, operator_id=actor['operator_id'], permission='support', target_type='query', target_id=(match or ledger or feedback)[1], before_hash=digest(None), after_hash=digest(result), reason='support_read', created_at=time.time(), request_id=uuid.uuid4().hex)
+            audit = dict(operation_id=uuid.uuid4().hex, operator_id=actor['operator_id'], permission='support', target_type=contribution[1] + '_contributions' if contribution else 'query', target_id=contribution[2] if contribution else (match or ledger or feedback)[1], before_hash=digest(None), after_hash=digest(result), reason='support_read', created_at=time.time(), request_id=uuid.uuid4().hex)
             with self.db:
                 self.db.execute('INSERT INTO ops_audit(body) VALUES(?)', (encoded(audit),))
             return result
         raise Fault(404, 'NOT_FOUND')
+
+    def contributions(self, kind, identity):
+        # One read snapshot keeps the total, allocations and refunds consistent.
+        with self.game_db:
+            self.game_db.execute('BEGIN')
+            if kind == 'players':
+                if not self.game_db.execute('SELECT 1 FROM fw_profiles WHERE player=?', (identity,)).fetchone():
+                    raise Fault(404, 'NOT_FOUND')
+                rows = self.game_db.execute('''SELECT e.match,e.day,e.eligible,
+                    EXISTS(SELECT 1 FROM fw_refunds f WHERE f.match=e.match AND f.account=e.account),
+                    s.state,r.body FROM fw_eligibility e JOIN fw_starts s ON s.match=e.match
+                    LEFT JOIN fw_results r ON r.match=e.match AND r.player=e.player
+                    WHERE e.player=? ORDER BY e.rowid DESC LIMIT 100''', (identity,)).fetchall()
+                entries = [dict(match_id=m,day_key=d,eligible=bool(e),refunded=bool(f),match_state=s,
+                                points=json.loads(b)['world_contribution'] if b is not None else None)
+                           for m,d,e,f,s,b in rows]
+                return dict(player_id=identity,entries=entries,scope='formal',limit=100)
+            exists = self.game_db.execute('''SELECT 1 FROM fw_profiles WHERE world=?
+                UNION ALL SELECT 1 FROM fw_starts WHERE world=?
+                UNION ALL SELECT 1 FROM fw_era_config WHERE world=? LIMIT 1''', (identity,identity,identity)).fetchone()
+            if not exists:
+                raise Fault(404, 'NOT_FOUND')
+            total = self.game_db.execute('SELECT coalesce(sum(points),0) FROM fw_contributions WHERE world=?', (identity,)).fetchone()[0]
+            rows = self.game_db.execute('''SELECT c.match,c.points,s.started,s.state
+                FROM fw_contributions c JOIN fw_starts s ON s.match=c.match
+                WHERE c.world=? ORDER BY c.rowid DESC LIMIT 100''', (identity,)).fetchall()
+            return dict(world_id=identity,total_points=total,scope='formal',limit=100,
+                        entries=[dict(match_id=m,points=p,started_at_ms=t,match_state=s) for m,p,t,s in rows])
 
     def mutate(self, actor, method, path, data, request_id):
         if not identifier(request_id) or not isinstance(data, dict):

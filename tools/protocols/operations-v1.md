@@ -11,3 +11,5 @@ draft→in_review→approved；拒绝回draft；approved再次编辑回draft。�
 客服support可GET /internal/v1/matches/{id}读取正式开局摘要、GET /internal/v1/players/{id}/ledgers读取最近100笔正式钱包流水、GET /internal/v1/feedback/{id}读取指定反馈（不返回账号/设备详情）。独立只读游戏数据库必须由启动配置提供；缺配置503、记录不存在404；查询审计只存摘要哈希。贡献流水、开发对局及账号搜索待接入。
 
 此版本不提供真实游戏内容激活、scheduled/released、奖励补偿，避免未经验证改动生产玩法。身份配置和浏览器入口属于开发内网工具，尚未接入正式SSO。
+
+2026-10-12 兼容扩展：support可GET /internal/v1/players/{player_id}/contributions及/internal/v1/worlds/{world_id}/contributions，无查询参数。均返回scope=formal、limit=100、entries，最近入账/预留记录优先。个人记录含match_id、day_key、eligible、refunded、match_state、points（未结算null，已结算取fw_results.world_contribution）；世界记录含match_id、points、started_at_ms、match_state，并返回全量total_points。世界须存在正式档案、开局或阶段配置；无记录为404，存在但无流水为空数组。仅投影所需字段，不输出account_id、贡献evidence或完整结算；成功查询写哈希审计，失败不返回旧结果。不改变既有账本及钱包接口。
