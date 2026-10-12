@@ -1,0 +1,26 @@
+{
+  "baseline": "03d676cb99578abe7908d82dce10c5e224166221",
+  "input_summary": "继续完成未完成项；扩展FD25现有配置预检",
+  "checks": {
+    "python": 39,
+    "dom": "existing queries and revision-bound preflight pass"
+  },
+  "scope": "announcement and offer runtime validators shared; exact implemented rules baseline",
+  "not_executed": [
+    "release/rollback/compensation",
+    "remaining content types",
+    "engine build",
+    "browser visual QA",
+    "deployment"
+  ],
+  "human_review": "待审核",
+  "sha256": {
+    "server/local/announcements.py": "35ab99c6012315fef46c22eb2cd205bd7af3b2425f5a0b3fb23b2a12a907d8e3",
+    "server/local/cosmetics.py": "7b05a71b842deac0c0b48b58343f81d42ac63b242a5c4b0a8d65ee1b45200002",
+    "server/local/operations_validation.py": "ca12eebfd9ce1fee71046a271ce0b0224b07694ae3a866aac9471b666228d6af",
+    "server/local/test_operations_validation.py": "28372f2e467c21ac5ae4c5c4728a188b2ac74a2b3c0c6b73d4ed72457150aaa7",
+    "tools/protocols/operations-v1.md": "15059d71ae66cd1d70ac97be573a19939892feae864d869427c6df259c30010d",
+    ".artifacts/operations-catalog-tests.log": "fbee38b465fd397e5f22dc948440db738e533bc39c89739fc945e32362bdb9d7",
+    ".artifacts/operations-catalog-dom.log": "ec3dbc0d78dc5bd2d0e09242cc8afdb7dd26908269180bb2b7afe33009cd8bc2"
+  }
+}

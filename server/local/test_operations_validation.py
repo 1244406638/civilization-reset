@@ -5,6 +5,8 @@ import unittest
 from operations import Operations,Fault
 from operations_validation import validate,ROOT
 from test_operations import config
+from cosmetics import DEMO,validate_catalog
+from announcements import validate_items
 
 
 class PreflightTests(unittest.TestCase):
@@ -19,6 +21,32 @@ class PreflightTests(unittest.TestCase):
         self.assertIn('COLLISION_BUNDLE_NOT_VERIFIED',result['release_blockers'])
         self.map['obstacles']=[dict(x=5000,y=5000,w=2000,h=2000)]
         self.assertFalse(validate(dict(kind='map',payload=self.map))['structural_valid'])
+
+    def test_announcement_shared_runtime_validation(self):
+        item=dict(announcement_id='notice',title='公告',body='正文',priority=10,starts_at='2026-10-12T00:00:00Z',ends_at='2026-10-13T00:00:00Z',min_client_build=1,version=1)
+        self.assertTrue(validate(dict(kind='announcement',payload=item))['structural_valid'])
+        for key,value in [('ends_at',item['starts_at']),('min_client_build',True),('priority',101),('body',''),('starts_at','2026-10-12T00:00:00')]:
+            bad=dict(item,**{key:value})
+            with self.assertRaises(ValueError):validate_items([bad])
+            self.assertFalse(validate(dict(kind='announcement',payload=bad))['structural_valid'])
+
+    def test_offer_shared_runtime_validation(self):
+        for item in DEMO:
+            result=validate(dict(kind='offer',payload=item))
+            self.assertTrue(result['structural_valid']);self.assertFalse(result['release_ready'])
+            self.assertIn('OFFER_VERSION_HISTORY_NOT_VERIFIED',result['release_blockers'])
+        for key,value in [('price','-1'),('price','01'),('asset_id','unmade'),('base_avatars',[]),('slot','head'),('offer_version',True)]:
+            bad=dict(DEMO[0],**{key:value})
+            with self.assertRaises(ValueError):validate_catalog({'development-main':[bad]})
+            self.assertFalse(validate(dict(kind='offer',payload=bad))['structural_valid'])
+
+    def test_rule_exact_current_implementation_only(self):
+        rules=json.loads((ROOT/'tools/protocols/fd1-rules-v1.json').read_text(encoding='utf-8'))
+        self.assertTrue(validate(dict(kind='rule',payload=rules))['structural_valid'])
+        rules['constants']['MinimumReadyHumans']=True
+        self.assertFalse(validate(dict(kind='rule',payload=rules))['structural_valid'])
+        rules['constants']['MinimumReadyHumans']=0
+        self.assertFalse(validate(dict(kind='rule',payload=rules))['structural_valid'])
 
     def test_map_rejects_unsafe_constants_and_types(self):
         for key,value in [('radius',-1),('width',False),('obstacles',[{}]*257),('decorative_doors',[None]),('map_version','')]:

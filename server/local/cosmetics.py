@@ -8,16 +8,20 @@ DEMO=[dict(offer_id='demo-'+key,offer_version=1,item_id=key,name=name,slot='outf
 def pack(v):return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 def valid_id(v):return isinstance(v,str) and re.fullmatch(r'[A-Za-z0-9_-]{1,128}',v)
 
+def validate_catalog(catalog):
+    if not isinstance(catalog,dict):raise ValueError('INVALID_CATALOG')
+    for world,offers in catalog.items():
+        if not valid_id(world) or not isinstance(offers,list):raise ValueError('INVALID_CATALOG')
+        ids=set();items=set()
+        for o in offers:
+            if not isinstance(o,dict) or set(o)!=set(DEMO[0]) or not valid_id(o['offer_id']) or not valid_id(o['item_id']) or o['offer_id'] in ids or o['item_id'] in items or type(o['offer_version']) is not int or o['offer_version']<1 or o['slot'] not in SLOTS or type(o['active']) is not bool or not isinstance(o['price'],str) or not re.fullmatch(r'(0|[1-9][0-9]{0,17})',o['price']) or not isinstance(o['name'],str) or not 1<=len(o['name'])<=30 or o['asset_id'] not in ('star-atlas','bronze-watch','frost-rover') or o['slot']!='outfit' or not isinstance(o['base_avatars'],list) or not o['base_avatars'] or any(x not in ('appearance_female_01','appearance_male_01') for x in o['base_avatars']):raise ValueError('INVALID_CATALOG')
+            ids.add(o['offer_id']);items.add(o['item_id'])
+            if o['item_id']!=o['asset_id']:raise ValueError('INVALID_CATALOG')
+
 class Cosmetics:
     def __init__(self,db,catalog=None):
         self.db=db;self.catalog={'development-main':DEMO} if catalog is None else catalog
-        for world,offers in self.catalog.items():
-            if not valid_id(world) or not isinstance(offers,list):raise ValueError('INVALID_CATALOG')
-            ids=set();items=set()
-            for o in offers:
-                if set(o)!=set(DEMO[0]) or not valid_id(o['offer_id']) or not valid_id(o['item_id']) or o['offer_id'] in ids or o['item_id'] in items or type(o['offer_version']) is not int or o['offer_version']<1 or o['slot'] not in SLOTS or type(o['active']) is not bool or not isinstance(o['price'],str) or not re.fullmatch(r'(0|[1-9][0-9]{0,17})',o['price']) or not isinstance(o['name'],str) or not 1<=len(o['name'])<=30 or o['asset_id'] not in ('star-atlas','bronze-watch','frost-rover') or o['slot']!='outfit' or not isinstance(o['base_avatars'],list) or not o['base_avatars'] or any(x not in ('appearance_female_01','appearance_male_01') for x in o['base_avatars']):raise ValueError('INVALID_CATALOG')
-                ids.add(o['offer_id']);items.add(o['item_id'])
-                if o['item_id']!=o['asset_id']:raise ValueError('INVALID_CATALOG')
+        validate_catalog(self.catalog)
         db.executescript('''CREATE TABLE IF NOT EXISTS cosmetic_owned(scope TEXT,player TEXT,item TEXT,body TEXT,PRIMARY KEY(scope,player,item));
 CREATE TABLE IF NOT EXISTS cosmetic_appearance(scope TEXT,player TEXT,revision INTEGER,slots TEXT,PRIMARY KEY(scope,player));
 CREATE TABLE IF NOT EXISTS cosmetic_purchases(scope TEXT,player TEXT,item TEXT,transaction_id TEXT UNIQUE,offer TEXT,version INTEGER,amount TEXT,PRIMARY KEY(scope,player,item));

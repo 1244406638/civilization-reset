@@ -1,6 +1,8 @@
 """Read-only structural preflight; never authorizes a release."""
 import importlib.util
 import json
+from announcements import validate_items
+from cosmetics import validate_catalog
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +52,17 @@ def validate(content):
                 if not isinstance(cards,list) or len(cards)!=4 or any(not isinstance(c,dict) or set(c)!={'title','speaker','text'} or any(not isinstance(v,str) or not v.strip() for v in c.values()) for c in cards):
                     errors.append('INVALID_STORY_CARDS')
             blockers.append('CULTURAL_REVIEW_NOT_VERIFIED')
+        elif kind == 'announcement':
+            validate_items([payload])
+            blockers.append('ANNOUNCEMENT_PUBLICATION_NOT_VERIFIED')
+        elif kind == 'offer':
+            validate_catalog({'development-main':[payload]})
+            blockers += ['OFFER_VERSION_HISTORY_NOT_VERIFIED','COSMETIC_RESOURCES_NOT_VERIFIED']
+        elif kind == 'rule':
+            baseline=json.loads((ROOT/'tools/protocols/fd1-rules-v1.json').read_text(encoding='utf-8'))
+            if json.dumps(payload,sort_keys=True,allow_nan=False)!=json.dumps(baseline,sort_keys=True,allow_nan=False):
+                errors.append('UNSUPPORTED_RULE_CONFIGURATION')
+            blockers.append('ROOM_VERSION_ACTIVATION_NOT_VERIFIED')
         else:
             errors.append('VALIDATOR_UNAVAILABLE')
     except (OSError,ImportError):

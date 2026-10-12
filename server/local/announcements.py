@@ -19,6 +19,10 @@ def catalog():
     with Path(path).open('rb') as source:raw=source.read(262145)
     if len(raw)>262144:raise ValueError('Catalog too large')
     items=json.loads(raw.decode('utf-8'))
+    validate_items(items)
+    return True,items
+
+def validate_items(items):
     if not isinstance(items,list) or len(items)>200:raise ValueError('Invalid list')
     ids=set()
     for item in items:
@@ -32,7 +36,6 @@ def catalog():
         for name,low,high in [('priority',0,100),('min_client_build',1,2147483647),('version',1,2147483647)]:
             if type(item[name]) is not int or not low<=item[name]<=high:raise ValueError('Invalid integer')
         if stamp(item['starts_at'])>=stamp(item['ends_at']):raise ValueError('Invalid interval')
-    return True,items
 
 class Announcements:
     def __init__(self,db):
