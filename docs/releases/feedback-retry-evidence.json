@@ -1,0 +1,37 @@
+{
+  "baseline": "253c5dda66d788cf53d4399e7b7c3aa6121fc783",
+  "scope": "FD24 pending feedback immutable retry within settings instance",
+  "checks": {
+    "editor_http_assertions": 20,
+    "python_tests": 3,
+    "windows_builds": "two succeeded, final errors=0",
+    "windows_http": "lost receipt after upstream commit; same body/key retry, success clears draft",
+    "database_operation_rows": 1,
+    "screenshots": "640 and 1280 widths, standard/large; receipt line break reverified"
+  },
+  "not_covered": [
+    "process restart persistence (memory-only by contract)",
+    "WeChat",
+    "production deployment",
+    "new full 300-second match",
+    "human review"
+  ],
+  "human_review": "待审核",
+  "input_summary": "用户要求下一步；按FD24和feedback-v1补齐反馈异常重试并验收",
+  "sha256": {
+    "client/Assets/Game/UI/ProfileSettingsPanel.Feedback.cs": "a8c1d5b6c85911738c53e404acafa2d088c81c9798161db9c22aef650125740e",
+    "tools/FeedbackHttpChecks.cs": "d1e129ab1d85c99663c83d2fc599e5a386ff0a5c2d3004b7e4ed232319059e48",
+    "tools/DesktopEntrySmoke.cs": "b537f87b4960f6b571feb61b1bd9df96f3b2c288081b082016da277c83ab20e7",
+    "tools/feedback_fault_proxy.py": "c1daebc4349df79b06fbc3aee7593d9fde9d01aee1c4dab07a8035de2eb3f109",
+    ".artifacts/feedback-retry-checks.log": "6b5859eb5256af80761fa0c504eec77e59276970bbcd16198b071e0392a91b03",
+    ".artifacts/feedback-retry-python.log": "02a9d6c9d9897056478de33ab37131d64787e1e1edbbe5a02e06464d080a8dd0",
+    ".artifacts/feedback-retry-build2.log": "c883b588dcb3dc5159ce25f429d3c9383409c101490332caccb96bcb2c0fef9d",
+    ".artifacts/feedback-retry-player2.log": "b4a5af6d814c157dc106a4449a5413531157e932cc4f134e5c13b67e8c65f351",
+    ".artifacts/feedback-retry-db-check.json": "6791fbfba3f7b8fe8a9f1b0306779623c0bfc8ef4e30e5209008c0c66aa02a5b",
+    ".artifacts/desktop-flow-check/feedback-confirmed.png": "496701c1cd8bf5b65fe2c97340d1ee076624641ea1ac76e22418fe103baddc52",
+    ".artifacts/desktop-flow-check/feedback-pending-1280-False.png": "b010be35535b6d1e235c3be9413d15361d1ed8a7bf3ea3d48c333015521b5bad",
+    ".artifacts/desktop-flow-check/feedback-pending-1280-True.png": "a3de376ec05b4cba7f3f921eda36d80c52cd34136289abed864ff2fea66e6828",
+    ".artifacts/desktop-flow-check/feedback-pending-640-False.png": "1671d108388bc8748431785d5a29fb6a1f5a088a9a813cda336cc8bb66b60fde",
+    ".artifacts/desktop-flow-check/feedback-pending-640-True.png": "a547d0f9b569f695a829ba0251a53494a3dff2507f6a6bbd9ae3c47fe61d3e29"
+  }
+}

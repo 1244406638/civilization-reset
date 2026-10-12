@@ -168,6 +168,24 @@ public sealed class DesktopEntrySmoke : MonoBehaviour {
    else {Action(training,"ModalAction","SkipRequested");Action(training,"ModalAction","SkipConfirmed");}
   }
   yield return Until("lobby",()=>FindObjectOfType<TutorialEntryPage>()&&(string)Field(FindObjectOfType<TutorialEntryPage>(),"destination")=="lobby"&&Field(FindObjectOfType<TutorialEntryPage>(),"lobbyView")!=null&&(bool)Field(FindObjectOfType<TutorialEntryPage>(),"connected"));
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-feedback-smoke")>=0){
+   var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","SettingsOpen");yield return Until("feedback settings opened",()=>FindObjectOfType<ProfileSettingsPanel>());
+   var p=FindObjectOfType<ProfileSettingsPanel>();Action(p,"OpenFeedback");typeof(ProfileSettingsPanel).GetField("feedbackDraft",Flags).SetValue(p,"隔离反馈验收：窗口重开和原请求重试。");
+   var origin=typeof(ServiceEndpoint).GetField("origin",BindingFlags.Static|BindingFlags.NonPublic);var old=origin.GetValue(null);bool large=SettingsRuntime.LargeText;
+   try{
+    origin.SetValue(null,"http://127.0.0.1:18797");Action(p,"SubmitFeedback");yield return Until("feedback lost receipt",()=>!(bool)Field(p,"feedbackBusy"));
+    string key=(string)Field(p,"feedbackKey"),body=(string)Field(p,"feedbackBody");
+    if(!(bool)Field(p,"feedbackPending")||(bool)Field(p,"feedbackSent")||((InputField)Field(p,"feedbackInput")).interactable)throw new Exception("Unknown feedback not locked");
+    Action(p,"CloseFeedback");Action(p,"OpenFeedback");if(((InputField)Field(p,"feedbackInput")).interactable||(string)Field(p,"feedbackKey")!=key)throw new Exception("Settings return lost pending operation");
+    foreach(int width in new[]{1280,640})foreach(bool big in new[]{false,true}){SettingsRuntime.LargeText=big;Screen.SetResolution(width,width*9/16,false);yield return new WaitForSeconds(.6f);yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../feedback-pending-"+width+"-"+big+".png"));yield return new WaitForSeconds(.2f);}
+    Action(p,"SubmitFeedback");yield return Until("feedback original retry received",()=>!(bool)Field(p,"feedbackBusy"));
+    if(!(bool)Field(p,"feedbackSent")||(bool)Field(p,"feedbackPending")||(string)Field(p,"feedbackDraft")!=""||(string)Field(p,"feedbackKey")!=key||(string)Field(p,"feedbackBody")!=body)throw new Exception("Retry changed body/key or not confirmed");
+    System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath,"../feedback-operation.txt"),key);
+    Action(p,"SubmitFeedback");if((bool)Field(p,"feedbackBusy"))throw new Exception("Confirmed feedback resubmitted");
+    yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Application.dataPath,"../feedback-confirmed.png"));yield return new WaitForSeconds(.3f);
+   }finally{origin.SetValue(null,old);SettingsRuntime.LargeText=large;}
+   Destroy(p.gameObject);yield return null;Debug.Log("ENTRY FEEDBACK PASS: saved upstream/lost response, pending editing locked across settings return, identical retry, received once, two sizes and fonts");
+  }
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-stage")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--cr-wish-restore")>=0){
    var host=FindObjectOfType<TutorialEntryPage>();Action(host,"LobbyEvent","WishesOpen");yield return Until("wish recovery opened",()=>FindObjectOfType<WishPanel>());
    var p=FindObjectOfType<WishPanel>();var type=typeof(WishPanel);string receipt=System.IO.Path.Combine(Application.dataPath,"../wish-recovery-key.txt");

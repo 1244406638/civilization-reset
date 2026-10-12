@@ -733,3 +733,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-12 wish-responsive-build.log/build2.log：两次隔离Windows开发构建Succeeded errors=0，最终build2验证本机真实HTTP愿望失败重试/幂等/限额；15项检查及32张合成截图通过，钱包账本无变化。无生产部署/微信构建；人工审核待审核，见wish-responsive-evidence.json。
 
 2026-10-12 wish-draft-build.log/build2.log：隔离WishRecoveryQA Windows开发构建成功，最终build2 errors=0。实际跨程序同键恢复提交/清理通过，29项引擎与3项服务端检查；第一次按钮未就绪的QA失败已复跑。无生产或微信部署；人工审核待审核，见wish-draft-evidence.json。
+
+2026-10-12 反馈未知结果重试：锁定未确认正文/类别，返回设置再进入保留同一请求和编号；明确400允许修正，成功清空且禁止重复提交。补Unicode/类别校验，小窗口回执编号分行。20项引擎真实HTTP断言、3项Python反馈测试通过；两次Windows构建Succeeded errors=0，最终实际Windows经本机代理模拟上游保存后503，原请求重试成功，数据库对应记录1条。640/1280标准和大字截图检查；小窗口正文需滚动，底部操作固定。首次截图编号截断已修正并重新构建验收。遵守内存草稿政策：仅当前设置面板内恢复，关闭整个设置/程序不保留正文；不声称跨进程重试。协议和服务端业务未改，无生产部署/微信真机/本轮300秒完整比赛。AI实现与自检，人工修改未发生、人工审核待审核。 证据：docs/releases/feedback-retry-evidence.json。
