@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-12",
+  "baseline": "4a6c384c45a218ac6cf51e5f35f47697992f5a68",
+  "scope": "UI01-UI07 synthetic engine rendering and visual spot checks",
+  "human_review": "pending",
+  "game_code_changed": false,
+  "build_executed": false,
+  "overall_visual_acceptance": "not_passed",
+  "passed_suites": [
+    "BootStateChecks",
+    "LoginModuleChecks",
+    "ServerListChecks",
+    "CharacterCompactChecks",
+    "TrainingStatesRender",
+    "LobbyCompactChecks",
+    "MatchRenderChecks"
+  ],
+  "failed_suites": [
+    "MatchCompactChecks: Desktop restore lost state",
+    "LobbyRenderChecks: Unpublished story accepted"
+  ],
+  "artifacts": [
+    {
+      "sha256": "4f9bd3b4d7751afc9879d14440ae267992171b92c8e0e957106c7e75143850f1",
+      "path": ".artifacts/current-ui-audit2.log"
+    },
+    {
+      "sha256": "5143a3afe96a37b23c4ff647fe727745131918ec0d64e391c75b95aaf73d6818",
+      "path": ".artifacts/current-ui-audit4.log"
+    },
+    {
+      "sha256": "3b51c5d0a50d3f760325e32c53fb4bf03eb7407727dcaeafde128c1dda5db277",
+      "path": ".artifacts/ui04-compact/0-390.png"
+    },
+    {
+      "sha256": "d0d60488d08fbc459830e3939ecd8b7fcf50d4dfa0dd8854733212d65357cd1c",
+      "path": ".artifacts/ui05-states/02-move.png"
+    },
+    {
+      "sha256": "36b6e3f1c8b2294dde4c63986abdde628dc0739acdb0d59ef441340dc1ecc56e",
+      "path": ".artifacts/ui06-states/female.png"
+    },
+    {
+      "sha256": "565a0784107997500decdc7d3c1f1bb5d205e843a41b263b30d5d011f22fb96d",
+      "path": ".artifacts/ui06-compact/0-640.png"
+    },
+    {
+      "sha256": "727e084271977b627dbae4eec5e2567a525b88ffdef7939ca3d98489ab81dd72",
+      "path": ".artifacts/ui07-states/1-1920.png"
+    },
+    {
+      "sha256": "c456be7f5c38494c12b9d5c5dc37f7e11eb54765fc13e7e7cfe4fc1fb31d4158",
+      "path": ".artifacts/ui07-states/9-1920.png"
+    },
+    {
+      "sha256": "f0d4d2a1b02e578719aeb7c0825fbada9cd1cb94d001954aa4202243242a6d59",
+      "path": ".artifacts/ui07-states/10-1920.png"
+    },
+    {
+      "sha256": "3d3b16b8d43347d298c2012044c0d50e0f9207415c8a599e873af963cc8c789c",
+      "path": ".artifacts/ui07-compact/0-640.png"
+    }
+  ]
+}
