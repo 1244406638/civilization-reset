@@ -522,3 +522,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-13 微信客户端登录适配：新增wx.login jslib及带请求代次的客户端桥，8秒平台超时/10秒本地截止、重复回调过滤、退出清理和HTTP换码；WebGL UI02挂接正式协议读取、显式勾选、单请求和失败重试。DevelopmentSession新增显式wechat-mini接收并按原模式刷新，默认测试接收仍拒绝正式会话。服务端GET /v1/auth/policies仅返回批准文本与版本，mini-session配置同步要求两份非空UTF-8正文（每份<=64KiB），模板保持禁用且无秘密。104项服务端、4项Node桥测试、引擎会话/代次/取消/UI勾选检查及13组UI回归通过。首次引擎增量导入有暂态缺类型错误、随后编译通过；新UI检查错用GetComponent查子文字节点导致失败，改为GetComponentInChildren重跑通过，原日志保留。没有执行WebGL/微信构建或真实平台换码。正式bootstrap资源门槛、UI04正式接口路由及训练大厅接入仍未完成，不声明已可正式登录入场；协议运营资料仍待确认。无新依赖/美术，人工修改未发生、人工审核待审核。
 
 wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-miniprogram/minigame-tuanjie-transform-sdk/blob/main/Runtime/WX.cs 。本轮桥接实现独立编写，未复制SDK源码或新增依赖。
+
+2026-10-13 正式协议服务部署：tools/deploy.ps1 run_id=118011ee91174f1b9dd93e6b9b31c07b passed，部署基线1d80a61；远端测试/备份/切换/health及摘要上传成功。独立SSH复核wechat_auth.py摘要一致，health200/room_available=true；正式协议接口因禁用配置返回503 PLATFORM_AUTH_UNAVAILABLE符合预期，无秘密输出。未上传/批准草稿正文，未构建或发布微信包，不表示真实正式登录完成。人工审核待审核。
