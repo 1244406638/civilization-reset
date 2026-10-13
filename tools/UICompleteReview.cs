@@ -10,7 +10,7 @@ using UnityEngine;
  var runtime=new GameObject("Bundled assets render fixture").AddComponent<CivilizationReset.Content.ContentRuntime>();
  typeof(CivilizationReset.Content.ContentRuntime).GetField("instance",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).SetValue(null,runtime);
  Check("BootStateChecks",BootStateChecks.Run);Check("BootUtilityChecks",BootUtilityChecks.Run);Check("BootTypographyChecks",BootTypographyChecks.Run);
- Check("LoginModuleChecks",LoginModuleChecks.Run);Check("LoginReaderChecks",LoginReaderChecks.Run);Check("ServerListChecks",ServerListChecks.Run);
+ Check("LoginModuleChecks",LoginModuleChecks.Run);Check("LoginReaderChecks",LoginReaderChecks.Run);Check("ServerListChecks",ServerListChecks.Run);Check("EntryAnnouncementChecks",EntryAnnouncementChecks.Run);
  Check("CharacterCompactChecks",CharacterCompactChecks.Run);Check("TrainingStatesRender",TrainingStatesRender.Run);
  Check("LobbyRenderChecks",LobbyRenderChecks.Run);Check("LobbyCompactChecks",LobbyCompactChecks.Run);Check("WorldProgressChecks",WorldProgressChecks.Run);
  EditorApplication.Exit(failures==0?0:1);

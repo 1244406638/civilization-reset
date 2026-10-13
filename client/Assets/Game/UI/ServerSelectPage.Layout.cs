@@ -48,7 +48,7 @@ namespace CivilizationReset
                 list.Root.SetParent(transform,false);list.Root.localScale=Vector3.one;
                 foreach(var item in originalScales)if(item.Key)item.Key.localScale=item.Value;originalScales.Clear();
                 if(compactRoot){compactRoot.gameObject.SetActive(false);DestroyNode(compactRoot.gameObject);compactRoot=null;compactLabels.Clear();compactButtons.Clear();}
-                var size=((RectTransform)transform).rect.size;list.Root.anchoredPosition=new Vector2(898+(size.x-1920)/2,-504+(1080-size.y)/2);list.Layout(798,302,false);
+                var size=((RectTransform)transform).rect.size;list.Root.anchoredPosition=new Vector2(898+(size.x-1920)/2,-504+(1080-size.y)/2);list.Layout(746,302,false);
                 if(refreshRoot){refreshRoot.anchoredPosition=new Vector2(1490+(size.x-1920)/2,-360+(1080-size.y)/2);refreshRoot.GetComponent<Button>().interactable=foreground&&!modalOpen&&!routeIssued&&!busy&&!string.IsNullOrEmpty(token);}
                 if(modalOpen)information.Root.SetAsLastSibling();
                 return;

@@ -52,6 +52,7 @@ public static class ServerListChecks
             if(state==0){data[0].world_id="development-main";data[0].recommended=true;data[0].recent=true;data[0].status="normal";catalog.Apply(data);}
             if(state==0){string chosen=catalog.Selected;page.Handle("Settings");var info=(PolicyReader)Get(page,"information");
                 page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);page.TickMotion(1);
+                Require(info.Root.Find("Panel").GetComponent<Image>().sprite!=null,"Settings panel artwork missing");
                 var actionArt=info.Root.Find("Panel/Retry/Artwork").GetComponent<Image>();Require(actionArt.sprite!=null,"Settings action has no artwork");Require(actionArt.color.a>0,"Settings artwork invisible");
                 Require(!info.Root.Find("Panel/Scrollbar").gameObject.activeSelf,"Short settings text has stale scrollbar");
                 info.Open("Long fixture",new string('文',5000),"fixture",true);info.ConfigureStatus("fixture",true,dialog:true);page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);Require(info.Root.Find("Panel/Scrollbar").gameObject.activeSelf,"Long document cannot scroll");
@@ -67,6 +68,14 @@ public static class ServerListChecks
             if(state==7){Call(page,"Select","fixture-3");Require((bool)Get(page,"modalOpen"),"Maintenance explanation missing");}
             if(state==3){Require(go.transform.Find("ListRetry").GetComponentInChildren<Text>(true).color==Color.white,"Retry label lacks contrast");page.Handle("Tab_recent");Require((string)Get(page,"message")=="列表加载失败，请重试","Tab erased failure");page.Handle("Tab_all");}
             Call(page,"Render");page.LayoutForSize(width<1000,width-inset*2,height,new Vector2(inset,0),1);
+            if(state==0){
+                var listRoot=((ServerListView)Get(page,"list")).Root.Find("Viewport/Content");
+                var card=listRoot.GetChild(0);
+                Require(card.Find("Status icon").GetComponent<Image>().sprite!=null,"Status artwork missing");
+                Require(card.Find("Recommendation and recent").GetComponent<Text>().text=="推荐 · 最近","Server badges missing");
+                Require(!card.Find("Name").GetComponent<Text>().text.Contains("["),"Server badges still appended to name");
+                if(width==1920)Require(Mathf.Abs(((RectTransform)card).rect.width-364)<.1f,"Desktop card differs from 364px reference");
+            }
             foreach(var action in go.GetComponentsInChildren<Button>(true))Require(action is ServerCardButton||action is ServerActionButton,"Ordinary button missed timing upgrade: "+action.name);
             if(state==6||state==7){
                 Require(eventSystem.currentSelectedGameObject==go.transform.Find("Policy reader/Panel/Return").gameObject,"Modal keyboard focus missing state="+state+" size="+width+" selected="+(eventSystem.currentSelectedGameObject?eventSystem.currentSelectedGameObject.name:"null"));

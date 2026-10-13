@@ -24,7 +24,7 @@ namespace CivilizationReset
         [Serializable] private sealed class EnterRequest { public int recovery_version=1;public string server_id,session_handle,mutation_id,role_id; }
         private string token,serverId,appearance="appearance_female_01";
         private Context context; private Role selected; private bool prepared,busy; private InputField input;
-        private PolicyReader information;private bool informationOpen,nameError,portraitReady=true;
+        private EntryAnnouncements announcements;private PolicyReader information;private bool informationOpen,nameError,portraitReady=true;
         private string message="";private int candidate=-1;private float lastRandom=-1;private bool leaveConfirm;
         private string account,journalPath;private CharacterRecovery.Operation pending;private bool recoveryBlocked,foreground=true,retryBegun,waitShown,authExpired;
         private readonly TrainingSaveRetry recoveryRetry=new TrainingSaveRetry();private UnityWebRequest active;private int generation;
@@ -71,7 +71,7 @@ namespace CivilizationReset
             var scrim=Node("ModalScrim");if(scrim)scrim.GetComponentInChildren<Image>(true).raycastTarget=true;
             foreach(var id in new[]{"ModalScrim","ModalPanel","ModalBadge","ModalIcon","ModalTitle","ModalBody1","ModalBody2","EnteringSpinner","SessionReturn","create_failed_left","create_failed_right","enter_failed_left","enter_failed_right","leave_confirm_left","leave_confirm_right"})Show(id,false);
             var n=Node("NameInput");if(n){var value=Node("NameText").GetComponentInChildren<Text>(true);var field=new GameObject("NicknameField",typeof(RectTransform),typeof(Image),typeof(InputField));var r=field.GetComponent<RectTransform>();r.SetParent(n,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(1107,-659);r.sizeDelta=new Vector2(397,68);var hit=field.GetComponent<Image>();hit.color=Color.clear;value.transform.SetParent(r,false);value.rectTransform.anchorMin=Vector2.zero;value.rectTransform.anchorMax=Vector2.one;value.rectTransform.offsetMin=value.rectTransform.offsetMax=Vector2.zero;value.alignment=TextAnchor.MiddleLeft;value.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");value.fontStyle=FontStyle.Normal;value.supportRichText=false;input=field.GetComponent<InputField>();input.targetGraphic=hit;input.textComponent=value;input.lineType=InputField.LineType.SingleLine;input.onValueChanged.AddListener(_=>InputChanged());input.onEndEdit.AddListener(_=>{if(string.IsNullOrEmpty(Input.compositionString)){CompleteInput();}});var placeholder=Instantiate(value,r);placeholder.text="请输入昵称";placeholder.fontSize=28;placeholder.color=new Color(.35f,.45f,.55f);placeholder.fontStyle=FontStyle.Normal;input.placeholder=placeholder;}
-            information=new PolicyReader(transform,CloseInformation,CloseInformation);information.Close();
+            information=new PolicyReader(transform,CloseInformation,InformationAction);information.Close();announcements=new EntryAnnouncements(this,information,()=>foreground,"返回角色页");
             Render();
         }
         private void CompleteInput(){
@@ -83,14 +83,15 @@ namespace CivilizationReset
             if(!input)return;var node=Node("NameInput");var plate=node?node.GetComponentInChildren<Image>(true):null;
             SetColor("NameHint",nameError?new Color(166/255f,68/255f,45/255f):new Color(88/255f,117/255f,143/255f));
             if(plate)plate.sprite=Art(nameError?"plaque_error":input.isFocused?"plaque_focus":"plaque_normal");
-            if(inputParent)input.GetComponent<Image>().color=nameError?new Color(1,.85f,.85f):input.isFocused?new Color(.83f,.94f,1):new Color(.95f,.98f,1);
+            if(inputParent){var image=input.GetComponent<Image>();image.sprite=Art(nameError?"plaque_error":input.isFocused?"plaque_focus":"plaque_normal");image.color=Color.white;}
         }
-        private void CloseInformation(){informationOpen=false;information.Close();Render();}
+        private void InformationAction(){if(announcements!=null&&announcements.IsOpen)announcements.Action();else CloseInformation();}
+        private void CloseInformation(){announcements?.Close();informationOpen=false;information.Close();Render();}
         private void OpenInformation(string id){
             if(input)input.DeactivateInputField();informationOpen=true;
             string title=id=="Help"?"角色帮助":id=="Notice"?"公告":"角色页设置";
-            string body=id=="Help"?"选择初始外观并填写2—10个汉字、字母或数字。外观不影响初始能力。完成输入不会创建角色。创建结果未知时请查询原操作，已有角色进入失败无需重新创建。返回选服后可恢复本次应用中的同账号同服草稿。":id=="Notice"?"暂无可显示的正式公告。角色资料和准入状态以服务器返回为准。":"本页暂无可调整设置。外观在创建表单选择；音量等全局设置尚未在此接入。";
-            information.Open(title,body,id,false);information.ConfigureStatus("角色资料保持不变",false,"返回角色页",dialog:true);Render();
+            string body=id=="Help"?"选择初始外观并填写2—10个汉字、字母或数字。外观不影响初始能力。完成输入不会创建角色。创建结果未知时请查询原操作，已有角色进入失败无需重新创建。返回选服后可恢复本次应用中的同账号同服草稿。":id=="Notice"?"正在加载公告…":"本页暂无可调整设置。外观在创建表单选择；音量等全局设置尚未在此接入。";
+            information.Open(title,body,id,false);information.ConfigureStatus("角色资料保持不变",false,"返回角色页",dialog:true);if(id=="Notice")announcements.Open(token);Render();
         }
         private bool RefreshPortrait(){
             string key=appearance=="appearance_female_01"?"portrait_female":appearance=="appearance_male_01"?"portrait_male":null;
@@ -297,7 +298,7 @@ namespace CivilizationReset
             if(id=="RandomName"&&input){if(Time.unscaledTime-lastRandom<.3f)return true;lastRandom=Time.unscaledTime;var names=new[]{"星禾","晴川","行舟","追光者","向阳","逐风"};candidate=(candidate+1)%names.Length;input.text=names[candidate];return true;}
             if(id=="PrimaryAction"){if(context==null)StartCoroutine(LoadContext());else if(selected==null)StartCoroutine(CreateRole());else StartCoroutine(EnterRole());return true;}return true;
         }
-        private void SuspendRequests(){generation++;if(active!=null){active.Abort();active=null;}StopAllCoroutines();busy=false;}
+        private void SuspendRequests(){announcements?.Close();if(informationOpen){informationOpen=false;information.Close();}generation++;if(active!=null){active.Abort();active=null;}StopAllCoroutines();busy=false;}
         private void OnApplicationPause(bool paused){foreground=!paused;if(paused){SaveDraft();SuspendRequests();}else if(prepared)StartCoroutine(LoadContext());}
         private void OnDisable(){SaveDraft();SuspendRequests();}
         private void OnDestroy(){foreach(var s in sprites.Values)if(s)Destroy(s);}

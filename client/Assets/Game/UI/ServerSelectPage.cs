@@ -22,7 +22,7 @@ namespace CivilizationReset
         private ServerListView list;
         private bool prepared,busy,listReady,foreground=true,retry,loggingOut;
         private bool focused=true,paused,routeIssued,modalOpen,settingsOpen;
-        private PolicyReader information;
+        private PolicyReader information;private EntryAnnouncements announcements;
         private CanvasGroup informationFade;
         private GameObject returnFocus;private string returnCardId;
         private float modalAge,spinnerAngle;
@@ -47,13 +47,14 @@ namespace CivilizationReset
         private Transform Node(string id){return transform.Find(id);}
         private void Show(string id,bool value){var n=Node(id);if(n)n.gameObject.SetActive(value);}
         private void Text(string id,string value){var n=Node(id);if(n){var t=n.GetComponentInChildren<Text>(true);if(t){t.text=value;t.supportRichText=false;}}}
-        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();information=new PolicyReader(transform,CloseInformation,InformationAction);information.Close();foreach(var button in GetComponentsInChildren<Button>(true))if(!(button is ServerCardButton))ServerActionButton.Upgrade(button);Message("请从登录页完成本地测试登录",false);Render();}
+        public void Prepare(){if(prepared)return;prepared=true;ServerTypography.Apply(transform);list=new ServerListView(transform,Art,Select);CreateRefreshButton();information=new PolicyReader(transform,CloseInformation,InformationAction);information.Close();announcements=new EntryAnnouncements(this,information,()=>foreground&&!routeIssued,"返回选服");foreach(var button in GetComponentsInChildren<Button>(true))if(!(button is ServerCardButton))ServerActionButton.Upgrade(button);Message("请从登录页完成本地测试登录",false);Render();}
         private void CloseInformation(){
-            settingsOpen=false;modalOpen=false;information.Close();Render();
+            announcements?.Close();settingsOpen=false;modalOpen=false;information.Close();Render();
             if(EventSystem.current){var button=returnFocus?returnFocus.GetComponent<Button>():null;var card=returnFocus?returnFocus.GetComponent<ServerCardButton>():null;EventSystem.current.SetSelectedGameObject(button&&button.IsActive()&&button.IsInteractable()&&(!card||card.BoundId==returnCardId)?returnFocus:null);}
             returnFocus=null;returnCardId=null;
         }
         private void InformationAction(){
+            if(announcements!=null&&announcements.IsOpen){announcements.Action();return;}
             if(!settingsOpen){CloseInformation();return;}
             if(!isActiveAndEnabled||!foreground||routeIssued)return;
             ReduceMotion=!ReduceMotion;information.ConfigureStatus("仅本次选服页生效",true,"返回选服","减少动态："+(ReduceMotion?"开启":"关闭"),true);Render();
@@ -141,7 +142,8 @@ namespace CivilizationReset
             if(!isActiveAndEnabled||!foreground||routeIssued||modalOpen||string.IsNullOrEmpty(id))return true;
             if(id=="BackToLogin"){if(loggingOut)return true;Invalidate();busy=true;loggingOut=true;message="正在退出登录…";Render();StartCoroutine(DevelopmentSession.Logout(token,ok=>{if(!this||!isActiveAndEnabled)return;busy=false;loggingOut=false;if(ok){token=null;GetComponent<BootPage>().ShowLogin();}else{message="退出请求失败，请检查网络后重试。";Render();}}));return true;}
             if(id=="Settings"||id=="Notice"||id=="Help"){
-                OpenInformation(id=="Help"?"选服帮助":id=="Notice"?"公告":"选服设置",id=="Help"?"选择服务器后查看角色，选服不会加入对局。\n列表失败时请刷新；登录过期时请返回登录。\n推荐与最近使用以服务器记录为准。满服、维护或未开放时请查看说明。":id=="Notice"?"公告服务尚未接入，暂无缓存公告。服务器当前状态以列表和准入响应为准。":"减少动态可关闭卡片选择过渡和加载旋转，不会停止网络请求。");
+                OpenInformation(id=="Help"?"选服帮助":id=="Notice"?"公告":"选服设置",id=="Help"?"选择服务器后查看角色，选服不会加入对局。\n列表失败时请刷新；登录过期时请返回登录。\n推荐与最近使用以服务器记录为准。满服、维护或未开放时请查看说明。":id=="Notice"?"正在加载公告…":"减少动态可关闭卡片选择过渡和加载旋转，不会停止网络请求。");
+                if(id=="Notice")announcements.Open(token);
                 if(id=="Settings"){settingsOpen=true;information.ConfigureStatus("仅本次选服页生效",true,"返回选服","减少动态："+(ReduceMotion?"开启":"关闭"),true);Render();}return true;
             }
             if(busy)return true;
@@ -152,7 +154,7 @@ namespace CivilizationReset
             if(id=="GoRecommended"){Handle("Tab_recommended");return true;}
             return true;
         }
-        private void Invalidate(){generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;listReady=false;}
+        private void Invalidate(){announcements?.Close();generation++;if(active!=null)active.Abort();StopAllCoroutines();active=null;busy=false;listReady=false;}
         private void OnApplicationPause(bool value){paused=value;ForegroundChanged();}
         private void OnApplicationFocus(bool value){focused=value;ForegroundChanged();}
         private void ForegroundChanged(){bool next=focused&&!paused;if(next==foreground)return;foreground=next;Invalidate();if(!prepared||routeIssued)return;modalOpen=false;information.Close();if(!foreground){message="返回前台后将重新读取服务器列表。";Render();}else if(isActiveAndEnabled&&!string.IsNullOrEmpty(token))StartCoroutine(Fetch());else Render();}

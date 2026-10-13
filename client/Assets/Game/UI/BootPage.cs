@@ -219,7 +219,7 @@ namespace CivilizationReset
             string title="帮助中心",body="当前为本地开发版本，尚未连接登录和热更新服务。";
             if(id=="EnterButton"){title="登录流程待接入";body="启动页资源已就绪。下一步制作登录／协议页，当前不会执行真实登录。";}
             if(id=="Toolbar_settings"){title="设置";body="设置功能将在后续页面实现。";}
-            if(id=="Toolbar_notice"){title="公告";body="公告服务尚未接入，暂无缓存公告。";}
+            if(id=="Toolbar_notice"){title="公告";body="登录后可查看最新公告。";}
             if(id=="Footer_agreement"){title="用户协议";body="正式用户协议尚未提供，当前无法确认或接受协议。";}
             if(id=="Footer_privacy"){title="隐私政策";body="正式隐私政策尚未提供，当前无法确认或接受政策。";}
             modal=Rect("Modal",canvas,0,0,canvas.rect.width,canvas.rect.height);modal.anchorMin=Vector2.zero;modal.anchorMax=Vector2.one;modal.offsetMin=modal.offsetMax=Vector2.zero;
@@ -239,7 +239,7 @@ namespace CivilizationReset
             if(modal)return;
             bool settings=id=="Toolbar_settings";
             string heading=settings?"设置":id=="Toolbar_notice"?"公告":id=="Footer_agreement"?"用户协议":"隐私政策";
-            string copy=settings?"减少动态会关闭启动页淡入和进度插值动画。本次启动有效，不影响资源检查。":id=="Toolbar_notice"?"公告服务尚未接入，暂无缓存公告。维护说明会在收到服务器响应后显示。":id=="Footer_agreement"?"正式用户协议尚未提供，当前无法确认或接受协议。":"正式隐私政策尚未提供，当前无法确认或接受政策。";
+            string copy=settings?"减少动态会关闭启动页淡入和进度插值动画。本次启动有效，不影响资源检查。":id=="Toolbar_notice"?"登录后可查看最新公告。维护说明会在收到服务器响应后显示。":id=="Footer_agreement"?"正式用户协议尚未提供，当前无法确认或接受协议。":"正式隐私政策尚未提供，当前无法确认或接受政策。";
             modal=Rect("Modal",canvas,0,0,canvas.rect.width,canvas.rect.height);
             modal.anchorMin=Vector2.zero;modal.anchorMax=Vector2.one;modal.offsetMin=modal.offsetMax=Vector2.zero;
             modal.gameObject.AddComponent<Image>().color=new Color(0,0,0,.48f);

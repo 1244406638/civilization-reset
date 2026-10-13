@@ -74,7 +74,7 @@ namespace CivilizationReset
             if(policyOpen)return true;
             if(id=="Toolbar_settings"||id=="Toolbar_notice"||id=="Toolbar_help"){
                 utilityKind=id;SetPolicy(true);bool settings=id=="Toolbar_settings";
-                reader.Open(settings?"登录设置":id=="Toolbar_notice"?"公告":"登录帮助",settings?"减少动态可停止登录等待指示的旋转，不会停止登录请求。":id=="Toolbar_notice"?"公告服务尚未接入，暂无缓存公告。":"请先阅读协议并显式勾选，再进行登录。连接失败可重试；取消授权后可重新登录。当前测试身份不代表正式平台认证。","",false);
+                reader.Open(settings?"登录设置":id=="Toolbar_notice"?"公告":"登录帮助",settings?"减少动态可停止登录等待指示的旋转，不会停止登录请求。":id=="Toolbar_notice"?"登录后可查看最新公告。":"请先阅读协议并显式勾选，再进行登录。连接失败可重试；取消授权后可重新登录。当前测试身份不代表正式平台认证。","",false);
                 reader.ConfigureStatus(settings?"仅本次登录页生效":"",settings,"返回登录","减少动态："+(ReduceMotion?"开启":"关闭"));RefreshLayout();return true;
             }
             if(id=="TermsLink"||id=="PrivacyLink"||id=="ConsentCheckbox"){

@@ -79,15 +79,17 @@ namespace CivilizationReset
             Root.anchoredPosition=Vector2.zero;Root.localScale=Vector3.one;Root.sizeDelta=canvasSize;
             var next=new Vector2(w,h);float position=Scroll.verticalNormalizedPosition;
             bool changed=layoutDirty||size!=next||compact!=small||lastDialog!=isDialog;layoutDirty=false;lastDialog=isDialog;size=next;compact=small;
-            float pw=small?w-16:Mathf.Min(isDialog?960:1196,w-32),ph=small?h-16:Mathf.Min(isDialog?575:864,h-32);
-            panelImage.sprite=small?null:panelSprite;panelImage.type=small?Image.Type.Simple:Image.Type.Sliced;panelImage.color=small?new Color(.96f,.98f,1,1):Color.white;
+            float pw=small?w-16:Mathf.Min(isDialog?960:1196,w-32),ph=small?Mathf.Min(h-16,isDialog?420:h-16):Mathf.Min(isDialog?575:864,h-32);
+            panelImage.sprite=panelSprite;panelImage.type=Image.Type.Sliced;panelImage.color=panelSprite?Color.white:new Color(.96f,.98f,1,1);
             panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
             if(loginReference&&!small&&!isDialog)panel.anchoredPosition+=new Vector2(0,-12*unit);
-            float pad=small?16:88,top=small?80:isDialog?170:199,bottom=small?76:isDialog?140:191;
-            heading.alignment=subtitle.alignment=small?TextAnchor.UpperLeft:TextAnchor.MiddleCenter;heading.fontSize=small?22:36;subtitle.fontSize=small?14:20;Body.fontSize=small?16:25;
-            Place(heading.rectTransform,small?pad:88,small?12:70,pw-2*pad,44);Place(subtitle.rectTransform,small?pad:88,small?48:124,pw-2*pad,30);
+            bool stacked=small&&w<480&&failed;
+            float pad=small?64:88,top=small?128:isDialog?170:199,bottom=small?(stacked?176:94):isDialog?140:191;
+            heading.alignment=subtitle.alignment=TextAnchor.MiddleCenter;heading.fontSize=small?22:36;subtitle.fontSize=small?14:20;Body.fontSize=small?16:25;
+            Place(heading.rectTransform,small?pad:88,small?52:70,pw-2*pad,44);Place(subtitle.rectTransform,small?pad:88,small?92:124,pw-2*pad,30);
             Place(viewport,pad,top,pw-2*pad-52,Mathf.Max(44,ph-top-bottom));Place(track,pw-pad-44,top,44,viewport.rect.height);
-            float bw=small?Mathf.Min(260,(pw-48)/2):324,bh=small?48:72,total=failed?bw*2+16:bw;Place(back,(pw-total)/2,ph-(small?60:126),bw,bh);Place(retry,(pw-total)/2+bw+16,ph-(small?60:126),bw,bh);Place(back.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);Place(retry.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);
+            float bw=small?Mathf.Min(220,(pw-96)/2):324,bh=small?48:72,total=failed?bw*2+16:bw;Place(back,(pw-total)/2,ph-(small?88:126),bw,bh);Place(retry,(pw-total)/2+bw+16,ph-(small?88:126),bw,bh);Place(back.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);Place(retry.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);
+            if(stacked){bw=Mathf.Min(220,pw-96);Place(back,(pw-bw)/2,ph-152,bw,bh);Place(retry,(pw-bw)/2,ph-96,bw,bh);Place(back.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);Place(retry.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);}
             if(loginReference){
                 foreach(var text in new[]{heading,subtitle,Body,back.GetComponentInChildren<Text>(),retry.GetComponentInChildren<Text>()}){var effect=text.GetComponent<BootTextSpacing>();if(effect)effect.AlignBaseline=false;}
                 back.GetComponentInChildren<Text>().fontSize=retry.GetComponentInChildren<Text>().fontSize=small?18:27;

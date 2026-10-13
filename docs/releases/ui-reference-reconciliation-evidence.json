@@ -1,0 +1,173 @@
+{
+  "date": "2026-10-13",
+  "baseline": "5730956c00cadc18dd31b7cdc6339678cea39d41",
+  "human_review": "待审核",
+  "scope": "UI01–07 reference and usage reconciliation; synthetic engine states, not real-user acceptance",
+  "files": {
+    "client/Assets/Game/UI/BootPage.cs": "fecbb1ca52276e41ba819f7ff533652a824a23af90280536859a16d38bf77bd6",
+    "client/Assets/Game/UI/LoginPage.cs": "191519af8cdef9750cfaebaa51323f0622caa7993ae23914b65b73410d4a9075",
+    "client/Assets/Game/UI/PolicyReader.cs": "7f0dc5d4a04d247d36e07209608fa0fedbdcb857e3399d558b9900a03f716db0",
+    "client/Assets/Game/UI/ServerListView.cs": "79464b657ac0196d1be195176461483bc17e29c856c482360975713c1abd1ff2",
+    "client/Assets/Game/UI/ServerSelectPage.cs": "48c832e092b79355e407f822913e804298300270809224c3a0d8d06c1249ef64",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "7bad7afd2b2a77f1482a52d6963387a1e63b85737a51f50a78db7ef1dfa00949",
+    "client/Assets/Game/UI/CharacterPage.cs": "1982217b654714b6ca8432d753ccd9dd4133945ed83a33df8d01233abbc1b85e",
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "b5fa2f1a9b27d273165d9a711a38227ac036f16471e37dd898e2b06121f2f0e0",
+    "client/Assets/Game/UI/EntryAnnouncements.cs": "504cb3880e598abdd0cea643d3001c6e194112492b4331036e372eed2a4aa15b",
+    "tools/ServerListChecks.cs": "b037b4181513412b09a5d0e13559703b2f751039df27e565c02772b8ee7829e5",
+    "tools/CharacterCompactChecks.cs": "23e3cbd2b144a5d8194e825bce1eac8f7105ddf7bd54538ee0356e14bd660d0d",
+    "tools/EntryAnnouncementChecks.cs": "a90e1ae6842ac7213fd9b3783f3323cc33b5e9d2fafa756aff0a577b677acecf",
+    "tools/UICompleteReview.cs": "3a6270042ccd2817921b72d4529fd1ac4aff350fc2573d006e24780654fd9d65"
+  },
+  "logs": [
+    {
+      "path": ".artifacts/ui-reference-AccountChecks.Run.log",
+      "sha256": "9c2022ad2f52db24794d04224375912430c6b08389af327701458bcf9c5450f4",
+      "markers": [
+        "PROFILE SETTINGS SYNC PASS: 44 assertions",
+        "FD24 ACCOUNT DTO PASS 3",
+        "FD24 ACCOUNT CAPTURE PASS 6"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-announcements-api.log",
+      "sha256": "405702a06e0c4e7d6edb3fbc22e6e50e17c8b45f224241cf0d1997c0493c0df2",
+      "markers": []
+    },
+    {
+      "path": ".artifacts/ui-reference-CodexChecks.Run.log",
+      "sha256": "8bdf8e6ac133272c27823581f82608177245357f24424858094d91b2928221b3",
+      "markers": [
+        "FD22 CODEX CAPTURE PASS 42 plus 6 same-instance resize checks"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-DesktopDevelopmentBuild.Run.log",
+      "sha256": "c3b8e81f8a6fbc8aa3bdd8bf9a77444a424e5f6980f3ebd251b958b36ba52f2d",
+      "markers": [
+        "DESKTOP BUILD Succeeded errors=0"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-ResultVisualChecks.Run.log",
+      "sha256": "c8231585045745f18c8ea941e3492c41e65daf5fb0e08df83d200433f0b0af72",
+      "markers": [
+        "FD18 RESULT CONTRACT PASS: 38 checks",
+        "FD18 RESULT VISUAL PASS: 16 synthetic captures"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-SettingsVisualChecks.Run.log",
+      "sha256": "8a81bf45bc24c93e8b8367f5fff9cd539df65e9ed94464c8e7b886e233f0386e",
+      "markers": [
+        "SETTINGS VISUAL PASS: 28 synthetic captures, literal text and scroll/touch checks"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-UICompleteReview.Match.log",
+      "sha256": "fbf518e0d3aded387080994557f20cfe5e2aa1e2888badc1450a68deff886fbb",
+      "markers": [
+        "UI07 join journal PASS: IDs preserved, scope/hash validation, storage failure",
+        "UI07 cancel journal PASS: durable reload, scope, immutable ticket, invalid records, storage failure",
+        "UI07 view checks PASS (transport actions and 11 cases x 2 sizes)",
+        "UI07 compact PASS: 9 states x 3 sizes, authority/cancel/modal, safe targets, resize restoration; desktop regression PASS",
+        "UI_REVIEW PASS MatchCompactChecks"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-UICompleteReview.Run.log",
+      "sha256": "95ed7a2bd4dea75213a6d3af95cd00c5d0f406ab1f6ec827cdcf54c4d2b8748d",
+      "markers": [
+        "UI01 PASS: 10 states x 5 sizes, unknown/clamped progress, copy isolation, entry/action locks, retry delay, modal help and compact targets",
+        "UI_REVIEW PASS BootStateChecks",
+        "UI01 UTILITY PASS: 4 utilities x 3 sizes, help navigation, modal isolation, motion toggle, scroll and return",
+        "UI_REVIEW PASS BootUtilityChecks",
+        "UI01 TYPOGRAPHY PASS: dynamic/prefab x 2 scales; rendered baseline, original skew, upright body, hit regions, reference gradient/weight and separate entry press feedback",
+        "UI_REVIEW PASS BootTypographyChecks",
+        "UI02 lifecycle PASS: modal isolation, consent preservation, duplicate lock, stale response gate, pause/disable invalidation, session validation, disabled entry guards, timeout variants",
+        "UI02 reader PASS: plain long/short text, per-document position/version, modal and consent, safe compact targets, 4 states x 4 sizes, lifecycle regression",
+        "UI02 MODULE PASS: ten states x three sizes; busy guards, error return/help, cancel, policy close, reader/lifecycle regression",
+        "UI_REVIEW PASS LoginModuleChecks",
+        "UI02 lifecycle PASS: modal isolation, consent preservation, duplicate lock, stale response gate, pause/disable invalidation, session validation, disabled entry guards, timeout variants",
+        "UI02 reader PASS: plain long/short text, per-document position/version, modal and consent, safe compact targets, 4 states x 4 sizes, lifecycle regression",
+        "UI_REVIEW PASS LoginReaderChecks",
+        "UI03 list checks PASS: catalog, virtual scroll, modal/help, error retention, lifecycle, 8 states x 4 sizes",
+        "UI_REVIEW PASS ServerListChecks",
+        "ENTRY ANNOUNCEMENTS PASS: plain text, full body, explicit read, duplicate guard, advance, close, empty",
+        "UI_REVIEW PASS EntryAnnouncementChecks",
+        "UI04 recovery checks PASS: FD05 nickname boundaries/Unicode/normalization, journal integrity/scope, drafts, duplicate submission/navigation, lifecycle, result validation, 4 renders",
+        "UI04 compact PASS: 11 desktop states + 11 states x 3 compact sizes, shared input, draft/finish, lock/modal, keyboard viewport, desktop restoration; recovery regression PASS",
+        "UI_REVIEW PASS CharacterCompactChecks",
+        "UI05 generated geometry parity PASS",
+        "UI05 local-map bounds/aspect and joystick ownership/cancel PASS",
+        "UI05 journal validation PASS: valid payload preserved; malformed/scope/version/id/kind rejected",
+        "UI05 Motion checks PASS: variable RTT acknowledgements, stop, reverse, pause, collision, stale freeze, checkpoint sequence",
+        "UI05 save recovery policy PASS: polling, busy/background/auth, 30s, restored age, unknown/pending, malformed response",
+        "FD07 heal/collect/submit controls and map race PASS",
+        "UI05 malformed snapshot fail-closed PASS",
+        "CONTROL LAYOUT PASS: 30 assertions",
+        "UI05 saving/leave/skip presentation PASS",
+        "UI05 background receipt and interleaved lifecycle PASS",
+        "UI05 loading/restore failure presentation PASS",
+        "UI05 invalid journal entry lock PASS",
+        "UI05 interaction checks and 15-state engine render PASS",
+        "UI_REVIEW PASS TrainingStatesRender",
+        "Announcement/notification URL query guards PASS",
+        "Missing ranking view regression PASS",
+        "Admission cancellation isolation and duplicate guard PASS",
+        "UI06 52-state render PASS scale=1: reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks",
+        "UI06 52-state render PASS scale=0.65: reconnect budget, offline action gating, stale/manual refresh, preparing, deferred scoped release dedup, ranking empty/unlisted/self/failure/season/refresh, prior lobby checks",
+        "UI_REVIEW PASS LobbyRenderChecks",
+        "UI06 compact checks PASS: 41 cases x 2 sizes; touch/text, offline, modal actions, desktop restore",
+        "UI_REVIEW PASS LobbyCompactChecks",
+        "FD19 WORLD PASS: 13 checks, 6 era-page captures",
+        "UI_REVIEW PASS WorldProgressChecks"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-WardrobeChecks.Run.log",
+      "sha256": "d100aa5a72ca874783efcd15af864b49e95d77cba014a9271ee88bb89fe7d788",
+      "markers": [
+        "FD21 CLIENT CONTRACT PASS: 9 checks"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-WeeklyRankingChecks.Run.log",
+      "sha256": "161f4ee67f64fc20ad26b177843f920c7020b0c4d8e6942d2e5e6da924f97f0b",
+      "markers": [
+        "FD20 RANK CONTRACT PASS: 9 checks",
+        "FD20 RANK VISUAL PASS: 8 synthetic captures"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reference-WishChecks.Run.log",
+      "sha256": "f88ade65dba795e9ec83386fe2626334b06a1f87110e8f2e60ccdcdc2393920c",
+      "markers": [
+        "FD23 UNICODE/VALIDATION PASS 12",
+        "WISH DRAFT CHECK PASS 17",
+        "FD23 WISH CAPTURE PASS 32"
+      ]
+    }
+  ],
+  "not_performed": [
+    "real mouse full-page flow",
+    "WeChat device acceptance",
+    "production account and content approval",
+    "pixel equality of every dynamic state"
+  ],
+  "visual_review": [
+    "seven desktop primary states against original previews",
+    "UI03/04/06/07 compact representatives",
+    "UI03 settings 1920/640/390",
+    "UI04 nickname and return modal",
+    "UI07 eleven stages",
+    "UI05 movement/interaction/warning/stone/danger/complete",
+    "result representative outcomes"
+  ],
+  "intermediate_failures": [
+    "desktop width caller 798 instead of 746",
+    "test path assumed desktop parent in compact layout",
+    "new badge font 12 below 13 minimum",
+    "isolated QA lobby fixture still map v1",
+    "compact modal title overlapped ornament; adjusted before final capture"
+  ]
+}
