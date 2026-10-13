@@ -1,0 +1,137 @@
+{
+  "human_review": "pending",
+  "windows": "build and actual cloud room smoke passed",
+  "date": "2026-10-13",
+  "deployment_status": "passed",
+  "remote_map_sha256": "33d545dedd1e107e531544722fa3a28beaf844b0e1cffb8012eb6f3371f59acf",
+  "steps": [
+    {
+      "name": "git-head",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:50:28.975414+08:00"
+    },
+    {
+      "name": "git-status",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:50:29.003321+08:00"
+    },
+    {
+      "name": "wechat-auth-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:50:29.676281+08:00"
+    },
+    {
+      "name": "api-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:15.331139+08:00"
+    },
+    {
+      "name": "result-inbox-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:16.869758+08:00"
+    },
+    {
+      "name": "contribution-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:17.520527+08:00"
+    },
+    {
+      "name": "settlement-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:17.760529+08:00"
+    },
+    {
+      "name": "announcement-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:17.98061+08:00"
+    },
+    {
+      "name": "settings-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:18.09423+08:00"
+    },
+    {
+      "name": "feedback-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:18.864793+08:00"
+    },
+    {
+      "name": "account-deletion-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:18.988045+08:00"
+    },
+    {
+      "name": "account-notification-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:19.05003+08:00"
+    },
+    {
+      "name": "wishes-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:19.25335+08:00"
+    },
+    {
+      "name": "codex-stories-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:19.31573+08:00"
+    },
+    {
+      "name": "cosmetics-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:19.451844+08:00"
+    },
+    {
+      "name": "formal-world-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:23.820218+08:00"
+    },
+    {
+      "name": "remote-prepare",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:24.509858+08:00"
+    },
+    {
+      "name": "upload",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:51:25.221341+08:00"
+    },
+    {
+      "name": "remote-deploy",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:52:09.487472+08:00"
+    },
+    {
+      "name": "push-logs",
+      "exit_code": 0,
+      "utc": "2026-10-13T09:52:10.073146+08:00"
+    }
+  ],
+  "deployment_run": "df837dd400634ad08f04370f67c007d1",
+  "files": [
+    {
+      "path": ".artifacts/map-cloud-client-build.log",
+      "sha256": "e73276b6ca7f78e087750d173e97f0ccac6b0898f62b96bfeaceed52f3734128"
+    },
+    {
+      "path": ".artifacts/map-cloud-network.log",
+      "sha256": "d1478d6cbbf5533d41ffabdcbfecea2d9e37248c376575ef4aae66655cb25b0a"
+    },
+    {
+      "path": ".artifacts/map-cloud-network-final.log",
+      "sha256": "e74f306c49f85cb6ddb259e02751e4ccfe264540f3b4326abce3041d1cff4fba"
+    },
+    {
+      "path": ".artifacts/map-cloud-windows.log",
+      "sha256": "fa6454c1b3f9d3300b73165b7e48a9d4401ff0e72ab6401e75655afcbcf09d7a"
+    },
+    {
+      "path": "tools/qa_map_deployment.mjs",
+      "sha256": "4038fb37bcde6834ffc513b28242a64d8b7f98dcfa446b3850fbfb742b25e0a1"
+    },
+    {
+      "path": "server/shared/map-generated.ts",
+      "sha256": "33d545dedd1e107e531544722fa3a28beaf844b0e1cffb8012eb6f3371f59acf"
+    }
+  ],
+  "baseline": "d9d1fd45b54f0f3dd760a695c4f0a9074aa8a798"
+}
