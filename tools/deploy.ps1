@@ -1,6 +1,7 @@
 param(
     [ValidateSet('package','deploy','source','push','resource-https','business-https','resource-upload','wechat-config')][string]$Action = 'package',
     [string]$ServerHost,
+    [string]$ResourceBuildPath,
     [switch]$PushLogs,
     [string]$Python
 )
@@ -8,13 +9,18 @@ $ErrorActionPreference = 'Stop'
 if ($Action -eq 'wechat-config') { & (Join-Path $PSScriptRoot 'configure-wechat.ps1') -ServerHost $ServerHost; exit $LASTEXITCODE }
 if ($Action -eq 'resource-upload') {
     if ($ServerHost -ne '193.112.177.60') { throw 'Unapproved resource host.' }
-    $build = Join-Path $PSScriptRoot '../client/Builds/WeChat'
+    $build = if ($ResourceBuildPath) { (Resolve-Path -LiteralPath $ResourceBuildPath).Path } else { Join-Path $PSScriptRoot '../client/Builds/WeChat' }
     $game = Get-Content -Raw (Join-Path $build 'minigame/game.js')
     $names = @()
-    foreach ($pair in @(@('DATA_FILE_MD5','webgl.data.unityweb.bin.br'),@('CODE_FILE_MD5','webgl.wasm.code.unityweb.wasm.br'))) {
+    foreach ($pair in @(@('DATA_FILE_MD5','webgl.data.unityweb.bin'),@('CODE_FILE_MD5','webgl.wasm.code.unityweb.wasm'))) {
         $match = [regex]::Match($game, ($pair[0]+": '([a-f0-9]{16,32})'"))
         if (-not $match.Success) { throw 'Missing resource hash.' }
-        $names += $match.Groups[1].Value+'.'+$pair[1]
+        $stem = $match.Groups[1].Value+'.'+$pair[1]
+        $extensions = if ($pair[0] -eq 'DATA_FILE_MD5') { @('br','txt') } else { @('br') }
+        $candidates = @($extensions | ForEach-Object { "$stem.$_" } | Where-Object { Test-Path -LiteralPath (Join-Path $build "webgl/$_") -PathType Leaf })
+        if ($candidates.Count -ne 1) { throw 'Missing or ambiguous exported resource; use a clean build directory.' }
+        if ((Get-Item -LiteralPath (Join-Path $build "webgl/$($candidates[0])")).Length -eq 0) { throw 'Empty resource.' }
+        $names += $candidates[0]
     }
     foreach ($name in $names) {
         $file = Join-Path $build "webgl/$name"

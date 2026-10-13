@@ -837,3 +837,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 外网仍阻断：本机curl与Python TLS均提前断开；HTTP实际302指向dnspod.qcloud.com/static/webblock.html?d=res.likebing.asia，页面标题为备案。这是云平台公网拦截证据，服务器侧通过不代表手机可访问。RSA私钥生成及ACL命令遭自动审批策略拒绝（仅返回blocked by policy，无具体原因），命令未执行；未生成/上传新的签名资源、未启用清单配置。微信enabled/legal_approved仍false，不批准协议、不开放正式世界。原始日志留.artifacts，摘要见gateway-deployment-evidence.json。无新第三方依赖、美术或协议字段变更；AI自检不等于人工审核，人工审核待审核。
 
 2026-10-13 AI输入：用户要求优先打通微信打包。AI执行：同步隔离工程、归档重复编辑器副本、真实IL2CPP导出、开发者工具导入与预览，新增包资源/桥接校验工具和4项异常测试；未改玩法协议、未启用正式认证、未上传CDN。Git基线 6afb8d4176a53a269f770bc6a2c9a9e44506e73c；哈希和真实结果见wechat-package-delivery-evidence.json，原日志/二维码仅.artifacts。人工修改/审核未发生，待审核。
+
+2026-10-13 用户要求接通新微信包。AI修改部署工具的构建路径/资源后缀选择，新增mock测试，实际上传并双侧网络核验；未修改登录政策、密钥或签名信任。内容哈希/基线见wechat-resource-connect-evidence.json。未完成手机运行，人工审核待审核。

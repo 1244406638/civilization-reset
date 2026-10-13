@@ -289,3 +289,5 @@ UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端�
 业务网关：tools/deploy.ps1 -Action business-https -ServerHost 193.112.177.60，复用res.likebing.asia及已有证书，不启用正式认证。仅代理业务/房间/训练兼容路径，开发登录和内部后台返回404。配置备份在/etc/caddy下（不在通配import目录）；校验或探测失败恢复。resource-https不覆盖已有站点。gateway_probe.py默认从当前机器检测公网，--connect-address 127.0.0.1仅用于服务器本机，仍校验域名证书；输出不含令牌，不创建账号/房间。两侧结果须分别记录。微信构建读取WechatBootstrapConfig，编辑器保留BootstrapConfig；签名ContentConfig缺失仍不能正式登录。
 
 微信导出文件检查：python tools/wechat_package_check.py <导出根目录>；核对minigame项目/AppID/桥接及webgl哈希命名资源和未压缩长度，输出SHA256。测试tools/tests/test_wechat_package_check.py。成功仅代表本地文件完整性，不代表CDN、平台认证或运行验收。2026-10-13实际交付及preview记录见docs/releases/wechat-package-delivery-evidence.json。
+
+新微信包上传：./tools/deploy.ps1 -Action resource-upload -ServerHost 193.112.177.60 -ResourceBuildPath client/Builds/WeChat-20261013-current。参数省略仍用原WeChat目录。支持txt/br数据，缺失或双格式歧义在上传前失败；不删除旧CDN资源。回归tools/tests/test-resource-upload.ps1，外部命令全部mock。
