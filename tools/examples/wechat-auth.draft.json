@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "appid": "wx47dcd72fcf55cbe9",
+  "secret_file": "/etc/civilization-reset/wechat-appsecret",
+  "legal_approved": false,
+  "agreement_versions": {
+    "terms": "terms-draft-20261013",
+    "privacy": "privacy-draft-20261013"
+  }
+}

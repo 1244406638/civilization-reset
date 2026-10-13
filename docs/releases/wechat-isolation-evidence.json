@@ -1,0 +1,17 @@
+{
+  "baseline": "c35a9679999fda602eeb77e0521199c074ca3b5c",
+  "tests": 74,
+  "test_result": "OK",
+  "deployment": "not performed",
+  "real_wx_login": "not performed",
+  "human_review": "待审核",
+  "hashes": {
+    "server/local/app.py": "bd60a54479b04369d674c4f7634c28e97d699db1b56cd2e0443983d97dbf670d",
+    "server/local/test_api.py": "598ac24ba64bd64fd47ab3f745e5639f2851971d09d69beefa3bbc2e3f170b43",
+    "docs/legal/terms-draft.md": "f46372ab647d6ccc1566028454a0a0ec94818238754b8fb25a8be373a0c2c988",
+    "docs/legal/privacy-draft.md": "0253f25c54a65d59c6730ce68e0bfa0bf2794c6b1cf0d99665a6b2160cffdaf4",
+    "docs/legal/release-checklist.md": "1401c3973850a4177c298dfd7d1b64fa6a72fad9cbc177111c781b7a46583dca",
+    "tools/examples/wechat-auth.draft.json": "313c05c566856322caf3e92ff47393b2fd575658a3fdf7199f522aa9a3e7735c",
+    ".artifacts/wechat-isolation-tests.log": "17ec77f324655670fb1d0afde327c70051d2e74865a0f48b5e05846c0f1271c4"
+  }
+}

@@ -210,6 +210,28 @@ class ApiTests(unittest.TestCase):
         for secret in [first['access_token'],first['refresh_token'],'sensitive-platform-probe','sensitive-consent-probe']:
             self.assertNotIn(secret,output.getvalue())
 
+    def test_wechat_cannot_create_or_read_development_profile(self):
+        from unittest.mock import patch
+        config={'agreement_versions':{'terms':'release-1','privacy':'release-1'}}
+        payload={'platform_code':'fixture-code','client_build':1,'agreement_versions':config['agreement_versions']}
+        with patch('app.wechat_configuration',return_value=config),patch('app.wechat_exchange',return_value='wx-isolation-fixture'):
+            session=self.request('/v1/auth/mini-session',payload)[1]['data']
+        token=session['token'];account=session['account_id']
+        reads=['/v1/profile/roles?world_id=development-main','/v1/profile/roles/unknown','/v1/tutorial']
+        writes=['/v1/profile/roles','/character/context','/character/operation-status','/characters','/character/enter','/training/start','/tutorial/open','/tutorial/skip','/lobby/open','/lobby/prepare','/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip']
+        data={'world_id':'development-main','display_name':'正式玩家','base_avatar_id':'appearance_female_01'}
+        for path in reads+writes:
+            with self.subTest(path=path):
+                status,response=self.request(path,None if path in reads else data,token)
+                self.assertEqual(status,503)
+                self.assertEqual(response.get('code',response.get('error')),'FORMAL_WORLD_UNAVAILABLE')
+        self.assertFalse(any(key[0]==account for key in self.server.profiles))
+        self.assertFalse(any(key[0]==account for key in self.server.roles))
+        self.assertFalse(any(key[0]==account for key in self.server.mutations))
+        self.request('/v1/auth/session',token=token,method='DELETE')
+        self.assertEqual(self.request(reads[0],token=token)[0],401)
+        self.assertEqual(self.request('/characters',data,token)[0],401)
+
     def test_wechat_configured_session_contract(self):
         from unittest.mock import patch
         from wechat_auth import AuthError

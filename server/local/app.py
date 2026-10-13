@@ -795,6 +795,8 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
 
     def do_GET(self):
+        with self.server.lock:
+            if self.development_identity_guard():return
         if urlsplit(self.path).path=='/v1/account/deletion-request':
             with self.server.lock:return self.deletion_request('GET')
         if urlsplit(self.path).path=='/v1/shop/offers':
@@ -948,6 +950,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {'servers': [{'id': 'local-1', 'name': '本地联调服', 'status': 'api-only'}]})
         self.reply(404, {'error': 'not_found'})
 
+    def development_identity_guard(self):
+        """Reject platform identities before entering development-only profile handlers."""
+        path=urlsplit(self.path).path
+        restricted=(path in ('/characters','/v1/profile/roles','/v1/tutorial') or
+                    path.startswith(('/character/','/training/','/tutorial/','/lobby/','/v1/profile/roles/','/v1/tutorial/')))
+        if not restricted:return False
+        token=self.headers.get('Authorization','').removeprefix('Bearer ')
+        session=self.server.auth_sessions.get(self.server.access_sessions.get(token),{})
+        if session.get('mode')!='wechat-mini':return False
+        error=self.server.auth_error(token)
+        code=error or 'FORMAL_WORLD_UNAVAILABLE'
+        status=401 if error else 503
+        if path.startswith('/v1/'):self.auth_reply(status,code=code)
+        else:self.reply(status,{'error':code})
+        return True
+
     def session_token(self):
         token=self.headers.get('Authorization', '').removeprefix('Bearer ')
         with self.server.lock:
@@ -1058,6 +1076,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if self.development_identity_guard():return
         if urlsplit(self.path).path=='/v1/account/deletion-request':return self.deletion_request('POST',data)
         if urlsplit(self.path).path=='/v1/wishes':
             account=self.session_token()

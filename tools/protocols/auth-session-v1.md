@@ -13,3 +13,5 @@ DELETE /v1/auth/session，Bearer当前访问令牌，撤销所属会话，返回
 POST /v1/auth/mini-session 当前返回503 PLATFORM_AUTH_UNAVAILABLE，不能用任意code生成真实身份。登录/刷新受bootstrap维护阻断。新接口错误统一request_id/code/message_key/retry_after_ms；旧业务接口保留error字段并在会话被替换时返回SESSION_REPLACED。所有认证相关请求禁止记录令牌、平台凭据或完整协议载荷。
 
 客户端访问凭证在运行期共享，刷新最早在剩余60秒发起；失败保留明确失效状态并回登录，不自动创建新身份或重复提交业务意图。凭证不写PlayerPrefs/资源文件。跨播放/程序重启安全存储与正式平台适配另行接入。开发服务协议记录随现有SQLite状态持久化；session数据不入成长快照。
+
+2026-10-13模式隔离：有效wechat-mini会话访问当前仅开发实现的/v1/profile/roles（含详情）、/character/*、/characters、/training/*、/tutorial/*、/lobby/*、/v1/tutorial（及start/progress/skip）返回503 FORMAL_WORLD_UNAVAILABLE（旧接口使用error，新接口使用code）。拒绝发生于开发档案读取/写入之前。正式角色接口实现前不可用，不回退开发世界。失效会话维持401。开发会话行为不变。
