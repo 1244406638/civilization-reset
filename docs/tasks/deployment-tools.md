@@ -136,3 +136,5 @@ FD18开发事务部署新增development_settlement.py/test_development_settlemen
 2026-10-13 正式部署请求执行：通过tools/deploy.ps1部署已提交0102793账号隔离修复至既有云端服务；run_id=a8848f2d454b4a40b853c953009526ed，本地分组测试、远端测试、备份/切换/健康检查与摘要上传passed。独立SSH复核app.py SHA256与本地一致，health为local-test且room_available=true。未启用正式环境：微信enabled=false/legal_approved=false，正式目录、昵称审核、签名资源清单配置环境项未设；协议正文仍草稿、首次正式角色链路未完成。无测试成长迁移、无密钥更换；未构建客户端或真实微信登录。不能称正式服上线。人工审核待审核。证据wechat-isolation-deploy-evidence.json。
 
 2026-10-13 用户澄清“个人测试吧，暂时”：当前交付目标调整为个人云端测试，不启用正式发布或把个人测试当作运营主体资料。继续沿用已部署开发身份/测试世界；微信密钥保留，正式协议审核与平台登录开关保持关闭。
+
+2026-10-13 正式首角色代码部署：tools/deploy.ps1 run_id=6c17d674db2c48e6a7eb9be3ee9f6b57成功，本地/远端测试、备份切换、health和摘要上传passed。SSH独立复核app.py与formal_world.py摘要同本地，房间可用。部署代码02c3a7b；仍运行既有local-test宿主，未开启正式目录、法律审核或微信登录开关，不声明正式端到端完成；未更改密钥、未迁移测试档案。客户端正式登录接收/页面路由仍待接入。人工审核待审核。
