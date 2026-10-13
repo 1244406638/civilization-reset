@@ -174,3 +174,5 @@ SQLite contribution_eligibility提供账号北京时间每日前10次开局的�
 2026-10-11：[FD03会话复核](docs/tasks/FD03-session-audit.md)补齐运行期刷新恢复与状态字段；正式平台认证和跨启动安全恢复仍待接入。
 
 2026-10-11：[FD04选服复核](docs/tasks/FD04-directory-audit.md)补齐正式入口目录一致性与原对局入口优先引导；不代表正式客户端全流程发布。
+
+2026-10-13：[正式身份主流程联调](docs/tasks/FD03-wechat-configuration.md)已跑通本机模拟平台身份的建角、训练保存、大厅、匹配、300秒胜利和中央结算。真实微信登录、批准协议、生产HTTPS/WSS与签名资源发布仍需单独验收，默认正式开关未开启。

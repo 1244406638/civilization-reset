@@ -288,7 +288,7 @@ class GroupTutorial(TutorialSimulation):
 def routing_tutorial(role):
     record=role.get('fd07_tutorial')
     # A newly persisted, unstarted record must not reinterpret legacy completed saves.
-    return None if isinstance(record,dict) and record.get('status')=='not_started' and record.get('revision')==0 else record
+    return None if isinstance(record,dict) and record.get('status')=='not_started' and record.get('revision')==0 and role.get('onboarding_checkpoint') else record
 
 def tutorial_complete(role):
     record=routing_tutorial(role)
@@ -558,6 +558,10 @@ class Handler(BaseHTTPRequestHandler):
                 durable='operation_id' in data
                 if durable and not all(MatchOperations.valid_id(data[k]) for k in ('operation_id','source_navigation_id')):return self.auth_reply(400,code='INVALID_ARGUMENT')
                 if not tutorial_complete(role):return self.auth_reply(409,code='TUTORIAL_REQUIRED')
+                if formal:
+                    try:opened=self.server.formal_world.world_progress(account,role['world_id'])['opened_maps']
+                    except (ValueError,sqlite3.Error):return self.auth_reply(503,code='WORLD_CONTENT_UNAVAILABLE')
+                    if data.get('map_id') not in opened:return self.auth_reply(409,code='MAP_NOT_OPEN')
                 config=bootstrap_config();catalog=server_catalog()
                 if catalog['status'] not in ('normal','busy'):return self.auth_reply(409,code='SERVER_UNAVAILABLE')
                 content_version=config['manifest_version']
@@ -660,7 +664,7 @@ class Handler(BaseHTTPRequestHandler):
         selected=self.server.server_selections.get(account,{}).get('last_server_id')
         if selected in self.server.formal_world.servers:
             p=self.server.formal_world.identity_profile(account,selected);r=p['profile']
-            return dict(world=p['world_id'],player=p['player_id'],role=r.get('role_id',p['player_id']),name=r['display_name'],avatar=r['base_avatar_id'],owned=r.get('owned_outfits',[]),slots={'head':None,'outfit':r['appearance']['outfit_id'],'back':None},revision=p['revision'])
+            return dict(world=p['world_id'],player=p['player_id'],role=r.get('role_id',p['player_id']),name=r['display_name'],avatar=r['base_avatar_id'],owned=r.get('owned_outfits',r.get('entitlements',[])),slots={'head':None,'outfit':r['appearance'].get('outfit_id','local-initial'),'back':None},revision=p['revision'])
         if self.server.auth_sessions.get(self.server.access_sessions.get(self.headers.get('Authorization','').removeprefix('Bearer ')),{}).get('mode')=='wechat-mini':raise ValueError('FORMAL_WORLD_UNAVAILABLE')
         roles=self.server.world_roles(account,'development-main');p=self.server.profiles.get((account,'development-main'))
         if len(roles)!=1 or not p or p.get('player_id')!=roles[0].get('player_id'):raise ValueError('ROLE_NOT_FOUND')
@@ -804,6 +808,7 @@ class Handler(BaseHTTPRequestHandler):
             try:return self.auth_reply(200,wechat_public_policies())
             except WechatAuthError as error:return self.auth_reply(error.status,code=error.code)
         with self.server.lock:
+            if self.formal_flow_request():return
             if self.formal_roles_request():return
             if self.development_identity_guard():return
         if urlsplit(self.path).path=='/v1/account/deletion-request':
@@ -968,6 +973,99 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {'servers': [{'id': 'local-1', 'name': '本地联调服', 'status': 'api-only'}]})
         self.reply(404, {'error': 'not_found'})
 
+    def is_wechat(self):
+        token=self.headers.get('Authorization','').removeprefix('Bearer ')
+        return self.server.auth_sessions.get(self.server.access_sessions.get(token),{}).get('mode')=='wechat-mini'
+
+    def formal_identity(self,account):
+        server=self.server.server_selections.get(account,{}).get('last_server_id')
+        saved=self.server.formal_world.identity_profile(account,server)
+        role=copy.deepcopy(saved['profile'])
+        if role.get('player_id')!=saved['player_id'] or role.get('world_id')!=saved['world_id']:raise ValueError('PROFILE_UNAVAILABLE')
+        role['appearance_id']=role['base_avatar_id']
+        return server,saved,role
+
+    def save_formal_tutorial(self,account,server,saved,role,receipt=None):
+        # Only tutorial-owned fields can change. Preserve concurrent wallet/appearance state.
+        fields=('fd07_tutorial','progress_revision')
+        with self.server.db:
+            self.server.db.execute('BEGIN IMMEDIATE')
+            row=self.server.db.execute('SELECT revision,body FROM fw_profiles WHERE account=? AND world=?',(account,saved['world_id'])).fetchone()
+            if not row or row[0]!=saved['revision']:raise sqlite3.IntegrityError('Profile revision changed')
+            body=json.loads(row[1]);changed=False
+            for field in fields:
+                if field in role and body.get(field)!=role[field]:body[field]=role[field];changed=True
+            if changed:self.server.db.execute('UPDATE fw_profiles SET body=?,revision=revision+1 WHERE account=? AND world=?',(json.dumps(body,ensure_ascii=False),account,saved['world_id']))
+            if receipt:
+                op,payload,response=receipt
+                self.server.db.execute('INSERT INTO fw_mutations VALUES(?,?,?,?,?)',(account,saved['world_id'],op,payload,json.dumps(response,ensure_ascii=False)))
+
+    def formal_flow_request(self,data=None):
+        path=urlsplit(self.path).path
+        supported=path in ('/v1/lobby','/tutorial/open','/v1/tutorial','/v1/tutorial/start','/v1/tutorial/progress','/v1/tutorial/skip') or path.startswith('/training/')
+        if not supported or not self.is_wechat():return False
+        def reply(status,value=None,code=None):
+            if path.startswith('/v1/'):self.auth_reply(status,value,code)
+            else:self.reply(status,{'error':code} if code else value)
+            return True
+        account=self.session_token()
+        if not account:return reply(401,code='SESSION_EXPIRED')
+        try:
+            server,saved,role=self.formal_identity(account)
+            if urlsplit(self.path).query:return reply(400,code='INVALID_ARGUMENT')
+            if path.startswith('/v1/tutorial'):
+                self.tutorial_progress(data);return True
+            if path=='/v1/lobby':return reply(200,self.formal_lobby(account,server,saved,role))
+            if data is None or data.get('server_id')!=server or data.get('role_id')!=role['role_id']:return reply(404,code='ROLE_NOT_FOUND')
+            if path=='/tutorial/open':
+                view={**role,'server_id':server,'onboarding_completion_kind':role.get('fd07_tutorial',{}).get('status','not_started')}
+                return reply(200,dict(role=view,can_skip=role.get('can_skip',True),training_available=True,progress_revision=role.get('progress_revision',0),matching_available=False))
+            if data.get('tutorial_version')!='1.0' or data.get('rules_version')!='fd07-v1':return reply(409,code='VERSION_CHANGED')
+            scope=(account,server,role['role_id']);mid=data.get('mutation_id')
+            key=scope+('training-save',mid) if isinstance(mid,str) else None
+            op='training:'+server+':'+role['role_id']+':'+mid if key else None
+            if op:
+                prior=self.server.db.execute('SELECT payload,response FROM fw_mutations WHERE account=? AND world=? AND op=?',(account,saved['world_id'],op)).fetchone()
+                if prior:self.server.mutations[key]=(prior[0],json.loads(prior[1]))
+            before=copy.deepcopy(role)
+            try:
+                code,result=self.training(data,account,server,role)
+                receipt=self.server.mutations.get(key) if key else None
+                if code==200 and (role!=before or receipt and not prior):
+                    self.save_formal_tutorial(account,server,saved,role,(op,*receipt) if receipt and not prior else None)
+            except (sqlite3.Error,OSError):
+                self.server.runtimes.pop(scope,None)
+                return reply(503,code='SAVE_FAILED')
+            finally:
+                if key:self.server.mutations.pop(key,None)
+            return reply(code,result)
+        except ValueError as error:return reply(503 if str(error) in ('FORMAL_WORLD_UNAVAILABLE','PROFILE_UNAVAILABLE') else 404,code=str(error))
+        except (sqlite3.Error,OSError,KeyError,TypeError):return reply(503,code='PROFILE_UNAVAILABLE')
+
+    def formal_lobby(self,account,server,saved,role):
+        if not tutorial_complete(role) and role.get('fd07_tutorial',{}).get('status')!='in_progress':raise ValueError('TUTORIAL_REQUIRED')
+        summary=None
+        try:
+            if not self.server.db.execute('SELECT 1 FROM fw_wallets WHERE player=?',(saved['player_id'],)).fetchone():raise ValueError('WALLET_UNAVAILABLE')
+            wallet=self.server.formal_world.profile(account,server)
+            summary=dict(available=True,scope='formal',balance=wallet['collection_coin_balance'],codex_ids=wallet['codex_unlocked'],results=[])
+        except (ValueError,sqlite3.Error,OSError):pass
+        results=[]
+        for (body,) in self.server.db.execute('SELECT body FROM fw_results WHERE player=? ORDER BY rowid DESC LIMIT 20',(saved['player_id'],)):
+            result=json.loads(body)
+            results.append({**{k:result[k] for k in ('match_id','outcome','score','collection_coin_delta')},'state':'committed'})
+        if summary is not None:summary['results']=results
+        opened=False
+        try:opened='M001' in self.server.formal_world.world_progress(account,saved['world_id'])['opened_maps']
+        except (ValueError,sqlite3.Error):pass
+        ready=opened and bool(self.server.room_bridge and self.server.room_bridge.process.poll() is None)
+        view={**role,'server_id':server,'revision':saved['revision'],'onboarding_completion_kind':role.get('fd07_tutorial',{}).get('status','not_started')}
+        return dict(scope='formal',server_id=server,profile=view,wallet={'collection_coin':summary['balance'],'revision':saved['revision']} if summary else None,wallet_available=summary is not None,
+            development_summary=summary,development_notifications=None,development_map={**MAP_SUMMARY,'scope':'formal','room_preview_available':ready},
+            selected_map_id='M001' if opened else None,available_maps=[{**MAP_SUMMARY,'scope':'formal'}] if opened else [],world_summary=None,leaderboard_summary=None,pending_results=results,
+            match_access={'allowed':False,'block_reason':'SERVER_CHECK_REQUIRED'},matching_available=False,room_preview_available=ready,
+            can_skip=role.get('can_skip',True),training_available=True,progress_revision=role.get('progress_revision',0),features=lobby_features())
+
     def formal_roles_request(self, data=None):
         path=urlsplit(self.path).path
         if path!='/v1/profile/roles' and not path.startswith('/v1/profile/roles/'):return False
@@ -1100,11 +1198,15 @@ class Handler(BaseHTTPRequestHandler):
     def tutorial_progress(self,data):
         account=self.session_token()
         if not account:return self.auth_reply(401,code=self.server.auth_error(self.headers.get('Authorization','').removeprefix('Bearer ')))
-        roles=self.server.world_roles(account,'development-main')
-        if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
-        if len(roles)!=1:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
-        role=roles[0];profile=self.server.profiles.get((account,'development-main'))
-        if not profile or profile.get('role_id')!=role['role_id'] or profile.get('player_id')!=role.get('player_id'):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+        formal=self.is_wechat()
+        if formal:
+            server,saved,role=self.formal_identity(account)
+        else:
+            roles=self.server.world_roles(account,'development-main')
+            if not roles:return self.auth_reply(404,code='ROLE_NOT_FOUND')
+            if len(roles)!=1:return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
+            role=roles[0];profile=self.server.profiles.get((account,'development-main'))
+            if not profile or profile.get('role_id')!=role['role_id'] or profile.get('player_id')!=role.get('player_id'):return self.auth_reply(503,code='PROFILE_UNAVAILABLE')
         value=copy.deepcopy(role.get('fd07_tutorial',{'player_id':role['player_id'],'tutorial_version':'fd07-v1','stage_id':'G01','status':'not_started','revision':0,'updated_at':None}))
         if not isinstance(value,dict) or value.get('player_id')!=role['player_id'] or value.get('tutorial_version')!='fd07-v1' or value.get('stage_id') not in ('G01','G02','G03') or value.get('status') not in ('not_started','in_progress','completed','skipped') or type(value.get('revision')) is not int or value['revision']<0 or value['status']=='completed' and value['stage_id']!='G03':return self.auth_reply(503,code='TUTORIAL_STATE_UNAVAILABLE')
         if value['status']=='not_started':
@@ -1129,7 +1231,9 @@ class Handler(BaseHTTPRequestHandler):
             value['status']='skipped'
         value['revision']+=1;value['updated_at']=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
         old=copy.deepcopy(role.get('fd07_tutorial'));had='fd07_tutorial' in role;role['fd07_tutorial']=value
-        try:self.server.persist()
+        try:
+            if formal:self.save_formal_tutorial(account,server,saved,role)
+            else:self.server.persist()
         except (sqlite3.Error,OSError):
             if had:role['fd07_tutorial']=old
             else:role.pop('fd07_tutorial',None)
@@ -1137,6 +1241,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if self.formal_flow_request(data):return
         if self.formal_roles_request(data):return
         if self.development_identity_guard():return
         if urlsplit(self.path).path=='/v1/account/deletion-request':return self.deletion_request('POST',data)

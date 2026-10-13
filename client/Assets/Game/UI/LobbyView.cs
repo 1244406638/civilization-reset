@@ -10,19 +10,19 @@ namespace CivilizationReset
     {
         [Serializable] public sealed class DevelopmentMap {
             public string scope,map_id,map_version;public int width,height,columns,rows,room_count,link_count;public bool room_preview_available;
-            public bool Valid(){return scope=="development"&&!string.IsNullOrEmpty(map_id)&&!string.IsNullOrEmpty(map_version)&&width>0&&height>0&&width<=1000000&&height<=1000000&&columns>0&&columns<=100&&rows>0&&rows<=100&&room_count==columns*rows&&link_count>=0&&link_count<=10000;}
+            public bool Valid(){return (scope=="development"||scope=="formal")&&!string.IsNullOrEmpty(map_id)&&!string.IsNullOrEmpty(map_version)&&width>0&&height>0&&width<=1000000&&height<=1000000&&columns>0&&columns<=100&&rows>0&&rows<=100&&room_count==columns*rows&&link_count>=0&&link_count<=10000;}
             public bool Compatible(){if(!Valid())return false;try{var source=CivilizationReset.Content.ContentAssets.Load<TextAsset>("RoomMap");var local=source?JsonUtility.FromJson<RoomMapView.Data>(source.text):null;return local!=null&&local.map_id==map_id&&local.map_version==map_version&&local.width==width&&local.height==height&&local.rooms!=null&&local.rooms.Length==room_count&&local.links!=null&&local.links.Length==link_count;}catch{return false;}}
         }
         private DevelopmentMap developmentMap;
         public void SetMap(DevelopmentMap value){
             developmentMap=value;
-            SetLabel("MapTitle",value!=null&&value.Valid()?"开发地图 · "+value.map_id:"逆转生存");
+            SetLabel("MapTitle",value!=null&&value.Valid()?(value.scope=="formal"?"地图 · ":"开发地图 · ")+value.map_id:"逆转生存");
             SetLabel("MapZone",MapStatus());if(modalState=="map_details")ShowMap();
         }
-        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!CivilizationReset.Content.ContentRuntime.Instance.GroupLoaded("map:M001")?"匹配前按需准备地图":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?"开发联调可用 · 正式准入未开放":"房间服务暂不可用";}
+        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!CivilizationReset.Content.ContentRuntime.Instance.GroupLoaded("map:M001")?"匹配前按需准备地图":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?(developmentMap.scope=="formal"?"匹配前由服务器检查准入":"开发联调可用 · 正式准入未开放"):"房间服务暂不可用";}
         private void ShowMap(){
             var value=developmentMap;bool valid=value!=null&&value.Valid();
-            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",valid?"开发地图 · "+value.map_id:"地图详情"},{"ModalBody1",valid?(value.width/1000f)+" × "+(value.height/1000f)+" 格 · "+value.room_count+" 房间 · "+value.link_count+" 通道":"尚未取得地图资料，请刷新大厅。"},{"ModalBody2",valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。"},{"ModalPrimaryLabel","刷新大厅"}});modalState="map_details";
+            Show("match_failed",new Dictionary<string,string>{{"ModalTitle",valid?(value.scope=="formal"?"地图 · ":"开发地图 · ")+value.map_id:"地图详情"},{"ModalBody1",valid?(value.width/1000f)+" × "+(value.height/1000f)+" 格 · "+value.room_count+" 房间 · "+value.link_count+" 通道":"尚未取得地图资料，请刷新大厅。"},{"ModalBody2",valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。"},{"ModalPrimaryLabel","刷新大厅"}});modalState="map_details";
             var body=modal.transform.Find("ModalBody2").GetComponent<Text>();body.text=valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。";
             var b=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();b.onClick.RemoveAllListeners();b.onClick.AddListener(()=>{CloseModal();dispatch("LobbyRetryRequested");});
         }
@@ -70,9 +70,9 @@ namespace CivilizationReset
         [Serializable] public sealed class DevelopmentSummary {
             public bool available;public string scope,balance;public string[] codex_ids;public DevelopmentResult[] results;
             public bool Valid(){
-                if(!available||scope!="development"||!Amount(balance)||codex_ids==null||results==null||results.Length>20)return false;
+                if(!available||(scope!="development"&&scope!="formal")||!Amount(balance)||codex_ids==null||results==null||results.Length>20)return false;
                 foreach(var id in codex_ids)if(string.IsNullOrEmpty(id)||id.Length>80)return false;
-                foreach(var r in results)if(r==null||string.IsNullOrEmpty(r.match_id)||(r.state!="pending"&&r.state!="committed")||(r.outcome!="victory"&&r.outcome!="survived_unqualified"&&r.outcome!="eliminated")||r.score<0||r.score>100||!Amount(r.collection_coin_delta)||(r.state=="pending"&&r.collection_coin_delta!="0"))return false;
+                foreach(var r in results)if(r==null||string.IsNullOrEmpty(r.match_id)||(r.state!="pending"&&r.state!="committed")||(r.outcome!="victory"&&r.outcome!="survived_unqualified"&&r.outcome!="eliminated"&&r.outcome!="aborted")||r.score<0||r.score>100||!Amount(r.collection_coin_delta)||(r.state=="pending"&&r.collection_coin_delta!="0"))return false;
                 return true;
             }
             private static bool Amount(string value){if(string.IsNullOrEmpty(value)||value.Length>40||(value.Length>1&&value[0]=='0'))return false;foreach(char c in value)if(c<'0'||c>'9')return false;return true;}
@@ -135,15 +135,16 @@ namespace CivilizationReset
         private string walletServer;
         public void SetDevelopment(DevelopmentSummary value){
             development=value!=null&&value.Valid()?value:null;
-            SetLabel("ServerName",(walletServer??"")+" · 测试币 "+(development==null?"—":development.balance));
+            SetLabel("ServerName",(walletServer??"")+(DevelopmentSession.Mode=="wechat-mini"?" · 收藏币 ":" · 测试币 ")+(development==null?"—":development.balance));
         }
         private void ShowDevelopment(bool codex){
             string title=codex?"测试图鉴":"测试结算",body="资料暂不可用，请重新连接大厅。",detail="开发记录不计入正式排行与世界进度。";
+            if(development?.scope=="formal"){title=codex?"图鉴":"对局结算";detail="结果由服务器保存。";}
             int count=development==null?0:codex?development.codex_ids.Length:development.results.Length;
             if(development!=null){
                 if(count==0)body=codex?"尚未解锁图鉴。":"暂无已保存的对局结果。";
                 else if(codex){codexIndex%=count;title+=" "+(codexIndex+1)+" / "+count;body="已解锁："+development.codex_ids[codexIndex];detail="解锁记录已保存；故事正文与正式展示资源待接入。";}
-                else {resultIndex%=count;var r=development.results[resultIndex];title+=" "+(resultIndex+1)+" / "+count;body=(r.state=="pending"?"结算待确认":"结算已保存")+" · "+(r.outcome=="victory"?"胜利":r.outcome=="eliminated"?"已淘汰":"存活但目标未完成")+" · "+r.score+"分";detail=r.state=="pending"?"奖励尚未确认，返回大厅刷新后再查看。":"本局测试币 +"+r.collection_coin_delta+"；余额 "+development.balance;}
+                else {resultIndex%=count;var r=development.results[resultIndex];title+=" "+(resultIndex+1)+" / "+count;body=(r.state=="pending"?"结算待确认":"结算已保存")+" · "+(r.outcome=="victory"?"胜利":r.outcome=="eliminated"?"已淘汰":r.outcome=="aborted"?"对局作废":"存活但目标未完成")+" · "+r.score+"分";detail=r.state=="pending"?"奖励尚未确认，返回大厅刷新后再查看。":(development.scope=="formal"?"本局收藏币 +":"本局测试币 +")+r.collection_coin_delta+"；余额 "+development.balance;}
             }
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle",title},{"ModalBody1",body},{"ModalBody2",detail},{"ModalPrimaryLabel",count>1?"下一条":"返回大厅"}});
             var button=modal.transform.Find("ModalPrimary touch").GetComponent<Button>();button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>{if(count>1){if(codex)codexIndex++;else resultIndex++;ShowDevelopment(codex);}else CloseModal();});
@@ -178,7 +179,7 @@ namespace CivilizationReset
         {
             accountServer=server;fullRoleName=roleName;this.appearance=appearance;this.completion=completion;ready=!loading;
             walletServer=server;
-            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel","Lv. "+level},{"ServerName",(server??"")+" · 测试币 —"},
+            var copy=new Dictionary<string,string>{{"RoleName",roleName??""},{"RoleLevel",level>0?"Lv. "+level:""},{"ServerName",(server??"")+(DevelopmentSession.Mode=="wechat-mini"?" · 收藏币 —":" · 测试币 —")},
                 {"NextZone","全服进度暂不可用"},{"GlobalPercentage","—"},{"GlobalContributionCount","尚未接入进度服务"},
                 {"MyRank","正在加载排行…"},{"MyScore",""},{"WinCondition","存活  +  已提交目标"},{"MapTitle","逆转生存"},{"MapZone","副本准入尚未开放"},
                 {"MatchStartLabel",loading?"加载中…":"开始匹配"},{"RandomRuleCaption","私人训练不计排行与全服进度"}};
@@ -256,7 +257,7 @@ namespace CivilizationReset
             if(evt=="SettingsRequested"){dispatch("SettingsOpen");return;}
             if(evt=="HelpRequested"){Show("help",new Dictionary<string,string>{{"HelpExplanation0","完成并提交目标，且存活到结束。"},{"SkippedTutorialHint",!online?"当前离线，请先返回大厅重新连接。":completion=="skipped"?"上次跳过了引导，可以在这里补练。":"引导已完成，可以再次练习。"}});return;}
             if(evt=="RoleSwitchRequested"){
-                Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2",development==null?"测试币：暂不可用。返回角色列表不会删除角色。":"测试币余额："+development.balance+"。与正式钱包隔离。"}});
+                Show("role_switch",new Dictionary<string,string>{{"ModalBody1","当前角色："+(fullRoleName??"")+"\nUID："+(playerId??"暂不可用")},{"ModalBody2",development==null?"测试币：暂不可用。返回角色列表不会删除角色。":(development.scope=="formal"?"收藏币余额：":"测试币余额：")+development.balance}});
                 var identity=modal.transform.Find("ModalBody1").GetComponent<RectTransform>();identity.anchoredPosition+=new Vector2(0,20);
                 var r=RectNode("DevelopmentResults touch",modal.transform,new float[]{750,590,420,60});var image=r.gameObject.AddComponent<Image>();image.sprite=Art("btn_secondary_normal");var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>Handle("DevelopmentResultsRequested"));
                 var label=RectNode("DevelopmentResultsLabel",modal.transform,new float[]{750,590,420,60}).gameObject.AddComponent<Text>();label.font=font;label.fontSize=26;label.alignment=TextAnchor.MiddleCenter;label.color=new Color(.07f,.23f,.39f);label.text="查看测试结算";label.raycastTarget=false;

@@ -17,3 +17,5 @@
 
 2026-10-11世界查询：GET /v1/worlds/{world_id}，须有效会话及该世界档案，返回data对象：world_id,total_points,current_era_id,eras[],next_threshold（未配置/全部开放为null）,content_state（collecting/preparing/configuration_required/complete）,revision,updated_at；增加opened_maps、next_story_preview、recent_contributions[{match_id,points}]。eras每项era_id/title/threshold（null表示待运营配置）/released/map_ids/story_preview/state。状态published不可因配置回滚撤销。
 配置CR_WORLD_ERA_CONFIG为仓库外JSON，world_id映射{revision,eras}。必须含E000—E008顺序；E000门槛0且已发布，后续已配置累计门槛严格递增；null之后不得再有数值。仅可信运营配置标记released，不接受客户端发布请求。相同revision不同内容拒绝、较低revision沿用持久配置。配置版本与开放事件持久化；不回写或重算既有贡献。测试例仅E001=5000，其余待定。
+
+2026-10-13 联调修正：`active_ms` 交接字段为非负整数毫秒。房间内单调时钟保留小数累计，冻结交接时统一向下取整并限制到300000；不能逐帧向上取整或把29999.x毫秒认定为满足30秒资格。验收增加真实小数时钟序列与冻结重复读取。

@@ -28,6 +28,27 @@ def era_config(revision=1,threshold=2,released=False):
     return dict(revision=revision,eras=[dict(era_id=f'E{i:03}',title=title,threshold=0 if i==0 else threshold if i==1 else None,released=i==0 or i==1 and released,map_ids=['M001'] if i==0 else ['M002'] if i==1 else [],story_preview='测试故事预告' if i==1 else '') for i,title in enumerate(titles)])
 
 class FormalTests(unittest.TestCase):
+    def test_fractional_room_activity_handoff_commits(self):
+        import os,subprocess
+        node=os.environ.get('CR_ROOM_NODE')
+        if not node:self.skipTest('pinned Node required')
+        room=Path(__file__).resolve().parents[1]/'room'
+        script="""
+import {ContributionEvidence} from '%s';
+import {RoundResults} from '%s';
+const c=new ContributionEvidence(['p']);
+for(let i=0;i<700;i++)c.activity('p',i*50+.125,49.999,6000,6000);
+c.publicTask('p','Q001');
+const r=new RoundResults('fractional',['p']);r.publicTask('p','Q001');
+r.freeze([{id:'p',alive:true,online:true,accepted:true,memory:4,stories:[]}]);
+console.log(JSON.stringify({event:'results.frozen',match_id:'fractional',world_id:'world-main',previews:[r.preview('p')],contribution:{scope:'formal',facts:c.freeze([{id:'p',victory:true,stories:[]}]),calculation:{}}}));
+"""%((room/'contribution.ts').as_uri(),(room/'results.ts').as_uri())
+        event=json.loads(subprocess.check_output([node,'--input-type=module','-e',script],text=True,timeout=15))
+        self.assertEqual(event['contribution']['facts'][0]['active_ms'],34999)
+        self.s.started(start('fractional',stamp=self.now));self.now+=300000
+        for _ in range(10):self.s.commit(event)
+        self.assertEqual(self.s.profile('a','s1')['collection_coin_balance'],'4')
+        self.assertEqual(self.s.result('fractional','p')['world_contribution'],1)
     def setUp(self):
         self.db=sqlite3.connect(':memory:');self.now=STAMP;self.s=FormalWorldStore(self.db,DIRECTORY,lambda:self.now)
         self.s.provision('a','s1','p',BODY)

@@ -232,6 +232,69 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request(reads[0],token=token)[0],401)
         self.assertEqual(self.request('/characters',data,token)[0],401)
 
+    def test_formal_tutorial_lobby_match_chain(self):
+        from unittest.mock import patch
+        from app import FormalWorldStore
+        import copy,uuid
+        config={'agreement_versions':{'terms':'fixture','privacy':'fixture'}}
+        with patch('app.wechat_configuration',return_value=config),patch('app.wechat_exchange',return_value='wx-chain'):
+            login=self.request('/v1/auth/mini-session',dict(platform_code='fixture',client_build=1,agreement_versions=config['agreement_versions']))[1]['data']
+        token=login['token'];account=login['account_id']
+        with patch.dict(self.server.formal_world.servers,{'formal-1':'world-formal','formal-2':'world-formal'},clear=True):
+            self.assertEqual(self.request('/v1/servers/enter',dict(server_id='formal-1',client_build=1),token)[0],200)
+            with patch.dict(os.environ,{'CR_NICKNAME_RULES':'fixture-only'}),patch('app.nickname_allowed',return_value=True):
+                role=self.request('/v1/profile/roles',dict(world_id='world-formal',display_name='正式流程',base_avatar_id='appearance_female_01'),token)[1]['data']['role']
+            entry=self.request('/v1/sessions/enter',dict(server_id='formal-1',role_id=role['role_id'],client_build=1,manifest_version='local-bundled-v1',protocol_version='local-test-v0'),token)
+            self.assertEqual(entry[0],200);self.assertEqual(entry[1]['data']['entry_state'],'tutorial')
+            scope=dict(server_id='formal-1',role_id=role['role_id'],tutorial_version='1.0',rules_version='fd07-v1')
+            self.assertEqual(self.request('/tutorial/open',scope,token)[0],200)
+            self.assertEqual(self.request('/training/open',{**scope,'server_id':'local-1','open_id':'bad'},token)[0],404)
+            opened=self.request('/training/open',{**scope,'open_id':'one'},token)
+            self.assertEqual(opened[0],200);self.assertEqual(opened[1]['stage_id'],'G01')
+            snapshot=opened[1]
+            save={**scope,'runtime_id':snapshot['runtime_id'],'mutation_id':'save-formal','expected_revision':snapshot['progress_revision'],'kind':'skipped'}
+            original=self.server.formal_world.identity_profile(account,'formal-1')
+            self.server.db.execute("CREATE TRIGGER reject_formal_training_receipt BEFORE INSERT ON fw_mutations BEGIN SELECT RAISE(ABORT,'fixture'); END")
+            try:self.assertEqual(self.request('/training/save',save,token)[0],503)
+            finally:self.server.db.execute('DROP TRIGGER reject_formal_training_receipt')
+            self.assertEqual(self.server.formal_world.identity_profile(account,'formal-1'),original)
+            self.assertEqual(self.request('/training/status',save,token)[1]['kind'],'not_received')
+            snapshot=self.request('/training/open',{**scope,'open_id':'retry'},token)[1]
+            save.update(runtime_id=snapshot['runtime_id'],expected_revision=snapshot['progress_revision'])
+            self.assertEqual(self.request('/training/save',save,token)[0],200)
+            # Reconstruct the central store and clear runtime receipts to model process-level reload.
+            self.server.runtimes.clear();self.server.mutations.clear()
+            self.server.formal_world=FormalWorldStore(self.server.db,dict(self.server.formal_world.servers))
+            result=self.request('/training/status',save,token)
+            self.assertEqual(result[1]['kind'],'committed');self.assertEqual(self.request('/training/save',save,token)[0],200)
+            self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['status'],'skipped')
+            before=self.server.formal_world.profile(account,'formal-1')
+            replay=self.request('/training/open',{**scope,'open_id':'replay','replay':True},token)[1]
+            self.assertEqual(replay['stage_id'],'G01')
+            self.assertEqual(self.server.formal_world.profile(account,'formal-1'),before)
+            self.assertEqual(self.request('/v1/servers/enter',dict(server_id='formal-2',client_build=1),token)[0],200)
+            lobby=self.request('/v1/lobby',token=token)
+            self.assertEqual(lobby[0],200);self.assertEqual(lobby[1]['data']['scope'],'formal')
+            self.assertEqual(lobby[1]['data']['profile']['player_id'],role['player_id'])
+            self.assertEqual(lobby[1]['data']['wallet']['collection_coin'],'0')
+            with patch.object(self.server.formal_world,'profile',side_effect=OSError('unavailable')):
+                degraded=self.request('/v1/lobby',token=token)
+            self.assertEqual(degraded[0],200);self.assertFalse(degraded[1]['data']['wallet_available']);self.assertIsNone(degraded[1]['data']['wallet'])
+            self.assertEqual(self.request('/v1/profile/appearance',token=token)[1]['data']['slots']['outfit'],'local-initial')
+            if self.server.room_bridge:
+                self.assertEqual(self.request('/v1/match/tickets',dict(map_id='M001',content_version='local-bundled-v1',protocol_version='local-test-v0'),token)[1]['code'],'WORLD_CONTENT_UNAVAILABLE')
+                from test_formal_world import era_config
+                self.server.formal_world.configure_eras('world-formal',era_config())
+                ticket=self.request('/v1/match/tickets',dict(map_id='M001',content_version='local-bundled-v1',protocol_version='local-test-v0'),token)
+                self.assertEqual(ticket[0],200,ticket)
+                current=self.request('/v1/match/current',token=token)[1]['data'];self.assertEqual(current['ticket_id'],ticket[1]['data']['ticket_id'])
+                enter=self.request('/v1/sessions/enter',dict(server_id='formal-2',role_id=role['role_id'],client_build=1,manifest_version='local-bundled-v1',protocol_version='local-test-v0'),token)
+                self.assertEqual(enter[1]['data']['entry_state'],'reconnect')
+                self.request('/v1/match/tickets/'+current['ticket_id'],token=token,method='DELETE')
+            self.assertFalse(any(k[0]==account for k in self.server.roles));self.assertFalse(any(k[0]==account for k in self.server.profiles))
+            self.assertEqual(self.server.db.execute('SELECT count(*) FROM fw_wallet_entries WHERE player=?',(role['player_id'],)).fetchone()[0],0)
+            self.assertEqual(self.server.db.execute('SELECT count(*) FROM fw_eligibility WHERE account=?',(account,)).fetchone()[0],0)
+
     def test_wechat_first_formal_role_flow(self):
         from unittest.mock import patch
         from pathlib import Path

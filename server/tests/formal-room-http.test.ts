@@ -9,6 +9,7 @@ import WebSocket from 'ws';
 test('formal HTTP admission shares profile and room waits for durable authenticated-ready start',{timeout:30000},async(t)=>{
     const script=`from app import LocalServer
 from formal_world import FormalWorldStore
+from test_formal_world import era_config
 import hashlib,json
 class Fixture(LocalServer):
  def issue_access(self,sid):
@@ -18,7 +19,7 @@ class Fixture(LocalServer):
  def receive_results(self,event):
   super().receive_results(event)
   if event['event']=='match.started':print('START:'+json.dumps({'humans':len(event['players']),'world':event['world_id']}),flush=True)
-s=Fixture(('127.0.0.1',0));s.formal_world=FormalWorldStore(s.db,{'s1':'formal-fixture','s2':'formal-fixture'});print(s.server_port,flush=True);s.serve_forever()`;
+s=Fixture(('127.0.0.1',0));s.formal_world=FormalWorldStore(s.db,{'s1':'formal-fixture','s2':'formal-fixture'});s.formal_world.configure_eras('formal-fixture',era_config());print(s.server_port,flush=True);s.serve_forever()`;
     const child=spawn(process.env.CR_TEST_PYTHON||'python3',['-u','-B','-c',script],{cwd:fileURLToPath(new URL('../local/',import.meta.url)),env:{...process.env,CR_ROOM_NODE:process.execPath}});
     let socket:WebSocket|undefined;const lines=createInterface({input:child.stdout});const events:string[]=[];
     t.after(()=>{socket?.terminate();lines.close();child.kill();});

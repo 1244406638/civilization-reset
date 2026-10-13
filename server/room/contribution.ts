@@ -12,7 +12,11 @@ export class ContributionEvidence {
         if(room&&!f.rooms.includes(room.id))f.rooms.push(room.id);
     }
     publicTask(id:string,node:string){const f=this.facts.get(id);if(!this.frozen&&f&&!f.public_nodes.includes(node))f.public_nodes.push(node);}
-    freeze(outcomes:readonly {id:string;victory:boolean;stories:string[]}[]){if(!this.frozen){for(const o of outcomes){const f=this.facts.get(o.id);if(f){f.victory=o.victory;f.story_instances=o.victory?[...new Set(o.stories)].sort():[];}}this.frozen=true;}return structuredClone([...this.facts.values()]);}
+    freeze(outcomes:readonly {id:string;victory:boolean;stories:string[]}[]){if(!this.frozen){for(const o of outcomes){const f=this.facts.get(o.id);if(f){f.victory=o.victory;f.story_instances=o.victory?[...new Set(o.stories)].sort():[];}}
+        // The monotonic clock carries sub-millisecond fractions. The settlement wire uses integer milliseconds.
+        // Round only once, at freeze, so small valid intervals are retained without rounding activity upward.
+        for(const f of this.facts.values())f.active_ms=Math.min(R.DurationSeconds*1000,Math.floor(f.active_ms));
+        this.frozen=true;}return structuredClone([...this.facts.values()]);}
 }
 export function calculateContribution(facts:readonly ContributionFact[],eligible:ReadonlySet<string>){
     const ids=new Set<string>(),nodes=new Set<string>(),stories=new Set<string>();

@@ -26,3 +26,5 @@ GET /v1/tutorial及start/progress/skip成功data附加training_config；原记�
 
 ## 几何唯一来源（2026-10-10）
 既有开发几何转入tutorial-geometry-v1.json，由generate_tutorial_geometry.py生成两端常量和可行走判定。坐标、边界、半径、障碍均与旧版本相同；场景/地图/预测共同读取。无网络字段变化，新旧服务兼容，不增加碰撞或改动通路。未来改变几何须另行更新兼容版本与双方测试，不能只改图片。
+
+正式世界增量：wechat-mini绑定已选择的受控server/world和本人角色。FD07标准接口、/tutorial/open及/training/*仅允许fd07-v1；训练状态存中央角色，回执与引导同一事务，零经济收益，旧开发世界不变。正式/v1/lobby使用同一页面展示字段，scope=formal；不把正式结果/钱包写入开发账本。正式角色后的客户端路由复用既有训练/大厅/房间页面。

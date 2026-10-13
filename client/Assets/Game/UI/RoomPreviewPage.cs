@@ -65,7 +65,7 @@ namespace CivilizationReset
         {
             string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}
             using(var r=new UnityWebRequest(url,method)){
-                active=r;r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;
+                active=r;r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;
                 if(body!=null){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));r.SetRequestHeader("Content-Type","application/json");}
                 try{
                     yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
@@ -141,7 +141,11 @@ namespace CivilizationReset
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             socket=new ClientWebSocket();_ = Receive(socket,uri.Uri,ticket.room_ticket,cancellation.Token,socketGeneration);
 #else
+#if UNITY_WEBGL
+            OpenWechatSocket(uri.Uri.AbsoluteUri,ticket.room_ticket);
+#else
             message="当前平台房间传输尚未接入。";
+#endif
 #endif
         }
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
@@ -192,7 +196,7 @@ namespace CivilizationReset
                 message=next.room.status=="finished"?"服务端300秒已冻结，请查看下方权威结算结果。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_WEBGL || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
             if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!sending&&Time.realtimeSinceStartup>=nextInput){
                 nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;mapView.Aim=aim;_ = SendMove(direction,socketGeneration);
@@ -203,8 +207,8 @@ namespace CivilizationReset
             if(Application.isFocused&&connected&&!details&&!confirmLeave&&!mapView.FullMap){if(Input.GetKeyDown(KeyCode.E))BeginHeldInteraction(1);if(Input.GetKeyDown(KeyCode.Space))QueueAttack();}
             if(connected&&Time.realtimeSinceStartup-received>5){CloseSocket();message="5秒未收到服务器快照，已停止显示推进。请重试连接。";}
         }
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         [Serializable] private sealed class MoveInput {public string type="move";public long seq;public float x,y;}
+#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
         private async Task SendMove(Vector2 direction,int generation){
             sending=true;
             try{var bytes=Encoding.UTF8.GetBytes(JsonUtility.ToJson(new MoveInput{seq=++inputSeq,x=direction.x,y=direction.y}));
@@ -465,6 +469,9 @@ namespace CivilizationReset
         private void CloseSocket(){heldTarget=null;heldSource=0;releaseInteraction=false;connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(socket!=null){socket.Abort();socket.Dispose();socket=null;}
+#endif
+#if UNITY_WEBGL && !UNITY_EDITOR
+            CR_RoomClose();
 #endif
             Incoming ignored;while(incoming.TryDequeue(out ignored)){}
         }

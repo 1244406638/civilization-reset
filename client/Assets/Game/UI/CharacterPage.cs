@@ -221,7 +221,6 @@ namespace CivilizationReset
                 Message("客户端或资源版本已更新，请重新打开游戏完成更新后再进入。");Render();yield break;}
             if(status!=200||reply==null||!ValidRestore(reply.data)){Message(authExpired?"登录已失效，请重新登录。":"档案恢复失败，原角色已保留，请重试。");Render();yield break;}
             selected.display_name=reply.data.player_snapshot.display_name;
-            if(formal){Message("正式档案已恢复，下一步为"+(reply.data.entry_state=="tutorial"?"新手引导":reply.data.entry_state=="lobby"?"大厅":"对局恢复")+"；该页面的正式接入尚未完成。");Render();yield break;}
             TutorialEntryPage.Open(this,token,serverId,selected.role_id,reply.data.entry_state,reply.data.entry_state=="reconnect"?reply.data.active_match.ticket_id:null,reply.data.entry_state=="result"?reply.data.recovery_match_id:null);
         }
         private IEnumerator EnterRole()

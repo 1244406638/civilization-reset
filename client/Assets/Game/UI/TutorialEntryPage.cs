@@ -12,7 +12,7 @@ namespace CivilizationReset
     public sealed class TutorialEntryPage : MonoBehaviour
     {
         [Serializable] private sealed class Role { public string role_id,player_id,world_id,display_name,appearance_id,onboarding_completion_kind;public int level,revision; }
-        [Serializable] private sealed class Snapshot { public LobbyView.Feature[] features;public LobbyView.DevelopmentSummary development_summary;public LobbyView.Notifications development_notifications;public LobbyView.DevelopmentMap development_map;public Role role,profile;public string server_id;public MatchAccess match_access;public LobbyReply world_summary,leaderboard_summary;public bool wallet_available,room_preview_available;public bool can_skip,training_available,matching_available;public int progress_revision; }
+        [Serializable] private sealed class Snapshot { public LobbyView.Feature[] features;public LobbyView.DevelopmentSummary development_summary;public LobbyView.Notifications development_notifications;public LobbyView.DevelopmentMap development_map;public Role role,profile;public string server_id,scope;public MatchAccess match_access;public LobbyReply world_summary,leaderboard_summary;public bool wallet_available,room_preview_available;public bool can_skip,training_available,matching_available;public int progress_revision; }
         [Serializable] private sealed class MatchAccess {public bool allowed;public string block_reason;}
         [Serializable] private sealed class LobbyEnvelope {public Snapshot data;}
         [Serializable] private sealed class RequestData { public string server_id,role_id,mutation_id;public int expected_revision; }
@@ -60,7 +60,7 @@ namespace CivilizationReset
             if(destination=="lobby"){
                 if(snapshot!=null)ProfileSettingsClient.Bind(token);
                 lobbyView=new LobbyView(content,font,LobbyEvent);lobbyView.ConfigureNotices(server+"/"+roleId,key=>PlayerPrefs.GetInt(key,0)==1,key=>{PlayerPrefs.SetInt(key,1);PlayerPrefs.Save();});lobbyView.Render(snapshot!=null?snapshot.role.display_name:null,snapshot!=null?snapshot.role.level:0,server,snapshot!=null?snapshot.role.appearance_id:null,snapshot!=null?snapshot.role.onboarding_completion_kind:null,snapshot==null);
-                lobbyView.SetCostume(lobbyOutfit);if(snapshot!=null)StartCoroutine(RestoreCostume());lobbyView.SetMap(snapshot!=null?snapshot.development_map:null);lobbyView.SetFeatures(snapshot!=null?snapshot.features:null);lobbyView.SetDevelopment(snapshot!=null?snapshot.development_summary:null);lobbyView.SetNotifications(snapshot!=null?snapshot.development_notifications:null);if(snapshot!=null)lobbyView.SetProfileIdentity(snapshot.role.player_id);if(snapshot!=null)lobbyView.SetConnection(connected,lastSync,false);if(campaigns.Current!=null)lobbyView.SetCampaign(campaigns.Current,null,progressStale);lobbyView.SetRanking(rankings.Current,rankingState);hint=Label(Application.isEditor&&snapshot!=null&&snapshot.room_preview_available?"开发匹配使用测试账本，与正式排行和世界进度隔离。":"",500,920,950,80,26,Color.white);Resize();return;
+                lobbyView.SetCostume(lobbyOutfit);if(snapshot!=null)StartCoroutine(RestoreCostume());lobbyView.SetMap(snapshot!=null?snapshot.development_map:null);lobbyView.SetFeatures(snapshot!=null?snapshot.features:null);lobbyView.SetDevelopment(snapshot!=null?snapshot.development_summary:null);lobbyView.SetNotifications(snapshot!=null?snapshot.development_notifications:null);if(snapshot!=null)lobbyView.SetProfileIdentity(snapshot.role.player_id);if(snapshot!=null)lobbyView.SetConnection(connected,lastSync,false);if(campaigns.Current!=null)lobbyView.SetCampaign(campaigns.Current,null,progressStale);lobbyView.SetRanking(rankings.Current,rankingState);hint=Label(Application.isEditor&&DevelopmentSession.Mode!="wechat-mini"&&snapshot!=null&&snapshot.room_preview_available?"开发匹配使用测试账本，与正式排行和世界进度隔离。":"",500,920,950,80,26,Color.white);Resize();return;
             }
             Art("UI05/bg_tutorial_museum",0,0,1920,1080);Art("UI04/panel_celestial",455,203,1010,667,true);Label("欢迎来到训练场",570,280,780,90,42);
             Label("私人训练将介绍移动、交互、身份与生存。\n可暂停、保存退出，或确认跳过后进入大厅。",565,400,790,155,30);
@@ -92,7 +92,7 @@ namespace CivilizationReset
         private void LateUpdate(){Resize();}
         private string Payload(){return JsonUtility.ToJson(new RequestData{server_id=server,role_id=roleId});}
         private IEnumerator Send(string path,string payload,Action<long,string> done,string method=null)
-        {string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}int generation=requestGeneration;using(var r=new UnityWebRequest(url,method??(payload==null?"GET":"POST"))){active=r;if(payload!=null)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(generation!=requestGeneration||!isActiveAndEnabled)yield break;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
+        {string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}int generation=requestGeneration;using(var r=new UnityWebRequest(url,method??(payload==null?"GET":"POST"))){active=r;if(payload!=null)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(generation!=requestGeneration||!isActiveAndEnabled)yield break;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
         private IEnumerator Load()
         {yield return PrepareEntryResources();if(!CivilizationReset.Content.ContentRuntime.Instance.Success){ShowResourceFailure();yield break;}if(destination=="lobby"){reconnect.Reset();yield return RefreshLobby();yield break;}if(busy)yield break;busy=true;snapshot=null;Draw();string error=null;yield return Send(destination=="lobby"?"/lobby/open":"/tutorial/open",Payload(),(code,body)=>{if(body!=null){try{snapshot=JsonUtility.FromJson<Snapshot>(body);if(snapshot.role==null)snapshot=null;}catch{snapshot=null;}}if(snapshot==null)error=code==401?"登录已过期，请返回角色页重新登录。":(destination=="lobby"?"大厅加载失败，请重试连接。已保存的训练结果不会重复提交。":"加载失败，请重试。");});busy=false;Draw();if(error!=null){hint.text=error;if(lobbyView!=null){hint.text="";lobbyView.Failed(error);}}else if(destination=="tutorial"||TrainingPage.HasPending(server,roleId))StartTraining(false);else if(destination=="lobby"){nextCampaign=0;if(campaignLoop==null)campaignLoop=StartCoroutine(PollCampaign());}}
         private IEnumerator PrepareEntryResources(){
@@ -166,7 +166,7 @@ namespace CivilizationReset
         private static Snapshot ParseAggregate(string body,string expectedServer,string expectedRole)
         {
             try{var envelope=JsonUtility.FromJson<LobbyEnvelope>(body);var next=envelope==null?null:envelope.data;
-                if(next==null||next.profile==null||next.server_id!=expectedServer||next.profile.role_id!=expectedRole||next.profile.world_id!="development-main"||string.IsNullOrEmpty(next.profile.player_id)||next.profile.revision<1||next.match_access==null||next.match_access.allowed||next.matching_available||next.wallet_available)return null;
+                if(next==null||next.profile==null||next.server_id!=expectedServer||next.profile.role_id!=expectedRole||(DevelopmentSession.Mode=="wechat-mini"?(next.scope!="formal"||next.profile.world_id=="development-main"||string.IsNullOrEmpty(next.profile.world_id)):(next.scope=="formal"||next.profile.world_id!="development-main"))||string.IsNullOrEmpty(next.profile.player_id)||next.profile.revision<1||next.match_access==null||next.match_access.allowed||next.matching_available||next.wallet_available&&next.scope!="formal")return null;
                 next.role=next.profile;return next;
             }catch{return null;}
         }
@@ -237,6 +237,7 @@ namespace CivilizationReset
             if(!foreground||!isActiveAndEnabled)yield break;
             if(!CivilizationReset.Content.ContentRuntime.Instance.Success){lobbyView.AdmissionFailed(CivilizationReset.Content.ContentRuntime.Instance.Error);yield break;}
             if(snapshot.development_map!=null&&!snapshot.development_map.Compatible()){lobbyView.AdmissionFailed("地图资源与服务器版本不一致，请更新客户端后重试。未创建匹配队列。");yield break;}
+            if(DevelopmentSession.Mode=="wechat-mini"&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role.display_name,snapshot.role.appearance_id);yield break;}
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(snapshot!=null&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role==null?"":snapshot.role.display_name,snapshot.role==null?"":snapshot.role.appearance_id);yield break;}
 #endif
@@ -284,6 +285,7 @@ namespace CivilizationReset
             // A script reload can preserve page state while dropping the plain C# view.
             // Do not start a request until that view exists again.
             if(rankingBusy||!foreground||!connected||lobbyView==null)yield break;
+            if(DevelopmentSession.Mode=="wechat-mini"){rankingRequested=false;rankingExpires=Time.realtimeSinceStartup+30;yield break;}
             rankingBusy=true;rankingRequested=false;rankingExpires=Time.realtimeSinceStartup+30;rankingState="loading";lobbyView.SetRanking(null,rankingState);
             int generation=requestGeneration;var scope=LobbyScope();
             string url;if(!ServiceEndpoint.TryUrl("/lobby/ranking",out url)){rankingBusy=false;rankingState="failed";lobbyView.SetRanking(null,rankingState);yield break;}

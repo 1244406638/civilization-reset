@@ -46,3 +46,11 @@ test('accepted direction into collision accrues no effective movement time',()=>
  for(let x=RoomMap.radius;x<RoomMap.width-RoomMap.radius;x+=100)if(walkable(x,RoomMap.spawns[0].y)&&!walkable(x+RoomMap.speed*RoomMap.tick_ms/1000,RoomMap.spawns[0].y)){point={x,y:RoomMap.spawns[0].y};break;}
  assert.ok(point);const g=new Gameplay(['a'],'blocked',new Movement(['a'],[point]));g.input('a',{type:'move',seq:1,x:1,y:0},0);g.advance(50);g.advance(300000,true);assert.equal(g.contributionHandoff().facts[0].active_ms,0);
 });
+
+test('fractional monotonic activity freezes as bounded integer milliseconds without rounding eligibility up',()=>{
+ const e=new ContributionEvidence(['a']);for(let i=0;i<600;i++)e.activity('a',i*50+.25,49.999,1000,1000);
+ const facts=e.freeze([{id:'a',victory:true,stories:[]}]);assert.equal(facts[0].active_ms,29999);assert(Number.isSafeInteger(facts[0].active_ms));
+ assert.equal(calculateContribution(facts,new Set(['a'])).total,0);assert.deepEqual(e.freeze([]),facts);
+ const exact=new ContributionEvidence(['a']);for(let i=0;i<600;i++)exact.activity('a',i*50+.25,50,1000,1000);
+ assert.equal(exact.freeze([])[0].active_ms,30000);
+});

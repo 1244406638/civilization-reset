@@ -281,3 +281,5 @@ UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端�
 正式微信启动：客户端配置结构见examples/bootstrap-wechat-client.example.json。仅模板，不覆盖现有BootstrapConfig或启用生产。微信包使用wechat渠道；服务端CR_BOOTSTRAP_CONFIG的manifest_version必须指向已发布签名清单，CR_CONTENT_MANIFEST_DIR与客户端ContentConfig信任配置配套；微信批准协议正文完整后才返回正式启动信息。现行local-test-v0是协议兼容标识，身份仍为wechat-mini。未完成角色/训练/大厅正式路由前不可把此检查通过当作全流程可用。
 
 正式角色检查：隔离工程Assets/Editor放入FormalCharacterNetworkChecks.cs，执行FormalCharacterNetworkChecks.Run，使用随机回环端口和虚构凭证，验证真实UnityWebRequest创建响应丢失恢复及连点；不会访问生产账号。WechatClientChecks.Run包含正式角色数据校验及旧CharacterRecoveryChecks回归。测试需隔离ContentConfig以使用随包UI资源，结束恢复；不代表微信包实测。
+
+正式主流程联调：tools/tests/formal-flow-fixture.py仅绑定127.0.0.1:18797，使用平台换码mock、临时SQLite和已发布世界fixture，禁止部署。CR_ROOM_NODE指向固定Node。隔离团结工程复制FormalFlowHttpChecks.cs与DesktopVictoryPilot.cs到Editor后执行FormalFlowHttpChecks.Run；使用真实UI操作入口和正常300秒时钟，不写入战斗结果。禁用隔离ContentConfig后必须恢复。WechatTransportCompile.Run只编译已安装小游戏目标的托管程序集，不代表平台构建；tools/tests/wechat-room.test.cjs检查桥接回调，不代表真实微信连接。
