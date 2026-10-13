@@ -39,3 +39,7 @@
 2026-10-13 接通实施前验收：仅上传当前交付包引用的资源，远端SHA256/文件长度一致且服务器本机HTTPS可读；另从当前电脑验证公网HTTPS/WSS，检查登录配置状态但不输出密钥、不将协议草稿改成已审核。上传工具需支持显式构建目录及SDK未压缩txt数据包，保留旧资源。公网阻断不能以关闭证书校验或改成本地假登录标记通过。
 
 2026-10-13 新包接通核验：部署入口新增ResourceBuildPath，支持SDK txt/br数据格式，先验证全部引用文件存在/非空/唯一再上传。当前交付包两份资源经resource-upload上传成功，服务器HTTPS完整下载摘要一致；网关API/WSS本机检查通过。当前电脑HTTPS仍SSLEOFError/TLS1.2握手失败，HTTP本轮308转HTTPS（不能据本次结果断言具体拦截方）。微信bootstrap返回PLATFORM_AUTH_UNAVAILABLE，服务器登录disabled、密钥存在、协议未审核且正文未配置；客户端签名内容配置仍缺。不修改审核标记、不假称运行通过。4项上传分支测试均mock网络通过，初次测试计数器作用域错误修正后重跑通过。证据wechat-resource-connect-evidence.json；人工审核待审核。
+
+2026-10-14 用户新生成包同步验收（执行前）：读取client/Builds/WeChat当前game.js，只上传其引用资源，校验本地/远端/服务器HTTPS下载SHA256；保留旧文件，不改主工程配置。独立记录电脑公网访问和未执行手机验收。
+
+2026-10-14 用户新导出同步完成：当前game.js引用64e6edde0aab69eb数据包118067242字节、d57969089c07277a代码包5612647字节；经deploy.ps1 resource-upload上传及服务器HTTPS完整下载SHA256均匹配。本地文件与四桥接检查通过，开发者工具已打开当前WeChat/minigame。电脑公网HTTPS仍SSLEOFError；未重新执行引擎构建或手机游戏验收。证据wechat-user-build-20261014-evidence.json，人工审核待审核。

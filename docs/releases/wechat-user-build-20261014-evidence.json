@@ -1,0 +1,44 @@
+{
+  "export_files": "passed",
+  "runtime": "not_tested",
+  "cdn": "https://res.likebing.asia",
+  "files": [
+    {
+      "path": "minigame\\game.js",
+      "bytes": 8178,
+      "sha256": "beae7359a4885f85d9a5a0e5600ddea453b38d6eb0071a5dadd4cd8e7356d449"
+    },
+    {
+      "path": "minigame\\game.json",
+      "bytes": 655,
+      "sha256": "dd2d9ed37504731886f700a747a89494c778ea4952a202556af461cb040bcea0"
+    },
+    {
+      "path": "minigame\\project.config.json",
+      "bytes": 1742,
+      "sha256": "01851b97aad20012555e42874d512aecb9d72a146c0fc22349f4fe316925df2e"
+    },
+    {
+      "path": "minigame\\webgl.wasm.framework.unityweb.js",
+      "bytes": 940229,
+      "sha256": "adeecfbc86abd08b881b50df6d59080341b24c8a43e6b1cafd3939eec8916114"
+    },
+    {
+      "path": "webgl\\64e6edde0aab69eb.webgl.data.unityweb.bin.br",
+      "bytes": 118067242,
+      "sha256": "04c1c0bc5dc2a79752e450c1f63b60ed4cf76140bdc23ec553320efa451e6114"
+    },
+    {
+      "path": "webgl\\d57969089c07277a.webgl.wasm.code.unityweb.wasm.br",
+      "bytes": 5612647,
+      "sha256": "5130793d4c3450c8403d3bb03b1c6378958a854bea2fb2221204ee91eb8fcab7"
+    }
+  ],
+  "date": "2026-10-14",
+  "git_baseline": "bd384988b8506b8be2727fb3a5c682b46ee79a5f",
+  "upload": "passed",
+  "server_https_download_sha256": "matched",
+  "local_https": "SSLEOFError",
+  "devtools_open": "passed",
+  "human_review": "pending"
+}

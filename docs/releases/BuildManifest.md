@@ -805,3 +805,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-13 微信包交付：当前源码隔离 MiniGame IL2CPP 构建及 SDK 转换成功（wechat-delivery-build-2.log，退出0），输出 client/Builds/WeChat-20261013-current/minigame；旧主工程导出不覆盖。首次复制源码造成隔离工程 Editor 重复定义，移出旧副本重试通过。四桥接链接、JS语法、4项文件校验测试及5项桥接测试通过；交付副本再次校验通过。微信开发者工具 CLI open 和 preview 实际成功，预览总包6444888字节、主包1145938字节，二维码本机留存。资源未上传、手机完整流程未执行；签名内容/登录配置/公网资源仍为独立运行阻塞。证据见 docs/releases/wechat-package-delivery-evidence.json。人工审核待审核。
 
 2026-10-13 新包接通核验：部署入口新增ResourceBuildPath，支持SDK txt/br数据格式，先验证全部引用文件存在/非空/唯一再上传。当前交付包两份资源经resource-upload上传成功，服务器HTTPS完整下载摘要一致；网关API/WSS本机检查通过。当前电脑HTTPS仍SSLEOFError/TLS1.2握手失败，HTTP本轮308转HTTPS（不能据本次结果断言具体拦截方）。微信bootstrap返回PLATFORM_AUTH_UNAVAILABLE，服务器登录disabled、密钥存在、协议未审核且正文未配置；客户端签名内容配置仍缺。不修改审核标记、不假称运行通过。4项上传分支测试均mock网络通过，初次测试计数器作用域错误修正后重跑通过。证据wechat-resource-connect-evidence.json；人工审核待审核。
+
+2026-10-14 用户新导出同步完成：当前game.js引用64e6edde0aab69eb数据包118067242字节、d57969089c07277a代码包5612647字节；经deploy.ps1 resource-upload上传及服务器HTTPS完整下载SHA256均匹配。本地文件与四桥接检查通过，开发者工具已打开当前WeChat/minigame。电脑公网HTTPS仍SSLEOFError；未重新执行引擎构建或手机游戏验收。证据wechat-user-build-20261014-evidence.json，人工审核待审核。
