@@ -21,8 +21,8 @@ namespace CivilizationReset
         }
         private void CompactButton(string id,Transform parent,string label,string evt,float x,float y,float w,bool enabled){
             var rect=ServerListView.Rect(id,parent,x,y,w,48);rect.gameObject.AddComponent<Image>().color=Color.clear;var button=rect.gameObject.AddComponent<Button>();button.interactable=enabled;button.onClick.AddListener(()=>Handle(evt));
-            var art=CompactArt("Artwork",rect,"UI06/"+(w<100?"btn_icon_normal":"btn_compact_normal"),0,0,w,48);button.targetGraphic=art;button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Art("UI06/"+(w<100?"btn_icon_pressed":"btn_compact_pressed"))};
-            var caption=CompactText("Label",rect,label,8,0,w-16,48,18);caption.alignment=TextAnchor.MiddleCenter;
+            var art=CompactArt("Artwork",rect,"UI06/"+(w<100?"btn_icon_normal":"btn_compact_normal"),0,0,w,48);art.color=enabled?Color.white:new Color(.46f,.5f,.54f,1);button.targetGraphic=art;button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Art("UI06/"+(w<100?"btn_icon_pressed":"btn_compact_pressed"))};
+            var caption=CompactText("Label",rect,label,8,0,w-16,48,18);caption.alignment=TextAnchor.MiddleCenter;caption.color=enabled?Color.white:new Color(.65f,.7f,.75f);
         }
         private Image CompactArt(string id,Transform parent,string asset,float x,float y,float w,float h){var image=ServerListView.Rect(id,parent,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=Art(asset);image.preserveAspect=true;image.rectTransform.pivot=new Vector2(.5f,.5f);image.rectTransform.anchoredPosition=new Vector2(x+w/2,-y-h/2);image.raycastTarget=false;return image;}
         private RectTransform ScrollContent(string id,Transform parent,float x,float y,float w,float h,float length){

@@ -93,7 +93,7 @@ public static class LobbyCompactChecks
             }
             view.ApplyCompact(scale);var compact=content.Find("Compact lobby");Require(compact!=null,"Compact view missing");
             Require(compact.Find("Role").GetComponent<Text>().text.Contains("测试角色"),"Compact inherited desktop nickname truncation");
-            foreach(var button in compact.GetComponentsInChildren<Button>(false)){var rect=button.GetComponent<RectTransform>();Require(rect.rect.width>=44&&rect.rect.height>=44,"Small touch target "+button.name);}
+            foreach(var button in compact.GetComponentsInChildren<Button>(false)){var rect=button.GetComponent<RectTransform>();Require(rect.rect.width>=44&&rect.rect.height>=44,"Small touch target "+button.name);var art=button.transform.Find("Artwork").GetComponent<Image>();Require(button.interactable?art.color==Color.white:art.color.r<.6f,"Disabled artwork stayed bright "+button.name);}
             foreach(var text in compact.GetComponentsInChildren<Text>(false))Require(text.fontSize>=16,"Unreadable compact text");
             Require(!content.Find("MatchStart touch").GetComponent<RectTransform>().localScale.Equals(Vector3.one),"Desktop controls not hidden");
             if(i==1){Require(!compact.Find("Match").GetComponent<Button>().interactable,"Offline match active");compact.Find("Reconnect").GetComponent<Button>().onClick.Invoke();Require(dispatched=="ReconnectRequested","Reconnect did not reach controller");}

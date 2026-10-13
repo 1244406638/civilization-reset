@@ -1,0 +1,39 @@
+{
+  "baseline": "291ddc574df66301bf68f7461927d10b158d3518",
+  "date": "2026-10-13",
+  "request": "继续核对UI效果图和使用说明",
+  "generated": "两处紧凑按钮禁用视觉修复、两组测试断言",
+  "human_review": "待审核",
+  "human_modification": false,
+  "tests": {
+    "core_groups": 13,
+    "lobby_cases": 82,
+    "match_cases": 27,
+    "desktop_restore": "PASS",
+    "engine_exit_codes": [
+      0,
+      0
+    ]
+  },
+  "visual_review": [
+    ".artifacts/ui06-compact/1-640.png",
+    ".artifacts/ui07-compact/3-640.png",
+    ".artifacts/ui07-compact/6-390.png"
+  ],
+  "not_executed": [
+    "Windows rebuild",
+    "manual mouse acceptance",
+    "WeChat acceptance"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/LobbyView.Compact.cs": "0186dd6df43d5ffc5e07e8c31049c0cf231491fce0903e6d84e19c23c7290311",
+    "client/Assets/Game/UI/MatchView.Compact.cs": "20377908bd7238ff1519dcd13775cad6fc363237ab33221b8aa4a5e7aac66a10",
+    "tools/LobbyCompactChecks.cs": "36fe4418f6165c3d4dd0d825f5555d9bd9ec5c81000da5f4c3f3f8f0c9cd84c1",
+    "tools/MatchCompactChecks.cs": "a5ff5db3b8f3ae7546793fae0948d8d0c3e48db9eae6263e8bf89e8ecd8e4f70",
+    ".artifacts/ui-disabled-round3-UICompleteReview.Run.log": "2ba7530faddd9fa11d5890357718ecbe5eabd7c75fe2e5a7741108b97c7120b4",
+    ".artifacts/ui-disabled-round3b-UICompleteReview.Match.log": "73636061726a484adaef9d963a2950fb340ad701f8f2a76ed4ca056203982952",
+    ".artifacts/ui06-compact/1-640.png": "702061f40bcaeb12441b58a1e92a0bed29977f74ca4b1075b01162f2718d60d3",
+    ".artifacts/ui07-compact/3-640.png": "997b570c7bb43b2413ba3d8b18a8cb0afd18403b1731437f6acc624890c0c1e4",
+    ".artifacts/ui07-compact/6-390.png": "f0db42939b9fb449862b1b95bc55513a6755ef0279d1e491409bade50bb4dafe"
+  }
+}

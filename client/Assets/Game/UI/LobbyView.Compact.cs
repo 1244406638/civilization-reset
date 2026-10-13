@@ -74,7 +74,7 @@ namespace CivilizationReset
         private Button CompactAction(string name,Transform root,string title,float x,float y,float w,float h,Action action,bool enabled)
         {
             var image=CompactBox(name,root,x,y,w,h,Color.clear);image.raycastTarget=true;var button=image.gameObject.AddComponent<Button>();button.interactable=enabled;button.onClick.AddListener(()=>action());
-            var art=CompactBox("Artwork",image.transform,0,0,w,h,Color.white);art.sprite=Art(w<90?"btn_icon_normal":"btn_compact_normal");art.preserveAspect=true;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchoredPosition=new Vector2(w/2,-h/2);button.targetGraphic=art;
+            var art=CompactBox("Artwork",image.transform,0,0,w,h,Color.white);art.sprite=Art(w<90?"btn_icon_normal":"btn_compact_normal");art.preserveAspect=true;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchoredPosition=new Vector2(w/2,-h/2);art.color=enabled?Color.white:new Color(.46f,.5f,.54f,1);button.targetGraphic=art;
             button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Art(w<90?"btn_icon_pressed":"btn_compact_pressed")};
             if(name=="Campaign"){art.sprite=Art("notice_ribbon");art.preserveAspect=false;}
             var text=CompactText("Label",image.transform,title,8,0,w-16,h,18);text.alignment=TextAnchor.MiddleCenter;text.color=enabled?Color.white:new Color(.65f,.7f,.75f);return button;
