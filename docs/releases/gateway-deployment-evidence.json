@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-13",
+  "git_baseline": "274f40112a32bcf96fd605138adf65948d210622",
+  "deployment_entry": "tools/deploy.ps1 -Action business-https -ServerHost 193.112.177.60",
+  "server_probe": {
+    "passed": true,
+    "connection": "127.0.0.1",
+    "checks": {
+      "/health.txt": true,
+      "/v1/servers": true,
+      "/dev/login": true,
+      "/internal/v1/content/drafts": true,
+      "wss_upgrade": true,
+      "invalid_grant_rejected": true
+    }
+  },
+  "remote": {
+    "gateway_sha256": "7259b41b26e2b3ec4474ffdb38aab445780c004da792176fa2762e06736c7af6",
+    "wechat_enabled": false,
+    "legal_approved": false
+  },
+  "external_probe": {
+    "tls": "SSLEOFError",
+    "http_status": 302,
+    "location": "https://dnspod.qcloud.com/static/webblock.html?d=res.likebing.asia"
+  },
+  "tests": {
+    "python_preflight": 3,
+    "wechat_client_checks": "passed",
+    "minigame_managed_compile": "passed",
+    "full_rebuild": "not_run",
+    "device": "not_run"
+  },
+  "signing": {
+    "status": "not_executed",
+    "reason": "automatic approval policy blocked key generation/ACL command; no detailed reason returned"
+  },
+  "human_review": "pending",
+  "hashes": {
+    "tools/business-https.sh": "f0c4dd5ea001b56bf40e83f558d7aae6ba12a5b984bb487742ec615ff906b924",
+    "tools/gateway_probe.py": "4fde90a8db75aed2527e2bde42acaa3d38cf26cafe5b3da4c1958f862cb6e170",
+    "client/Assets/Game/UI/BootstrapClient.cs": "329f8208b95d46c331e9d422648628375ac8ca3a279069dbc19493dc9fc6aba8",
+    ".artifacts/wechat-config-check-final.log": "59a421767bd08aa7ec5973f20f0b5ec94cbaccf6aa0a4a1f1c09d4d49f104363",
+    ".artifacts/wechat-gateway-managed.log": "4542785778fabd5f7db5380dca076ec06c50bc327bfaac845676d0c1a61a066f"
+  }
+}

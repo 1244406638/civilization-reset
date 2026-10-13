@@ -797,3 +797,7 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 
 2026-10-13 微信完整构建与前置检查：新增隔离工程 WechatDevelopmentBuild，沿用团结2022.3.62t16与现有WXSDK0.1.32，实际IL2CPP编译、链接、SDK转换导出成功，进程退出0；生成game.js及约150MiB数据包。登录与房间四个CR桥接函数进入生成framework，生成JS语法检查通过。3项Python预检测试、5项Node桥测试通过。预检补wechat渠道、签名资源公钥/可信来源/版本匹配，修正旧登录占位判断；当前主工程准确报告业务地址、正式渠道和签名资源配置缺失。
 前四次隔离工程未识别包路径导致SDK类型缺失；以现有SDK副本导入隔离Assets后成功编译，第五次因缺微信模板停止，第六次补同版本模板后完整成功。SDK存在未匹配替换规则提示，日志留存；构建成功不证明平台运行。未升级引擎/SDK，未上传构建，未部署服务，未修改用户主工程配置、正式开关或秘密。现有公网仅资源站，业务仍监听回环。真实微信登录、真机、平台缓存原子替换/RSA、生产签名资源与业务HTTPS/WSS仍未验收，协议正文仍待确认。原始日志与包留在.artifacts，证据摘要见wechat-full-build-evidence.json。AI生成工具与测试并自检，人工修改未发生，人工审核待审核。
+
+2026-10-13 业务HTTPS/WSS接入：通过tools/deploy.ps1 -Action business-https部署现有res.likebing.asia的Caddy业务路由，代理/v1/*、/room和训练兼容路径到回环8787；不开放/dev/login或/internal/*，备份位于import目录之外，校验/探测失败回退。原resource-https入口保留既有网关不覆盖。服务器侧证书验证、资源200、无登录服务器列表401、私有路径404、WSS 101及合法authenticate结构的无效凭证1008关闭均实测通过。
+客户端player_base_url设置为同一域名，微信单独读取WechatBootstrapConfig，编辑器仍读原BootstrapConfig，预检同步读取微信配置。3项Python测试、隔离WechatClientChecks（含UI04恢复）、小游戏CompilePlayerScripts通过，目标程序集包含WechatBootstrapConfig。没有重新构建完整包或执行真机验收。
+外网仍阻断：本机curl与Python TLS均提前断开；HTTP实际302指向dnspod.qcloud.com/static/webblock.html?d=res.likebing.asia，页面标题为备案。这是云平台公网拦截证据，服务器侧通过不代表手机可访问。RSA私钥生成及ACL命令遭自动审批策略拒绝（仅返回blocked by policy，无具体原因），命令未执行；未生成/上传新的签名资源、未启用清单配置。微信enabled/legal_approved仍false，不批准协议、不开放正式世界。原始日志留.artifacts，摘要见gateway-deployment-evidence.json。无新第三方依赖、美术或协议字段变更；AI自检不等于人工审核，人工审核待审核。

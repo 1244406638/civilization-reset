@@ -51,6 +51,10 @@ public static class WechatClientChecks {
  foreach(var path in new[]{"/v1/profile/roles?cursor=x","/v1/profile/roles?world_id=x&world_id=y","/v1/profile/roles?world_id=x&token=x"})Check(!ServiceEndpoint.TryCombine("https://fixture.invalid",path,out url),"Unexpected formal query accepted");
  UnityEngine.Object.DestroyImmediate(characterObject);
  CharacterRecoveryChecks.Run();
+ Check(BootstrapClient.ConfigurationResource=="BootstrapConfig","Editor must keep development bootstrap");
+ var packaged=Resources.Load<TextAsset>("WechatBootstrapConfig");Check(packaged!=null,"Missing platform bootstrap");
+ var platformConfig=JsonUtility.FromJson<BootstrapClient.Config>(packaged.text);
+ Check(platformConfig.channel=="wechat"&&platformConfig.client_build>0&&platformConfig.protocol_version=="local-test-v0","Invalid platform bootstrap");
  Debug.Log("WECHAT CLIENT PASS: mode separation, token bounds, callback correlation and cancellation; compile passed");EditorApplication.Exit(0);
  }catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}}
 }

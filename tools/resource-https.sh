@@ -11,6 +11,8 @@ fi
 if ! sudo grep -q '^import /etc/caddy/resources.d/\*' /etc/caddy/Caddyfile; then
     printf '\nimport /etc/caddy/resources.d/*\n' | sudo tee -a /etc/caddy/Caddyfile >/dev/null
 fi
+# Preserve an already configured business gateway on the same host.
+if ! sudo test -f /etc/caddy/resources.d/civilization-reset.caddy; then
 sudo tee /etc/caddy/resources.d/civilization-reset.caddy >/dev/null <<'EOF'
 res.likebing.asia {
     root * /srv/civilization-reset-res
@@ -19,6 +21,7 @@ res.likebing.asia {
     file_server
 }
 EOF
+fi
 printf 'civilization-reset resource endpoint ready\n' | sudo tee /srv/civilization-reset-res/health.txt >/dev/null
 sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 sudo systemctl enable --now caddy

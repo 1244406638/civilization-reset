@@ -19,7 +19,7 @@ class EndpointTests(unittest.TestCase):
             self.assertEqual(statuses()['signed_content'], 'blocked')
             put('BootstrapConfig', {'channel': 'development', 'client_build': 1, 'protocol_version': 'local-test-v0'})
             self.assertEqual(statuses()['wechat_channel'], 'blocked')
-            put('BootstrapConfig', {'channel': 'wechat', 'client_build': 1, 'protocol_version': 'local-test-v0'})
+            put('WechatBootstrapConfig', {'channel': 'wechat', 'client_build': 1, 'protocol_version': 'local-test-v0'})
             put('ServiceEndpoint', {'player_base_url': 'https://api.example.com'})
             trust = {'client_build': 1, 'protocol_version': 'local-test-v0', 'rules_version': 'r1',
                      'allowed_origins': ['https://api.example.com'], 'keys': [{'key_id': 'test',
@@ -35,7 +35,7 @@ class EndpointTests(unittest.TestCase):
                     broken = copy.deepcopy(trust); broken[field] = bad
                     put('ContentConfig', {'enabled': True, 'trust': broken})
                     self.assertEqual(statuses()['signed_content'], 'blocked')
-            for name in ['ContentConfig', 'BootstrapConfig']:
+            for name in ['ContentConfig', 'WechatBootstrapConfig']:
                 files[root / ('client/Assets/Resources/' + name + '.json')] = 'bad json'
             self.assertEqual(statuses()['signed_content'], 'blocked')
             self.assertEqual(statuses()['wechat_channel'], 'blocked')

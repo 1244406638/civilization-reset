@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('package','deploy','source','push','resource-https','resource-upload','wechat-config')][string]$Action = 'package',
+    [ValidateSet('package','deploy','source','push','resource-https','business-https','resource-upload','wechat-config')][string]$Action = 'package',
     [string]$ServerHost,
     [switch]$PushLogs,
     [string]$Python
@@ -27,9 +27,10 @@ if ($Action -eq 'resource-upload') {
     }
     return
 }
-if ($Action -eq 'resource-https') {
+if ($Action -in @('resource-https','business-https')) {
     if ($ServerHost -ne '193.112.177.60') { throw 'Resource setup is restricted to the approved host.' }
-    $resourceScript = (Get-Content -Raw (Join-Path $PSScriptRoot 'resource-https.sh')).Replace("`r", '')
+    $scriptName = if ($Action -eq 'business-https') { 'business-https.sh' } else { 'resource-https.sh' }
+    $resourceScript = (Get-Content -Raw (Join-Path $PSScriptRoot $scriptName)).Replace("`r", '')
     $resourceEncoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($resourceScript))
     ssh -o BatchMode=yes -o ConnectTimeout=10 "ubuntu@$ServerHost" "printf '%s' '$resourceEncoded' | base64 -d | bash -se"
     if ($LASTEXITCODE -ne 0) { throw 'Resource HTTPS setup failed; inspect remote status.' }

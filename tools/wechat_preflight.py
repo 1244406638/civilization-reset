@@ -74,7 +74,7 @@ def inspect(root):
         and bool(read('client/Assets/Game/UI/WechatLoginPage.cs'))
         and 'CR_WechatLogin' in read('client/Assets/Plugins/WebGL/WechatLogin.jslib'),
         'Platform login wiring only; approved server policies and actual wx.login still require runtime verification.')
-    bootstrap = config('client/Assets/Resources/BootstrapConfig.json')
+    bootstrap = config('client/Assets/Resources/WechatBootstrapConfig.json')
     add('wechat_channel', bootstrap.get('channel') in ('wechat', 'wechat-minigame')
         and type(bootstrap.get('client_build')) is int and bootstrap['client_build'] > 0
         and bool(bootstrap.get('protocol_version')),

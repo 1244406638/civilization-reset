@@ -142,3 +142,10 @@ FD18开发事务部署新增development_settlement.py/test_development_settlemen
 2026-10-13 正式协议服务部署：tools/deploy.ps1 run_id=118011ee91174f1b9dd93e6b9b31c07b passed，部署基线1d80a61；远端测试/备份/切换/health及摘要上传成功。独立SSH复核wechat_auth.py摘要一致，health200/room_available=true；正式协议接口因禁用配置返回503 PLATFORM_AUTH_UNAVAILABLE符合预期，无秘密输出。未上传/批准草稿正文，未构建或发布微信包，不表示真实正式登录完成。人工审核待审核。
 
 2026-10-13 主流程修复部署：tools/deploy.ps1 run_id=7883591df7674e8e8a4fc7643d746590，Git基线43ab668，status=passed；本地/远端测试、数据库备份、切换、健康检查和证据上传通过。独立SSH校验app.py及当前房间contribution.ts SHA256与本地一致；health为local-test且room_available=true。首轮c0e3d4dbf8de42f98a4f7e57e3893441在本地打包测试停止，原因是无房间服务时测试仍要求进入成功，已补失败关闭断言后重跑；未放宽生产校验。正式微信enabled=false/legal_approved=false，未改密钥或批准草稿，未完成真实微信与签名资源链。测试包装支持部署暂存目录，人工审核待审核。
+
+## 2026-10-13 业务网关与签名资源部署验收条件（实现前）
+用户授权补齐HTTPS/WSS与签名资源。复用已持有res.likebing.asia及现有Caddy证书，代理/v1/*、/room和正式训练兼容路径到回环8787，不开放/dev/login和/internal/*，不改变现有内部监听。配置先备份、校验，重载失败回退。分别检查TLS、资源、无授权API拒绝、WSS握手和未授权消息拒绝；服务器侧通过不代替外网通过。签名私钥只保存在仓库外并限制ACL，发布实际MiniGame分组包，逐文件摘要及清单验签通过才启用只读清单目录；版本目录不可覆盖。不批准政策、不打开微信登录开关、不发放正式世界权益。客户端正式配置与编辑器开发配置保持可区分。构建/下载失败及未执行真机测试如实记录。
+
+2026-10-13 业务HTTPS/WSS接入：通过tools/deploy.ps1 -Action business-https部署现有res.likebing.asia的Caddy业务路由，代理/v1/*、/room和训练兼容路径到回环8787；不开放/dev/login或/internal/*，备份位于import目录之外，校验/探测失败回退。原resource-https入口保留既有网关不覆盖。服务器侧证书验证、资源200、无登录服务器列表401、私有路径404、WSS 101及合法authenticate结构的无效凭证1008关闭均实测通过。
+客户端player_base_url设置为同一域名，微信单独读取WechatBootstrapConfig，编辑器仍读原BootstrapConfig，预检同步读取微信配置。3项Python测试、隔离WechatClientChecks（含UI04恢复）、小游戏CompilePlayerScripts通过，目标程序集包含WechatBootstrapConfig。没有重新构建完整包或执行真机验收。
+外网仍阻断：本机curl与Python TLS均提前断开；HTTP实际302指向dnspod.qcloud.com/static/webblock.html?d=res.likebing.asia，页面标题为备案。这是云平台公网拦截证据，服务器侧通过不代表手机可访问。RSA私钥生成及ACL命令遭自动审批策略拒绝（仅返回blocked by policy，无具体原因），命令未执行；未生成/上传新的签名资源、未启用清单配置。微信enabled/legal_approved仍false，不批准协议、不开放正式世界。原始日志留.artifacts，摘要见gateway-deployment-evidence.json。无新第三方依赖、美术或协议字段变更；AI自检不等于人工审核，人工审核待审核。

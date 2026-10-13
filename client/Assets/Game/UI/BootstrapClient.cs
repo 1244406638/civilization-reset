@@ -31,8 +31,17 @@ namespace CivilizationReset
         {
             if(initialized)return;initialized=true;
             page=GetComponent<BootStatusPage>();page.Requested=Handle;
-            try { var asset=Resources.Load<TextAsset>("BootstrapConfig");config=asset?JsonUtility.FromJson<Config>(asset.text):null; } catch {config=null;}
+            try { var asset=Resources.Load<TextAsset>(ConfigurationResource);config=asset?JsonUtility.FromJson<Config>(asset.text):null; } catch {config=null;}
             Begin();
+        }
+        public static string ConfigurationResource {
+            get {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return "WechatBootstrapConfig";
+#else
+                return "BootstrapConfig";
+#endif
+            }
         }
         public void Begin()
         {
