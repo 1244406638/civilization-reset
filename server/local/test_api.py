@@ -245,7 +245,9 @@ class ApiTests(unittest.TestCase):
             with patch.dict(os.environ,{'CR_NICKNAME_RULES':'fixture-only'}),patch('app.nickname_allowed',return_value=True):
                 role=self.request('/v1/profile/roles',dict(world_id='world-formal',display_name='正式流程',base_avatar_id='appearance_female_01'),token)[1]['data']['role']
             entry=self.request('/v1/sessions/enter',dict(server_id='formal-1',role_id=role['role_id'],client_build=1,manifest_version='local-bundled-v1',protocol_version='local-test-v0'),token)
-            self.assertEqual(entry[0],200);self.assertEqual(entry[1]['data']['entry_state'],'tutorial')
+            if self.server.room_bridge:
+                self.assertEqual(entry[0],200);self.assertEqual(entry[1]['data']['entry_state'],'tutorial')
+            else:self.assertEqual(entry[0],503) # Unknown active-match state must fail closed.
             scope=dict(server_id='formal-1',role_id=role['role_id'],tutorial_version='1.0',rules_version='fd07-v1')
             self.assertEqual(self.request('/tutorial/open',scope,token)[0],200)
             self.assertEqual(self.request('/training/open',{**scope,'server_id':'local-1','open_id':'bad'},token)[0],404)
