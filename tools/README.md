@@ -279,3 +279,5 @@ UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端�
 微信正式协议：wechat-auth配置的documents.terms/privacy指向仓库外UTF-8文本文件；版本/审核及两份正文全部就绪才可换码。GET /v1/auth/policies只输出文本与版本。tools/examples/wechat-auth.draft.json为禁用模板，不自动批准；微信客户端登录桥需在真实微信构建验证，不以Node模拟或Windows编译替代。
 
 正式微信启动：客户端配置结构见examples/bootstrap-wechat-client.example.json。仅模板，不覆盖现有BootstrapConfig或启用生产。微信包使用wechat渠道；服务端CR_BOOTSTRAP_CONFIG的manifest_version必须指向已发布签名清单，CR_CONTENT_MANIFEST_DIR与客户端ContentConfig信任配置配套；微信批准协议正文完整后才返回正式启动信息。现行local-test-v0是协议兼容标识，身份仍为wechat-mini。未完成角色/训练/大厅正式路由前不可把此检查通过当作全流程可用。
+
+正式角色检查：隔离工程Assets/Editor放入FormalCharacterNetworkChecks.cs，执行FormalCharacterNetworkChecks.Run，使用随机回环端口和虚构凭证，验证真实UnityWebRequest创建响应丢失恢复及连点；不会访问生产账号。WechatClientChecks.Run包含正式角色数据校验及旧CharacterRecoveryChecks回归。测试需隔离ContentConfig以使用随包UI资源，结束恢复；不代表微信包实测。

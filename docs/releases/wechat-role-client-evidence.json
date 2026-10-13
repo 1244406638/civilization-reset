@@ -1,0 +1,25 @@
+{
+  "baseline": "53f17188a5af36e5f48c4c6281c8477601bd78f0",
+  "human_review": "pending",
+  "build": "not performed",
+  "deployment": "not required; client-only changes",
+  "tests": "Formal character engine checks and local HTTP fixture, legacy recovery, 13 UI groups passed",
+  "files": [
+    {
+      "path": ".artifacts/wechat-role-WechatClientChecks.Run.log",
+      "sha256": "0ff77d30ec52e1bc6264dcb2183c2d9369173ad35111b87c0ba9da19b1b5caf6"
+    },
+    {
+      "path": ".artifacts/wechat-role-UICompleteReview.Run.log",
+      "sha256": "4226f4f470f937f8dbf225311d85188d147f1152f90c85b360ed3d8498ee26db"
+    },
+    {
+      "path": ".artifacts/wechat-role-network-FormalCharacterNetworkChecks.Run.log",
+      "sha256": "5fe68b0e865e6c54cf1a51ce98b5b83606d2661d0106492cfaca0752600cf0a0"
+    },
+    {
+      "path": ".artifacts/wechat-role-final-WechatClientChecks.Run.log",
+      "sha256": "320dd9217c92732ae081515bc379ee99b360fe20d36d0ae7a20dd00b7f304e67"
+    }
+  ]
+}

@@ -38,10 +38,10 @@ namespace CivilizationReset
             url=null;if(string.IsNullOrEmpty(normalizedOrigin)||string.IsNullOrEmpty(path)||path.Length>2048)return false;
             string route=path;int question=path.IndexOf('?');
             if(question>=0){
-                route=path.Substring(0,question);if(route!="/v1/announcements"&&route!="/v1/notifications"&&route!="/v1/leaderboards/overall"&&route!="/v1/shop/offers")return false;
+                route=path.Substring(0,question);if(route!="/v1/announcements"&&route!="/v1/notifications"&&route!="/v1/leaderboards/overall"&&route!="/v1/shop/offers"&&route!="/v1/profile/roles")return false;
                 var names=new System.Collections.Generic.HashSet<string>();
                 foreach(string pair in path.Substring(question+1).Split('&')){
-                    var parts=pair.Split('=');if(parts.Length!=2||!names.Add(parts[0])||(parts[0]!="cursor"&&!(route=="/v1/notifications"&&parts[0]=="scope")&&!(route=="/v1/announcements"&&parts[0]=="client_build")&&!(route=="/v1/leaderboards/overall"&&(parts[0]=="week_key"||parts[0]=="limit"))&&!(route=="/v1/shop/offers"&&parts[0]=="limit"))||!Regex.IsMatch(parts[1],@"^(?:[A-Za-z0-9_.~+-]|%[0-9A-Fa-f]{2})+$"))return false;
+                    var parts=pair.Split('=');if(parts.Length!=2||!names.Add(parts[0])||(!(route!="/v1/profile/roles"&&parts[0]=="cursor")&&!(route=="/v1/profile/roles"&&parts[0]=="world_id")&&!(route=="/v1/notifications"&&parts[0]=="scope")&&!(route=="/v1/announcements"&&parts[0]=="client_build")&&!(route=="/v1/leaderboards/overall"&&(parts[0]=="week_key"||parts[0]=="limit"))&&!(route=="/v1/shop/offers"&&parts[0]=="limit"))||!Regex.IsMatch(parts[1],@"^(?:[A-Za-z0-9_.~+-]|%[0-9A-Fa-f]{2})+$"))return false;
                 }
             }
             if(!Regex.IsMatch(route,@"^/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"))return false;

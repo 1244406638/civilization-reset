@@ -128,7 +128,7 @@ namespace CivilizationReset
                 if(stamp!=generation||!foreground||!isActiveAndEnabled||account!=DevelopmentIdentity.AccountId)yield break;
                 AdmissionReply response=null;try{response=JsonUtility.FromJson<AdmissionReply>(r.downloadHandler.text);}catch{}
                 active=null;busy=false;
-                if(r.result==UnityWebRequest.Result.Success&&response?.data!=null&&response.data.server_id==chosen.id&&response.data.world_id==chosen.world_id){routeIssued=true;CharacterPage.Open(GetComponent<BootPage>(),token,chosen.id);yield break;}
+                if(r.result==UnityWebRequest.Result.Success&&response?.data!=null&&response.data.server_id==chosen.id&&response.data.world_id==chosen.world_id){routeIssued=true;CharacterPage.Open(GetComponent<BootPage>(),token,chosen.id,response.data.world_id);yield break;}
                 if(r.responseCode==401){token=null;message="登录已失效，请返回登录。";Render();yield break;}
                 if(response?.code=="SERVER_UNAVAILABLE")failure="服务器状态已变化，请重新选择。";
                 if(response?.code=="CLIENT_UPGRADE_REQUIRED")failure="请更新客户端后再进入。";

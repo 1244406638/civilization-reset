@@ -11,7 +11,7 @@ namespace CivilizationReset
     // UI04 development adapter. The server decides capacity, ownership and entry destination.
     public sealed partial class CharacterPage : MonoBehaviour
     {
-        [Serializable] private sealed class Role { public string role_id,player_id,world_id,display_name,appearance_id,onboarding_state,onboarding_checkpoint,onboarding_completion_kind; public int level; }
+        [Serializable] private sealed class Role { public string role_id,player_id,world_id,display_name,base_avatar_id,appearance_id,onboarding_state,onboarding_checkpoint,onboarding_completion_kind; public int level; }
         [Serializable] private sealed class Profile { public string player_id,world_id,role_id; public int revision; }
         [Serializable] private sealed class Context { public string context_version,session_handle,account_scope,world_id; public Profile profile; public int recovery_version,profile_version; public bool can_create; public Role[] roles; }
         [Serializable] private sealed class Entry { public string destination,checkpoint_id,navigation_id,server_id,role_id; }
@@ -50,12 +50,12 @@ namespace CivilizationReset
         }
         private void InputChanged(){nameError=false;message="";Text("NameHint","允许 2—10 个汉字、字母或数字");Text("NameCount",NicknameCount(input.text)+" / 10");SaveDraft();RefreshInputVisual();}
         private void SaveDraft(){if(selected==null&&input&&!string.IsNullOrEmpty(account))CharacterRecovery.SaveDraft(account,serverId,input.text,appearance);}
-        public static void Open(BootPage previous,string session,string server)
+        public static void Open(BootPage previous,string session,string server,string world=null)
         {
             var page=new GameObject("UI04 Character",typeof(RectTransform),typeof(BootPage),typeof(CharacterPage));
             page.transform.SetParent(previous.transform.parent,false);var r=page.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
             var boot=page.GetComponent<BootPage>();boot.ResourceFolder="UI04";boot.Initialize(CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese"),null);
-            var character=page.GetComponent<CharacterPage>();character.token=session;character.serverId=server;character.account=DevelopmentIdentity.AccountId;character.Prepare();
+            var character=page.GetComponent<CharacterPage>();character.token=session;character.serverId=server;character.formalWorld=world;character.formal=DevelopmentSession.Mode=="wechat-mini";character.account=DevelopmentIdentity.AccountId;character.Prepare();
             if(!string.IsNullOrEmpty(character.account)){var draft=CharacterRecovery.GetDraft(character.account,server);if(draft!=null){character.appearance=draft.Appearance;character.input.text=draft.Name;}}
             character.StartCoroutine(character.LoadContext());
             previous.gameObject.SetActive(false);Destroy(previous.gameObject);
@@ -122,7 +122,7 @@ namespace CivilizationReset
         {
             string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}
             int expected=generation;
-            using(var r=new UnityWebRequest(url,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);r.timeout=8;yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
+            using(var r=new UnityWebRequest(url,"POST")){active=r;var bytes=System.Text.Encoding.UTF8.GetBytes(body);r.uploadHandler=new UploadHandlerRaw(bytes);r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);r.timeout=8;r.redirectLimit=0;yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(expected!=generation||!foreground||!isActiveAndEnabled)yield break;if(r.responseCode==401)authExpired=true;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}
         }
         private static bool ValidWorldProfile(Context value)
         {
@@ -136,6 +136,7 @@ namespace CivilizationReset
         }
         private IEnumerator FetchContext()
         {
+            if(formal){yield return FetchFormalContext();yield break;}
             context=null;
             yield return Request("/character/context",JsonUtility.ToJson(new ContextRequest{server_id=serverId}),(code,body)=>{
                 try{if(body!=null)context=JsonUtility.FromJson<Context>(body);}catch{context=null;}
@@ -148,7 +149,7 @@ namespace CivilizationReset
         private IEnumerator LoadContext()
         {
             if(!isActiveAndEnabled||!foreground||busy)yield break;busy=true;Render();yield return FetchContext();
-            if(!string.IsNullOrEmpty(account))try{
+            if(!formal&&!string.IsNullOrEmpty(account))try{
                 journalPath=CharacterRecovery.PathFor(Application.persistentDataPath,account,serverId);
                 pending=CharacterRecovery.Read(journalPath,account,serverId);recoveryBlocked=false;
                 if(pending!=null)BeginRecovery();
@@ -174,7 +175,7 @@ namespace CivilizationReset
             foreach(var id in new[]{"Appearance_female","Appearance_male","RandomName"}){var item=Node(id);if(item)item.GetComponentInChildren<Button>(true).interactable=!busy&&!informationOpen&&pending==null&&recoverable&&context.can_create&&create;}
             Text("PrimaryLabel",busy?"处理中…":pending!=null?"查询原操作":context==null?"重试加载":create?"创建角色":"进入游戏");var primary=Node("PrimaryAction");if(primary)primary.GetComponentInChildren<Button>().interactable=!busy&&!informationOpen&&!recoveryBlocked&&!authExpired&&(pending!=null||context==null||recoverable&&(!create||context.can_create));
             Text("SelectHint",!string.IsNullOrEmpty(message)?message:selected!=null&&!string.IsNullOrEmpty(selected.player_id)?"UID："+selected.player_id:"");
-            if(selected!=null){var thumb=Node("RoleThumb").GetComponentInChildren<Image>(true);thumb.sprite=Art(appearance=="appearance_male_01"?"portrait_thumb_male":"portrait_thumb_female");Text("RoleName",selected.display_name);Text("RoleLevel","Lv. "+selected.level);Text("RoleOutfit","初始装扮");DetailValue("OutfitRow","初始装扮");DetailValue("OnboardingRow",(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
+            if(selected!=null){var thumb=Node("RoleThumb").GetComponentInChildren<Image>(true);thumb.sprite=Art(appearance=="appearance_male_01"?"portrait_thumb_male":"portrait_thumb_female");Text("RoleName",selected.display_name);Text("RoleLevel",formal?"":"Lv. "+selected.level);Text("RoleOutfit","初始装扮");DetailValue("OutfitRow","初始装扮");DetailValue("OnboardingRow",(selected.onboarding_completion_kind=="finished"?"已完成":selected.onboarding_completion_kind=="skipped"?"已跳过":"待完成"));}
             if(create&&!portraitReady&&pending==null&&context!=null){Text("PrimaryLabel","重试立绘");}
             RefreshInputVisual();RefreshCompact();if(informationOpen)information.Root.SetAsLastSibling();
         }
@@ -185,6 +186,7 @@ namespace CivilizationReset
             if(!portraitReady){Message("当前立绘不可用，请先重试加载。");yield break;}
             if(!string.IsNullOrEmpty(Input.compositionString)){Message("请先完成昵称输入。");yield break;}
             string name,error;if(!TryNickname(input?input.text:"",out name,out error)){nameError=true;Message(error);RefreshInputVisual();yield break;}
+            if(formal){yield return CreateFormalRole(name);yield break;}
             if(!SaveOperation(new CharacterRecovery.Operation{account=account,server=serverId,kind="create",id=Guid.NewGuid().ToString("N"),contextVersion=context.context_version,appearance=appearance,name=name,started=DateTime.UtcNow.Ticks}))yield break;
             yield return SubmitOperation();
         }
@@ -219,6 +221,7 @@ namespace CivilizationReset
                 Message("客户端或资源版本已更新，请重新打开游戏完成更新后再进入。");Render();yield break;}
             if(status!=200||reply==null||!ValidRestore(reply.data)){Message(authExpired?"登录已失效，请重新登录。":"档案恢复失败，原角色已保留，请重试。");Render();yield break;}
             selected.display_name=reply.data.player_snapshot.display_name;
+            if(formal){Message("正式档案已恢复，下一步为"+(reply.data.entry_state=="tutorial"?"新手引导":reply.data.entry_state=="lobby"?"大厅":"对局恢复")+"；该页面的正式接入尚未完成。");Render();yield break;}
             TutorialEntryPage.Open(this,token,serverId,selected.role_id,reply.data.entry_state,reply.data.entry_state=="reconnect"?reply.data.active_match.ticket_id:null,reply.data.entry_state=="result"?reply.data.recovery_match_id:null);
         }
         private IEnumerator EnterRole()

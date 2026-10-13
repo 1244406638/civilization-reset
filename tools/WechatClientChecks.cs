@@ -35,6 +35,22 @@ public static class WechatClientChecks {
  page.Handle("TermsLink");Check(page.PolicyVisible,"Formal policy unavailable");page.Handle("PolicyBack");page.Handle("ConsentCheckbox");Check(controller.HasConsent,"Formal consent not wired");
  typeof(WechatLoginPage).GetField("busy",flags).SetValue(controller,true);page.Handle("ConsentCheckbox");Check(controller.HasConsent,"Busy changed consent");
  UnityEngine.Object.DestroyImmediate(root);
+ var characterObject=new GameObject("Formal character fixture");var character=characterObject.AddComponent<CharacterPage>();
+ typeof(CharacterPage).GetField("formalWorld",flags).SetValue(character,"world-main");
+ var formalType=typeof(CharacterPage).GetNestedType("FormalData",BindingFlags.NonPublic);
+ var parse=typeof(CharacterPage).GetMethod("FormalContext",flags);
+ Func<string,object> context=json=>parse.Invoke(character,new[]{JsonUtility.FromJson(json,formalType)});
+ Check(context("{\"world_id\":\"world-main\",\"roles\":[]}")!=null,"Empty formal profile rejected");
+ Check(context("{\"world_id\":\"development-main\",\"roles\":[]}")==null,"Wrong world accepted");
+ string valid="{\"world_id\":\"world-main\",\"profile\":{\"player_id\":\"p1\",\"world_id\":\"world-main\",\"role_id\":\"r1\",\"revision\":1},\"roles\":[{\"player_id\":\"p1\",\"world_id\":\"world-main\",\"role_id\":\"r1\",\"display_name\":\"角色\",\"base_avatar_id\":\"appearance_female_01\"}]}";
+ Check(context(valid)!=null,"Existing formal role rejected");
+ Check(context(valid.Replace("appearance_female_01","unowned"))==null,"Unknown avatar accepted");
+ Check(context(valid.Replace("\"revision\":1","\"revision\":0"))==null,"Invalid profile revision accepted");
+ Check(context(valid.Replace("\"display_name\":\"角色\"","\"display_name\":\"\""))==null,"Missing role identity accepted");
+ string url;Check(ServiceEndpoint.TryCombine("https://fixture.invalid","/v1/profile/roles?world_id=world-main",out url),"World query rejected");
+ foreach(var path in new[]{"/v1/profile/roles?cursor=x","/v1/profile/roles?world_id=x&world_id=y","/v1/profile/roles?world_id=x&token=x"})Check(!ServiceEndpoint.TryCombine("https://fixture.invalid",path,out url),"Unexpected formal query accepted");
+ UnityEngine.Object.DestroyImmediate(characterObject);
+ CharacterRecoveryChecks.Run();
  Debug.Log("WECHAT CLIENT PASS: mode separation, token bounds, callback correlation and cancellation; compile passed");EditorApplication.Exit(0);
  }catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}}
 }
