@@ -1,0 +1,15 @@
+{
+  "baseline": "d1a35f10bb32cb4ac486c512728a85b3d4f9b036",
+  "tests": 103,
+  "result": "OK",
+  "human_review": "待审核",
+  "real_wechat_login": false,
+  "client_build": false,
+  "sha256": {
+    "server/local/app.py": "0fef1a0d31af0b90d40d3135454f0702c2edeb0b432528db4d8a203aafc89321",
+    "server/local/formal_world.py": "eeb841bc2adf85ea1b9c4df00ac4bfa34cd28f82129c0b9431f05e0e65d4c257",
+    "server/local/test_api.py": "6ea97d19d17663fec271abe29dd507ed82346a9bce4f3abfa395503aa1cfb228",
+    "server/local/test_formal_world.py": "131f3ad099f7e464bde3622565805ca7341098811f9850f034214158fab4ff69",
+    ".artifacts/formal-first-role-tests-final.log": "1b1f573f35ff2abfff13d8f09212c24e52cabbec5b42d49821ad9ec7ff0b65ef"
+  }
+}

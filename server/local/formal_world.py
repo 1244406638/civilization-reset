@@ -60,6 +60,27 @@ CREATE INDEX IF NOT EXISTS fw_scores_week ON fw_scores(world,week,rule,seq);
                 if old!=(player,encoded(body)): raise ValueError('PROFILE_EXISTS')
             else:self.db.execute('INSERT INTO fw_profiles VALUES(?,?,?,1,?)',(account,world,player,encoded(body)))
         return self.profile(account,server)
+    def create_initial_role(self, account, server, name, avatar):
+        """Authenticated handler validates name/moderation before this atomic creation."""
+        import uuid
+        world=self.world(server)
+        if not identity(account) or not isinstance(name,str) or not 2<=len(name)<=10 or avatar not in ('appearance_female_01','appearance_male_01'):
+            raise ValueError('INVALID_PROFILE')
+        created=False
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            row=self.db.execute('SELECT player FROM fw_profiles WHERE account=? AND world=?',(account,world)).fetchone()
+            if row is None:
+                player='player-'+uuid.uuid4().hex
+                stamp=datetime.fromtimestamp(self.clock()/1000,timezone.utc).isoformat().replace('+00:00','Z')
+                role={'role_id':'role-'+uuid.uuid4().hex,'player_id':player,'world_id':world,'display_name':name,'base_avatar_id':avatar,'appearance_id':avatar,'appearance':{},'revision':1,'created_at':stamp,'entitlements':['local-initial'],'onboarding_state':'not_started',
+                      'fd07_tutorial':{'player_id':player,'tutorial_version':'fd07-v1','stage_id':'G01','status':'not_started','revision':0,'updated_at':None}}
+                self.db.execute('INSERT INTO fw_profiles VALUES(?,?,?,1,?)',(account,world,player,encoded(role)))
+                self.db.execute('INSERT INTO fw_wallets VALUES(?,?)',(player,'0'))
+                created=True
+        saved=self.identity_profile(account,server)
+        return {'kind':'created' if created else 'existing','role':saved['profile'],'profile':{'player_id':saved['player_id'],'world_id':world,'role_id':saved['profile']['role_id'],'revision':saved['revision'],'default_entitlements':saved['profile'].get('entitlements',[])}}
+
     def identity_profile(self, account, server):
         world=self.world(server)
         row=self.db.execute('SELECT player,revision,body FROM fw_profiles WHERE account=? AND world=?',(account,world)).fetchone()

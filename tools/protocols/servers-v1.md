@@ -11,3 +11,5 @@ POST /v1/servers/enter {server_id,client_build}，Bearer；不接受客户端wor
 CR_SERVER_CONFIG可指定公开JSON文件，仅允许status、min_client_build（正整数）、recommended（bool）；不允许配置任意世界/路由。未配置默认normal/1/true；已配置但损坏失败关闭。bootstrap维护强制目录maintenance。既有/character/context及/characters、/character/enter再次检查开放状态，封堵绕过选服的调用；进入角色前状态变化仍由角色页现有错误恢复处理。已在训练的玩家不因列表full被随意赶出，不实现对局迁移。
 
 开发SQLite成长快照增加可选server_selections字段，旧快照默认空；缺失/不可用最近服提示推荐。已配置正式入口的账号可见目录、同世界中央档案复用及resume_server_id恢复提示已接入；正式客户端角色/大厅适配、生产多机恢复和微信真机验收仍未完成，不由开发接口测试替代。
+
+2026-10-13正式新账号：wechat-mini可看到CR_FORMAL_SERVER_CONFIG受控映射中的入口，即使尚无档案；先准入选服，再创建该世界角色。开发会话仍仅能看到已拥有中央档案的额外正式入口。无档案的最近入口不代表活动对局，resume返回null；不创建空档案。

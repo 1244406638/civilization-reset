@@ -32,6 +32,17 @@ class FormalTests(unittest.TestCase):
         self.db=sqlite3.connect(':memory:');self.now=STAMP;self.s=FormalWorldStore(self.db,DIRECTORY,lambda:self.now)
         self.s.provision('a','s1','p',BODY)
     def tearDown(self):self.db.close()
+    def test_initial_role_atomic_rollback_and_existing_entitlements(self):
+        self.db.execute("CREATE TRIGGER reject_initial_wallet BEFORE INSERT ON fw_wallets BEGIN SELECT RAISE(ABORT, 'fixture'); END")
+        with self.assertRaises(sqlite3.IntegrityError):self.s.create_initial_role('fresh','s1','测试玩家','appearance_female_01')
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fw_profiles WHERE account='fresh'").fetchone()[0],0)
+        self.db.execute('DROP TRIGGER reject_initial_wallet')
+        first=self.s.create_initial_role('fresh','s1','测试玩家','appearance_female_01')
+        self.db.execute('UPDATE fw_wallets SET balance=? WHERE player=?',('9',first['role']['player_id']));self.db.commit()
+        second=self.s.create_initial_role('fresh','s2','不同昵称','appearance_male_01')
+        self.assertEqual(second['kind'],'existing');self.assertEqual(first['role'],second['role'])
+        self.assertEqual(self.s.profile('fresh','s2')['collection_coin_balance'],'9')
+        self.assertEqual(first['role']['entitlements'],['local-initial'])
     def finish(self,match='m',public=4,victory=True):
         self.s.started(start(match,stamp=self.now));self.now+=300000;self.s.commit(result(match,public=public,victory=victory))
     def test_world_progress_preparing_release_rollback_and_idempotence(self):
@@ -396,9 +407,12 @@ class FormalHttpTests(unittest.TestCase):
     def test_wechat_directory_cannot_enter_development_world(self):
         self.server.auth_sessions[self.server.access_sessions[self.token]]['mode']='wechat-mini'
         entries=self.call('/v1/servers',token=self.token)[1]['data']['servers']
-        self.assertEqual({e['server_id'] for e in entries},{'s1','s2'})
+        self.assertEqual({e['server_id'] for e in entries},{'s1','s2','s3'})
         self.assertEqual(self.call('/v1/servers/enter',{'server_id':'local-1','client_build':1},self.token)[0],404)
         self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s1','client_build':1,'world_id':'development-main'},self.token)[0],400)
+
+        self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s3','client_build':1},self.token)[0],200)
+        self.assertEqual(self.call('/v1/profile/roles?world_id=world-other',token=self.token)[1]['data']['roles'],[])
 
     def test_unfinished_match_prioritizes_original_server(self):
         self.assertEqual(self.call('/v1/servers/enter',{'server_id':'s1','client_build':1},self.token)[0],200)

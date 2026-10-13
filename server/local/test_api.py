@@ -232,6 +232,55 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request(reads[0],token=token)[0],401)
         self.assertEqual(self.request('/characters',data,token)[0],401)
 
+    def test_wechat_first_formal_role_flow(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        config={'agreement_versions':{'terms':'release-1','privacy':'release-1'}}
+        payload={'platform_code':'fixture-code','client_build':1,'agreement_versions':config['agreement_versions']}
+        with patch('app.wechat_configuration',return_value=config),patch('app.wechat_exchange',return_value='wx-formal-first'):
+            token=self.request('/v1/auth/mini-session',payload)[1]['data']['token']
+        directory={'formal-first':'formal-first-world','formal-alternate':'formal-first-world'}
+        with patch.dict(self.server.formal_world.servers,directory,clear=True),tempfile.TemporaryDirectory() as folder:
+            rules=Path(folder)/'names.json';rules.write_text(json.dumps({'version':'fixture','blocked_exact':['禁止名称'],'blocked_contains':[]}),encoding='utf-8')
+            listing=self.request('/v1/servers',token=token)
+            self.assertEqual(listing[0],200)
+            self.assertEqual({x['server_id'] for x in listing[1]['data']['servers']},set(directory))
+            self.assertEqual(self.request('/v1/servers/enter',{'server_id':'local-1','client_build':1},token)[0],404)
+            self.assertEqual(self.request('/v1/servers/enter',{'server_id':'formal-first','client_build':1},token)[0],200)
+            path='/v1/profile/roles';query=path+'?world_id=formal-first-world'
+            self.assertEqual(self.request(query,token=token)[1]['data']['roles'],[])
+            body={'world_id':'formal-first-world','display_name':'  Ａ正式  ','base_avatar_id':'appearance_female_01'}
+            with patch.dict(os.environ,{'CR_NICKNAME_RULES':''}):self.assertEqual(self.request(path,body,token)[1]['code'],'NAME_REVIEW_UNAVAILABLE')
+            with patch.dict(os.environ,{'CR_NICKNAME_RULES':str(rules)}):
+                self.assertEqual(self.request(path,{**body,'world_id':'development-main'},token)[0],404)
+                self.assertEqual(self.request(path,{**body,'base_avatar_id':'unowned'},token)[0],400)
+                self.assertEqual(self.request(path,{**body,'display_name':'禁止名称'},token)[1]['code'],'NAME_REJECTED')
+                import app
+                catalog=app.server_catalog()
+                with patch('app.server_catalog',return_value={**catalog,'status':'maintenance'}):self.assertEqual(self.request(path,body,token)[1]['code'],'SERVER_UNAVAILABLE')
+                results=[]
+                threads=[threading.Thread(target=lambda:results.append(self.request(path,body,token))) for _ in range(4)]
+                for t in threads:t.start()
+                for t in threads:t.join()
+                self.assertEqual([r[0] for r in results],[200]*4)
+                roles=[r[1]['data']['role'] for r in results]
+                self.assertEqual(len({r['role_id'] for r in roles}),1)
+                self.assertEqual(sum(r[1]['data']['kind']=='created' for r in results),1)
+                role=roles[0];self.assertEqual(role['display_name'],'A正式')
+                self.assertEqual(role['fd07_tutorial']['status'],'not_started')
+                self.assertEqual(self.request(query,token=token)[1]['data']['roles'],[role])
+                self.assertEqual(self.request(path+'/'+role['role_id'],token=token)[0],200)
+                self.assertEqual(self.request(path+'/other',token=token)[0],404)
+                with patch('app.wechat_configuration',return_value=config),patch('app.wechat_exchange',return_value='wx-formal-other'):
+                    other=self.request('/v1/auth/mini-session',payload)[1]['data']['token']
+                self.assertEqual(self.request('/v1/servers/enter',{'server_id':'formal-first','client_build':1},other)[0],200)
+                self.assertEqual(self.request(path+'/'+role['role_id'],token=other)[0],404)
+
+                self.assertEqual(self.request('/v1/servers/enter',{'server_id':'formal-alternate','client_build':1},token)[0],200)
+                self.assertEqual(self.request(path,body,token)[1]['data']['role'],role)
+                self.assertEqual(self.server.formal_world.profile('wx-formal-first','formal-first')['collection_coin_balance'],'0')
+                self.assertNotIn(('wx-formal-first','development-main'),self.server.profiles)
+
     def test_wechat_configured_session_contract(self):
         from unittest.mock import patch
         from wechat_auth import AuthError

@@ -15,3 +15,5 @@ POST /v1/auth/mini-session 当前返回503 PLATFORM_AUTH_UNAVAILABLE，不能用
 客户端访问凭证在运行期共享，刷新最早在剩余60秒发起；失败保留明确失效状态并回登录，不自动创建新身份或重复提交业务意图。凭证不写PlayerPrefs/资源文件。跨播放/程序重启安全存储与正式平台适配另行接入。开发服务协议记录随现有SQLite状态持久化；session数据不入成长快照。
 
 2026-10-13模式隔离：有效wechat-mini会话访问当前仅开发实现的/v1/profile/roles（含详情）、/character/*、/characters、/training/*、/tutorial/*、/lobby/*、/v1/tutorial（及start/progress/skip）返回503 FORMAL_WORLD_UNAVAILABLE（旧接口使用error，新接口使用code）。拒绝发生于开发档案读取/写入之前。正式角色接口实现前不可用，不回退开发世界。失效会话维持401。开发会话行为不变。
+
+正式首角色增量：wechat-mini选择受控正式服务器后，/v1/profile/roles及详情不再落入开发处理器；GET按所选世界返回profile及roles（首次为空），POST接受world_id/display_name/base_avatar_id及可选mutation_id，返回kind=created或existing、role、profile。同账号世界重复请求返回既有记录，不覆盖昵称/外观/权益。角色ID未知或他人角色404 ROLE_NOT_FOUND，世界不匹配404 WORLD_NOT_FOUND，未选正式服503 FORMAL_WORLD_UNAVAILABLE，正式昵称审核未配置503 NAME_REVIEW_UNAVAILABLE。旧角色和训练入口隔离保持。

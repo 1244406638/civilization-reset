@@ -387,8 +387,9 @@ class LocalServer(ThreadingHTTPServer):
         template=server_catalog()
         entries=[] if mode=='wechat-mini' else [template]
         for server,world in self.formal_world.servers.items():
-            try:self.formal_world.profile(account,server)
-            except ValueError:continue
+            if mode!='wechat-mini':
+                try:self.formal_world.profile(account,server)
+                except ValueError:continue
             entries.append({**template,'server_id':server,'world_id':world,'name':server})
         return entries
 
@@ -396,7 +397,11 @@ class LocalServer(ThreadingHTTPServer):
         selected=self.server_selections.get(account,{}).get('last_server_id')
         if not selected:return None
         if selected in self.formal_world.servers:
-            profile=self.formal_world.profile(account,selected);player=profile['player_id']
+            try:profile=self.formal_world.profile(account,selected)
+            except ValueError as error:
+                if str(error)=='PROFILE_NOT_FOUND':return None
+                raise
+            player=profile['player_id']
             active=self.db.execute("SELECT s.match FROM fw_eligibility e JOIN fw_starts s ON s.match=e.match WHERE e.account=? AND s.state='started' LIMIT 1",(account,)).fetchone()
             if active:return selected
         else:
@@ -796,6 +801,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         with self.server.lock:
+            if self.formal_roles_request():return
             if self.development_identity_guard():return
         if urlsplit(self.path).path=='/v1/account/deletion-request':
             with self.server.lock:return self.deletion_request('GET')
@@ -950,6 +956,49 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {'servers': [{'id': 'local-1', 'name': '本地联调服', 'status': 'api-only'}]})
         self.reply(404, {'error': 'not_found'})
 
+    def formal_roles_request(self, data=None):
+        path=urlsplit(self.path).path
+        if path!='/v1/profile/roles' and not path.startswith('/v1/profile/roles/'):return False
+        token=self.headers.get('Authorization','').removeprefix('Bearer ')
+        if self.server.auth_sessions.get(self.server.access_sessions.get(token),{}).get('mode')!='wechat-mini':return False
+        def respond(status,value=None,code=None):
+            self.auth_reply(status,value,code);return True
+        account=self.session_token()
+        if not account:return respond(401,code=self.server.auth_error(token) or 'SESSION_EXPIRED')
+        server=self.server.server_selections.get(account,{}).get('last_server_id')
+        if server not in self.server.formal_world.servers:return respond(503,code='FORMAL_WORLD_UNAVAILABLE')
+        world=self.server.formal_world.world(server)
+        try:
+            if data is None:
+                if path=='/v1/profile/roles':
+                    query=parse_qs(urlsplit(self.path).query,keep_blank_values=True,max_num_fields=1)
+                    if set(query)!={'world_id'} or len(query['world_id'])!=1:return respond(400,code='INVALID_ARGUMENT')
+                    if query['world_id'][0]!=world:return respond(404,code='WORLD_NOT_FOUND')
+                elif urlsplit(self.path).query:return respond(400,code='INVALID_ARGUMENT')
+                try:saved=self.server.formal_world.identity_profile(account,server)
+                except ValueError as error:
+                    if str(error)!='PROFILE_NOT_FOUND':raise
+                    return respond(200,{'world_id':world,'profile':None,'roles':[]}) if path=='/v1/profile/roles' else respond(404,code='ROLE_NOT_FOUND')
+                role=saved['profile'];profile={**saved,'role_id':role['role_id']}
+                if path=='/v1/profile/roles':return respond(200,{'world_id':world,'profile':profile,'roles':[role]})
+                if path!='/v1/profile/roles/'+role['role_id']:return respond(404,code='ROLE_NOT_FOUND')
+                return respond(200,{'world_id':world,'profile':profile,'role':role})
+            if path!='/v1/profile/roles' or urlsplit(self.path).query:return respond(400,code='INVALID_ARGUMENT')
+            fields={'world_id','display_name','base_avatar_id'}
+            if set(data) not in (fields,fields|{'mutation_id'}) or any(not isinstance(v,str) for v in data.values()):return respond(400,code='INVALID_ARGUMENT')
+            if 'mutation_id' in data and not 1<=len(data['mutation_id'])<=64:return respond(400,code='INVALID_ARGUMENT')
+            if data['world_id']!=world:return respond(404,code='WORLD_NOT_FOUND')
+            if server_catalog()['status'] not in ('normal','busy'):return respond(409,code='SERVER_UNAVAILABLE')
+            name,error=self.nickname(data['display_name'])
+            if error:return respond(400,code=error)
+            if data['base_avatar_id'] not in ('appearance_female_01','appearance_male_01'):return respond(400,code='APPEARANCE_UNAVAILABLE')
+            if not os.environ.get('CR_NICKNAME_RULES'):return respond(503,code='NAME_REVIEW_UNAVAILABLE')
+            if not nickname_allowed(name):return respond(400,code='NAME_REJECTED')
+            return respond(200,self.server.formal_world.create_initial_role(account,server,name,data['base_avatar_id']))
+        except NicknameRulesUnavailable:return respond(503,code='NAME_REVIEW_UNAVAILABLE')
+        except (OSError,sqlite3.Error):return respond(503,code='PROFILE_UNAVAILABLE')
+        except (ValueError,TypeError,KeyError):return respond(400,code='INVALID_ARGUMENT')
+
     def development_identity_guard(self):
         """Reject platform identities before entering development-only profile handlers."""
         path=urlsplit(self.path).path
@@ -1076,6 +1125,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.auth_reply(200,{**value,'training_config':GroupTutorial.config()})
 
     def dispatch_post(self,data):
+        if self.formal_roles_request(data):return
         if self.development_identity_guard():return
         if urlsplit(self.path).path=='/v1/account/deletion-request':return self.deletion_request('POST',data)
         if urlsplit(self.path).path=='/v1/wishes':
