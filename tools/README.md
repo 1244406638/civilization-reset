@@ -287,3 +287,5 @@ UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端�
 微信完整构建：将WechatDevelopmentBuild.cs放入隔离工程Assets/Editor，使用既有锁定WXSDK和引擎，以-buildTarget WeixinMiniGame -executeMethod WechatDevelopmentBuild.Run运行。当前验证使用SDK 0.1.32的原样副本放入隔离Assets/WX-WASM-SDK-V2，同时复制其中WebGLTemplates/WXTemplate2022TJ到隔离Assets/WebGLTemplates；不修改/升级主工程依赖。输出固定为隔离工程旁wechat-build-check；已有输出先归档，工具不会覆盖。IL2CPP和SDK导出后检查四个CR桥接函数；Validate可只检查已生成framework。该工具生成Development验收包，引用资源域名不代表上传，正式渠道/地址/签名配置仍需wechat_preflight.py检查及平台实测。不要把隔离ContentConfig或本机测试配置当正式配置发布。
 
 业务网关：tools/deploy.ps1 -Action business-https -ServerHost 193.112.177.60，复用res.likebing.asia及已有证书，不启用正式认证。仅代理业务/房间/训练兼容路径，开发登录和内部后台返回404。配置备份在/etc/caddy下（不在通配import目录）；校验或探测失败恢复。resource-https不覆盖已有站点。gateway_probe.py默认从当前机器检测公网，--connect-address 127.0.0.1仅用于服务器本机，仍校验域名证书；输出不含令牌，不创建账号/房间。两侧结果须分别记录。微信构建读取WechatBootstrapConfig，编辑器保留BootstrapConfig；签名ContentConfig缺失仍不能正式登录。
+
+微信导出文件检查：python tools/wechat_package_check.py <导出根目录>；核对minigame项目/AppID/桥接及webgl哈希命名资源和未压缩长度，输出SHA256。测试tools/tests/test_wechat_package_check.py。成功仅代表本地文件完整性，不代表CDN、平台认证或运行验收。2026-10-13实际交付及preview记录见docs/releases/wechat-package-delivery-evidence.json。

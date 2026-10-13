@@ -1,0 +1,61 @@
+{
+  "date": "2026-10-13",
+  "git_baseline": "6afb8d4176a53a269f770bc6a2c9a9e44506e73c",
+  "engine": "2022.3.62t16",
+  "sdk": "0.1.32",
+  "build": "MiniGame IL2CPP Development",
+  "export": "passed",
+  "devtools_import": "passed",
+  "devtools_preview": "passed",
+  "preview_bytes": 6444888,
+  "main_bytes": 1145938,
+  "tests": {
+    "generated_js_syntax": "passed",
+    "package_validator": 4,
+    "bridge": 5,
+    "delivery_copy": "passed"
+  },
+  "human_review": "pending",
+  "device_test": "not_run",
+  "resource_upload": "not_run",
+  "delivery": "client/Builds/WeChat-20261013-current/minigame",
+  "files": [
+    {
+      "path": "minigame\\game.js",
+      "bytes": 8179,
+      "sha256": "ba6280b289ab5bde3dd487177d6df60b31cacf41e12330ca92f1bba9c8789e39"
+    },
+    {
+      "path": "minigame\\game.json",
+      "bytes": 654,
+      "sha256": "a21d5c6164263cf2915d7d52d31b70e0723c48d02a5e3942ccd548b8f752e57c"
+    },
+    {
+      "path": "minigame\\project.config.json",
+      "bytes": 1720,
+      "sha256": "0f246ea548048380e4d1bda92b187223b1d193387edc4174cdf5276b1a718c77"
+    },
+    {
+      "path": "minigame\\webgl.wasm.framework.unityweb.js",
+      "bytes": 936537,
+      "sha256": "f5b520c708b99a65f1eec7d336452c44471959747d07d636f6b99035681eee12"
+    },
+    {
+      "path": "webgl\\b4f786b6d2f9d14a.webgl.data.unityweb.bin.txt",
+      "bytes": 157619000,
+      "sha256": "a1a6002d1089180b95dd477598cb6f6bb1309920875721cd5380ddab25dfaf1b"
+    },
+    {
+      "path": "webgl\\af4072b57339afe1.webgl.wasm.code.unityweb.wasm.br",
+      "bytes": 5298924,
+      "sha256": "999d5f270eda68b2b17d24b3c7f8262a6796c17323cf4a40974af94c0a8b5da5"
+    }
+  ],
+  "failed_attempt": "First isolated build failed due to duplicate editor scripts after sync; old isolated copies archived, retry passed",
+  "remaining": [
+    "Resource network and matching CDN files",
+    "Signed content configuration",
+    "Server WeChat login activation",
+    "Real device game flow"
+  ]
+}

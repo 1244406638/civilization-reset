@@ -31,3 +31,7 @@
 
 
 2026-10-06 新导出补传完成：通过tools/deploy.ps1 resource-upload上传487810f42e286002数据包与eb2e0e10a01eac25代码包，远端SHA256校验均OK，服务器侧HTTPS HEAD均200，长度81535807/5208336与本地一致。旧资源保留。Windows直连新资源仍curl35握手失败，与用户开发者工具截图的TLS错误一致；未标记微信启动成功。截图已有插件初始化/wasm编译日志，本次未显示此前customVersion错误，但不视为插件全量验收。未执行构建，使用用户新导出；人工审核待完成。原始日志.artifacts/wechat-resource-refresh.log不提交。
+
+2026-10-13 微信包交付复核（实施前）：验收为使用当前客户端源码完成 MiniGame IL2CPP 导出，校验四个微信桥接函数及 project.config.json，并交付明确的 minigame 导入目录。隔离构建不覆盖主工程或旧包；移出隔离工程遗留的本地 ContentConfig，避免测试配置混入。资源联网、微信上传权限、真实登录和真机运行单独记录，不把导出成功作为通过。依据本页、tools/WechatDevelopmentBuild.cs、FD02资源契约；人工审核待审核。
+
+2026-10-13 微信包交付：当前源码隔离 MiniGame IL2CPP 构建及 SDK 转换成功（wechat-delivery-build-2.log，退出0），输出 client/Builds/WeChat-20261013-current/minigame；旧主工程导出不覆盖。首次复制源码造成隔离工程 Editor 重复定义，移出旧副本重试通过。四桥接链接、JS语法、4项文件校验测试及5项桥接测试通过；交付副本再次校验通过。微信开发者工具 CLI open 和 preview 实际成功，预览总包6444888字节、主包1145938字节，二维码本机留存。资源未上传、手机完整流程未执行；签名内容/登录配置/公网资源仍为独立运行阻塞。证据见 docs/releases/wechat-package-delivery-evidence.json。人工审核待审核。

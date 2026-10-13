@@ -538,3 +538,5 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-13 微信构建：复用本机已安装WXSDK 0.1.32（com.qq.weixin.minigame，原锁定来源gitee.com/wechat-minigame/minigame-tuanjie-transform-sdk.git#v0.1.32）及团结2022.3.62t16；副本仅隔离.artifacts中用于平台构建，没有新依赖版本或新美术。SDK及生成包不提交Git，原许可证不变。人工审核待审核。
 
 2026-10-13 HTTPS/WSS接入复用服务器已有Caddy、系统TLS及项目锁定引擎/SDK；无新增第三方包/素材。公网拦截页属于腾讯云，保留URL和只读探测结果，不复制其页面作为产品素材。人工审核待审核。
+
+2026-10-13 微信包交付沿用现有团结2022.3.62t16、微信转换SDK0.1.32及已安装微信开发者工具；未升级依赖或新增第三方素材。SDK导出成功，微信preview成功不代表真机或内容审核通过。
