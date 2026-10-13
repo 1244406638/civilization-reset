@@ -283,3 +283,5 @@ UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端�
 正式角色检查：隔离工程Assets/Editor放入FormalCharacterNetworkChecks.cs，执行FormalCharacterNetworkChecks.Run，使用随机回环端口和虚构凭证，验证真实UnityWebRequest创建响应丢失恢复及连点；不会访问生产账号。WechatClientChecks.Run包含正式角色数据校验及旧CharacterRecoveryChecks回归。测试需隔离ContentConfig以使用随包UI资源，结束恢复；不代表微信包实测。
 
 正式主流程联调：tools/tests/formal-flow-fixture.py仅绑定127.0.0.1:18797，使用平台换码mock、临时SQLite和已发布世界fixture，禁止部署。CR_ROOM_NODE指向固定Node。隔离团结工程复制FormalFlowHttpChecks.cs与DesktopVictoryPilot.cs到Editor后执行FormalFlowHttpChecks.Run；使用真实UI操作入口和正常300秒时钟，不写入战斗结果。禁用隔离ContentConfig后必须恢复。WechatTransportCompile.Run只编译已安装小游戏目标的托管程序集，不代表平台构建；tools/tests/wechat-room.test.cjs检查桥接回调，不代表真实微信连接。
+
+微信完整构建：将WechatDevelopmentBuild.cs放入隔离工程Assets/Editor，使用既有锁定WXSDK和引擎，以-buildTarget WeixinMiniGame -executeMethod WechatDevelopmentBuild.Run运行。当前验证使用SDK 0.1.32的原样副本放入隔离Assets/WX-WASM-SDK-V2，同时复制其中WebGLTemplates/WXTemplate2022TJ到隔离Assets/WebGLTemplates；不修改/升级主工程依赖。输出固定为隔离工程旁wechat-build-check；已有输出先归档，工具不会覆盖。IL2CPP和SDK导出后检查四个CR桥接函数；Validate可只检查已生成framework。该工具生成Development验收包，引用资源域名不代表上传，正式渠道/地址/签名配置仍需wechat_preflight.py检查及平台实测。不要把隔离ContentConfig或本机测试配置当正式配置发布。

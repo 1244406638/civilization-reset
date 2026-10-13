@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-13",
+  "git_baseline": "9ca9b976663d1e4ec0dce27f1df759722b658b9f",
+  "engine": "2022.3.62t16",
+  "sdk": "0.1.32",
+  "build": "MiniGame IL2CPP Development",
+  "build_status": "passed",
+  "device_test": "not_run",
+  "production_enabled": false,
+  "human_review": "pending",
+  "tests": {
+    "preflight_python": 3,
+    "bridge_node": 5,
+    "generated_framework_syntax": "passed"
+  },
+  "remaining": [
+    "production HTTPS/WSS",
+    "approved policies",
+    "signed production content",
+    "platform runtime and cache verification"
+  ],
+  "artifacts": [
+    {
+      "path": ".artifacts/wechat-full-build-6.log",
+      "bytes": 292152,
+      "sha256": "47ca72e1fd5d42dab0b4266947a2c256dd0a4648bd920f2cc15a8535f95d4bce"
+    },
+    {
+      "path": ".artifacts/wechat-build-check/minigame/game.js",
+      "bytes": 8179,
+      "sha256": "1775d1362be1afc7e6139fe62e072f294710c82cc63838933b91ebd981803ef9"
+    },
+    {
+      "path": ".artifacts/wechat-build-check/minigame/webgl.wasm.framework.unityweb.js",
+      "bytes": 935653,
+      "sha256": "50778c1af14eed65031fb3d5fff6db4b6fdae0a272a32baf3d2949c61b188cc9"
+    },
+    {
+      "path": ".artifacts/wechat-build-check/webgl/50edb0ad602fcc31.webgl.data.unityweb.bin.txt",
+      "bytes": 157531210,
+      "sha256": "51fb1f1e783ccc4a34a09ceaa9697c95a5d6bcac7d15ff9fb2e228600f7f9568"
+    },
+    {
+      "path": ".artifacts/wechat-build-check/webgl/62512d572c57c4d6.webgl.wasm.code.unityweb.wasm.br",
+      "bytes": 5294289,
+      "sha256": "450bc8bcf8102fd77222585caf1f2f012d72547393cc68f45dae74beb62b39b4"
+    }
+  ]
+}

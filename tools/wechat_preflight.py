@@ -1,5 +1,6 @@
 """Read-only project readiness check; never prints platform identifiers or secrets."""
 import json
+import base64
 import re
 import ipaddress
 import socket
@@ -39,6 +40,12 @@ def inspect(root):
     def read(relative):
         p = root / relative
         return p.read_text(encoding='utf-8-sig') if p.exists() else ''
+    def config(relative):
+        try:
+            value = json.loads(read(relative) or '{}')
+            return value if isinstance(value, dict) else {}
+        except ValueError:
+            return {}
     checks = []
     def add(name, passed, reason):
         checks.append({'check': name, 'status': 'ready' if passed else 'blocked', 'reason': reason})
@@ -47,7 +54,7 @@ def inspect(root):
     appid = re.search(r'^ *Appid: *([^\r\n]*)', profile, re.MULTILINE)
     add('wechat_appid', bool(appid and re.fullmatch(r'wx[0-9a-fA-F]{16}', appid.group(1).strip())),
         'A real WeChat game AppID is required; its value is not included in this report.')
-    manifest = json.loads(read('client/Packages/manifest.json') or '{}')
+    manifest = config('client/Packages/manifest.json')
     add('sdk_dependency', 'com.qq.weixin.minigame' in manifest.get('dependencies', {}),
         'Check the installed, locked SDK; no dependency changes are performed.')
     loopbacks = []
@@ -61,9 +68,39 @@ def inspect(root):
         candidate = None
     add('device_endpoint', valid_player_origin(candidate) and not loopbacks,
         'Requires a non-loopback HTTPS player origin and no hardcoded loopback bypass; reachability, ownership and WeChat allowlist require separate verification.')
+    # Presence is a wiring check, not proof of successful platform authentication.
     login = read('client/Assets/Game/UI/LoginPage.cs')
-    add('player_login', '正式协议尚未配置' not in login and bool(login),
-        'Current player login is a placeholder; editor-only development login does not validate WeChat authentication.')
+    add('player_login', 'AddComponent<WechatLoginPage>' in login
+        and bool(read('client/Assets/Game/UI/WechatLoginPage.cs'))
+        and 'CR_WechatLogin' in read('client/Assets/Plugins/WebGL/WechatLogin.jslib'),
+        'Platform login wiring only; approved server policies and actual wx.login still require runtime verification.')
+    bootstrap = config('client/Assets/Resources/BootstrapConfig.json')
+    add('wechat_channel', bootstrap.get('channel') in ('wechat', 'wechat-minigame')
+        and type(bootstrap.get('client_build')) is int and bootstrap['client_build'] > 0
+        and bool(bootstrap.get('protocol_version')),
+        'A WeChat bootstrap channel is required; a development channel cannot validate formal login.')
+    content = config('client/Assets/Resources/ContentConfig.json')
+    trust = content.get('trust') if isinstance(content.get('trust'), dict) else {}
+    keys = trust.get('keys')
+    def valid_key(key):
+        try:
+            if not isinstance(key, dict) or not re.fullmatch(r'[A-Za-z0-9_-]+', key.get('key_id', '')):
+                return False
+            modulus = base64.b64decode(key.get('modulus', ''), validate=True)
+            exponent = base64.b64decode(key.get('exponent', ''), validate=True)
+            return 2048 <= int.from_bytes(modulus, 'big').bit_length() <= 8192 and 3 <= int.from_bytes(exponent, 'big') <= 0xffffffff and int.from_bytes(exponent, 'big') % 2 == 1
+        except (ValueError, TypeError):
+            return False
+    origins = trust.get('allowed_origins')
+    add('signed_content', content.get('enabled') is True
+        and isinstance(keys, list) and bool(keys) and all(valid_key(key) for key in keys)
+        and len({key['key_id'] for key in keys}) == len(keys)
+        and isinstance(origins, list) and bool(origins) and all(valid_player_origin(origin) for origin in origins)
+        and isinstance(candidate, str) and candidate.rstrip('/') in [origin.rstrip('/') for origin in (origins or []) if isinstance(origin, str)]
+        and type(trust.get('client_build')) is int and trust['client_build'] == bootstrap.get('client_build')
+        and bool(trust.get('protocol_version')) and trust['protocol_version'] == bootstrap.get('protocol_version')
+        and bool(trust.get('rules_version')) and trust.get('allow_editor_loopback') is not True,
+        'Requires packaged RSA public keys, trusted HTTPS manifest origin and matching build/protocol; signatures, downloads and platform cache must still be tested.')
     settings = read('client/ProjectSettings/EditorBuildSettings.asset')
     scenes = re.findall(r'- enabled: 1\s+path: (Assets/Scenes/[^\r\n]+)', settings)
     add('boot_scene', bool(scenes) and scenes[0] == 'Assets/Scenes/UI01_Boot.scene',
