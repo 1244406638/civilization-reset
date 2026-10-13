@@ -546,3 +546,5 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-14 同步用户既有SDK生成的微信资源，未引入第三方资产或升级依赖。
 
 2026-10-14 TLS只读诊断，无新增第三方依赖或资源。
+
+2026-10-14 桌面账号核心仅使用Python标准库sqlite3/hashlib.scrypt/hmac/secrets，无新增第三方依赖。
