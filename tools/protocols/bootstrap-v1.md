@@ -13,3 +13,5 @@
 客户端8秒超时、失败后1/3秒重试；仅连接故障/408/429/5xx重试，redirect不跟随、未知/畸形响应拒绝进入。重试总共3次，无自动无限循环。时间显示使用服务端时间但本轮不改变系统时钟或竞技时钟。
 
 兼容：新增/v1/bootstrap，不改旧API响应。新客户端遇旧服务404明确要求同步服务，不离线默认ready；旧客户端仍可用旧开发API但受维护统一阻断。正式最低构建号在bootstrap判定，旧开发认证接口没有构建字段，不宣称已具备正式防旧版绕过能力；正式准入随FD03/06实现。
+
+2026-10-13 正式启动增量：channel=wechat、platform=wechat-minigame、protocol_version=local-test-v0、locale=zh-CN。该协议名是当前通信版本，不表示允许开发身份。正式渠道要求微信配置及批准正文可用，required_agreements来自同一批准配置；拒绝local-test-v1协议及local-bundled-v1清单。development_environment=false、bundled_resources_allowed=false，matching_available仍false（正式完整流程尚未验收）。缺正式资源返回503 CONTENT_MANIFEST_UNAVAILABLE，缺协议沿用PLATFORM_AUTH_*。客户端必须启用签名资源校验后才能进入登录，未知渠道/模式冲突不得回落开发。

@@ -1,0 +1,6 @@
+{
+  "client_build": 1,
+  "channel": "wechat",
+  "protocol_version": "local-test-v0",
+  "bundled_manifest": "unused-formal-requires-signed-manifest"
+}

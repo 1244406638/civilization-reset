@@ -319,6 +319,27 @@ class ApiTests(unittest.TestCase):
                 with open(file,'w') as f:f.write(invalid)
                 self.assertEqual(self.request(path)[1]['code'],'CONTENT_MANIFEST_INVALID')
 
+    def test_wechat_bootstrap_policy_and_channel_isolation(self):
+        from unittest.mock import patch
+        from app import bootstrap_config
+        from wechat_auth import AuthError
+        path='/v1/bootstrap?platform=wechat-minigame&channel=wechat&client_build=1&protocol_version=local-test-v0&locale=zh-CN'
+        with patch('app.wechat_public_policies',side_effect=AuthError('PLATFORM_AUTH_UNAVAILABLE')):
+            self.assertEqual(self.request(path)[1]['code'],'PLATFORM_AUTH_UNAVAILABLE')
+        policy={'agreement_versions':{'terms':'approved-fixture','privacy':'approved-fixture'}}
+        with patch('app.wechat_public_policies',return_value=policy):
+            self.assertEqual(self.request(path)[1]['code'],'CONTENT_MANIFEST_UNAVAILABLE')
+            config=bootstrap_config();config['manifest_version']='signed-fixture'
+            with patch('app.bootstrap_config',return_value=config):
+                status,response=self.request(path);self.assertEqual(status,200)
+                flags=response['data']['feature_flags'];self.assertTrue(flags['supported_environment'])
+                self.assertFalse(flags['development_environment']);self.assertFalse(flags['bundled_resources_allowed'])
+                self.assertEqual(response['data']['required_agreements'][0]['version'],'approved-fixture')
+                for key,value in [('platform=wechat-minigame','platform=tuanjie-editor'),('protocol_version=local-test-v0','protocol_version=unknown')]:
+                    self.assertFalse(self.request(path.replace(key,value))[1]['data']['feature_flags']['supported_environment'])
+                policy['agreement_versions']['terms']='local-test-v1'
+                self.assertEqual(self.request(path)[1]['code'],'PLATFORM_AUTH_CONFIG_INVALID')
+
     def test_bootstrap_contract(self):
         path='/v1/bootstrap?platform=tuanjie-editor&channel=development&client_build=1&protocol_version=local-test-v0&locale=zh-CN'
         status,result=self.request(path)

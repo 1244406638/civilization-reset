@@ -939,9 +939,18 @@ class Handler(BaseHTTPRequestHandler):
             try:config=bootstrap_config()
             except (OSError,ValueError,TypeError):return error(503,'BOOTSTRAP_UNAVAILABLE')
             supported=args['platform'] in ('tuanjie-editor','tuanjie-player') and args['channel']=='development' and args['protocol_version']=='local-test-v0' and args['locale']=='zh-CN'
+            formal=args['channel']=='wechat'
+            agreements=[{'id':'terms','version':'local-test-v1'},{'id':'privacy','version':'local-test-v1'}]
+            if formal:
+                supported=args['platform']=='wechat-minigame' and args['protocol_version']=='local-test-v0' and args['locale']=='zh-CN'
+                try:approved=wechat_public_policies()['agreement_versions']
+                except WechatAuthError as exc:return error(exc.status,exc.code)
+                if any(v=='local-test-v1' for v in approved.values()):return error(503,'PLATFORM_AUTH_CONFIG_INVALID')
+                if config['manifest_version']=='local-bundled-v1':return error(503,'CONTENT_MANIFEST_UNAVAILABLE')
+                agreements=[{'id':key,'version':approved[key]} for key in ('terms','privacy')]
             now=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
             data={k:config[k] for k in ('maintenance','min_client_build','recommended_client_build','manifest_version')}
-            data.update(feature_flags={'supported_environment':supported,'development_environment':True,'bundled_resources_allowed':config['bundled_resources_allowed'],'matching_available':False},required_agreements=[{'id':'terms','version':'local-test-v1'},{'id':'privacy','version':'local-test-v1'}],server_time=now)
+            data.update(feature_flags={'supported_environment':supported,'development_environment':not formal,'bundled_resources_allowed':not formal and config['bundled_resources_allowed'],'matching_available':False},required_agreements=agreements,server_time=now)
             return self.reply(200,{'request_id':request_id,'server_time':now,'data':data})
         if self.path == '/health':
             return self.reply(200, {'mode': 'local-test', 'protocol': 0,

@@ -44,10 +44,25 @@ namespace CivilizationReset
             busy=true;Attempts=0;int epoch=++generation;
             routine=StartCoroutine(Check(origin,epoch));
         }
+        private string PlatformName(){
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return config.channel=="wechat"?"wechat-minigame":"tuanjie-player";
+#else
+            return Application.isEditor?"tuanjie-editor":"tuanjie-player";
+#endif
+        }
+        public static bool AgreementsSupported(string channel,Data data){
+            if(data==null||data.feature_flags==null||data.required_agreements==null||data.required_agreements.Length!=2)return false;
+            var terms=Array.Find(data.required_agreements,a=>a!=null&&a.id=="terms");
+            var privacy=Array.Find(data.required_agreements,a=>a!=null&&a.id=="privacy");
+            if(terms==null||privacy==null||string.IsNullOrWhiteSpace(terms.version)||string.IsNullOrWhiteSpace(privacy.version))return false;
+            if(channel=="development")return data.feature_flags.development_environment&&terms.version=="local-test-v1"&&privacy.version=="local-test-v1";
+            return channel=="wechat"&&!data.feature_flags.development_environment&&!data.feature_flags.bundled_resources_allowed&&data.manifest_version!="local-bundled-v1"&&terms.version!="local-test-v1"&&privacy.version!="local-test-v1";
+        }
         private bool Current(int epoch)=>epoch==generation&&isActiveAndEnabled&&Foreground&&!routed;
         private IEnumerator Check(string origin,int epoch)
         {
-            string url=origin+"?platform="+(Application.isEditor?"tuanjie-editor":"tuanjie-player")+"&channel="+UnityWebRequest.EscapeURL(config.channel)+"&client_build="+config.client_build+"&protocol_version="+UnityWebRequest.EscapeURL(config.protocol_version)+"&locale=zh-CN";
+            string url=origin+"?platform="+PlatformName()+"&channel="+UnityWebRequest.EscapeURL(config.channel)+"&client_build="+config.client_build+"&protocol_version="+UnityWebRequest.EscapeURL(config.protocol_version)+"&locale=zh-CN";
             for(int attempt=0;attempt<3;attempt++)
             {
                 Attempts=attempt+1;Show(BootStatusPage.Stage.Checking,"正在连接服务器（第 "+Attempts+" 次）…",true);
@@ -93,11 +108,13 @@ namespace CivilizationReset
             if(data.maintenance.enabled){Show(BootStatusPage.Stage.Maintenance,data.maintenance.message);return;}
             if(config.client_build<data.min_client_build){Show(BootStatusPage.Stage.UpgradeRequired,"当前版本过低，需要更新后再进入。");return;}
             if(!data.feature_flags.supported_environment){Show(BootStatusPage.Stage.Unsupported,"当前平台、渠道或协议版本暂不受支持。");return;}
-            if(CivilizationReset.Content.ContentRuntime.Instance.Enabled&&config.channel=="development"&&data.feature_flags.development_environment){busy=true;routine=StartCoroutine(PrepareContent(data,generation));return;}
+            if(!AgreementsSupported(config.channel,data)){Show(BootStatusPage.Stage.ContentRequired,"协议或渠道配置不兼容，请更新配置后重试。");return;}
+            if(config.channel=="wechat"&&!CivilizationReset.Content.ContentRuntime.Instance.Enabled){Show(BootStatusPage.Stage.ContentRequired,"正式渠道需要签名资源配置，请更新游戏后重试。");return;}
+            if(CivilizationReset.Content.ContentRuntime.Instance.Enabled){busy=true;routine=StartCoroutine(PrepareContent(data,generation));return;}
             if(config.channel!="development"||!data.feature_flags.development_environment||!data.feature_flags.bundled_resources_allowed||data.manifest_version!=config.bundled_manifest)
             {Show(BootStatusPage.Stage.ContentRequired,"当前资源版本需要更新，请更新游戏资源后重新打开。");return;}
             // Existing UI02 can only acknowledge these development agreements.
-            if(data.required_agreements.Length!=2||Array.Find(data.required_agreements,a=>a.id=="terms"&&a.version=="local-test-v1")==null||Array.Find(data.required_agreements,a=>a.id=="privacy"&&a.version=="local-test-v1")==null)
+            if(!AgreementsSupported(config.channel,data))
             {Show(BootStatusPage.Stage.ContentRequired,"协议版本已变化，需要同步登录模块后继续。");return;}
             canEnter=true;Show(BootStatusPage.Stage.Ready,"启动检查通过，开发资源已就绪。进入后完成测试登录。");
         }
@@ -106,7 +123,7 @@ namespace CivilizationReset
             var content=CivilizationReset.Content.ContentRuntime.Instance;yield return content.Initialize(data.manifest_version);
             if(!Current(epoch))yield break;busy=false;
             if(!content.Success){Show(BootStatusPage.Stage.Offline,content.Error);yield break;}
-            if(data.required_agreements.Length!=2||Array.Find(data.required_agreements,a=>a.id=="terms"&&a.version=="local-test-v1")==null||Array.Find(data.required_agreements,a=>a.id=="privacy"&&a.version=="local-test-v1")==null){Show(BootStatusPage.Stage.ContentRequired,"协议版本已变化，需要同步登录模块后继续。");yield break;}
+            if(!AgreementsSupported(config.channel,data)){Show(BootStatusPage.Stage.ContentRequired,"协议版本已变化，需要同步登录模块后继续。");yield break;}
             busy=true;var prepare=content.Prepare("entry");
             try{while(prepare.MoveNext()){if(!Current(epoch))yield break;var progress=content.Progress;page.Apply(new BootStatusPage.Snapshot{State=progress.stage==CivilizationReset.Content.ContentDownloader.Stage.Verifying?BootStatusPage.Stage.Verifying:progress.stage==CivilizationReset.Content.ContentDownloader.Stage.Activating?BootStatusPage.Stage.Activating:BootStatusPage.Stage.Downloading,Downloaded=(ulong)Math.Max(0,progress.received),Total=(ulong)Math.Max(0,progress.total),RequestPending=true,Message="正在准备登录与选角资源…"});yield return prepare.Current;}}
             finally{(prepare as IDisposable)?.Dispose();busy=false;routine=null;}
@@ -114,7 +131,7 @@ namespace CivilizationReset
             canEnter=true;Show(BootStatusPage.Stage.Ready,"签名清单已校验，进入页面时按需加载资源。");
         }
         private void Show(BootStatusPage.Stage stage,string message,bool pending=false)
-        { if(page&&isActiveAndEnabled)page.Apply(new BootStatusPage.Snapshot{State=stage,CanEnter=canEnter,RequestPending=pending,Message=message,Version=config==null?"":"开发构建 "+config.client_build}); }
+        { if(page&&isActiveAndEnabled)page.Apply(new BootStatusPage.Snapshot{State=stage,CanEnter=canEnter,RequestPending=pending,Message=message,Version=config==null?"":"构建 "+config.client_build}); }
         private void Handle(string action)
         {
             if(!isActiveAndEnabled||!Foreground||busy||routed)return;

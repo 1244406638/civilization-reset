@@ -277,3 +277,5 @@ O001受控追猎验收：node tools/qa_hunt_fixture.mts --prepare只在.artifact
 UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端源、资源及 tools/*Checks.cs 到 Editor 目录（RoomVisualRunner 等依赖一并复制）。`UICompleteReview.Run` 批处理运行启动至大厅/训练/长卷；`UICompleteReview.Match` 图形 Play Mode 运行匹配。`SettingsVisualChecks.Run` 图形 Play Mode 采集设置/政策/反馈 28 状态。使用隔离数据、禁用隔离热更新配置并在结束后恢复，禁止在主工程/真实账号中执行测试。原始图片不提交，证据摘要入库。
 
 微信正式协议：wechat-auth配置的documents.terms/privacy指向仓库外UTF-8文本文件；版本/审核及两份正文全部就绪才可换码。GET /v1/auth/policies只输出文本与版本。tools/examples/wechat-auth.draft.json为禁用模板，不自动批准；微信客户端登录桥需在真实微信构建验证，不以Node模拟或Windows编译替代。
+
+正式微信启动：客户端配置结构见examples/bootstrap-wechat-client.example.json。仅模板，不覆盖现有BootstrapConfig或启用生产。微信包使用wechat渠道；服务端CR_BOOTSTRAP_CONFIG的manifest_version必须指向已发布签名清单，CR_CONTENT_MANIFEST_DIR与客户端ContentConfig信任配置配套；微信批准协议正文完整后才返回正式启动信息。现行local-test-v0是协议兼容标识，身份仍为wechat-mini。未完成角色/训练/大厅正式路由前不可把此检查通过当作全流程可用。

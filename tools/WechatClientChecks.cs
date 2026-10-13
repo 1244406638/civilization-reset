@@ -6,6 +6,12 @@ using UnityEngine;
 public static class WechatClientChecks {
  static void Check(bool value,string reason){if(!value)throw new Exception(reason);}
  public static void Run(){try{
+ var bootData=new BootstrapClient.Data{manifest_version="signed-fixture",feature_flags=new BootstrapClient.Flags(),required_agreements=new[]{new BootstrapClient.Agreement{id="terms",version="v1"},new BootstrapClient.Agreement{id="privacy",version="v1"}}};
+ Check(BootstrapClient.AgreementsSupported("wechat",bootData),"Formal agreements rejected");
+ Check(!BootstrapClient.AgreementsSupported("development",bootData),"Formal agreements accepted as development");
+ bootData.feature_flags.bundled_resources_allowed=true;Check(!BootstrapClient.AgreementsSupported("wechat",bootData),"Bundled formal bypass");bootData.feature_flags.bundled_resources_allowed=false;
+ bootData.required_agreements[1].id="terms";Check(!BootstrapClient.AgreementsSupported("wechat",bootData),"Duplicate agreement accepted");bootData.required_agreements[1].id="privacy";
+ bootData.required_agreements[0].version="local-test-v1";Check(!BootstrapClient.AgreementsSupported("wechat",bootData),"Test agreement accepted");
  var d=new DevelopmentSession.Data{mode="wechat-mini",account_id="fixture",session_id="session",refresh_token="refresh",access_token="access",token="access",expires_in=900,refresh_expires_in=604800};
  Check(DevelopmentSession.Valid(d,"wechat-mini"),"Formal session rejected");Check(!DevelopmentSession.Valid(d),"Formal session accepted as development");
  d.mode="local-test";Check(DevelopmentSession.Valid(d),"Development regression");Check(!DevelopmentSession.Valid(d,"wechat-mini"),"Development accepted as formal");

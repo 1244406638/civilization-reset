@@ -1,0 +1,20 @@
+{
+  "baseline": "c88b26bb7995081a796a4ce43792025943c4195a",
+  "tests": "105 server tests passed; WechatClientChecks exit 0",
+  "human_review": "pending",
+  "build": "not performed",
+  "files": [
+    {
+      "path": ".artifacts/wechat-bootstrap-server-tests.log",
+      "sha256": "da963e4655bede5233367d32e432c26adc111a4c05ee87a25e565b7230c48080"
+    },
+    {
+      "path": ".artifacts/wechat-bootstrap-WechatClientChecks.Run.log",
+      "sha256": "5c9a2793389047377484bec8a195d3bc943e2b06f535974e2239e9fa126af71c"
+    },
+    {
+      "path": ".artifacts/wechat-bootstrap-progress.json",
+      "sha256": "e8e38dedf54ff5733311b3b37d6563b3167fa7f45772864715605d6540180805"
+    }
+  ]
+}
