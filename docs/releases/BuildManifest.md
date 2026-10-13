@@ -807,3 +807,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-13 新包接通核验：部署入口新增ResourceBuildPath，支持SDK txt/br数据格式，先验证全部引用文件存在/非空/唯一再上传。当前交付包两份资源经resource-upload上传成功，服务器HTTPS完整下载摘要一致；网关API/WSS本机检查通过。当前电脑HTTPS仍SSLEOFError/TLS1.2握手失败，HTTP本轮308转HTTPS（不能据本次结果断言具体拦截方）。微信bootstrap返回PLATFORM_AUTH_UNAVAILABLE，服务器登录disabled、密钥存在、协议未审核且正文未配置；客户端签名内容配置仍缺。不修改审核标记、不假称运行通过。4项上传分支测试均mock网络通过，初次测试计数器作用域错误修正后重跑通过。证据wechat-resource-connect-evidence.json；人工审核待审核。
 
 2026-10-14 用户新导出同步完成：当前game.js引用64e6edde0aab69eb数据包118067242字节、d57969089c07277a代码包5612647字节；经deploy.ps1 resource-upload上传及服务器HTTPS完整下载SHA256均匹配。本地文件与四桥接检查通过，开发者工具已打开当前WeChat/minigame。电脑公网HTTPS仍SSLEOFError；未重新执行引擎构建或手机游戏验收。证据wechat-user-build-20261014-evidence.json，人工审核待审核。
+
+2026-10-14 排查结果：A记录193.112.177.60，无AAAA，Caddy active并监听443；Windows curl --noproxy直连在TLS握手阶段失败，未收到证书。本次临时SSH转发对比命令被自动审批blocked by policy拒绝，未执行，不重试绕过。配对抓包因客户端请求未执行而捕获0包，不用作链路判据。先前启动画面只证明加载过启动资源，缓存/当时下载成功未能区分，不能推断旧包完整可玩。未改服务器配置，人工审核待审核。
