@@ -1,0 +1,187 @@
+{
+  "run_id": "a8848f2d454b4a40b853c953009526ed",
+  "action": "deploy",
+  "started_utc": "2026-10-13T08:14:15.309108+00:00",
+  "status": "passed",
+  "steps": [
+    {
+      "name": "git-head",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:14:15.333804+00:00"
+    },
+    {
+      "name": "git-status",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:14:15.370090+00:00"
+    },
+    {
+      "name": "wechat-auth-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:14:15.789332+00:00"
+    },
+    {
+      "name": "api-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:14:58.755201+00:00"
+    },
+    {
+      "name": "result-inbox-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:00.299714+00:00"
+    },
+    {
+      "name": "contribution-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:01.066285+00:00"
+    },
+    {
+      "name": "settlement-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:01.331269+00:00"
+    },
+    {
+      "name": "announcement-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:01.569016+00:00"
+    },
+    {
+      "name": "settings-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:01.697501+00:00"
+    },
+    {
+      "name": "feedback-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:02.444970+00:00"
+    },
+    {
+      "name": "account-deletion-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:02.590834+00:00"
+    },
+    {
+      "name": "account-notification-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:02.664588+00:00"
+    },
+    {
+      "name": "wishes-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:02.915795+00:00"
+    },
+    {
+      "name": "codex-stories-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:02.988578+00:00"
+    },
+    {
+      "name": "cosmetics-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:03.134818+00:00"
+    },
+    {
+      "name": "formal-world-tests",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:07.448006+00:00"
+    },
+    {
+      "name": "remote-prepare",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:07.930887+00:00"
+    },
+    {
+      "name": "upload",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:08.634847+00:00"
+    },
+    {
+      "name": "remote-deploy",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:52.767132+00:00"
+    },
+    {
+      "name": "push-logs",
+      "exit_code": 0,
+      "utc": "2026-10-13T08:15:53.371247+00:00"
+    }
+  ],
+  "protocol": "local-test-v0",
+  "client_build": "not-run",
+  "human_review": "pending",
+  "rules_version": "fd1-baseline-1",
+  "room_runtime": {
+    "node": "24.16.0",
+    "ws": "8.22.0"
+  },
+  "database_migration": "fd05-world-profiles-v1 + fd18-result-inbox-v1 + fd19-contribution-core-v1 + fd18-development-settlement-v1; backup required; rollback must restore pre-deploy SQLite before old writes",
+  "git_commit": "010279303d08aded947d616fd32ae209b39807fc",
+  "dirty": true,
+  "documentation_sha256": {
+    "README.md": "cf2160f13ea1d61bab56b1de2782ce3d4a3c35438de1e1d55e3111294a71bf56",
+    "AGENTS.md": "4474e50db169a4e9b0ce737e795c7112d348fc9f24b8a298e61285e137715c03",
+    "docs/tasks/deployment-tools.md": "747414d615795d2062c5abc6ca741d66a688822209739290b5d6e861b17d84ab",
+    "docs/AI_USAGE.md": "244ca0b9b338eb830fa29fafa4e2312e8189158d665f0e854a7a832f71a19bca",
+    "docs/THIRD_PARTY_NOTICES.md": "5937ffffe5572e6c9506c5d69eb271188c7fa776224f1193b710f851fa60e1a7",
+    "docs/releases/BuildManifest.md": "027a4a3db724cd291385f4d52915998ed170498677a6cfe26f9c56b7adce3269",
+    "tools/protocols/local-test-v0.md": "585900d674252a23541ac6e7075ee7a1641565124114f39ad065c06d6dedc3bb"
+  },
+  "engine": "m_EditorVersion: 2022.3.62t16\nm_EditorVersionWithRevision: 2022.3.62t16 (ab17684acf1d)\nm_TuanjieEditorVersion: 1.10.4",
+  "files": {
+    "account_deletion.py": "cd3fd2d927ec417a1c54aba8d3c7133ba0973c8d74a76948eb3f0e385c4e5a0d",
+    "account_notifications.py": "bb1044572403ae4a0cee10cbffbc8ebfd32f0ad5fbe476a0e3666c99d6657bc8",
+    "test_account_deletion.py": "78ac70554cf407ee77e8ad8502c2c0680ab1aa5b4303a7e1727ace25af2978b8",
+    "test_account_notifications.py": "8a94d66307a3f2fbcc85b584b4e1a8df10fcfcb5c7590f479a1322b3a09021ae",
+    "wishes.py": "0575f45629e3fa330181c4ec98231d5d8591599562024c06d5fa440572729ca6",
+    "test_wishes.py": "5ebe1768681b1ba9ad6be5be3e7d031f3651f50378f1d9f42d3e7cb4c50de470",
+    "room/director.ts": "ed2e7c880f81a94e0eb5cd05b078993e1c60e56b80b637552642ed21e427376b",
+    "room/director-provider.ts": "c2a12236ab3533c587817c8345de880574f731553a7d65bed60c310179b144e3",
+    "test_codex_stories.py": "0003241a4c4990680769e3d0d6ca13caaee8bb39f1e17265df74b90861b32cbc",
+    "codex_stories.py": "cc32f1e9945ada0cf1842ab808956404bfba2a502e1bf5e12d5e21201b2b4c18",
+    "cosmetics.py": "796d8924cb923aa4958029fcb6870b617a71e4bde89c7a12e813135b205780bc",
+    "test_cosmetics.py": "ea919eebc0251d4e6e7ae2c84e36a0e298cbc6c1910b2dc74fceb34c2d7d77e2",
+    "wechat_auth.py": "91a5aa001c660ad60cd151c31d661de5700183d739f92fef06b5a2c12d1d45f6",
+    "test_wechat_auth.py": "80276c6f8b1ebe92245ecf3d7ba9576cff904a85c0b9cdf5dd2de86dff72cb7d",
+    "formal_world.py": "b5d356fc21a0ef54b039d5b9cbfabf9eb4cc4481f0accd28654053b686495174",
+    "test_formal_world.py": "e473736d79a7ced905ab4d0c6481599d8b8cb17cc84d4dfe4de9d5dae249e89e",
+    "feedback.py": "7983d9bf372e184f7764fcec3d5146a54cff3dafc06f8ba3f5698e37b48909c1",
+    "test_feedback.py": "2a75d9b96f3ff65876ad00f9a8acf09ce0fdc693a977201c9cd0c09ba0f2987c",
+    "room/final-boss.ts": "a19fbaad33054006362586ec59c18ba6ecfa9877c6aa8fd9e0b7501920bc6871",
+    "room/bots.ts": "114abd289dbc3a7578648f70d39af59f3b9fd24056a746aab32b5e9a74aaf3d7",
+    "match_operations.py": "629bcf6e5d7f717acf773ce029202f3e37e7e5b1e306b676c2859a306c1005fa",
+    "test_match_operations.py": "4e47a35d0dc06b3726c6971821650d24bc81b7ca65f8a098f1ae06b377bebcff",
+    "tutorial_geometry_generated.py": "075232baebadb72c0009106e8089a41115ad57866a0ee3d5d2496c3be975c76a",
+    "profile_settings.py": "9e4baf72c31bbbce1c6ec9953fb5618e17929fef94a601fcf71ae7ff144c0d0f",
+    "test_profile_settings.py": "df38a0446a8991e42ba0c93a59b9e1a227be0bc87ff34f1279ece90cd3f3a934",
+    "codex_catalog_generated.py": "ed13ab68ce13703c28d8d17d17923aa1e6e4ff23caef49e2339e25fcca02c1bb",
+    "map_summary_generated.py": "7771e3144311d458a94d5baaffc37b4a8067cb269b059557a2ec6f04233657a7",
+    "announcements.py": "35ab99c6012315fef46c22eb2cd205bd7af3b2425f5a0b3fb23b2a12a907d8e3",
+    "test_announcements.py": "498142efee9764333df3d85324a2fe233949daf8fc98902bd2f2edb03478c7f8",
+    "development_settlement.py": "3a3b7edd5ddfdd8302a47aee3ac397ee64d08f5334f7a6f0c7f43df9f131889d",
+    "test_development_settlement.py": "57fd02ba01f046a88c3583a272b11ba9c4a8bd94b54a04fb258caef3c0638c59",
+    "contribution_eligibility.py": "89a65545f5bf8dfe0d8e03fe96c18fd0accbc67112689bd921b2f367fa87d768",
+    "rules_generated.py": "77709b55dad88971e5d1feed57bb98e0a835cecf72bc90458eb9401803811fb7",
+    "test_contribution.py": "0a65f8a3d65858d185ceb1b87d7853901d6e28f8c529c7b0315cfde3bb5fa1f2",
+    "room/contribution.ts": "0872635e66313753508cee58f96c75fb2ab2dd022a75c0c817742db5594020eb",
+    "app.py": "bd60a54479b04369d674c4f7634c28e97d699db1b56cd2e0443983d97dbf670d",
+    "test_api.py": "598ac24ba64bd64fd47ab3f745e5639f2851971d09d69beefa3bbc2e3f170b43",
+    "room_bridge.py": "f25f17dc517eb08136792478b7898b1ebc182cb2dfb98c07d1c601763e79f967",
+    "result_inbox.py": "8dc45b70814b438f8b23cf4915f77a9c9d37ec8d318c05e8886545ac507da137",
+    "test_result_inbox.py": "587812063891945ed87833bd8e4eb151e810164569374f6ea3b2a004a7b52640",
+    "install-room-runtime.py": "4f8e54d622764c9ad9fc1810e4e3fbf2a5f77262eac0b1dc44b38aca5c34bbb1",
+    "room/host.ts": "95aefdde5b2b31101ae7b56d7464e5827979c6f106c08f70cb19abb392f263a9",
+    "room/match-coordinator.ts": "06b9e1dec9b15e7e71c203172c5a8733e95bf4f0b25ea921e71bbbab6ddf8f0e",
+    "room/round-timeline.ts": "4b6698dc4da688b0c0d8361a470c96dbf47d26aeb09480eb7afb3c4db67e791e",
+    "shared/rules-generated.ts": "e4f1853055bad9d21257609e070dab47ebfe3e139cb1fb5e60717fb008b60846",
+    "room/movement.ts": "c7a3a27f88f0395aba62ea3365dd23fd5e676466acb80df858f91beff94bbb5d",
+    "shared/map-generated.ts": "33d545dedd1e107e531544722fa3a28beaf844b0e1cffb8012eb6f3371f59acf",
+    "room/gameplay.ts": "cb3196f96720d7d8112966456a7d4f58f18dc1b2c921a8ddf441e7c46cf4df32",
+    "room/patrol.ts": "421fc0f6af54b7c7336db3630df79364ce43d1777312b6655d9625d5d05f46bc",
+    "room/round-items.ts": "ccaf9b4e010545b1cfe563138d8b9860d116c389a9a58715ad54ca96f5951d22",
+    "room/objectives.ts": "300ddecb188256d93a4b960ab526184d1aed72189a07e6bf4e0ebc4361c8d25d",
+    "room/results.ts": "6746f07b53fe0df95957d78af32b55d4c70efa0bda6b33b6540fdf7954eeab04",
+    "package.json": "4b2062d098b8f735ba1adb5c9753010600704151120c78c4af011600b9efb71f",
+    "pnpm-lock.yaml": "0ef98a20a96a178394931f8f8085eac2072a26d79b924e43b04f1a785cc8f0c5"
+  },
+  "archive_sha256": "2559f4ed9a53c51dc188eb9d07258018957884a959d623ff050d92a1dfb82998",
+  "finished_utc": "2026-10-13T08:15:52.770257+00:00"
+}

@@ -512,3 +512,5 @@ FD18开发结算使用现有Python标准库/SQLite和团结UnityWebRequest，无
 2026-10-13 微信凭证配置：用户提供真实凭证并授权配置。通过tools/deploy.ps1 wechat-config核对既有AppID及systemd配置；使用SSH标准输入写入服务器仓库外专用秘密文件，ubuntu属主、0600权限，未覆盖已有文件。服务器直接请求微信stable_token（force_refresh=false），仅保留成功布尔与错误码0，不输出/持久化返回令牌。凭证校验通过不等于wx.login/code换会话通过；enabled=false、legal_approved=false，正式法律版本和正式世界端到端仍待完成。未重启服务，未构建、未部署新代码、未执行真机登录。聊天中提供过密钥，已建议用户后续重置；Git无密钥、无密钥摘要、无返回令牌。人工审核待审核。
 
 2026-10-13 正式登录准备续作：用户明确继续使用当前密钥，未重置或更换。修复wechat-mini访问开发角色/训练/旧大厅接口的隔离缺口，16条HTTP路径拒绝且无开发档案/角色/幂等写入；失效会话维持401，开发兼容由现有回归覆盖。test_api+test_wechat_auth共74项通过（52.192秒），真实换码仍使用mock。用户要求整理协议草稿与配置模板，新增docs/legal三份审阅文档和禁用模板wechat-auth.draft.json；未知主体、期限、删除及未成年人方案均标待确认。参考个人信息保护法官方文本，非法律审核结果。无新依赖/美术，未构建、未部署本轮代码，正式登录保持禁用。人工修改未发生，人工审核待审核。
+
+2026-10-13 正式部署请求执行：通过tools/deploy.ps1部署已提交0102793账号隔离修复至既有云端服务；run_id=a8848f2d454b4a40b853c953009526ed，本地分组测试、远端测试、备份/切换/健康检查与摘要上传passed。独立SSH复核app.py SHA256与本地一致，health为local-test且room_available=true。未启用正式环境：微信enabled=false/legal_approved=false，正式目录、昵称审核、签名资源清单配置环境项未设；协议正文仍草稿、首次正式角色链路未完成。无测试成长迁移、无密钥更换；未构建客户端或真实微信登录。不能称正式服上线。人工审核待审核。证据wechat-isolation-deploy-evidence.json。
