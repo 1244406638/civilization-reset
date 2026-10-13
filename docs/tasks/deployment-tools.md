@@ -140,3 +140,5 @@ FD18开发事务部署新增development_settlement.py/test_development_settlemen
 2026-10-13 正式首角色代码部署：tools/deploy.ps1 run_id=6c17d674db2c48e6a7eb9be3ee9f6b57成功，本地/远端测试、备份切换、health和摘要上传passed。SSH独立复核app.py与formal_world.py摘要同本地，房间可用。部署代码02c3a7b；仍运行既有local-test宿主，未开启正式目录、法律审核或微信登录开关，不声明正式端到端完成；未更改密钥、未迁移测试档案。客户端正式登录接收/页面路由仍待接入。人工审核待审核。
 
 2026-10-13 正式协议服务部署：tools/deploy.ps1 run_id=118011ee91174f1b9dd93e6b9b31c07b passed，部署基线1d80a61；远端测试/备份/切换/health及摘要上传成功。独立SSH复核wechat_auth.py摘要一致，health200/room_available=true；正式协议接口因禁用配置返回503 PLATFORM_AUTH_UNAVAILABLE符合预期，无秘密输出。未上传/批准草稿正文，未构建或发布微信包，不表示真实正式登录完成。人工审核待审核。
+
+2026-10-13 主流程修复部署：tools/deploy.ps1 run_id=7883591df7674e8e8a4fc7643d746590，Git基线43ab668，status=passed；本地/远端测试、数据库备份、切换、健康检查和证据上传通过。独立SSH校验app.py及当前房间contribution.ts SHA256与本地一致；health为local-test且room_available=true。首轮c0e3d4dbf8de42f98a4f7e57e3893441在本地打包测试停止，原因是无房间服务时测试仍要求进入成功，已补失败关闭断言后重跑；未放宽生产校验。正式微信enabled=false/legal_approved=false，未改密钥或批准草稿，未完成真实微信与签名资源链。测试包装支持部署暂存目录，人工审核待审核。
