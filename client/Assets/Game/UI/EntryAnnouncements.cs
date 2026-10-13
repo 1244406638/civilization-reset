@@ -36,7 +36,7 @@ namespace CivilizationReset
         private bool Valid(int stamp)=>IsOpen&&stamp==generation&&host&&host.isActiveAndEnabled&&current()&&account==DevelopmentIdentity.AccountId;
         public void Action()
         {
-            if(!IsOpen||busy||!current())return;
+            if(!IsOpen||busy||!current()||account!=DevelopmentIdentity.AccountId)return;
             if(failed||page==null||page.items.Length==0){host.StartCoroutine(Request(false));return;}
             if(!page.items[index].read){host.StartCoroutine(Request(true));return;}
             if(index+1<page.items.Length){index++;Show();}
@@ -49,7 +49,8 @@ namespace CivilizationReset
             var items=page.items;
             if(items.Length==0){Display("公告",page.configured?"暂无有效公告。":"公告尚未配置。","不影响角色恢复或进入游戏",true,"刷新公告");return;}
             var item=items[index];
-            Display(item.title,item.body,(index+1)+" / "+items.Length+" · "+(item.read?"已读":"未读"),true,!item.read?"确认已读":index+1<items.Length?"下一条":!string.IsNullOrEmpty(page.next_cursor)?"下一页":"刷新公告");
+            // The contract permits 80-character titles: keep the complete title in the scrollable document.
+            Display("公告",item.title+"\n\n"+item.body,(index+1)+" / "+items.Length+" · "+(item.read?"已读":"未读"),true,!item.read?"确认已读":index+1<items.Length?"下一条":!string.IsNullOrEmpty(page.next_cursor)?"下一页":"刷新公告");
         }
         private IEnumerator Request(bool markRead)
         {

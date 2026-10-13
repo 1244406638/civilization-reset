@@ -40,11 +40,11 @@ namespace CivilizationReset
             var caption=Label("Label",back,18);caption.color=Color.white;caption.alignment=TextAnchor.MiddleCenter;caption.text="返回登录";Place(caption.rectTransform,0,0,180,48);
             retry=ServerListView.Rect("Retry",panel,0,0,88,48);retry.gameObject.AddComponent<Image>().color=new Color(.08f,.28f,.46f,1);retry.gameObject.AddComponent<Button>().onClick.AddListener(()=>retryAction());
             var retryText=Label("Label",retry,18);retryText.color=Color.white;retryText.alignment=TextAnchor.MiddleCenter;retryText.text="重试";Place(retryText.rectTransform,0,0,88,48);
-            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended")??parent.Find("Appearance_male"));Skin(retry,parent.Find("PolicyRetry")??parent.Find("ListRetry")??parent.Find("PrimaryAction"));retry.GetComponentInChildren<Text>().color=Color.white;
-            if(loginReference){PreserveButton(back);PreserveButton(retry);
-                track.GetComponent<Image>().color=Color.clear;thumb.color=Color.clear;
+            Skin(back,parent.Find("PolicyBack")??parent.Find("UnavailableReturn")??parent.Find("Tab_recommended")??parent.Find("Appearance_male"));Skin(retry,parent.Find("PolicyRetry")??parent.Find("ListRetry")??parent.Find("leave_confirm_right")??parent.Find("PrimaryAction"));retry.GetComponentInChildren<Text>().color=Color.white;
+            track.GetComponent<Image>().color=Color.clear;thumb.color=Color.clear;
                 var rail=ServerListView.Rect("Visual rail",track,16,0,12,1).gameObject.AddComponent<Image>();rail.color=new Color(.07f,.23f,.39f,.12f);rail.raycastTarget=false;rail.rectTransform.anchorMin=Vector2.zero;rail.rectTransform.anchorMax=new Vector2(0,1);rail.rectTransform.offsetMin=new Vector2(16,0);rail.rectTransform.offsetMax=new Vector2(28,0);
                 var grip=ServerListView.Rect("Visual thumb",handle,16,0,12,1).gameObject.AddComponent<Image>();grip.color=new Color(.2f,.45f,.65f,1);grip.raycastTarget=false;grip.rectTransform.anchorMin=Vector2.zero;grip.rectTransform.anchorMax=new Vector2(0,1);grip.rectTransform.offsetMin=new Vector2(16,0);grip.rectTransform.offsetMax=new Vector2(28,0);bar.targetGraphic=grip;
+            if(loginReference){PreserveButton(back);PreserveButton(retry);
                 scrim.color=new Color(0,0,0,.48f);
                 networkBadge=ServerListView.Rect("Network badge",panel,426,76,108,108);var badge=networkBadge.gameObject.AddComponent<Image>();badge.sprite=parent.Find("Toolbar_settings").GetComponentInChildren<Image>(true).sprite;badge.preserveAspect=true;badge.raycastTarget=false;
                 var icon=ServerListView.Rect("Icon",networkBadge,26,26,56,56).gameObject.AddComponent<Image>();icon.sprite=parent.Find("PolicyErrorIcon").GetComponentInChildren<Image>(true).sprite;icon.preserveAspect=true;icon.raycastTarget=false;
@@ -79,14 +79,14 @@ namespace CivilizationReset
             Root.anchoredPosition=Vector2.zero;Root.localScale=Vector3.one;Root.sizeDelta=canvasSize;
             var next=new Vector2(w,h);float position=Scroll.verticalNormalizedPosition;
             bool changed=layoutDirty||size!=next||compact!=small||lastDialog!=isDialog;layoutDirty=false;lastDialog=isDialog;size=next;compact=small;
-            float pw=small?w-16:Mathf.Min(isDialog?960:1196,w-32),ph=small?Mathf.Min(h-16,isDialog?420:h-16):Mathf.Min(isDialog?575:864,h-32);
+            float pw=small?w-16:Mathf.Min(isDialog?960:1196,w-32),ph=small?Mathf.Min(h-16,(isDialog||policyStatus)?420:h-16):Mathf.Min(isDialog?575:864,h-32);
             panelImage.sprite=panelSprite;panelImage.type=Image.Type.Sliced;panelImage.color=panelSprite?Color.white:new Color(.96f,.98f,1,1);
             panel.localScale=Vector3.one*unit;Place(panel,origin.x+(w-pw)*unit/2,-origin.y+(h-ph)*unit/2,pw,ph);
             if(loginReference&&!small&&!isDialog)panel.anchoredPosition+=new Vector2(0,-12*unit);
             bool stacked=small&&w<480&&failed;
             float pad=small?64:88,top=small?128:isDialog?170:199,bottom=small?(stacked?176:94):isDialog?140:191;
             heading.alignment=subtitle.alignment=TextAnchor.MiddleCenter;heading.fontSize=small?22:36;subtitle.fontSize=small?14:20;Body.fontSize=small?16:25;
-            Place(heading.rectTransform,small?pad:88,small?52:70,pw-2*pad,44);Place(subtitle.rectTransform,small?pad:88,small?92:124,pw-2*pad,30);
+            Place(heading.rectTransform,small?pad:88,small?52:70,pw-2*pad,small?44:64);Place(subtitle.rectTransform,small?pad:88,small?92:140,pw-2*pad,30);
             Place(viewport,pad,top,pw-2*pad-52,Mathf.Max(44,ph-top-bottom));Place(track,pw-pad-44,top,44,viewport.rect.height);
             float bw=small?Mathf.Min(220,(pw-96)/2):324,bh=small?48:72,total=failed?bw*2+16:bw;Place(back,(pw-total)/2,ph-(small?88:126),bw,bh);Place(retry,(pw-total)/2+bw+16,ph-(small?88:126),bw,bh);Place(back.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);Place(retry.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);
             if(stacked){bw=Mathf.Min(220,pw-96);Place(back,(pw-bw)/2,ph-152,bw,bh);Place(retry,(pw-bw)/2,ph-96,bw,bh);Place(back.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);Place(retry.GetComponentInChildren<Text>().rectTransform,0,0,bw,bh);}

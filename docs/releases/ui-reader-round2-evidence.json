@@ -1,0 +1,180 @@
+{
+  "date": "2026-10-13",
+  "baseline": "9ca1c002333dc5229090d44afd5d0d3cf161f201",
+  "human_review": "待审核",
+  "files": {
+    "client/Assets/Game/UI/EntryAnnouncements.cs": "6a2c983c87270393b614ea268d0c8c4623325008bbaf2dec8bc424abef1330ba",
+    "client/Assets/Game/UI/PolicyReader.cs": "ffdc9e0732195243190a529075a885b3a21742cc310f29928c03b92ebcedda14",
+    "tools/EntryAnnouncementChecks.cs": "5bec55269c9673b26d2cd9351e3461afaa2f47c10eecc89eccb397f972d01701",
+    "tools/AnnouncementVisualChecks.cs": "804826ac0e03025b80db0c91184a6b22aaa1bb4cda4aaf83fc3c11c3c814b085",
+    "tools/EntryAnnouncementNetworkChecks.cs": "4a183a1e2b63c3ba60a9651d5e9d8a4021fd3a18f939004193d9576424045ece",
+    "tools/UICompleteReview.cs": "7bfd854a6683dc389cfce20f067a2d70064004ac53820afbc9f655e49d494f6e"
+  },
+  "logs": [
+    {
+      "path": ".artifacts/ui-reader-round2e-UICompleteReview.Run.log",
+      "sha256": "c5c1ffca62a63d108aee3fb770343dc7adad3f56cfd4beac5a2e07206075363d",
+      "markers": [
+        "UI_REVIEW PASS BootStateChecks",
+        "UI_REVIEW PASS BootUtilityChecks",
+        "UI_REVIEW PASS BootTypographyChecks",
+        "UI_REVIEW PASS LoginModuleChecks",
+        "UI_REVIEW PASS LoginReaderChecks",
+        "UI_REVIEW PASS ServerListChecks",
+        "UI_REVIEW PASS EntryAnnouncementChecks",
+        "UI_REVIEW PASS CharacterCompactChecks",
+        "UI_REVIEW PASS AnnouncementVisualChecks",
+        "UI_REVIEW PASS TrainingStatesRender",
+        "UI_REVIEW PASS LobbyRenderChecks",
+        "UI_REVIEW PASS LobbyCompactChecks",
+        "UI_REVIEW PASS WorldProgressChecks"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reader-round2d-EntryAnnouncementNetworkChecks.Run.log",
+      "sha256": "bc6658165952d4cf84238786db63f026de498d2e21c45bb74d4cd54b82339488",
+      "markers": [
+        "ANNOUNCEMENT HTTP PASS: GET, explicit read, duplicate guard, 503 retry, invalid read response, close late response, account switch"
+      ]
+    },
+    {
+      "path": ".artifacts/ui-reader-round2d-DesktopDevelopmentBuild.Run.log",
+      "sha256": "57475dcba3cd6332258f53b8d57adbbc821655a177df05d6f6b6a7188430c912",
+      "markers": [
+        "DESKTOP BUILD Succeeded errors=0"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "path": ".artifacts/announcement-visual/UI03-1920-0.png",
+      "sha256": "af11fb12efa3adb2476d801cadb16e29e321e5e00cc7dec84d4be15c1807e864"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-1920-1.png",
+      "sha256": "d74e9114518e5225f162e90add20366130a906faf0c709cb414c6cd230604872"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-1920-2.png",
+      "sha256": "5ac01ff5f980620e0b886b143eb60ca13de9288d05165a79a6af118c8b036eb1"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-1920-3.png",
+      "sha256": "3caa6debcfca14dfac83dbc7b3b7161cedd1df0abdbe7443ae7c5d6873dba3cc"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-1920-4.png",
+      "sha256": "17f2aaaea4a435d924ac50018e36fd89a13ecf7159bd143a2a8bf5402d312644"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-390-0.png",
+      "sha256": "e79aa2804f5b29841f800d8875e07de24d5dfb162bf6aa857974dd09797d9abe"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-390-1.png",
+      "sha256": "1b7b23826f243f2113982df5251c8401df462abafb084b481e639ef44bb2d263"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-390-2.png",
+      "sha256": "9f5064e4fb27be7808323a836888fe77689e8c09bf7c1b5b4f292595b51911ef"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-390-3.png",
+      "sha256": "91c029810afd902c5f3aefa8d6ec133d698b0b7cf69f37c94fb87d03bdd60f8e"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-390-4.png",
+      "sha256": "4cf2341b672620cd29fde675e042366567231cd412ab356c0219d63578fa52e8"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-640-0.png",
+      "sha256": "01d241f437442515fa6b811cac31769baf83edded2f43aba3e03244c81271000"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-640-1.png",
+      "sha256": "70ca6603ba59f2dbbfcabf23167b6ea7573c2bc0538b9c8e685ea707f67f312d"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-640-2.png",
+      "sha256": "43d5f894b13be1ac241d2ed1b1ea2d0d8964f5595b67da34919753b83a849c52"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-640-3.png",
+      "sha256": "0a017cc345163d187890614f370fd20b15f05bba0010039a518acbba789c271d"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI03-640-4.png",
+      "sha256": "fdf0a5ea00e9395f4f5966e30399dd18730850cd72ab6db50fc31563fd9d3b82"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-1920-0.png",
+      "sha256": "ebd17aeaaed38576845ac69207e5615b4859781d9515d819da7b592adc3c51bc"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-1920-1.png",
+      "sha256": "0f2da89198d799002469a447f10537594e67b44df5efa759ec681e3e5c5be7d0"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-1920-2.png",
+      "sha256": "3fc16123705c717158afe8225e7e45bda27efbb316445f6773a56edccab30520"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-1920-3.png",
+      "sha256": "863c3f80d837308b87a4ba0702f17333e8de0421d55827b8b44a299ca69aeddf"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-1920-4.png",
+      "sha256": "4c3933ed58ced90ad1d7bd0668bc76aa568378fa926de3c8452998e53d6e7ec4"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-390-0.png",
+      "sha256": "fe9a5560e716f8487e8412c4112105b7d62d0f0d76ddab8331d4140e3d7d62ae"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-390-1.png",
+      "sha256": "caae0db5bcf22a4f202e5b15c9d603d835d3b9a496004b4f06f09bf3e6e477c4"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-390-2.png",
+      "sha256": "59299b58cc5edc88cc518d06b9ccd6a31e397032c31a20c8283201729a74f009"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-390-3.png",
+      "sha256": "996ed9438ddf501041e044e94ab3bbd2d8b7842f555f13c26a1097b9183d23a6"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-390-4.png",
+      "sha256": "cd66a7b55f87b02563e25119e507adc9ebf79581927183248671e42e2447fe34"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-640-0.png",
+      "sha256": "d739779784b09d17f4e14e1920e3d28a1abc61fc09fa1af5397c610f15d20ebb"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-640-1.png",
+      "sha256": "669fb7a2e5c3105a5abb3d1637327c7489f0e3e36904743366abb8d7f804ea09"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-640-2.png",
+      "sha256": "171bfa01e03ae8c3e0d668d6475a1c6fcb0786c51bc9461dc79259d52d6fafb5"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-640-3.png",
+      "sha256": "aa7fa35abeb11dbf4de756d836889607b9e60cab440459ac01bb59c96f2b671b"
+    },
+    {
+      "path": ".artifacts/announcement-visual/UI04-640-4.png",
+      "sha256": "8cc98b6e46e15b2880b9104b748fa865093a034b9eb7ec904c73e4433c3d6649"
+    }
+  ],
+  "intermediate_failures": [
+    "desktop heading preferred height exceeded its 44px rectangle; expanded before final verification",
+    "character page tab source was white and produced white-on-white confirmation; replaced with blue compact template and asserted texture"
+  ],
+  "validation_scope": "synthetic Unity UI, AI screenshot review, UnityWebRequest to isolated fake HTTP server; no production identities",
+  "not_performed": [
+    "real user mouse acceptance",
+    "WeChat",
+    "production announcement configuration"
+  ]
+}
