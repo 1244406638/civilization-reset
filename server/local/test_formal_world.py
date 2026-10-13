@@ -32,7 +32,8 @@ class FormalTests(unittest.TestCase):
         import os,subprocess
         node=os.environ.get('CR_ROOM_NODE')
         if not node:self.skipTest('pinned Node required')
-        room=Path(__file__).resolve().parents[1]/'room'
+        here=Path(__file__).resolve().parent
+        room=here/'room' if (here/'room/contribution.ts').is_file() else here.parent/'room'
         script="""
 import {ContributionEvidence} from '%s';
 import {RoundResults} from '%s';
