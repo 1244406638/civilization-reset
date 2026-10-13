@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace CivilizationReset
 {
-    // No production policy documents have been supplied. Consent must stay false.
+    // Formal consent is supplied only by the platform controller after approved policies load.
     public sealed partial class LoginPage : MonoBehaviour
     {
         private bool prepared, policyOpen;
@@ -21,6 +21,8 @@ namespace CivilizationReset
         private void Start(){Prepare();
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(!GetComponent<LocalApiTest>())gameObject.AddComponent<LocalApiTest>();
+#elif UNITY_WEBGL
+            if(!GetComponent<WechatLoginPage>())gameObject.AddComponent<WechatLoginPage>();
 #endif
         }
         public void Prepare(){if(prepared)return;prepared=true;reader=new PolicyReader(transform,()=>Handle("PolicyBack"),()=>Handle("PolicyRetry"));SetPolicy(false);}
@@ -40,12 +42,12 @@ namespace CivilizationReset
         public void TestHint(string value){SetText("StatusHint",value);var hint=transform.Find("StatusHint").GetComponentInChildren<Text>();hint.color=new Color(.34f,.46f,.56f);}
         public void RequireConsent(){consentAttention=true;if(!attention){var t=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI02/checkbox_attention");attention=Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),200);}transform.Find("ConsentCheckbox").GetComponentInChildren<Image>().sprite=attention;TestHint("请先勾选下方协议");transform.Find("StatusHint").GetComponentInChildren<Text>().color=new Color(.65f,.27f,.18f);}
         public void SetWaiting(bool value,string phase="verifying",bool success=false){
-            Prepare();waiting=value;var loginButton=transform.Find("LoginButton").GetComponentInChildren<Button>();var sprites=loginButton.spriteState;if(!loginDisabled)loginDisabled=sprites.disabledSprite;sprites.disabledSprite=value?((Image)loginButton.targetGraphic).sprite:loginDisabled;loginButton.spriteState=sprites;SetText("LoginLabel",success?"登录成功":value?"正在登录":"测试登录");
+            Prepare();waiting=value;var loginButton=transform.Find("LoginButton").GetComponentInChildren<Button>();var sprites=loginButton.spriteState;if(!loginDisabled)loginDisabled=sprites.disabledSprite;sprites.disabledSprite=value?((Image)loginButton.targetGraphic).sprite:loginDisabled;loginButton.spriteState=sprites;SetText("LoginLabel",success?"登录成功":value?"正在登录":GetComponent<WechatLoginPage>()?"微信登录":"测试登录");
             if(value)TestHint(success?"登录成功，正在进入服务器选择…":phase=="awaiting_platform"?"请完成平台授权…":phase=="restoring"?"正在恢复登录，请稍候…":"正在验证账号，请稍候…");
             SyncInput();
         }
         private void SyncInput(){foreach(Transform child in transform){if(child==reader.Root||child==compactRoot)continue;foreach(var button in child.GetComponentsInChildren<Button>(true))button.interactable=!waiting&&!policyOpen;}}
-        public void ShowPolicyStatus(string title,bool loading){Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus("仅本地测试 · 非正式协议",!loading,"返回登录","重新加载",false,true);RefreshLayout();}
+        public void ShowPolicyStatus(string title,bool loading){Prepare();errorOpen=false;kind=title;SetPolicy(true);reader.Open(title,loading?"正在加载协议，请稍候…":"协议加载失败，请检查连接后重试。","",false);reader.ConfigureStatus(GetComponent<WechatLoginPage>()?"正式协议未就绪时不能登录":"仅本地测试 · 非正式协议",!loading,"返回登录","重新加载",false,true);RefreshLayout();}
         public void ShowFailure(string code){
             Prepare();errorOpen=false;SetPolicy(false);SetWaiting(false);errorCode=code;
             if(code=="CANCELLED"){TestHint("已取消登录，可重新尝试。");return;}
@@ -68,6 +70,7 @@ namespace CivilizationReset
             var test=GetComponent<LocalApiTest>();
             if(test && test.Handle(id))return true;
 #endif
+            var platform=GetComponent<WechatLoginPage>();if(platform&&platform.Handle(id))return true;
             Prepare();
             if(id=="PolicyClose"||id=="PolicyBack"){SetPolicy(false);return true;}
             if(id=="PolicyRetry"){reader.Open(kind,"正式协议尚未配置，当前无法加载。请返回登录。","",false);RefreshLayout();return true;}

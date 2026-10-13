@@ -1,0 +1,16 @@
+{
+  "baseline": "498be4065db798de527a07f1fb3b24f2086bda14",
+  "server_tests": 104,
+  "bridge_tests": 4,
+  "ui_groups": 13,
+  "client_checks": "passed",
+  "real_wechat_login": false,
+  "wechat_build": false,
+  "human_review": "待审核",
+  "sha256": {
+    ".artifacts/wechat-client-server-tests.log": "d453a965831889202723d18ce8b11a3d1528db603b43a509754b9332d1791b66",
+    ".artifacts/wechat-client-bridge-tests.log": "788c714988851e736df8e2f65eae0dcaa57a222d9308efa798e457797fcc49f5",
+    ".artifacts/wechat-client-final2-WechatClientChecks.Run.log": "8d3cc74be3f679dc3dc037529042cf0b48b59cac7bb75e1dd60e4440f4ec1b7f",
+    ".artifacts/wechat-client-final-UICompleteReview.Run.log": "a98729b6fa288849b07d6866cc43489d7a0b207411d1e097f38d9901342bf32c"
+  }
+}

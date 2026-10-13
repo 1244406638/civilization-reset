@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('client/Assets/Plugins/WebGL/WechatLogin.jslib','utf8');
+function setup(wx){const replies=[],library={};const ctx={LibraryManager:{library},mergeInto:(a,b)=>Object.assign(a,b),UTF8ToString:x=>x,SendMessage:(target,method,payload)=>replies.push({target,method,...JSON.parse(payload)}),wx};vm.runInNewContext(source,ctx);return {call:()=>library.CR_WechatLogin('unique','request1'),replies};}
+test('success correlated and duplicate callbacks ignored',()=>{let opts;const f=setup({login:o=>opts=o});f.call();assert.equal(opts.timeout,8000);opts.success({code:'fixture'});opts.fail({errMsg:'private'});assert.deepEqual(f.replies,[{target:'unique',method:'OnWechatCode',request_id:'request1',code:'fixture',error:''}]);});
+test('unsupported platform explicit',()=>{const f=setup(undefined);f.call();assert.equal(f.replies[0].error,'UNSUPPORTED_PLATFORM');});
+test('platform failures sanitized',()=>{for(const login of [o=>o.fail({errMsg:'private'}),()=>{throw Error('private');}]){const f=setup({login});f.call();assert.equal(f.replies[0].error,'PLATFORM_LOGIN_FAILED');assert.ok(!JSON.stringify(f.replies).includes('private'));}});
+test('invalid code never passed to network',()=>{for(const result of [null,{}, {code:5},{code:''},{code:'x'.repeat(513)}]){const f=setup({login:o=>o.success(result)});f.call();assert.equal(f.replies[0].error,'PLATFORM_CODE_INVALID');}});

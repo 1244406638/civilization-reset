@@ -3,5 +3,9 @@
   "appid": "REPLACE_WITH_EXISTING_GAME_APPID",
   "secret_file": "/etc/civilization-reset/wechat-appsecret",
   "legal_approved": false,
-  "agreement_versions": {}
+  "agreement_versions": {},
+  "documents": {
+    "terms": "/etc/civilization-reset/legal/terms.txt",
+    "privacy": "/etc/civilization-reset/legal/privacy.txt"
+  }
 }

@@ -7,7 +7,7 @@ using UnityEngine.Networking;
 
 namespace CivilizationReset
 {
-    // Editor development credentials are memory-only. No platform identity is fabricated.
+    // Development and WeChat credentials remain memory-only; acceptance and refresh enforce their mode.
     public sealed class DevelopmentSession : MonoBehaviour
     {
         [Serializable] public sealed class Data { public string token,access_token,refresh_token,session_id,account_id,mode;public int expires_in,refresh_expires_in; }
@@ -17,6 +17,7 @@ namespace CivilizationReset
         readonly HashSet<string> aliases=new HashSet<string>();
         Data session;float expires;bool busy;int generation;UnityWebRequest request;string pendingError;
         public static string LastError {get;private set;}
+        public static string Mode=>instance&&instance.session!=null?instance.session.mode:null;
         public static bool HasSession=>instance&&instance.session!=null;
         public static IEnumerator Restore(Action<string> done){
             if(!HasSession){done(null);yield break;}
@@ -25,8 +26,10 @@ namespace CivilizationReset
             while(current&&current.busy)yield return null;
             done(current&&current.session!=null&&current.session.session_id==sid?current.session.access_token:null);
         }
-        public static bool Valid(Data value)=>value!=null&&value.mode=="local-test"&&!string.IsNullOrEmpty(value.account_id)&&!string.IsNullOrEmpty(value.session_id)&&!string.IsNullOrEmpty(value.refresh_token)&&!string.IsNullOrEmpty(value.access_token)&&value.access_token==value.token&&value.expires_in>0&&value.expires_in<=900&&value.refresh_expires_in>0&&value.refresh_expires_in<=604800;
-        public static void Accept(Data value){if(!Valid(value))throw new ArgumentException("Invalid development session");if(!instance){var go=new GameObject("Development session");DontDestroyOnLoad(go);instance=go.AddComponent<DevelopmentSession>();}instance.Reset();instance.session=value;instance.aliases.Add(value.token);instance.expires=Time.realtimeSinceStartup+value.expires_in;LastError=null;DevelopmentIdentity.AccountId=value.account_id;}
+        public static bool Valid(Data value,string expectedMode="local-test")=>value!=null&&(expectedMode=="local-test"||expectedMode=="wechat-mini")&&value.mode==expectedMode&&!string.IsNullOrEmpty(value.account_id)&&!string.IsNullOrEmpty(value.session_id)&&!string.IsNullOrEmpty(value.refresh_token)&&!string.IsNullOrEmpty(value.access_token)&&value.access_token==value.token&&value.expires_in>0&&value.expires_in<=900&&value.refresh_expires_in>0&&value.refresh_expires_in<=604800;
+        public static void AcceptWechat(Data value){AcceptMode(value,"wechat-mini");}
+        public static void Accept(Data value){AcceptMode(value,"local-test");}
+        static void AcceptMode(Data value,string mode){if(!Valid(value,mode))throw new ArgumentException("Invalid development session");if(!instance){var go=new GameObject("Development session");DontDestroyOnLoad(go);instance=go.AddComponent<DevelopmentSession>();}instance.Reset();instance.session=value;instance.aliases.Add(value.token);instance.expires=Time.realtimeSinceStartup+value.expires_in;LastError=null;DevelopmentIdentity.AccountId=value.account_id;}
         public static void Authorize(UnityWebRequest target,string original){
             string access=original;
             if(instance&&instance.aliases.Contains(original))access=instance.session!=null&&Time.realtimeSinceStartup<instance.expires?instance.session.access_token:"";
@@ -47,7 +50,7 @@ namespace CivilizationReset
                 if(stamp!=generation)yield break;
                 Envelope value=null;try{value=JsonUtility.FromJson<Envelope>(r.downloadHandler.text);}catch{}
                 request=null;
-                if(r.result!=UnityWebRequest.Result.Success||value==null||!Valid(value.data)||value.data.session_id!=session.session_id||value.data.account_id!=session.account_id){Fail(value!=null&&value.code=="SESSION_REPLACED"?"SESSION_REPLACED":"AUTH_EXPIRED");yield break;}
+                if(r.result!=UnityWebRequest.Result.Success||value==null||!Valid(value.data,session.mode)||value.data.session_id!=session.session_id||value.data.account_id!=session.account_id){Fail(value!=null&&value.code=="SESSION_REPLACED"?"SESSION_REPLACED":"AUTH_EXPIRED");yield break;}
                 session=value.data;aliases.Add(session.token);expires=Time.realtimeSinceStartup+session.expires_in;busy=false;
             }
         }

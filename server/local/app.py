@@ -4,7 +4,7 @@ from account_deletion import AccountDeletion
 from wishes import Wishes
 from codex_stories import CodexStories
 from match_operations import MatchOperations
-from wechat_auth import configuration as wechat_configuration, exchange as wechat_exchange, AuthError as WechatAuthError
+from wechat_auth import public_policies as wechat_public_policies, configuration as wechat_configuration, exchange as wechat_exchange, AuthError as WechatAuthError
 import json
 import secrets
 import socket
@@ -800,6 +800,9 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
 
     def do_GET(self):
+        if self.path=='/v1/auth/policies':
+            try:return self.auth_reply(200,wechat_public_policies())
+            except WechatAuthError as error:return self.auth_reply(error.status,code=error.code)
         with self.server.lock:
             if self.formal_roles_request():return
             if self.development_identity_guard():return

@@ -6,5 +6,9 @@
   "agreement_versions": {
     "terms": "terms-draft-20261013",
     "privacy": "privacy-draft-20261013"
+  },
+  "documents": {
+    "terms": "/etc/civilization-reset/legal/terms.txt",
+    "privacy": "/etc/civilization-reset/legal/privacy.txt"
   }
 }

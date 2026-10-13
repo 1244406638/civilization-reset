@@ -37,6 +37,18 @@ def configuration():
             raise ValueError()
         if any(not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',v) for v in versions.values()):
             raise ValueError()
+        documents=value.get('documents')
+        if not isinstance(documents,dict) or set(documents)!={'terms','privacy'}:raise ValueError()
+        texts={}
+        for kind,filename in documents.items():
+            document=Path(filename)
+            if not document.is_absolute() or document.is_symlink():raise ValueError()
+            with document.open('rb') as source:raw=source.read(65537)
+            if len(raw)>65536:raise ValueError()
+            text=raw.decode('utf-8')
+            if not text.strip() or '\x00' in text:raise ValueError()
+            texts[kind]=text
+        value['policy_texts']=texts
         secret = Path(value['secret_file'])
         if not secret.is_absolute() or secret.is_symlink() or secret.stat().st_size > 256:
             raise ValueError()
@@ -74,3 +86,7 @@ def exchange(config, code):
     if not isinstance(openid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',openid) or not isinstance(data.get('session_key'),str) or not data['session_key']:
         raise AuthError('PLATFORM_AUTH_UPSTREAM_UNAVAILABLE')
     return 'wx-'+hashlib.sha256((config['appid']+'\0'+openid).encode()).hexdigest()
+
+def public_policies():
+    value=configuration()
+    return {'agreement_versions':value['agreement_versions'],**value['policy_texts']}

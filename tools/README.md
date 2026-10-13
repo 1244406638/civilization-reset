@@ -275,3 +275,5 @@ O001受控追猎验收：node tools/qa_hunt_fixture.mts --prepare只在.artifact
 胜利收入消费验收：先只读核对独立QA钱包由实际结算累计且未消费，victory-receipt.json应与当前余额一致。用--cr-entry-smoke --cr-purchase-smoke --cr-earned-purchase --cr-flow-captures，要求可买20币且余款不足第二件；购买/重复/不足/穿戴/重开后输出earned-purchase-receipt.json。服务与客户端重启后用--cr-entry-smoke --cr-purchase-restore --cr-earned-purchase --cr-room-smoke --cr-flow-captures，核对消费回执及新房间快照。消费后旧victory-receipt余额是历史值，不能再用旧--cr-victory-restore断言当前余额；勿改写历史收入证据。未带--cr-earned-purchase的旧60→40资金fixture仍保留。
 
 UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端源、资源及 tools/*Checks.cs 到 Editor 目录（RoomVisualRunner 等依赖一并复制）。`UICompleteReview.Run` 批处理运行启动至大厅/训练/长卷；`UICompleteReview.Match` 图形 Play Mode 运行匹配。`SettingsVisualChecks.Run` 图形 Play Mode 采集设置/政策/反馈 28 状态。使用隔离数据、禁用隔离热更新配置并在结束后恢复，禁止在主工程/真实账号中执行测试。原始图片不提交，证据摘要入库。
+
+微信正式协议：wechat-auth配置的documents.terms/privacy指向仓库外UTF-8文本文件；版本/审核及两份正文全部就绪才可换码。GET /v1/auth/policies只输出文本与版本。tools/examples/wechat-auth.draft.json为禁用模板，不自动批准；微信客户端登录桥需在真实微信构建验证，不以Node模拟或Windows编译替代。
