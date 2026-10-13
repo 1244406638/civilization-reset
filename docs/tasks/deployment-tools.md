@@ -130,3 +130,5 @@ FD18开发事务部署新增development_settlement.py/test_development_settlemen
 部署252e812742e64645ad6630d041d0f26c通过：本地和远端各49项API、7项结果持久化、6项贡献及9项事务测试通过（各71项），健康检查与证据上传成功；只读核验8张开发账本表，远端development_settlement/app/room_bridge/host哈希与本机一致。基线309c05008bfefaab3fdd1b38eaad73c639b7eada，部署源含本轮修改，按清单内容哈希留痕。正式世界开局资格阻塞hook、正式经济/排行/世界推进、异常作废补偿及客户端重启结果列表仍未完成；未运行远端回退故障注入、平台构建或人工审核。人工审核待审核。证据摘要docs/releases/fd18-development-settlement-evidence.json。
 
 2026-10-13 M001 v2云端接入：通过tools/deploy.ps1运行df837dd400634ad08f04370f67c007d1，status=passed；数据库备份、远端测试、服务切换与健康检查通过。远端不可变release地图SHA256与本地一致，地图摘要fd10-development-2。经既有8787 SSH隧道临时QA账号验证v1 ready拒绝/v2开局/49机器人/服务器移动/确认放弃返回。首轮QA清理缺confirm_abandon被409正确拒绝，修复后通过，未改服务规则。新Windows包固定连接8787、构建0错误；实际游戏包登录/大厅/取消匹配/重新开局/WebSocket/确认退出返回大厅通过。不是本轮完整300秒、胜利领奖、正式微信或人工视觉验收。未新增第三方资源，未升级依赖；人工审核待审核。
+
+2026-10-13 微信凭证配置：用户提供真实凭证并授权配置。通过tools/deploy.ps1 wechat-config核对既有AppID及systemd配置；使用SSH标准输入写入服务器仓库外专用秘密文件，ubuntu属主、0600权限，未覆盖已有文件。服务器直接请求微信stable_token（force_refresh=false），仅保留成功布尔与错误码0，不输出/持久化返回令牌。凭证校验通过不等于wx.login/code换会话通过；enabled=false、legal_approved=false，正式法律版本和正式世界端到端仍待完成。未重启服务，未构建、未部署新代码、未执行真机登录。聊天中提供过密钥，已建议用户后续重置；Git无密钥、无密钥摘要、无返回令牌。人工审核待审核。
