@@ -291,3 +291,5 @@ UI全面核验：仅在 `.artifacts/ui05-visual-check` 中复制当前客户端�
 微信导出文件检查：python tools/wechat_package_check.py <导出根目录>；核对minigame项目/AppID/桥接及webgl哈希命名资源和未压缩长度，输出SHA256。测试tools/tests/test_wechat_package_check.py。成功仅代表本地文件完整性，不代表CDN、平台认证或运行验收。2026-10-13实际交付及preview记录见docs/releases/wechat-package-delivery-evidence.json。
 
 新微信包上传：./tools/deploy.ps1 -Action resource-upload -ServerHost 193.112.177.60 -ResourceBuildPath client/Builds/WeChat-20261013-current。参数省略仍用原WeChat目录。支持txt/br数据，缺失或双格式歧义在上传前失败；不删除旧CDN资源。回归tools/tests/test-resource-upload.ps1，外部命令全部mock。
+
+桌面朋友内测：deploy.ps1 desktop-https配置固定IP的加密入口，desktop-config配置持久账号目录；正常deploy包含账号模块及测试。隔离工程使用DesktopPrivateBuild.Run构建Windows包，RunValidation仅加入DesktopPrivateSmoke验收驱动，凭证通过仓库外CR_DESKTOP_QA_CREDENTIALS文件提供。邀请码和密码不随包分发。TLS证书轮换需同步公开指纹并重新构建客户端。

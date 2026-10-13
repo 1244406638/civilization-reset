@@ -1,0 +1,27 @@
+{
+  "server_deploy": "b5d95fd3db0b4e1db18a319425d3fc64",
+  "sha256": {
+    "client/Assets/Resources/DesktopServerTrust.txt": "80eb17f14bfefdc5558b4d3687522fbd8f55c9a4a0c3b054071ba26be9761f5f",
+    "client/Builds/DesktopFriends-20261014/CivilizationReset.exe": "aa134a7f951ead5ac97a6bec1dc3c03709ce0eba39545cb41d53632133d89b3f",
+    "client/Builds/DesktopFriends-20261014/CivilizationReset_Data/Managed/Assembly-CSharp.dll": "9b032f20517bad491b9dcdddadd1234bdb071f7db212a99cb5ee3d6f5aec7c57",
+    "client/Builds/DesktopFriends-20261014.zip": "cc08b6d1aec0755ee498168a62cf190d6158759f3ac1970f802b599d083a6b52"
+  },
+  "tests": {
+    "deploy_tools": 5,
+    "engine": "Succeeded errors=0",
+    "desktop_http": 1,
+    "exe_flow": "bootstrap login servers role restore lobby expired-ticket recovery WSS room ready started leave PASS",
+    "desktop_accounts": 6,
+    "not_run": [
+      "300 second victory reward regression",
+      "friends remote network",
+      "visual acceptance",
+      "WeChat device"
+    ]
+  },
+  "date": "2026-10-14",
+  "scope": "Windows private friends build, no domain/CDN",
+  "raw_logs": "local .artifacts/desktop-private-*; not committed",
+  "human_review": "pending",
+  "baseline": "c7618308f432eb6ad11d4e27d019776978ce8958"
+}

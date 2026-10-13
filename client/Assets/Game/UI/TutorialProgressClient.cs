@@ -39,7 +39,7 @@ namespace CivilizationReset
                 request.downloadHandler=new DownloadHandlerBuffer();request.timeout=8;request.redirectLimit=0;
                 if(body!=null){request.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));request.SetRequestHeader("Content-Type","application/json");}
                 yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(request,token);
-                yield return request.SendWebRequest();DevelopmentSession.Observe(request,token);
+                yield return DesktopTransport.Send(request);DevelopmentSession.Observe(request,token);
                 Envelope reply=null;try{reply=JsonUtility.FromJson<Envelope>(request.downloadHandler.text);}catch{}
                 if(request.responseCode==200&&reply!=null&&Valid(reply.data,player))done(new Result{Progress=reply.data});
                 else done(new Result{Error=reply!=null&&!string.IsNullOrEmpty(reply.code)?reply.code:"TUTORIAL_STATE_UNAVAILABLE"});

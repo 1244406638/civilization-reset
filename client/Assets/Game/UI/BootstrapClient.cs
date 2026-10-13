@@ -76,7 +76,7 @@ namespace CivilizationReset
             {
                 Attempts=attempt+1;Show(BootStatusPage.Stage.Checking,"正在连接服务器（第 "+Attempts+" 次）…",true);
                 active=UnityWebRequest.Get(url);active.timeout=8;active.redirectLimit=0;
-                yield return active.SendWebRequest();
+                yield return DesktopTransport.Send(active);
                 if(!Current(epoch))yield break;
                 long code=active.responseCode;bool success=active.result==UnityWebRequest.Result.Success&&code==200;
                 string body=success?active.downloadHandler.text:null;

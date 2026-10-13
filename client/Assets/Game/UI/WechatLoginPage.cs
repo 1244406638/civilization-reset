@@ -21,7 +21,7 @@ namespace CivilizationReset {
             int epoch=++generation;busy=true;policy=null;consent=false;page.SetConsentDisplay(false);page.TestHint("正在读取用户协议与隐私政策…");
             string url;if(!ServiceEndpoint.TryUrl("/v1/auth/policies",out url)){busy=false;page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
             using(var r=UnityWebRequest.Get(url)){
-                request=r;r.timeout=8;r.redirectLimit=0;yield return r.SendWebRequest();
+                request=r;r.timeout=8;r.redirectLimit=0;yield return DesktopTransport.Send(r);
                 if(epoch!=generation)yield break;
                 Envelope value=null;try{value=JsonUtility.FromJson<Envelope>(r.downloadHandler.text);}catch{}
                 request=null;busy=false;

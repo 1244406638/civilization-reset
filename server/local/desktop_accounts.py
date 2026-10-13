@@ -60,8 +60,6 @@ class DesktopAccounts:
         username = self.credentials(username, password)
         if not isinstance(invite, str) or not 16 <= len(invite) <= 128:
             raise AccountError('INVITE_INVALID')
-        salt = secrets.token_bytes(16)
-        digest = password_hash(password, salt)
         account = 'desktop-' + secrets.token_hex(16)
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -69,6 +67,8 @@ class DesktopAccounts:
                                  (hashlib.sha256(invite.encode()).hexdigest(), self.clock())).rowcount
             if changed != 1:
                 raise AccountError('INVITE_INVALID')
+            salt = secrets.token_bytes(16)
+            digest = password_hash(password, salt)
             try:
                 db.execute('INSERT INTO desktop_accounts VALUES(?,?,?,?)', (username, account, salt, digest))
             except sqlite3.IntegrityError:

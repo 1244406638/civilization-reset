@@ -29,7 +29,7 @@ namespace CivilizationReset {
                 if(body!=null){request.uploadHandler=new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(body));request.SetRequestHeader("Content-Type","application/json");}
                 yield return DevelopmentSession.Ready(token);
                 if(epoch!=generation||!foreground||!isActiveAndEnabled)yield break;
-                DevelopmentSession.Authorize(request,token);yield return request.SendWebRequest();DevelopmentSession.Observe(request,token);
+                DevelopmentSession.Authorize(request,token);yield return DesktopTransport.Send(request);DevelopmentSession.Observe(request,token);
                 if(active==request)active=null;if(epoch!=generation||!foreground||!isActiveAndEnabled)yield break;
                 if(request.responseCode==401)authExpired=true;
                 FormalReply reply=null;try{var text=request.downloadHandler.text;if(text!=null&&text.Length<=262144)reply=JsonUtility.FromJson<FormalReply>(text);}catch{}

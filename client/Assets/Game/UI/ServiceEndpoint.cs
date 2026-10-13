@@ -19,7 +19,7 @@ namespace CivilizationReset
         private static bool loaded;private static string origin;
         // One origin per application session: changing configuration requires a restart/relogin.
         public static bool TryUrl(string path,out string url){
-            if(!loaded){loaded=true;try{var asset=Resources.Load<TextAsset>("ServiceEndpoint");var config=asset?JsonUtility.FromJson<Config>(asset.text):null;string normalized;if(config!=null&&TryNormalize(LocalDevelopment?config.editor_base_url:config.player_base_url,LocalDevelopment,out normalized))origin=normalized;}catch{origin=null;}}
+            if(!loaded){loaded=true;try{var asset=Resources.Load<TextAsset>("ServiceEndpoint");var config=asset?JsonUtility.FromJson<Config>(asset.text):null;string normalized;if(config!=null&&TryNormalize(LocalDevelopment?config.editor_base_url:DesktopTransport.Enabled?DesktopTransport.Origin:config.player_base_url,LocalDevelopment,out normalized))origin=normalized;}catch{origin=null;}}
             return TryCombine(origin,path,out url);
         }
         public static bool TryNormalize(string value,bool editor,out string normalized){

@@ -31,7 +31,7 @@ namespace CivilizationReset {
    using(var r=new UnityWebRequest(url,next.Kind==ProfileSettingsSync.Operation.Read?"GET":"PATCH")){
     request=r;r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;
     if(next.Body()!=null){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(next.Body()));r.SetRequestHeader("Content-Type","application/json");}
-    yield return DevelopmentSession.Ready(token);if(stamp!=generation||account!=DevelopmentIdentity.AccountId)yield break;DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();
+    yield return DevelopmentSession.Ready(token);if(stamp!=generation||account!=DevelopmentIdentity.AccountId)yield break;DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);
     if(stamp!=generation||account!=DevelopmentIdentity.AccountId)yield break;DevelopmentSession.Observe(r,token);
     Dictionary<string,object> fields=null;int revision=0;int code=(int)r.responseCode;if(code==200&&!ProfileSettingsWire.Parse(r.downloadHandler.text,out fields,out revision))code=0;
     Sync.Complete(next.Id,code,fields,revision);request=null;busy=false;Persist();

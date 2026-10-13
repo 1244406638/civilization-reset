@@ -92,7 +92,7 @@ namespace CivilizationReset
         private void LateUpdate(){Resize();}
         private string Payload(){return JsonUtility.ToJson(new RequestData{server_id=server,role_id=roleId});}
         private IEnumerator Send(string path,string payload,Action<long,string> done,string method=null)
-        {string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}int generation=requestGeneration;using(var r=new UnityWebRequest(url,method??(payload==null?"GET":"POST"))){active=r;if(payload!=null)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);if(active==r)active=null;if(generation!=requestGeneration||!isActiveAndEnabled)yield break;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
+        {string url;if(!ServiceEndpoint.TryUrl(path,out url)){done(0,null);yield break;}int generation=requestGeneration;using(var r=new UnityWebRequest(url,method??(payload==null?"GET":"POST"))){active=r;if(payload!=null)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);if(active==r)active=null;if(generation!=requestGeneration||!isActiveAndEnabled)yield break;done(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
         private IEnumerator Load()
         {yield return PrepareEntryResources();if(!CivilizationReset.Content.ContentRuntime.Instance.Success){ShowResourceFailure();yield break;}if(destination=="lobby"){reconnect.Reset();yield return RefreshLobby();yield break;}if(busy)yield break;busy=true;snapshot=null;Draw();string error=null;yield return Send(destination=="lobby"?"/lobby/open":"/tutorial/open",Payload(),(code,body)=>{if(body!=null){try{snapshot=JsonUtility.FromJson<Snapshot>(body);if(snapshot.role==null)snapshot=null;}catch{snapshot=null;}}if(snapshot==null)error=code==401?"登录已过期，请返回角色页重新登录。":(destination=="lobby"?"大厅加载失败，请重试连接。已保存的训练结果不会重复提交。":"加载失败，请重试。");});busy=false;Draw();if(error!=null){hint.text=error;if(lobbyView!=null){hint.text="";lobbyView.Failed(error);}}else if(destination=="tutorial"||TrainingPage.HasPending(server,roleId))StartTraining(false);else if(destination=="lobby"){nextCampaign=0;if(campaignLoop==null)campaignLoop=StartCoroutine(PollCampaign());}}
         private IEnumerator PrepareEntryResources(){
@@ -148,7 +148,7 @@ namespace CivilizationReset
                 yield return DevelopmentSession.Ready(token);
                 if(summaryRequest!=r||generation!=requestGeneration||!foreground||!isActiveAndEnabled)yield break;
                 DevelopmentSession.Authorize(r,token);
-                yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
                 if(summaryRequest!=r)yield break;
                 summaryRequest=null;summaryBusy=false;
                 if(generation!=requestGeneration||!foreground||!isActiveAndEnabled||lobbyView==null)yield break;
@@ -238,7 +238,7 @@ namespace CivilizationReset
             if(!CivilizationReset.Content.ContentRuntime.Instance.Success){lobbyView.AdmissionFailed(CivilizationReset.Content.ContentRuntime.Instance.Error);yield break;}
             if(snapshot.development_map!=null&&!snapshot.development_map.Compatible()){lobbyView.AdmissionFailed("地图资源与服务器版本不一致，请更新客户端后重试。未创建匹配队列。");yield break;}
             if(DevelopmentSession.Mode=="wechat-mini"&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role.display_name,snapshot.role.appearance_id);yield break;}
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
             if(snapshot!=null&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role==null?"":snapshot.role.display_name,snapshot.role==null?"":snapshot.role.appearance_id);yield break;}
 #endif
             if(admissionBusy||snapshot==null||lobbyView==null||!connected||!foreground)yield break;
@@ -247,7 +247,7 @@ namespace CivilizationReset
             using(var r=new UnityWebRequest(url,"POST")){
                 admissionRequest=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;
                 r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
-                yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
                 if(admissionRequest==r)admissionRequest=null;
                 if(generation!=admissionGeneration)yield break;
                 admissionBusy=false;
@@ -267,7 +267,7 @@ namespace CivilizationReset
                 string url;if(!ServiceEndpoint.TryUrl(formal?"/v1/worlds/"+Uri.EscapeDataString(world):"/lobby/campaign",out url)){progressStale=true;if(lobbyView!=null)lobbyView.CampaignFailed(ServiceEndpoint.ConfigurationError);continue;}
                 using(var r=new UnityWebRequest(url,formal?"GET":"POST")){
                     campaignRequest=r;if(!formal)r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=6;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
-                    yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);campaignRequest=null;
+                    yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);campaignRequest=null;
                     if(!foreground||!isActiveAndEnabled||generation!=requestGeneration)continue;
                     var reply=ParseLobby(r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null,scope);
                     if(formal){reply=null;try{var value=r.responseCode==200?JsonUtility.FromJson<WorldProgressReply>(r.downloadHandler.text)?.data?.Campaign(world):null;if(value!=null)reply=new LobbyReply{kind="ready",campaign=value};}catch{}}
@@ -291,7 +291,7 @@ namespace CivilizationReset
             string url;if(!ServiceEndpoint.TryUrl("/lobby/ranking",out url)){rankingBusy=false;rankingState="failed";lobbyView.SetRanking(null,rankingState);yield break;}
             using(var r=new UnityWebRequest(url,"POST")){
                 rankingRequest=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(scope)));r.downloadHandler=new DownloadHandlerBuffer();r.timeout=6;r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
-                yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);rankingRequest=null;rankingBusy=false;
+                yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);rankingRequest=null;rankingBusy=false;
                 if(generation!=requestGeneration||!foreground||!isActiveAndEnabled||lobbyView==null){rankingRequested=true;yield break;}
                 if(r.responseCode==401){TrainingAuthExpired();yield break;}
                 var reply=ParseLobby(r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null,scope);

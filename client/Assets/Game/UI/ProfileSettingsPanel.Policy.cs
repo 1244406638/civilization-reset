@@ -21,7 +21,7 @@ namespace CivilizationReset {
   IEnumerator LoadPolicy(){
    int generation=policyGeneration;string url;
    if(!ServiceEndpoint.LocalDevelopment||!ServiceEndpoint.TryUrl("/policies",out url)){policyText="当前环境尚未配置正式协议，请稍后再试。";policyBusy=false;DrawPolicy();yield break;}
-   var r=UnityWebRequest.Get(url);policyRequest=r;r.timeout=8;r.redirectLimit=0;yield return r.SendWebRequest();
+   var r=UnityWebRequest.Get(url);policyRequest=r;r.timeout=8;r.redirectLimit=0;yield return DesktopTransport.Send(r);
    if(generation!=policyGeneration||!policyOpen)yield break;
    PolicyDocument document=null;
    if(r.result==UnityWebRequest.Result.Success&&r.downloadHandler.data.Length<=262144){try{document=JsonUtility.FromJson<PolicyDocument>(r.downloadHandler.text);}catch(ArgumentException){}}

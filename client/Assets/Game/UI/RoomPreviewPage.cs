@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
 using System.Net.WebSockets;
 #endif
 
@@ -44,8 +44,8 @@ namespace CivilizationReset
         private struct Incoming {public int generation;public string text;}
         private int socketGeneration;
         private readonly ConcurrentQueue<Incoming> incoming=new ConcurrentQueue<Incoming>();
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
-        private ClientWebSocket socket;
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+        private WebSocket socket;
 #endif
         private string recoveryTicket,recoveryResult;
         public static string RecoveryHint(string scope){return string.IsNullOrEmpty(scope)?null:PlayerPrefs.GetString("cr.entry.match."+scope,"");}
@@ -69,7 +69,7 @@ namespace CivilizationReset
                 if(body!=null){r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));r.SetRequestHeader("Content-Type","application/json");}
                 try{
                     yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);
-                    yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                    yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
                     Envelope reply=null;try{reply=JsonUtility.FromJson<Envelope>(r.downloadHandler.text);}catch{}
                     if(reply!=null&&(path.StartsWith("/v1/match/operations/")||body!=null&&body.Contains("\"operation_id\""))){try{reply.operation=JsonUtility.FromJson<JoinEnvelope>(r.downloadHandler.text)?.data;}catch{}}
                     done(r.responseCode,reply);
@@ -138,8 +138,8 @@ namespace CivilizationReset
             if(ticket.status=="assigned"){message="服务器已锁定本场席位。";UpdateMatchingView();yield return null;}
             var uri=new UriBuilder(endpoint);uri.Scheme=uri.Scheme=="https"?"wss":"ws";
             message="正在建立房间连接…";connectingMatch=true;matchConnectAt=Time.realtimeSinceStartup;cancellation=new CancellationTokenSource();
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
-            socket=new ClientWebSocket();_ = Receive(socket,uri.Uri,ticket.room_ticket,cancellation.Token,socketGeneration);
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+            _ = Receive(uri.Uri,ticket.room_ticket,cancellation.Token,socketGeneration);
 #else
 #if UNITY_WEBGL
             OpenWechatSocket(uri.Uri.AbsoluteUri,ticket.room_ticket);
@@ -148,11 +148,11 @@ namespace CivilizationReset
 #endif
 #endif
         }
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
-        private async Task Receive(ClientWebSocket client,Uri uri,string grant,CancellationToken cancel,int generation)
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+        private async Task Receive(Uri uri,string grant,CancellationToken cancel,int generation)
         {
             try{
-                await client.ConnectAsync(uri,cancel);
+                WebSocket client;if(DesktopTransport.Enabled)client=await DesktopSocket.Connect(uri,cancel);else{var regular=new ClientWebSocket();await regular.ConnectAsync(uri,cancel);client=regular;}if(cancel.IsCancellationRequested){client.Dispose();return;}socket=client;
                 byte[] auth=Encoding.UTF8.GetBytes("{\"type\":\"authenticate\",\"room_ticket\":\""+grant+"\"}");
                 await client.SendAsync(new ArraySegment<byte>(auth),WebSocketMessageType.Text,true,cancel);
                 byte[] buffer=new byte[65536];
@@ -163,7 +163,11 @@ namespace CivilizationReset
                     }while(!result.EndOfMessage);
                     if(!cancel.IsCancellationRequested)incoming.Enqueue(new Incoming{generation=generation,text=Encoding.UTF8.GetString(buffer,0,length)});
                 }
-            }catch{if(!cancel.IsCancellationRequested)incoming.Enqueue(new Incoming{generation=generation,text="disconnected"});}
+            }catch(Exception error){Debug.LogWarning("Room transport failure: "+error.GetType().Name+" / "+error.InnerException?.GetType().Name);
+#if CR_DESKTOP_INVITE_QA
+                if(error.InnerException is System.Security.Authentication.AuthenticationException)Debug.LogWarning("Room TLS: "+error.InnerException.Message+" / "+error.InnerException.InnerException?.Message);
+#endif
+                if(!cancel.IsCancellationRequested)incoming.Enqueue(new Incoming{generation=generation,text="disconnected"});}
         }
 #endif
         private void Update()
@@ -196,7 +200,7 @@ namespace CivilizationReset
                 message=next.room.status=="finished"?"服务端300秒已冻结，请查看下方权威结算结果。":"房间已连接，状态："+next.room.status;
                 if(next.room.status=="loading"&&!readySent){readySent=true;StartCoroutine(Ready());}
             }
-#if UNITY_EDITOR || UNITY_WEBGL || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_WEBGL || UNITY_STANDALONE_WIN
             if(connected&&!sending&&queuedAction!=null){var command=queuedAction;queuedAction=null;_ = SendAction(command,socketGeneration);}
             if(connected&&snapshot!=null&&snapshot.room.status=="started"&&mapView.State!=null&&mapView.Gameplay!=null&&mapView.Gameplay.self.alive&&!sending&&Time.realtimeSinceStartup>=nextInput){
                 nextInput=Time.realtimeSinceStartup+.05f;var direction=mapView.Direction(Application.isFocused&&!details&&!confirmLeave);if(direction.sqrMagnitude>.01f)aim=direction.normalized;mapView.Aim=aim;_ = SendMove(direction,socketGeneration);
@@ -208,7 +212,7 @@ namespace CivilizationReset
             if(connected&&Time.realtimeSinceStartup-received>5){CloseSocket();message="5秒未收到服务器快照，已停止显示推进。请重试连接。";}
         }
         [Serializable] private sealed class MoveInput {public string type="move";public long seq;public float x,y;}
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
         private async Task SendMove(Vector2 direction,int generation){
             sending=true;
             try{var bytes=Encoding.UTF8.GetBytes(JsonUtility.ToJson(new MoveInput{seq=++inputSeq,x=direction.x,y=direction.y}));
@@ -240,7 +244,7 @@ namespace CivilizationReset
             if(!CanAct())return;var self=mapView.Gameplay.self;if(self.role!="pursuer")return;
             queuedAction=JsonUtility.ToJson(new AttackAction{seq=++actionSeq,payload=new AttackPayload{role_epoch=self.role_epoch,aim_x=aim.x*1000,aim_y=aim.y*1000}});awaitingAction=true;
         }
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
         private async Task SendAction(string command,int generation){
             sending=true;try{var bytes=Encoding.UTF8.GetBytes(command);await socket.SendAsync(new ArraySegment<byte>(bytes),WebSocketMessageType.Text,true,cancellation.Token);}
             catch{incoming.Enqueue(new Incoming{generation=generation,text="disconnected"});}finally{if(generation==socketGeneration)sending=false;}
@@ -296,7 +300,7 @@ namespace CivilizationReset
             if(queryingResult||ticket==null||string.IsNullOrEmpty(ticket.match_id))yield break;
             string url;if(!ServiceEndpoint.TryUrl("/v1/matches/"+ticket.match_id+"/result",out url)){resultFailed=true;message="结算服务地址不可用，请稍后重试。";yield break;}queryingResult=true;
             using(var r=UnityWebRequest.Get(url)){r.timeout=8;try{
-                yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
                 ResultEnvelope reply=null;try{reply=JsonUtility.FromJson<ResultEnvelope>(r.downloadHandler.text);}catch{}
                 if(r.responseCode==200&&ApplyResult(reply?.data)){}
                 else {resultFailed=true;message="结果暂不可用，可重试查询；不会本地补算奖励。";}
@@ -467,7 +471,7 @@ namespace CivilizationReset
         }
         private static Rect ActionRect(Rect rect,float width){return SettingsRuntime.LeftHanded?ControlLayout.Mirror(rect,width):rect;}
         private void CloseSocket(){heldTarget=null;heldSource=0;releaseInteraction=false;connectingMatch=false;socketGeneration++;connected=false;sending=false;queuedAction=null;awaitingAction=false;if(cancellation!=null){cancellation.Cancel();cancellation.Dispose();cancellation=null;}
-#if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
             if(socket!=null){socket.Abort();socket.Dispose();socket=null;}
 #endif
 #if UNITY_WEBGL && !UNITY_EDITOR

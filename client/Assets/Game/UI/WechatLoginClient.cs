@@ -37,7 +37,7 @@ namespace CivilizationReset {
             using(var r=new UnityWebRequest(url,"POST")){
                 active=r;r.timeout=10;r.redirectLimit=0;r.downloadHandler=new DownloadHandlerBuffer();
                 r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new Request{platform_code=code,client_build=build,agreement_versions=agreements})));code=null;
-                r.SetRequestHeader("Content-Type","application/json");yield return r.SendWebRequest();
+                r.SetRequestHeader("Content-Type","application/json");yield return DesktopTransport.Send(r);
                 if(id!=requestId)yield break;
                 Reply reply=null;try{reply=JsonUtility.FromJson<Reply>(r.downloadHandler.text);}catch{}
                 active=null;

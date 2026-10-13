@@ -548,3 +548,7 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-14 TLS只读诊断，无新增第三方依赖或资源。
 
 2026-10-14 桌面账号核心仅使用Python标准库sqlite3/hashlib.scrypt/hmac/secrets，无新增第三方依赖。
+
+2026-10-14 桌面IP内测复用UnityWebRequest、.NET ClientWebSocket/X509Certificate2及现有Caddy/OpenSSL。无新增依赖、美术或音频；Caddy default_sni参考https://caddyserver.com/docs/caddyfile/options。
+
+2026-10-14 WSS兼容层为项目原创，使用.NET SslStream/WebSocket；参考Unity官方Mono TLS回调源代码定位问题（https://github.com/Unity-Technologies/mono/blob/6603ffd3515e4ee8d175e7de33fac864557284ae/mcs/class/System/Mono.UnityTls/UnityTlsContext.cs），未复制第三方实现，无新增库。

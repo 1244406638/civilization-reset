@@ -1,5 +1,6 @@
 """Loopback-only development API. No third-party dependencies or production login."""
 from account_notifications import AccountNotifications
+from desktop_accounts import DesktopAccounts, AccountError
 from account_deletion import AccountDeletion
 from wishes import Wishes
 from codex_stories import CodexStories
@@ -13,6 +14,7 @@ import unicodedata
 import os
 import math
 import hashlib
+import ipaddress
 import sqlite3
 import copy
 import re
@@ -310,6 +312,8 @@ class LocalServer(ThreadingHTTPServer):
         self.agreements={}
         self.server_selections={}
         self.auth_clock=time.time
+        desktop_path=os.environ.get('CR_DESKTOP_ACCOUNTS_DB')
+        self.desktop_accounts=DesktopAccounts(desktop_path) if desktop_path else None
         self.runtimes={}
         self.clock=time.monotonic
         self.db=sqlite3.connect(state_path or ':memory:',check_same_thread=False)
@@ -1413,7 +1417,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:self.server.server_selections[account]=old
                 return self.auth_reply(503,code='SAVE_FAILED')
             return self.auth_reply(200,{k:entry[k] for k in ('server_id','world_id')})
-        if self.path in ('/dev/login','/v1/auth/refresh','/v1/auth/mini-session','/characters','/character/enter','/lobby/prepare'):
+        if self.path in ('/dev/login','/v1/auth/desktop/register','/v1/auth/desktop/login','/v1/auth/refresh','/v1/auth/mini-session','/characters','/character/enter','/lobby/prepare'):
             try:maintenance=bootstrap_config()['maintenance']['enabled']
             except (OSError,ValueError,TypeError):return self.auth_reply(503,code='BOOTSTRAP_UNAVAILABLE') if self.path.startswith('/v1/auth/') else self.reply(503,{'error':'BOOTSTRAP_UNAVAILABLE'})
             if maintenance:return self.auth_reply(503,code='SERVER_MAINTENANCE') if self.path.startswith('/v1/auth/') else self.reply(503,{'error':'SERVER_MAINTENANCE'})
@@ -1421,6 +1425,36 @@ class Handler(BaseHTTPRequestHandler):
             try:entry=server_catalog()
             except (OSError,ValueError,TypeError):return self.reply(503,{'error':'SERVER_CATALOG_UNAVAILABLE'})
             if entry['status'] not in ('normal','busy'):return self.reply(409,{'error':'SERVER_UNAVAILABLE'})
+        if self.path in ('/v1/auth/desktop/register','/v1/auth/desktop/login'):
+            if self.server.desktop_accounts is None:return self.auth_reply(503,code='DESKTOP_AUTH_UNAVAILABLE')
+            if data.get('agreement_version')!='desktop-private-v1':return self.auth_reply(409,code='AGREEMENT_REQUIRED')
+            try:
+                if self.path.endswith('/register'):
+                    account=self.server.desktop_accounts.register(data.get('username'),data.get('password'),data.get('invite_code'))
+                else:
+                    source=self.client_address[0]
+                    if source in ('127.0.0.1','::1'):
+                        forwarded=self.headers.get('X-Forwarded-For','').split(',')[-1].strip()
+                        try:source=str(ipaddress.ip_address(forwarded))
+                        except ValueError:pass
+                    account=self.server.desktop_accounts.login(data.get('username'),data.get('password'),source)
+            except AccountError as exc:
+                code=str(exc)
+                return self.auth_reply(429 if code=='RATE_LIMITED' else 401 if code=='INVALID_CREDENTIALS' else 400,code=code)
+            except (sqlite3.Error,OSError):return self.auth_reply(503,code='DESKTOP_AUTH_UNAVAILABLE')
+            with self.server.lock:
+                if sum(r['expires']>self.server.auth_clock() for r in self.server.auth_sessions.values())>=1000:return self.auth_reply(429,code='SESSION_LIMIT')
+                old=self.server.agreements.get(account)
+                self.server.agreements[account]={'terms':'local-test-v1','privacy':'local-test-v1'}
+                try:self.server.persist()
+                except (sqlite3.Error,OSError):
+                    if old is None:self.server.agreements.pop(account,None)
+                    else:self.server.agreements[account]=old
+                    return self.auth_reply(503,code='SAVE_FAILED')
+                sid=secrets.token_urlsafe(24)
+                self.server.auth_sessions[sid]={'account':account,'expires':self.server.auth_clock()+604800,'revoked':False,'mode':'local-test'}
+                self.server.current_sessions[account]=sid
+                return self.auth_reply(200,self.server.issue_access(sid))
         if self.path=='/v1/auth/mini-session':
             try:
                 config=wechat_configuration()

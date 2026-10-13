@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('package','deploy','source','push','resource-https','business-https','resource-upload','wechat-config')][string]$Action = 'package',
+    [ValidateSet('package','deploy','source','push','resource-https','business-https','desktop-https','desktop-config','resource-upload','wechat-config')][string]$Action = 'package',
     [string]$ServerHost,
     [string]$ResourceBuildPath,
     [switch]$PushLogs,
@@ -33,9 +33,9 @@ if ($Action -eq 'resource-upload') {
     }
     return
 }
-if ($Action -in @('resource-https','business-https')) {
+if ($Action -in @('resource-https','business-https','desktop-https','desktop-config')) {
     if ($ServerHost -ne '193.112.177.60') { throw 'Resource setup is restricted to the approved host.' }
-    $scriptName = if ($Action -eq 'business-https') { 'business-https.sh' } else { 'resource-https.sh' }
+    $scriptName = if ($Action -eq 'desktop-config') { 'desktop-config.sh' } elseif ($Action -eq 'desktop-https') { 'desktop-https.sh' } elseif ($Action -eq 'business-https') { 'business-https.sh' } else { 'resource-https.sh' }
     $resourceScript = (Get-Content -Raw (Join-Path $PSScriptRoot $scriptName)).Replace("`r", '')
     $resourceEncoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($resourceScript))
     ssh -o BatchMode=yes -o ConnectTimeout=10 "ubuntu@$ServerHost" "printf '%s' '$resourceEncoded' | base64 -d | bash -se"

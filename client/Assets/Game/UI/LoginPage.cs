@@ -21,6 +21,8 @@ namespace CivilizationReset
         private void Start(){Prepare();
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(!GetComponent<LocalApiTest>())gameObject.AddComponent<LocalApiTest>();
+#elif UNITY_STANDALONE_WIN
+            if(!GetComponent<DesktopLoginPage>())gameObject.AddComponent<DesktopLoginPage>();
 #elif UNITY_WEBGL
             if(!GetComponent<WechatLoginPage>())gameObject.AddComponent<WechatLoginPage>();
 #endif
@@ -70,7 +72,7 @@ namespace CivilizationReset
             var test=GetComponent<LocalApiTest>();
             if(test && test.Handle(id))return true;
 #endif
-            var platform=GetComponent<WechatLoginPage>();if(platform&&platform.Handle(id))return true;
+            var desktop=GetComponent<DesktopLoginPage>();if(desktop&&desktop.Handle(id))return true;var platform=GetComponent<WechatLoginPage>();if(platform&&platform.Handle(id))return true;
             Prepare();
             if(id=="PolicyClose"||id=="PolicyBack"){SetPolicy(false);return true;}
             if(id=="PolicyRetry"){reader.Open(kind,"正式协议尚未配置，当前无法加载。请返回登录。","",false);RefreshLayout();return true;}
@@ -93,4 +95,3 @@ namespace CivilizationReset
         }
     }
 }
-

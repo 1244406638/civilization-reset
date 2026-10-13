@@ -46,7 +46,7 @@ namespace CivilizationReset
             int stamp=++generation;busy=true;string url;
             if(!ServiceEndpoint.TryUrl("/v1/auth/refresh",out url)){Fail("AUTH_EXPIRED");yield break;}
             using(var r=new UnityWebRequest(url,"POST")){
-                request=r;r.timeout=8;r.redirectLimit=0;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new Refresh{refresh_token=session.refresh_token})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return r.SendWebRequest();
+                request=r;r.timeout=8;r.redirectLimit=0;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new Refresh{refresh_token=session.refresh_token})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DesktopTransport.Send(r);
                 if(stamp!=generation)yield break;
                 Envelope value=null;try{value=JsonUtility.FromJson<Envelope>(r.downloadHandler.text);}catch{}
                 request=null;
@@ -65,7 +65,7 @@ namespace CivilizationReset
             if(instance){instance.generation++;if(instance.request!=null)instance.request.Abort();instance.busy=true;}
             int stamp=instance.generation;
             string url;if(!ServiceEndpoint.TryUrl("/v1/auth/session",out url)){if(instance)instance.busy=false;done(false);yield break;}
-            using(var r=new UnityWebRequest(url,"DELETE")){r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;string access=instance&&instance.aliases.Contains(original)&&instance.session!=null?instance.session.access_token:original;r.SetRequestHeader("Authorization","Bearer "+access);yield return r.SendWebRequest();
+            using(var r=new UnityWebRequest(url,"DELETE")){r.downloadHandler=new DownloadHandlerBuffer();r.timeout=8;r.redirectLimit=0;string access=instance&&instance.aliases.Contains(original)&&instance.session!=null?instance.session.access_token:original;r.SetRequestHeader("Authorization","Bearer "+access);yield return DesktopTransport.Send(r);
                 if(!instance||instance.generation!=stamp){done(false);yield break;}
                 bool ok=r.result==UnityWebRequest.Result.Success||r.responseCode==401;
                 if(ok){if(instance)instance.Reset(false);DevelopmentIdentity.AccountId=null;LastError=null;}else if(instance)instance.busy=false;

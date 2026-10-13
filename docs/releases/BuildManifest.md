@@ -811,3 +811,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-14 排查结果：A记录193.112.177.60，无AAAA，Caddy active并监听443；Windows curl --noproxy直连在TLS握手阶段失败，未收到证书。本次临时SSH转发对比命令被自动审批blocked by policy拒绝，未执行，不重试绕过。配对抓包因客户端请求未执行而捕获0包，不用作链路判据。先前启动画面只证明加载过启动资源，缓存/当时下载成功未能区分，不能推断旧包完整可玩。未改服务器配置，人工审核待审核。
 
 2026-10-14 桌面账号核心：6项Python测试通过；无本轮引擎构建或部署，尚不能注册登录桌面包。邀请/账号实现与契约见docs/tasks/desktop-private-login.md；人工审核待审核。
+
+2026-10-14 Windows朋友内测：团结2022.3.62t16，Mono，Development构建；DesktopPrivateBuild.Run不定义CR_DESKTOP_LOCAL_TEST，资产随包、IP HTTPS/WSS、邀请码账号登录。实际隔离QA构建通过启动→账号登录→同角色恢复→大厅→匹配→started→主动离开；不是完整300秒胜利验收。服务器部署b5d95fd3db0b4e1db18a319425d3fc64成功。可分发目录client/Builds/DesktopFriends-20261014，邀请码单独保存，构建/凭证不入Git。证据docs/tasks/desktop-private-evidence.json。人工审核待审核。

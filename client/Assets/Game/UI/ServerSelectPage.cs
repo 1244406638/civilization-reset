@@ -86,7 +86,7 @@ namespace CivilizationReset
             try{clientBuild=JsonUtility.FromJson<Build>(CivilizationReset.Content.ContentAssets.Load<TextAsset>("BootstrapConfig").text).client_build;}catch{clientBuild=0;}
             string url;if(!ServiceEndpoint.TryUrl("/v1/servers",out url)){busy=false;message=ServiceEndpoint.ConfigurationError;retry=false;Render();yield break;}
             using(var r=UnityWebRequest.Get(url)){
-                active=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                active=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
                 if(requestGeneration!=generation||!foreground||!isActiveAndEnabled||account!=requestAccount||DevelopmentIdentity.AccountId!=requestAccount)yield break;
                 if(r.result!=UnityWebRequest.Result.Success){
                     busy=false;
@@ -124,7 +124,7 @@ namespace CivilizationReset
             string url;if(!ServiceEndpoint.TryUrl("/v1/servers/enter",out url)){busy=false;message=ServiceEndpoint.ConfigurationError;Render();yield break;}
             string failure="服务器准入失败，请刷新后重试。";
             using(var r=new UnityWebRequest(url,"POST")){
-                active=r;r.timeout=8;r.redirectLimit=0;r.uploadHandler=new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(new AdmissionRequest{server_id=chosen.id,client_build=clientBuild})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);
+                active=r;r.timeout=8;r.redirectLimit=0;r.uploadHandler=new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(new AdmissionRequest{server_id=chosen.id,client_build=clientBuild})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
                 if(stamp!=generation||!foreground||!isActiveAndEnabled||account!=DevelopmentIdentity.AccountId)yield break;
                 AdmissionReply response=null;try{response=JsonUtility.FromJson<AdmissionReply>(r.downloadHandler.text);}catch{}
                 active=null;busy=false;

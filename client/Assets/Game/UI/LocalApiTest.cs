@@ -38,7 +38,7 @@ namespace CivilizationReset
             if(!isActiveAndEnabled||busy||!foreground||routeIssued)yield break;int request=++generation;busy=true;policy=null;consent=false;UpdateCheck();page.TestHint("正在获取本地测试协议…");
             string url;if(!ServiceEndpoint.TryUrl("/policies",out url)){busy=false;if(pendingPolicy!=null&&page.PolicyVisible)page.ShowPolicyStatus(pendingPolicy,false);page.TestHint(ServiceEndpoint.ConfigurationError);yield break;}
             using(var r=UnityWebRequest.Get(url)){
-                active=r;r.timeout=8;r.redirectLimit=0;yield return r.SendWebRequest();
+                active=r;r.timeout=8;r.redirectLimit=0;yield return DesktopTransport.Send(r);
                 if(!IsCurrent(request))yield break;
                 if(r.result==UnityWebRequest.Result.Success){
                     try{policy=JsonUtility.FromJson<Policy>(r.downloadHandler.text);}catch{policy=null;}
@@ -75,7 +75,7 @@ namespace CivilizationReset
             using(var r=new UnityWebRequest(url,"POST")){
                 string key;try{key=DevelopmentIdentity.ResumeKey();}catch{busy=false;page.SetWaiting(false);page.TestHint("无法读取开发身份，请检查本机存储。");yield break;}
                 active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LoginRequest{policy_version=acceptedVersion,resume_key=key})));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");r.timeout=8;r.redirectLimit=0;
-                yield return r.SendWebRequest();
+                yield return DesktopTransport.Send(r);
                 if(!IsCurrent(request))yield break;
                 if(r.result!=UnityWebRequest.Result.Success){if(r.responseCode==409){policy=null;consent=false;UpdateCheck();active=null;busy=false;page.SetWaiting(false);page.ShowFailure("LEGAL_VERSION_CHANGED");}else Fail(ClassifyNetworkFailure(r.responseCode,r.error));yield break;}
                 DevelopmentSession.Data session=null;try{session=JsonUtility.FromJson<DevelopmentSession.Data>(r.downloadHandler.text);}catch{}

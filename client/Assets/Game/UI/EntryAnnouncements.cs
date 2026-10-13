@@ -63,7 +63,7 @@ namespace CivilizationReset
                 active=request;request.timeout=8;request.redirectLimit=0;request.downloadHandler=new DownloadHandlerBuffer();
                 if(markRead){request.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new ReadRequest{version=item.version,client_build=build})));request.SetRequestHeader("Content-Type","application/json");}
                 yield return DevelopmentSession.Ready(token);if(!Valid(stamp))yield break;
-                DevelopmentSession.Authorize(request,token);yield return request.SendWebRequest();DevelopmentSession.Observe(request,token);
+                DevelopmentSession.Authorize(request,token);yield return DesktopTransport.Send(request);DevelopmentSession.Observe(request,token);
                 if(!Valid(stamp))yield break;active=null;busy=false;
                 if(request.result!=UnityWebRequest.Result.Success){failed=true;cursor="";Display("公告",request.responseCode==401?"登录已过期，请返回登录。":"公告加载或保存失败，请重试。","返回不影响当前角色资料",true,"重新加载");yield break;}
                 if(markRead){

@@ -70,7 +70,7 @@ namespace CivilizationReset {
   void Select(string selected,int offset){if(busy)return;week=selected;cursor=offset;data=null;rules=false;options=false;StartCoroutine(Load());}
   IEnumerator Load(){if(busy)yield break;busy=true;error=null;Draw();string path="/v1/leaderboards/overall?cursor="+cursor+"&limit=20"+(string.IsNullOrEmpty(week)?"":"&week_key="+week),url;
    if(!ServiceEndpoint.TryUrl(path,out url)){busy=false;error=ServiceEndpoint.ConfigurationError;Draw();yield break;}
-   using(var r=UnityWebRequest.Get(url)){request=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return r.SendWebRequest();DevelopmentSession.Observe(r,token);request=null;
+   using(var r=UnityWebRequest.Get(url)){request=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);request=null;
     WeeklyRanking next=null;try{if(r.responseCode==200)next=JsonUtility.FromJson<Envelope>(r.downloadHandler.text)?.data;}catch{}
     if(next!=null&&next.Valid(week,cursor)){data=next;week=next.week_key;}else error=r.responseCode==401?"登录已过期，请重新登录。":"排行暂不可用，请点击刷新重试。";
    }busy=false;Draw();
