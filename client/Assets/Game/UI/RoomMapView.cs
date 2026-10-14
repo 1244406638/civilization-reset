@@ -34,7 +34,11 @@ namespace CivilizationReset
         private bool ClearDisplayPath(Vector2 from,Vector2 to){
             if(Map==null)return false;
             // Conservative visual guard around authoritative walls; never a gameplay collision decision.
-            foreach(var wall in Map.walls){float low=0,high=1;var delta=to-from;
+            return ClearDisplayBoxes(Map.walls,from,to)&&ClearDisplayBoxes(Map.obstacles,from,to);
+        }
+        private static bool ClearDisplayBoxes(Box[] boxes,Vector2 from,Vector2 to){
+            if(boxes==null)return true;
+            foreach(var wall in boxes){float low=0,high=1;var delta=to-from;
                 if(Slab(from.x,delta.x,wall.x-280,wall.x+wall.w+280,ref low,ref high)&&Slab(from.y,delta.y,wall.y-280,wall.y+wall.h+280,ref low,ref high))return false;
             }return true;
         }
@@ -72,7 +76,9 @@ namespace CivilizationReset
                 if(!npcDisplay.TryGetValue(npc.id,out track)){track=new DisplayTrack{from=target,to=target};npcDisplay[npc.id]=track;}
                 float horizontal=npc.state=="telegraph"?npc.aim_x:target.x-track.to.x;if(Mathf.Abs(horizontal)>.01f){if(horizontal<0)npcLeft.Add(npc.id);else npcLeft.Remove(npc.id);}
                 var from=Sample(track,now);bool blend=smooth&&(npc.state=="chase"||npc.state=="patrol"||npc.state=="investigate"||npc.state=="charge")&&interval>0&&interval<=.35f&&Vector2.Distance(from,target)<=(npc.kind=="boss"?3000:1800)&&ClearDisplayPath(from,target);
-                track.from=blend?from:target;track.to=target;track.start=now;track.duration=blend?Mathf.Clamp(interval,.05f,.25f):0;
+                // Repeated snapshots must not restart an in-flight correction. Non-moving
+                // states still snap immediately so locked attacks use the server origin.
+                if(!blend||track.to!=target){track.from=blend?from:target;track.to=target;track.start=now;track.duration=blend?Mathf.Clamp(interval,.05f,.25f):0;}
             }
             foreach(var id in new List<string>(npcDisplay.Keys))if(!current.Contains(id)){npcDisplay.Remove(id);npcLeft.Remove(id);}
             if(value?.self!=null&&value.self.pending_attack&&state?.self!=null){DisplayTrack own;if(display.TryGetValue(state.self.actor_id,out own)){own.from=own.to;own.duration=0;}if(Mathf.Abs(value.self.attack_aim_x)>.01f)facingLeft[state.self.actor_id]=value.self.attack_aim_x<0;}
@@ -85,7 +91,15 @@ namespace CivilizationReset
             Texture2D texture;if(cones.TryGetValue(key,out texture))return texture;
             if(cones.Count>=64){foreach(var old in cones.Values)UnityEngine.Object.Destroy(old);cones.Clear();}
             texture=new Texture2D(96,96,TextureFormat.RGBA32,false){hideFlags=HideFlags.HideAndDontSave};var pixels=new Color[96*96];
-            for(int y=0;y<96;y++)for(int x=0;x<96;x++)pixels[y*96+x]=InSector((x-47.5f)/48,(y-47.5f)/48,direction,1,degrees)?new Color(1,.2f,.05f,.5f):Color.clear;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+                var p=new Vector2((x-47.5f)/48,(y-47.5f)/48);
+                if(!InSector(p.x,p.y,direction,1,degrees))continue;
+                // A contrasting inner rim remains readable on pale floors. Keep every
+                // coloured pixel inside the authoritative radius and angular boundary.
+                bool edge=p.magnitude>=.94f;
+                if(degrees<359)edge|=Vector2.Angle(p,direction)>=degrees/2-3;
+                pixels[y*96+x]=edge?new Color(1,.55f,.12f,.95f):new Color(1,.2f,.05f,.5f);
+            }
             texture.SetPixels(pixels);texture.Apply();cones[key]=texture;return texture;
         }
         private static Texture2D ChargeBand(Vector2 direction,float ratio){

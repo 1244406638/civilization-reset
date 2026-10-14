@@ -49,6 +49,15 @@ public sealed class RoomVisualRunner:MonoBehaviour
         enemies.Gameplay=guard(9000,"chase");now=.2f;enemies.Gameplay=guard(9500,"chase");now=.3f;
         Check(Mathf.Abs(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x-9250)<1,"NPC renders intermediate positions");
         Check(enemies.Gameplay.npcs[0].x==9500,"NPC rendering preserves authority");
+        enemies.Gameplay=guard(9500,"chase");now=.4f;
+        Check(Mathf.Abs(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x-9500)<1,"duplicate NPC snapshot does not postpone arrival");
+        now=0;var obstacleView=new RoomMapView(()=>now);
+        obstacleView.Map.walls=new RoomMapView.Box[0];
+        obstacleView.Map.obstacles=new[]{new RoomMapView.Box{x=9200,y=7600,w=100,h=800}};
+        obstacleView.State=pose(8800,8000);now=.2f;obstacleView.State=pose(9700,8000);
+        Check(obstacleView.DisplayPosition(obstacleView.State.self).x==9700,"actor correction does not interpolate through configured obstacle");
+        now=0;obstacleView.Gameplay=guard(8800,"chase");now=.2f;obstacleView.Gameplay=guard(9700,"chase");
+        Check(obstacleView.NpcPosition(obstacleView.Gameplay.npcs[0]).x==9700,"NPC correction does not interpolate through configured obstacle");
         now=.4f;enemies.Gameplay=guard(9600,"telegraph");Check(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x==9600,"telegraph immediately anchors to authoritative origin");
         now=1;Check(enemies.NpcPosition(enemies.Gameplay.npcs[0]).x==9600,"NPC missing packets never extrapolate");
         foreach(var direction in new[]{Vector2.right,Vector2.up,Vector2.left,Vector2.down}){
@@ -58,6 +67,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
             var texture=(Texture2D)typeof(RoomMapView).GetMethod("Sector",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{direction,100f});
             Check(texture.GetPixel(48+(int)(direction.x*30),48+(int)(direction.y*30)).a>0,"texture world direction matches hit sector");
             Check(texture.GetPixel(48-(int)(direction.x*30),48-(int)(direction.y*30)).a==0,"texture rear is transparent");
+            Check(texture.GetPixel(48+(int)(direction.x*46),48+(int)(direction.y*46)).a>.9f,"danger rim contrasts with light floor");
         }
         page=new GameObject("Synthetic room").AddComponent<RoomPreviewPage>();page.enabled=false;
         map=new RoomMapView();map.Appearances["self"]="appearance_female_01";map.Appearances["other"]="appearance_male_01";

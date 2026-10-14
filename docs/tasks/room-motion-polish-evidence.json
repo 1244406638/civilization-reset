@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-14",
+  "baseline": "86edc719d3daf3b410210b4e1ed9f8de7743cae5",
+  "human_review": "pending",
+  "tests": [
+    "TrainingMotionChecks PASS",
+    "RoomVisualChecks 93 PASS"
+  ],
+  "synthetic_captures": 64,
+  "build": "not run",
+  "multiplayer_acceptance": "not run",
+  "files": [
+    {
+      "sha256": "4DC85F84492B9F15AFB03ED0C5A882F436DA2CF10EFF153363722AAAA5F80E3F",
+      "path": "client/Assets/Game/UI/RoomMapView.cs"
+    },
+    {
+      "sha256": "2364FF979F38EE6279DDCE76139134068C9BF62E1D819BB7F32D7080FAB515A6",
+      "path": "tools/RoomVisualChecks.cs"
+    },
+    {
+      "sha256": "71D02EC09D1E5B97F1F6C98392C916B3AB823F991EAE01155DA2DF658702EC76",
+      "path": ".artifacts/motion-polish-training.log"
+    },
+    {
+      "sha256": "C9BEC866CC79C1456182E4AB2214185FA70F4044BCE58DAE5EDED7C60D7FA291",
+      "path": ".artifacts/motion-polish-room-final.log"
+    }
+  ]
+}
