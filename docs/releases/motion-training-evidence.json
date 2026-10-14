@@ -29,5 +29,16 @@
     "training_avatar": 32,
     "training_render": "passed",
     "wardrobe_captures": 22
+  },
+  "build": {
+    "result": "Succeeded",
+    "errors": 0,
+    "zip_sha256": "03bb0e6aa2ba5b8551c9321637eaa6b386c6dd2e3f669d9c1a4f7c24ec3dfc78",
+    "entries": 225
+  },
+  "deployment": {
+    "commit": "7c5a3d1",
+    "run_id": "362109400884448c9321c60f1870346f",
+    "status": "passed"
   }
 }
