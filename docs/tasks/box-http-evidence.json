@@ -1,0 +1,16 @@
+{
+  "build": "not_run",
+  "passed": 2,
+  "human_review": "pending",
+  "sha256": "4E471A28852D7671113FC33F3233A9772B484BA22FE6182F1D42A44EC6F5448E",
+  "baseline": "c0969d92942771bd454d77259e2f10d1bdce48fa",
+  "clock": "isolated accelerated",
+  "duration_ms": 61139.5671,
+  "remote": "not_tested",
+  "failed": 0,
+  "log": "box-http-full.log",
+  "cases": [
+    "O002",
+    "O003"
+  ]
+}
