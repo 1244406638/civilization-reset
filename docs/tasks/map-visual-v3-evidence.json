@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-14",
+  "baseline": "0d931aa6d0d8959bcd71c9ed9057270145a8b439",
+  "human_review": "pending",
+  "map_checks": 52,
+  "map_captures": 48,
+  "state_checks": 111,
+  "state_captures": 64,
+  "build": "not_run",
+  "deployment": "not_run",
+  "assets": [
+    {
+      "path": "M001-exhibits-v3.png",
+      "sha256": "9DC834B3C05EF7551612B17FD7476BF6DDC592C207B94B66F0A24009C0A9BE06"
+    },
+    {
+      "path": "M001-loot-v3.png",
+      "sha256": "39CE5954709333EF171FF5D599587073C8133D6316CF745309A0D4342828C16C"
+    },
+    {
+      "path": "M001-stone-tiles-v3.png",
+      "sha256": "019C9FDD5975D605A4E55E52F81943D208E029AB030B6CC13CAEC68A58F74A8B"
+    }
+  ],
+  "logs": [
+    "map-visual-v3-loot-final.log",
+    "map-loot-v3-clean.log"
+  ]
+}

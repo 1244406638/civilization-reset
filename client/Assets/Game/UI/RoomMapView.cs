@@ -28,6 +28,8 @@ namespace CivilizationReset
         private readonly PlayerAnimation playerAnimation;
         private Texture2D floorArt;private Texture2D floorVariants;private readonly MapArt mapArt;
         private readonly DecorationView decorations;
+        private readonly MapScenery scenery=new MapScenery();
+        private readonly LootArt lootArt=new LootArt();
         public Vector2 DisplayPosition(Actor actor){DisplayTrack track;return actor!=null&&display.TryGetValue(actor.actor_id,out track)?Sample(track,clock()):actor==null?Vector2.zero:new Vector2(actor.x,actor.y);}
         private static Vector2 Sample(DisplayTrack track,float now){return Vector2.Lerp(track.from,track.to,track.duration<=0?1:Mathf.Clamp01((now-track.start)/track.duration));}
         public void SetPresentationActive(bool active){playerAnimation.SetActive(active);bossAnimation.SetActive(active);decorations.SetActive(active);smooth=active;if(!active){foreach(var track in display.Values){track.from=track.to;track.duration=0;}foreach(var track in npcDisplay.Values){track.from=track.to;track.duration=0;}}}
@@ -136,7 +138,7 @@ namespace CivilizationReset
         }
         private static void ShadowLabel(Rect r,string text,GUIStyle style){var previous=style.normal.textColor;style.normal.textColor=new Color(.02f,.04f,.08f,.95f);GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),text,style);style.normal.textColor=previous;GUI.Label(r,text,style);}
         private static void Fill(Rect r,Color color){var prior=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=prior;}
-        public static string LootCaption(RoomGameplay.Point item){switch(item.kind){case "memory":return "记忆碎片 +"+item.amount;case "health":return "生命包";case "relic":return "目标遗物";case "box":return "目标盲盒";case "story":return "故事收藏物";default:return "地面物品";}}
+        public static string LootCaption(RoomGameplay.Point item){switch(item.kind){case "memory":return "记忆碎片 +"+item.amount;case "health":return "生命包";case "relic":return RoomGameplay.ItemName(item.kind,item.variant);case "box":return "目标盲盒";case "story":return "故事收藏物";default:return "地面物品";}}
         public void Draw(Rect viewport,Font font,bool enabled){
             if(Map==null||State==null||State.self==null)return;
             var label=new GUIStyle(GUI.skin.label){font=font,fontSize=viewport.height<420?16:18,normal={textColor=Color.white}};
@@ -149,12 +151,14 @@ namespace CivilizationReset
             var layers=new List<KeyValuePair<float,Action>>();
             Func<float,float,Vector2> point=(x,y)=>new Vector2((x-left)*scale+(viewport.width-worldW*scale)/2,viewport.height-(y-bottom)*scale-(viewport.height-worldH*scale)/2);
             foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);var rect=new Rect(p.x,p.y,room.w*scale,room.h*scale);
+                if(!rect.Overlaps(new Rect(0,0,viewport.width,viewport.height)))continue;
                 if(!floorVariants)floorVariants=CivilizationReset.Content.ContentAssets.Load<Texture2D>("WorldArt/M001-floor-v2");
-                if(floorVariants&&!FullMap){int variant=string.IsNullOrEmpty(room.id)?0:(room.id[0]-'A')%4;float split=578f/1254f;var uv=new Rect(variant%2*.5f,variant<2?1-split:0,.5f,variant<2?split:1-split);GUI.DrawTextureWithTexCoords(rect,floorVariants,uv);}
+                if(!FullMap&&scenery.Floor(rect,room,floorVariants)){}
+                else if(floorVariants&&!FullMap){int variant=string.IsNullOrEmpty(room.id)?0:(room.id[0]-'A')%4;float split=578f/1254f;var uv=new Rect(variant%2*.5f,variant<2?1-split:0,.5f,variant<2?split:1-split);GUI.DrawTextureWithTexCoords(rect,floorVariants,uv);}
                 else if(floorArt){GUI.DrawTexture(rect,floorArt,ScaleMode.StretchToFill);}else Fill(rect,new Color(.22f,.29f,.34f));
                 if(FullMap){var center=point(room.x+room.w/2,room.y+room.h/2);var tag=new Rect(center.x-14,center.y-14,28,28);Fill(tag,new Color(.05f,.12f,.24f,.85f));ShadowLabel(tag,room.id,label);}
             }
-            foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}
+            foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);if(!r.Overlaps(new Rect(0,0,viewport.width,viewport.height)))continue;if(!FullMap)MapScenery.Wall(r,scale);else {Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}}
             var ownFeet=point(camera.x,camera.y);var ownBody=new Rect(ownFeet.x-578*scale,ownFeet.y-1700*scale,1156*scale,1700*scale);
             if(!FullMap){
                 if(!obstacleArt)obstacleArt=Content.ContentAssets.Load<Texture2D>("UI05/training_display_tall_v1");
@@ -163,6 +167,8 @@ namespace CivilizationReset
                     var rect=new Rect(p.x,p.y,obstacle.w*scale,obstacle.h*scale);
                     // Exact authoritative footprint; keep the wall fallback if art is absent.
                     layers.Add(new KeyValuePair<float,Action>(obstacle.y,()=>{
+                        int variant=Mathf.FloorToInt(obstacle.x/18000)+Mathf.FloorToInt(obstacle.y/18000)*4+(obstacle.x%18000>9000?1:0);
+                        if(scenery.Exhibit(rect,variant,Spectating?(Rect?)null:ownBody))return;
                         if(!obstacleArt)return;
                         var old=GUI.color;
                         if(!Spectating)GUI.color=new Color(old.r,old.g,old.b,old.a*OcclusionOpacity(rect,ownBody,rect.yMax,ownBody.yMax));
@@ -195,7 +201,7 @@ namespace CivilizationReset
                         }));
                     }
                     foreach(var footprint in Gameplay.footprints??new RoomGameplay.Point[0]){var p=point(footprint.x,footprint.y);Fill(new Rect(p.x-2,p.y-2,4,4),new Color(.7f,.6f,.3f));}
-                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);Picture(new Rect(p.x-24,p.y-12,48,24),"target_ring",new Color(.4f,.85f,1,.85f));Picture(new Rect(p.x-22,p.y-48,44,44),item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
+                    foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);Highlight(p,item.id);float size=viewport.height<420?48:58;Picture(new Rect(p.x-size/2,p.y-12,size,24),"target_ring",item.kind=="story"?new Color(.85f,.55f,1,.95f):new Color(.4f,.85f,1,.95f));var icon=new Rect(p.x-size/2,p.y-size-4,size,size);if(!lootArt.Draw(item,icon))Picture(icon,item.kind=="health"?"icon_health":item.kind=="memory"?"memory_fragment":item.kind=="box"?"icon_box":"loot_pouch",Color.white);}
                 }
                 if(!Spectating&&Gameplay?.self!=null&&Gameplay.self.alive&&Gameplay.self.role=="pursuer"){
                     var origin=Gameplay.self.pending_attack?new Vector2(State.self.x,State.self.y):DisplayPosition(State.self);var feet=point(origin.x,origin.y);float radius=Protocol.RulesGenerated.AttackRange*scale;
@@ -210,7 +216,14 @@ namespace CivilizationReset
                 foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);layers.Add(new KeyValuePair<float,Action>(p.y,()=>mapArt.Draw(5,screen,900*scale)));}
             }
             foreach(var layer in layers.OrderByDescending(item=>item.Key))layer.Value();
-            if(!FullMap&&Gameplay!=null)foreach(var item in Gameplay.items??new RoomGameplay.Point[0]){var p=point(item.x,item.y);var caption=new Rect(p.x-62,p.y+8,124,26);Fill(caption,new Color(.03f,.09f,.16f,.9f));ShadowLabel(caption,LootCaption(item),label);}
+            if(!FullMap&&Gameplay!=null){
+                var captions=new List<Rect>();string selected=Gameplay.self?.context?.id;
+                foreach(var item in (Gameplay.items??new RoomGameplay.Point[0]).OrderByDescending(i=>i.id==selected).ThenBy(i=>(new Vector2(i.x,i.y)-camera).sqrMagnitude).ThenBy(i=>i.id,StringComparer.Ordinal)){
+                    var p=point(item.x,item.y);var caption=new Rect(p.x-62,p.y+8,124,26);
+                    if(caption.xMax<0||caption.xMin>viewport.width||caption.yMax<0||caption.yMin>viewport.height||captions.Any(c=>c.Overlaps(caption)))continue;
+                    captions.Add(caption);Fill(caption,new Color(.03f,.09f,.16f,.94f));ShadowLabel(caption,LootCaption(item),label);
+                }
+            }
             if(FullMap){
                 foreach(var node in KnownNodes){var p=point(node.x,node.y);Fill(new Rect(p.x-4,p.y-4,8,8),node.completed?Color.gray:Color.cyan);var tag=new Rect(p.x+7,p.y-20,104,26);Fill(tag,new Color(.03f,.09f,.16f,.9f));ShadowLabel(tag,node.completed?"任务 · 完成":"任务 · 已知",label);}
                 var hunt=Array.Find(Map.rooms,r=>r.id==HuntRoom);

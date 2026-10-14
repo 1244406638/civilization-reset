@@ -577,3 +577,5 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-14 训练危险提示复用现有UI05与程序网格，无新增第三方素材或依赖。人工审核待审核。
 
 2026-10-14 局内操作条件与小地图优化：无新增第三方素材或依赖，继续使用UI05资源；人工审核待审核。
+
+2026-10-14 M001-stone-tiles-v3.png、M001-exhibits-v3.png、M001-loot-v3.png由内置image_gen按项目风格原创生成，未使用外部下载素材；UV裁切用于运行时绘制，源图未改像素。提示见docs/art/map-visual-v3-prompts.json，人工美术审核待审核。
