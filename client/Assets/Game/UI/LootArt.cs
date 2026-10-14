@@ -3,7 +3,8 @@ namespace CivilizationReset {
  public sealed class LootArt {
   readonly Texture2D atlas=MapScenery.OptionalTexture("WorldArt/M001-loot-v3");
   public static int Index(string kind,string variant){
-   switch(kind){case "memory":return 0;case "health":return 1;case "box":return 2;case "relic":return variant=="RV01"?3:variant=="RV02"?4:variant=="RV03"?5:-1;default:return -1;}
+   // Memory uses the existing UI05/memory_fragment reference via RoomMapView.
+   switch(kind){case "health":return 1;case "box":return 2;case "relic":return variant=="RV01"?3:variant=="RV02"?4:variant=="RV03"?5:-1;default:return -1;}
   }
   public bool Draw(RoomGameplay.Point item,Rect rect){
    int index=Index(item.kind,item.variant);if(!atlas||index<0)return false;

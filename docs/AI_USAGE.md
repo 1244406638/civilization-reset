@@ -883,3 +883,5 @@ Android交付结果：构建成功且0错误，apksigner与APK配置检查通过
 验证：隔离团结MapSceneryChecks 52项、48张截图（12房间×中心/边缘×1280/640）通过；RoomVisualChecks最终111项、64张合成截图通过；地图协议生成检查通过。AI查看1280和640道具场景。新脚本首次导入出现临时CS0246，重新导入后最终map-loot-v3-clean.log无该错误并通过；一次重复启动因隔离项目进程未退出未执行测试，关闭本任务隔离进程后重跑。原始记录留.artifacts。未进行APK/EXE构建、CDN上传、服务器部署、真机或300秒联网验收，不宣称正式地图全部完成。
 
 2026-10-14 道具名称标签：固定黑底长条改为自适应宽度的浅蓝白底、深蓝居中文字、细边和金色顶线；640使用13字号，1280使用15字号，选中目标金边，保留名称避让。隔离MapSceneryChecks 52项通过、48张截图，AI检查640/1280的B房间截图；日志.artifacts/loot-label-polish.log。无新素材、协议变更、APK/EXE构建或部署，人工审核待审核。
+
+2026-10-14 恢复既有记忆碎片：LootArt不再覆盖memory，RoomMapView沿用UI05/memory_fragment并等比显示。运行图与UI05参考原图SHA256一致：6B61FD58885A32EFB60816883AE7F55255246BB66B95435CF9CF58C42D5C5819。隔离RoomVisualChecks 111项通过、64张合成截图；日志.artifacts/memory-reference-check.log。无新素材、构建或部署，人工审核待审核。

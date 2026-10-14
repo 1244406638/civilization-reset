@@ -27,7 +27,7 @@ public sealed class RoomVisualRunner:MonoBehaviour
         view.GetType().GetProperty("selectedSizeIndex",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).SetValue(view,count-1,null);view.Show();
     }
     IEnumerator Start(){
-        Check(LootArt.Index("memory",null)==0&&LootArt.Index("health",null)==1&&LootArt.Index("box",null)==2,"distinct common loot silhouettes");
+        Check(LootArt.Index("memory",null)==-1&&LootArt.Index("health",null)==1&&LootArt.Index("box",null)==2,"memory retains reference art; generated icons supplement other loot");
         Check(LootArt.Index("relic","RV01")==3&&LootArt.Index("relic","RV02")==4&&LootArt.Index("relic","RV03")==5,"three distinct relic icons");
         Check(LootArt.Index("unknown",null)==-1&&LootArt.Index("relic","unknown")==-1,"unknown loot uses fallback");
         var miniArea=typeof(RoomPreviewPage).GetMethod("HudMiniMapArea",BindingFlags.Static|BindingFlags.NonPublic);
