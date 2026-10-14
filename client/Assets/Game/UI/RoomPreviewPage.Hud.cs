@@ -8,11 +8,17 @@ namespace CivilizationReset {
   bool HudAction(Rect rect,string icon,string text,bool enabled){bool prior=GUI.enabled;GUI.enabled=enabled;var style=new GUIStyle(GUI.skin.button){normal={background=mapView.Art("action_ring_normal")},hover={background=mapView.Art("action_ring_normal")},active={background=mapView.Art("action_ring_pressed")},border=new RectOffset(0,0,0,0)};bool clicked=GUI.Button(rect,GUIContent.none,style);HudArt(new Rect(rect.x+rect.width*.29f,rect.y+rect.height*.23f,rect.width*.42f,rect.height*.42f),icon);GUI.enabled=prior;var label=HudText(18,TextAnchor.UpperCenter);label.normal.textColor=enabled?Color.white:new Color(.68f,.76f,.84f);HudShadow(new Rect(rect.x-15,rect.yMax-4,rect.width+30,38),text,label);return clicked;}
   static void HudShadow(Rect rect,string text,GUIStyle style){var color=style.normal.textColor;style.normal.textColor=new Color(.015f,.04f,.09f);GUI.Label(new Rect(rect.x+1,rect.y+1,rect.width,rect.height),text,style);style.normal.textColor=color;GUI.Label(rect,text,style);}
   static string HudTarget(string kind){switch(kind){case "submit":return "提交目标";case "survey":return "调查房间";case "public":return "公共任务";case "hide":return "进入藏匿";case "health":return "拾取生命";case "memory":return "拾取记忆";case "story":return "拾取收藏";default:return "拾取物品";}}
-  bool HudCanInteract(){return CanAct()&&!details&&!confirmLeave&&!mapView.FullMap&&mapView.Gameplay.self.stone_remaining_ms<=0;}
-  bool HudCanAttack(){if(!HudCanInteract())return false;var self=mapView.Gameplay.self;return self.role=="pursuer"&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot!=null&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;}
-  void HudMiniMap(Rect rect){if(mapView.Map==null||mapView.State?.self==null)return;HudArt(rect,"minimap_frame");var own=mapView.State.self;var inner=new Rect(rect.x+10,rect.y+10,rect.width-20,rect.height-26);GUI.BeginGroup(inner);float sx=inner.width/18000,sy=inner.height/10000;float left=own.x-9000,bottom=own.y-5000;var color=GUI.color;
+  bool HudCanInteract(){return !details&&!mapView.FullMap&&CanQueueInteraction();}
+  bool HudCanAttack(){return !details&&!mapView.FullMap&&CanQueueAttack();}
+  static Rect HudMiniMapArea(Rect rect){
+   var available=new Rect(rect.x+10,rect.y+10,Mathf.Max(1,rect.width-20),Mathf.Max(1,rect.height-36));
+   float scale=Mathf.Min(available.width/18000,available.height/10000);
+   return new Rect(available.center.x-9000*scale,available.center.y-5000*scale,18000*scale,10000*scale);
+  }
+  void HudMiniMap(Rect rect){if(mapView.Map==null||mapView.State?.self==null)return;HudArt(rect,"minimap_frame");var own=mapView.State.self;var inner=HudMiniMapArea(rect);GUI.BeginGroup(inner);float sx=inner.width/18000,sy=inner.height/10000;float left=own.x-9000,bottom=own.y-5000;var color=GUI.color;
    foreach(var room in mapView.Map.rooms){GUI.color=new Color(.22f,.43f,.55f,.85f);GUI.DrawTexture(new Rect((room.x-left)*sx,inner.height-(room.y+room.h-bottom)*sy,room.w*sx,room.h*sy),Texture2D.whiteTexture);}
    foreach(var wall in mapView.Map.walls){GUI.color=new Color(.85f,.73f,.42f,.9f);GUI.DrawTexture(new Rect((wall.x-left)*sx,inner.height-(wall.y+wall.h-bottom)*sy,Mathf.Max(1,wall.w*sx),Mathf.Max(1,wall.h*sy)),Texture2D.whiteTexture);}
+   foreach(var obstacle in mapView.Map.obstacles??new RoomMapView.Box[0]){GUI.color=new Color(.65f,.54f,.34f,1);GUI.DrawTexture(new Rect((obstacle.x-left)*sx,inner.height-(obstacle.y+obstacle.h-bottom)*sy,Mathf.Max(1,obstacle.w*sx),Mathf.Max(1,obstacle.h*sy)),Texture2D.whiteTexture);}
    foreach(var item in mapView.Gameplay?.items??new RoomGameplay.Point[0]){float x=(item.x-left)*sx,y=inner.height-(item.y-bottom)*sy;if(x<3||y<3||x>inner.width-3||y>inner.height-3)continue;GUI.color=item.kind=="memory"?Color.cyan:Color.white;GUI.DrawTexture(new Rect(x-2,y-2,4,4),Texture2D.whiteTexture);}
    GUI.color=new Color(1,.85f,.32f);GUI.DrawTexture(new Rect(inner.width/2-3,inner.height/2-3,6,6),Texture2D.whiteTexture);GUI.color=color;GUI.EndGroup();GUI.Label(new Rect(rect.x,rect.yMax-22,rect.width,20),"局部地图",HudText(16,TextAnchor.MiddleCenter));
   }

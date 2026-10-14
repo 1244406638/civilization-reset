@@ -836,3 +836,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-14 局内表现优化：隔离团结编译/TrainingMotionChecks通过，RoomVisualChecks 93项、64张合成截图通过；无APK/EXE构建、无服务器部署、无多人实战验收。见docs/tasks/room-motion-polish.md。
 
 2026-10-14 训练危险提示：隔离团结TrainingStatesRender通过；PlayerArtChecks 34项、BossAnimationChecks 68项通过。无APK/EXE构建、服务器部署或实际联网比赛。详见docs/tasks/training-danger-polish.md。
+
+2026-10-14 局内操作统一/小地图：隔离团结RoomVisualChecks最终108项与64张合成截图通过，无APK/EXE构建或服务器部署。详见docs/tasks/room-action-availability.md。

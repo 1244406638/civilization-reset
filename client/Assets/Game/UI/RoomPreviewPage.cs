@@ -231,8 +231,18 @@ namespace CivilizationReset
             var watch=snapshot==null?null:snapshot.spectator;var options=watch==null?null:watch.candidates;if(options==null||options.Length==0)return;
             int index=Array.FindIndex(options,c=>c.actor_id==watch.target_actor_id);QueueSpectate(options[index<0?0:(index+direction+options.Length)%options.Length].actor_id);
         }
+        private bool CanQueueInteraction(){
+            if(!CanAct())return false;var self=mapView.Gameplay.self;
+            if(self.stone_remaining_ms>0)return false;
+            if(self.hide_state!="none"||self.interaction_remaining_ms>0)return !string.IsNullOrEmpty(self.hide_id)||!string.IsNullOrEmpty(self.interaction_target);
+            return !self.pending_attack&&!string.IsNullOrEmpty(self.context?.id);
+        }
+        private bool CanQueueAttack(){
+            if(!CanAct())return false;var self=mapView.Gameplay.self;
+            return self.role=="pursuer"&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot?.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
+        }
         private void QueueInteract(){
-            if(!CanAct())return;var self=mapView.Gameplay.self;
+            if(!CanQueueInteraction())return;var self=mapView.Gameplay.self;
             bool cancel=self.hide_state!="none"||self.interaction_remaining_ms>0;string target=cancel?(string.IsNullOrEmpty(self.hide_id)?self.interaction_target:self.hide_id):self.context==null?null:self.context.id;if(string.IsNullOrEmpty(target))return;
             queuedAction=JsonUtility.ToJson(new InteractAction{seq=++actionSeq,payload=new InteractPayload{target_id=target,phase=cancel?"cancel":"begin"}});awaitingAction=true;
         }
@@ -241,7 +251,7 @@ namespace CivilizationReset
             queuedAction=JsonUtility.ToJson(new DropAction{seq=++actionSeq,payload=new DropPayload{instance_id=id}});awaitingAction=true;
         }
         private void QueueAttack(){
-            if(!CanAct())return;var self=mapView.Gameplay.self;if(self.role!="pursuer")return;
+            if(!CanQueueAttack())return;var self=mapView.Gameplay.self;
             queuedAction=JsonUtility.ToJson(new AttackAction{seq=++actionSeq,payload=new AttackPayload{role_epoch=self.role_epoch,aim_x=aim.x*1000,aim_y=aim.y*1000}});awaitingAction=true;
         }
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN || UNITY_ANDROID
@@ -408,11 +418,11 @@ namespace CivilizationReset
                 if(self.stone_remaining_ms>0)GUILayout.Label("石化："+(self.stone_remaining_ms/1000).ToString("F1")+" 秒",style);
                 if(self.hide_state!="none")GUILayout.Label((self.hide_state=="hidden"?"正在藏匿：":"进入藏匿：")+(self.hide_remaining_ms/1000).ToString("F1")+" 秒"+(self.hide_warning?" · 即将离开":""),style);
                 if(self.pending_attack)GUILayout.Label("攻击前摇中…",style);
-                GUI.enabled=CanAct()&&self.stone_remaining_ms<=0;
+                GUI.enabled=CanQueueInteraction();
                 string target=self.hide_state!="none"?"离开 / 取消藏匿":self.interaction_remaining_ms>0?"取消交互":self.context==null||string.IsNullOrEmpty(self.context.id)?"靠近可交互目标":RoomGameplay.Target(self.context.kind);
                 if(NeedsHold(self.context?.kind)&&self.interaction_remaining_ms<=0&&self.hide_state=="none")GUILayout.Label("关闭详情后长按交互按钮，松开取消。",style);else if(GUILayout.Button(target,button,GUILayout.Height(48)))QueueInteract();
                 if(self.role=="pursuer"){
-                    GUI.enabled=CanAct()&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.cooldown_remaining_ms<=0&&snapshot.timeline!=null&&(300000-snapshot.timeline.remaining_ms)/50>=self.attack_enabled_tick;
+                    GUI.enabled=CanQueueAttack();
                     if(GUILayout.Button(self.cooldown_remaining_ms>0?"攻击冷却 "+(self.cooldown_remaining_ms/1000).ToString("F1")+" 秒":"攻击（空格，朝移动方向）",button,GUILayout.Height(48)))QueueAttack();
                 }
                 GUI.enabled=true;GUILayout.Label(actionMessage,style);

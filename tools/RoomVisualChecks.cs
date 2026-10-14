@@ -27,6 +27,12 @@ public sealed class RoomVisualRunner:MonoBehaviour
         view.GetType().GetProperty("selectedSizeIndex",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).SetValue(view,count-1,null);view.Show();
     }
     IEnumerator Start(){
+        var miniArea=typeof(RoomPreviewPage).GetMethod("HudMiniMapArea",BindingFlags.Static|BindingFlags.NonPublic);
+        foreach(var frame in new[]{new Rect(10,20,100,100),new Rect(10,20,154,138)}){
+            var inner=(Rect)miniArea.Invoke(null,new object[]{frame});
+            Check(Mathf.Abs(inner.width/inner.height-1.8f)<.001f,"local map preserves world aspect");
+            Check(inner.xMin>=frame.x+9.99f&&inner.xMax<=frame.xMax-9.99f&&inner.yMax<=frame.yMax-25.99f,"local map stays inside border and above caption");
+        }
         float now=0;var motion=new RoomMapView(()=>now);
         Func<float,float,RoomMapView.Motion> pose=(x,y)=>new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="smooth",x=x,y=y}};
         motion.State=pose(9000,8000);now=.2f;motion.State=pose(9720,8000);now=.3f;
@@ -77,6 +83,23 @@ public sealed class RoomVisualRunner:MonoBehaviour
         map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",room="A",x=7500,y=7000}};
         var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
         Set("confirmLeave",true);Check(!(bool)typeof(RoomPreviewPage).GetMethod("CanAct",Flags).Invoke(page,null),"leave confirmation blocks direct gameplay intents");Set("confirmLeave",false);var allowed=typeof(RoomPreviewPage).GetMethod("HudCanAttack",Flags);Check((bool)allowed.Invoke(page,null),"pursuer attack allowed");map.Gameplay.self.cooldown_remaining_ms=500;Check(!(bool)allowed.Invoke(page,null),"cooldown disables HUD attack");map.Gameplay.self.cooldown_remaining_ms=0;map.Gameplay.self.stone_remaining_ms=1000;Check(!(bool)allowed.Invoke(page,null),"stone disables HUD attack");map.Gameplay.self.stone_remaining_ms=0;map.Gameplay.self.role="survivor";Check(!(bool)allowed.Invoke(page,null),"survivor cannot attack");map.Gameplay.self.role="pursuer";map.Gameplay.frozen=true;Check(!(bool)allowed.Invoke(page,null),"frozen cannot attack");map.Gameplay.frozen=false;Set("connected",false);Check(!(bool)allowed.Invoke(page,null),"disconnected cannot attack");Set("connected",true);Set("details",true);Check(!(bool)allowed.Invoke(page,null),"details blocks HUD attack");Set("details",false);
+        var attackIntent=typeof(RoomPreviewPage).GetMethod("QueueAttack",Flags);
+        var interactIntent=typeof(RoomPreviewPage).GetMethod("QueueInteract",Flags);
+        var queuedField=typeof(RoomPreviewPage).GetField("queuedAction",Flags);
+        foreach(string blockedState in new[]{"stone","hidden","windup","cooldown","not-enabled"}){
+            var self=map.Gameplay.self;self.stone_remaining_ms=blockedState=="stone"?1000:0;self.hide_state=blockedState=="hidden"?"hidden":"none";
+            self.pending_attack=blockedState=="windup";self.cooldown_remaining_ms=blockedState=="cooldown"?500:0;self.attack_enabled_tick=blockedState=="not-enabled"?100000:0;
+            attackIntent.Invoke(page,null);Check(queuedField.GetValue(page)==null,"direct attack rejects "+blockedState);
+        }
+        map.Gameplay.self.attack_enabled_tick=0;map.Gameplay.self.context=null;
+        Check(!(bool)typeof(RoomPreviewPage).GetMethod("HudCanInteract",Flags).Invoke(page,null),"no target disables interaction");
+        interactIntent.Invoke(page,null);Check(queuedField.GetValue(page)==null,"no target queues no interaction");
+        attackIntent.Invoke(page,null);Check(((string)queuedField.GetValue(page)).Contains("action.attack"),"attack remains available without interaction target");Set("queuedAction",null);Set("awaitingAction",false);
+        map.Gameplay.self.hide_state="hidden";map.Gameplay.self.hide_id="hide-demo";
+        interactIntent.Invoke(page,null);Check(((string)queuedField.GetValue(page)).Contains("cancel"),"hidden actor can leave without context");Set("queuedAction",null);Set("awaitingAction",false);
+        map.Gameplay.self.hide_state="none";map.Gameplay.self.hide_id=null;map.Gameplay.self.context=new RoomGameplay.Context{id="task",kind="public"};
+        map.Gameplay.self.stone_remaining_ms=1000;interactIntent.Invoke(page,null);Check(queuedField.GetValue(page)==null,"direct interaction rejects stone");map.Gameplay.self.stone_remaining_ms=0;
+        map.Gameplay.self.pending_attack=true;interactIntent.Invoke(page,null);Check(queuedField.GetValue(page)==null,"windup cannot start interaction");map.Gameplay.self.pending_attack=false;
         var begin=typeof(RoomPreviewPage).GetMethod("BeginHeldInteraction",Flags);var release=typeof(RoomPreviewPage).GetMethod("ReleaseHeldInteraction",Flags);var flush=typeof(RoomPreviewPage).GetMethod("FlushInteractionRelease",Flags);
         foreach(var kind in new[]{"public","survey","submit","memory"}){
             map.Gameplay.self.context=new RoomGameplay.Context{id="hold-target",kind=kind};

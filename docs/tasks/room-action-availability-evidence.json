@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-14",
+  "baseline": "cd1b4bd8cba9932d9e73c59e7d4da51953ddacbf",
+  "human_review": "pending",
+  "test": "RoomVisualChecks 108 PASS",
+  "screenshots": 64,
+  "build": "not run",
+  "multiplayer": "not run",
+  "files": [
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.cs",
+      "sha256": "F05DB1AE0F198DF1C8AB512F308936FFACA37295701490553D9E556F4D90BFA9"
+    },
+    {
+      "path": "client/Assets/Game/UI/RoomPreviewPage.Hud.cs",
+      "sha256": "DE9FD97EAB087A53FC1C57DB3399A659835944E826A9581F9895A812823C499F"
+    },
+    {
+      "path": "tools/RoomVisualChecks.cs",
+      "sha256": "C57D63857C7C4AEEC0B94EEBC0A562907F785A95CA8B71A89BF42CD6CBF20418"
+    },
+    {
+      "path": ".artifacts/room-action-availability-verified.log",
+      "sha256": "E1838B0B00EF2936A9FA9F12F917F73153C3F98976AE9858C0C569CB65516F8B"
+    }
+  ]
+}
