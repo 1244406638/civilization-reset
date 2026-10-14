@@ -11,3 +11,9 @@
 - 用户本轮没有手机，明确要求先出APK；真机联网、输入法、触屏、多指操作、暂停重连均尚待设备验收。
 
 结果：隔离工程实际Android构建Succeeded errors=0；apksigner verify退出0；aapt确认包名、API23/34、INTERNET权限、arm64-v8a和armeabi-v7a。产物client/Builds/AndroidFriends/CivilizationReset.apk。签名工具提示两个Gradle META-INF元数据不属于v1签名范围，未报告签名错误。adb无设备，未执行真机流程。人工审核待审核。
+
+## Android登录弹窗与横屏修复（2026-10-14）
+验收条件：同意协议后从紧凑登录按钮打开可见且可输入的账号弹窗；未同意不得打开；重复布局和桌面/紧凑切换不隐藏弹窗；弹窗阻挡底层操作，关闭后可重开；横屏标题、协议按钮全部位于面板内，保留安全区。重新构建并验证APK签名，手机输入法和真实登录仍待设备验收。
+根因：紧凑布局将未知子节点缩放为零，账号弹窗也被隐藏；面板高度随屏幕缩短，但控件仍使用固定纵坐标。协议沿用desktop-private-auth-v1，无接口变更。人工审核待审核。
+
+修复结果：3种横屏布局回归PASS并渲染核查；新版Android APK构建Succeeded errors=0，versionCode=2，apksigner退出0。交付client/Builds/AndroidFriends/CivilizationReset-v2.apk，原默认APK路径同时更新。真机输入法及账号联网登录未执行，仍需用户覆盖安装验证。证据android-login-fix-evidence.json。隔离项目首次校验因重复构建脚本编译失败，移除重复副本后通过；没有改变主工程其他配置。

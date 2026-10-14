@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-14",
+  "baseline": "4ddfb5af921d9c13c260f0424d06eca7058f5875",
+  "human_review": "pending",
+  "engine": "2022.3.62t16",
+  "package": "com.civilizationreset.friends",
+  "version_code": 2,
+  "result": "Android build Succeeded errors=0",
+  "signature_verify_exit": 0,
+  "apk_bytes": 195890741,
+  "apk_sha256": "9c96d4ca733e5912b762dc109dc6f2dffdd77951a1faff645dd156b7c5b8ab5a",
+  "raw_log": ".artifacts/android-login-fix-build.log",
+  "layout_test": {
+    "result": "PASS",
+    "sizes": [
+      "844x390",
+      "640x360",
+      "960x432"
+    ],
+    "log": ".artifacts/android-login-layout.log",
+    "screenshots": ".artifacts/android-login-qa",
+    "checks": [
+      "consent gate",
+      "button dispatch",
+      "modal visibility after layout",
+      "input fields",
+      "background blocked",
+      "registration toggle",
+      "close/reopen",
+      "desktop/compact resize"
+    ]
+  },
+  "not_run": [
+    "Android physical device keyboard/login",
+    "Android match/reconnect"
+  ],
+  "source_hashes": {
+    "client\\Assets\\Game\\UI\\DesktopLoginPage.cs": "dba46a156138cb3c20bb98455f5c08d50d16f24404e6108e91569d20af6c0dbc",
+    "client\\Assets\\Game\\UI\\LoginPage.Layout.cs": "e4e1483585d41bf792f64c7eb49b94c61df83eec48c96e6bb3850f6043fdeea3",
+    "tools\\AndroidLoginLayoutChecks.cs": "4b0f379b8bd66f50ddd939b3dc846a027002185f6b9bcd6574a6081d5b24c71d"
+  }
+}

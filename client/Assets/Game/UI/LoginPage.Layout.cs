@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 namespace CivilizationReset
@@ -38,20 +38,23 @@ namespace CivilizationReset
         }
         public void LayoutForSize(bool small,float w,float h,Vector2 origin,float unit){
             if(reader==null||!isActiveAndEnabled)return;
+            var account=GetComponent<DesktopLoginPage>();
             if(!small){foreach(var pair in originalScales)if(pair.Key)pair.Key.localScale=pair.Value;originalScales.Clear();if(compactRoot){compactRoot.gameObject.SetActive(false);Remove(compactRoot.gameObject);compactRoot=null;compactButtons.Clear();}}
             else {
                 if(!compactRoot||compactSize!=new Vector2(w,h)){
                     if(compactRoot){compactRoot.gameObject.SetActive(false);Remove(compactRoot.gameObject);}compactButtons.Clear();compactSize=new Vector2(w,h);
-                    compactRoot=ServerListView.Rect("Compact login",transform,0,0,w,Mathf.Min(h-16,400));var plate=compactRoot.gameObject.AddComponent<Image>();plate.sprite=CompactArt("panel_celestial");plate.type=Image.Type.Sliced;plate.color=Color.white;
-                    float cw=Mathf.Min(w-32,520),left=(w-cw)/2;
-                    CompactText(compactRoot,"文明重置：逆转玩家",left,36,cw,44,24);
-                    compactHint=CompactText(compactRoot,"",left,84,cw,40,16);
-                    compactLogin=CompactButton("LoginButton","一键登录",left,132,cw,56);
-                    compactConsent=CompactButton("ConsentCheckbox","□ 我已阅读并同意",left,200,cw,44);
-                    float half=(cw-8)/2;CompactButton("TermsLink","用户协议",left,252,half,44);CompactButton("PrivacyLink","隐私政策",left+half+8,252,half,44);
+                    float panelW=Mathf.Min(w-24,620);
+                    compactRoot=ServerListView.Rect("Compact login",transform,0,0,panelW,320);var plate=compactRoot.gameObject.AddComponent<Image>();plate.sprite=CompactArt("panel_celestial");plate.type=Image.Type.Sliced;plate.color=Color.white;
+                    float cw=Mathf.Min(panelW-64,480),left=(panelW-cw)/2;
+                    CompactText(compactRoot,"文明重置：逆转玩家",left,62,cw,30,22);
+                    compactHint=CompactText(compactRoot,"",left,94,cw,26,16);
+                    compactLogin=CompactButton("LoginButton","一键登录",left,122,cw,52);
+                    compactConsent=CompactButton("ConsentCheckbox","□ 我已阅读并同意",left,174,cw,44);
+                    float half=(cw-8)/2;CompactButton("TermsLink","用户协议",left,218,half,44);CompactButton("PrivacyLink","隐私政策",left+half+8,218,half,44);
                 }
-                foreach(Transform child in transform){if(child==compactRoot||child==reader.Root||child==spinner||child.name=="Background"||child.name=="FooterShade")continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
-                compactRoot.anchoredPosition=origin+new Vector2(0,-(h-Mathf.Min(h-16,400))*unit/2);compactRoot.localScale=Vector3.one*unit;
+                foreach(Transform child in transform){if((account&&account.OwnsOverlay(child))||child==compactRoot||child==reader.Root||child==spinner||child.name=="Background"||child.name=="FooterShade")continue;if(!originalScales.ContainsKey(child))originalScales[child]=child.localScale;child.localScale=Vector3.zero;}
+                float fit=Mathf.Min(1,(h-24)/320f);
+                compactRoot.anchoredPosition=origin+new Vector2((w-compactRoot.sizeDelta.x*fit)*unit/2,-(h-320*fit)*unit/2);compactRoot.localScale=Vector3.one*unit*fit;
                 var source=transform.Find("StatusHint");compactHint.text=source?source.GetComponentInChildren<Text>(true).text:"";
                 if(source)compactHint.color=source.GetComponentInChildren<Text>(true).color.r>.5f?new Color(.65f,.27f,.18f):new Color(.07f,.23f,.39f);
                 bool consent=previewConsent,busy=waiting;string login="一键登录";
@@ -60,11 +63,11 @@ namespace CivilizationReset
 #endif
                 compactConsent.color=consentAttention?new Color(.65f,.27f,.18f):new Color(.07f,.23f,.39f);
                 compactConsent.text=consent?"已勾选：我已阅读并同意":"未勾选：我已阅读并同意";var label=transform.Find("LoginLabel");compactLogin.text=label?label.GetComponentInChildren<Text>(true).text:(busy?"请稍候…":login);
-                foreach(var button in compactButtons.Values)button.interactable=!policyOpen&&!busy;
+                foreach(var button in compactButtons.Values)button.interactable=!policyOpen&&!busy&&!(account&&account.IsOpen);
             }
             if(!spinner){spinner=ServerListView.Rect("Login activity",transform,0,0,32,32);for(int i=0;i<8;i++){var tick=ServerListView.Rect("Tick",spinner,16+Mathf.Sin(i*Mathf.PI/4)*12,-16-Mathf.Cos(i*Mathf.PI/4)*12,3,7);var image=tick.gameObject.AddComponent<Image>();image.color=new Color(.35f,.7f,1,(i+1)/8f);image.raycastTarget=false;}}
             spinner.gameObject.SetActive(waiting&&!policyOpen);spinner.localScale=Vector3.one*unit;spinner.anchoredPosition=origin+new Vector2((small?w/2+Mathf.Min(w-32,520)/2-36:(w-1920)/2+1530)*unit,-(small?(h-Mathf.Min(h-16,400))/2+170:(h-1080)/2+700)*unit);spinner.SetAsLastSibling();
-            reader.Layout(small,w,h,origin,unit,((RectTransform)transform).rect.size);if(policyOpen)reader.Root.SetAsLastSibling();
+            reader.Layout(small,w,h,origin,unit,((RectTransform)transform).rect.size);if(account)account.LayoutOverlay();if(policyOpen)reader.Root.SetAsLastSibling();
         }
         private static void Remove(GameObject go){if(Application.isPlaying)Destroy(go);else DestroyImmediate(go);}
     }
