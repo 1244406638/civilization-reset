@@ -238,7 +238,7 @@ namespace CivilizationReset
             if(!CivilizationReset.Content.ContentRuntime.Instance.Success){lobbyView.AdmissionFailed(CivilizationReset.Content.ContentRuntime.Instance.Error);yield break;}
             if(snapshot.development_map!=null&&!snapshot.development_map.Compatible()){lobbyView.AdmissionFailed("地图资源与服务器版本不一致，请更新客户端后重试。未创建匹配队列。");yield break;}
             if(DevelopmentSession.Mode=="wechat-mini"&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role.display_name,snapshot.role.appearance_id);yield break;}
-#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(snapshot!=null&&snapshot.room_preview_available){RoomPreviewPage.Open(this,token,snapshot.role==null?"":snapshot.role.display_name,snapshot.role==null?"":snapshot.role.appearance_id);yield break;}
 #endif
             if(admissionBusy||snapshot==null||lobbyView==null||!connected||!foreground)yield break;

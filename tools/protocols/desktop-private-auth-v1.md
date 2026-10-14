@@ -14,3 +14,5 @@ POST /v1/auth/desktop/login：username、password、agreement_version。
 
 
 桌面传输：固定IP HTTPS/WSS，随包证书SHA256与有效期校验；Windows资源随包。WSS先建立带严格证书回调的TLS1.2流，验证101/Upgrade/Connection/Accept再交给.NET WebSocket；不携带SSH凭证、不修改系统证书库。服务仍使用封闭内测世界，不声称正式运营验收。
+
+2026-10-14 Android朋友内测复用本契约与相同服务端账号，不新增认证接口。Android与Windows均走IP证书固定验证，微信适配保持原路径。Android平台运行结果需真机验证。

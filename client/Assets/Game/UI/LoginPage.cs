@@ -21,7 +21,7 @@ namespace CivilizationReset
         private void Start(){Prepare();
 #if UNITY_EDITOR || (UNITY_STANDALONE_WIN && DEVELOPMENT_BUILD && CR_DESKTOP_LOCAL_TEST)
             if(!GetComponent<LocalApiTest>())gameObject.AddComponent<LocalApiTest>();
-#elif UNITY_STANDALONE_WIN
+#elif UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(!GetComponent<DesktopLoginPage>())gameObject.AddComponent<DesktopLoginPage>();
 #elif UNITY_WEBGL
             if(!GetComponent<WechatLoginPage>())gameObject.AddComponent<WechatLoginPage>();

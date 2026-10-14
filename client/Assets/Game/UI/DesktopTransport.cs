@@ -11,7 +11,7 @@ namespace CivilizationReset {
 
         public static bool Enabled {
             get {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR && !CR_DESKTOP_LOCAL_TEST
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR && !CR_DESKTOP_LOCAL_TEST
                 return true;
 #else
                 return false;

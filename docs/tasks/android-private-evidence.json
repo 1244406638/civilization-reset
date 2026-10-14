@@ -1,0 +1,23 @@
+{
+  "engine": "2022.3.62t16",
+  "architectures": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ],
+  "result": "Android build Succeeded errors=0",
+  "package": "com.civilizationreset.friends",
+  "min_sdk": 23,
+  "apk_bytes": 195887055,
+  "not_run": [
+    "Android device startup/login/match",
+    "touch keyboard/multitouch",
+    "pause reconnect"
+  ],
+  "signature_verify_exit": 0,
+  "raw_log": ".artifacts/android-private-build.log",
+  "apk_sha256": "4f25c9e6f3e5b40d04ee367022db8902eccd7d5db68389ab4beb701191a28752",
+  "baseline": "02deef674b92e905e719ed0ad7d5ca52fd4cb17d",
+  "human_review": "pending",
+  "target_sdk": 34,
+  "date": "2026-10-14"
+}

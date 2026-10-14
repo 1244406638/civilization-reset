@@ -552,3 +552,5 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-14 桌面IP内测复用UnityWebRequest、.NET ClientWebSocket/X509Certificate2及现有Caddy/OpenSSL。无新增依赖、美术或音频；Caddy default_sni参考https://caddyserver.com/docs/caddyfile/options。
 
 2026-10-14 WSS兼容层为项目原创，使用.NET SslStream/WebSocket；参考Unity官方Mono TLS回调源代码定位问题（https://github.com/Unity-Technologies/mono/blob/6603ffd3515e4ee8d175e7de33fac864557284ae/mcs/class/System/Mono.UnityTls/UnityTlsContext.cs），未复制第三方实现，无新增库。
+
+2026-10-14 构建工具依赖：团结2022.3.62t16 Android Build Support、Google Android SDK/NDK r23b、引擎清单指定OpenJDK17。仅安装于本机，不加入Git；保留压缩包内原有许可证。未升级引擎、未新增游戏运行时第三方库。
