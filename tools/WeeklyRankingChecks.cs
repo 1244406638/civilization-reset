@@ -30,6 +30,14 @@ public sealed class WeeklyRankingRunner:MonoBehaviour {
     if(state=="http"){data=WeeklyRankingChecks.HttpFixture;if(data==null||!data.Valid(null,0)||data.entries.Length!=1)throw new Exception("HTTP fixture missing after domain reload");}
     t.GetField("data",F).SetValue(panel,state=="failed"?null:data);t.GetField("rules",F).SetValue(panel,state.EndsWith("rules"));if(state=="failed")t.GetField("error",F).SetValue(panel,"排行暂不可用，请点击刷新重试。");
     t.GetMethod("Initialize",F).Invoke(panel,null);yield return null;
+    var title=go.transform.Find("Panel/Title").GetComponent<UnityEngine.UI.Text>();if(title.preferredHeight>title.rectTransform.rect.height)throw new Exception("Ranking title clipped");
+    if(state=="http"){
+     go.transform.Find("Panel/查询选项").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
+     go.transform.Find("Panel/Viewport/Rows/计分规则").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
+     if(!go.transform.Find("Panel/Viewport/Rows/Rules"))throw new Exception("Rules button did not navigate");
+     go.transform.Find("Panel/返回榜单").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
+     if(!go.transform.Find("Panel/Viewport/Rows/Rank 1"))throw new Exception("Return lost loaded ranking");
+    }
     foreach(var button in go.GetComponentsInChildren<UnityEngine.UI.Button>()){var art=button.GetComponent<UnityEngine.UI.Image>();if(!art.preserveAspect||art.rectTransform.rect.width>240.1f)throw new Exception("Button artwork stretched");}
     if(state.EndsWith("rules")){var rule=go.transform.Find("Panel/Viewport/Rows/Rules").GetComponent<UnityEngine.UI.Text>();var viewport=go.transform.Find("Panel/Viewport").GetComponent<RectTransform>();if(-rule.rectTransform.anchoredPosition.y>=viewport.rect.height)throw new Exception("Rules begin below visible viewport");if(rule.rectTransform.rect.height<rule.preferredHeight)throw new Exception("Rules clipped");}
     ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd20-"+width+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;Destroy(go);yield return null;

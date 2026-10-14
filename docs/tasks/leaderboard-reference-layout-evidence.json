@@ -1,0 +1,25 @@
+{
+  "baseline": "f75feba3f0212dfd30bc7796c5d435b5895212a2",
+  "human_review": "pending",
+  "player_build": "not run",
+  "server_deploy": "not needed; client layout only",
+  "files": {
+    "client/Assets/Game/UI/WeeklyRankingPanel.cs": "82724d6a46d555a5bab3eb9528a24e3268e812bffed358446765ab3f6818ee96",
+    "tools/WeeklyRankingChecks.cs": "75f1a636ef42034fec993e421b8ccd8554b398436dd42145f887b5b02014acf1",
+    ".artifacts/ranking-layout-verified.log": "21f5b2cf7299e6e19ac826381eb229262f31d9f0d711477c7035426e83290b8f",
+    ".artifacts/fd20-1280-scores.png": "0d0a41bc009321df46b259480f17e03f1663e62ccc5b45a61dc6a913070ad138",
+    ".artifacts/fd20-1280-rules.png": "558f157ebf9f70524bd3a664112e565f2d2886d25ef6d8ca8e79f17a738695ed",
+    ".artifacts/fd20-1280-empty.png": "cba0588caa6dd52182b4d23b11f82b8207c0fff8e68403afaf397475c823e21c",
+    ".artifacts/fd20-1280-failed.png": "2f4efb4c705286143332a20d2edeced9556a5528b9e58947334e00829077f0ac",
+    ".artifacts/fd20-1280-development.png": "a6e556255da5920a6dde2b022ff813e798e97a5637c2572a9fb9266c0c04c980",
+    ".artifacts/fd20-1280-development-rules.png": "4b2463898cb612a0365693708182440d38590a3d58ebbd7bce49113f5046a2bf",
+    ".artifacts/fd20-1280-http.png": "9e2251635c9584d5c8b6dde2cc83e3986891fe5b74d954bb448bab89472a8244",
+    ".artifacts/fd20-640-scores.png": "1ef29f35da82509b0191452a5588a2982a4033e3440faa6cc7a96911d9bab775",
+    ".artifacts/fd20-640-rules.png": "8637914d62368a5de232b3a98010275fc9b91d1b938c8ce5f7f3a6b4938e163f",
+    ".artifacts/fd20-640-empty.png": "fa9865cf1939bf3bd442fcfbb9180d87edfecd6412248cdc37d3fb29e9bff4ad",
+    ".artifacts/fd20-640-failed.png": "cfd6ecc5267f6bd9e256135d2ca5c40d78ddb526068b10f09d96ac265dc3c393",
+    ".artifacts/fd20-640-development.png": "bada56f21d9de5a18bda53478905fc13d19d17308c3fa0fc8a9a14bb83b6cbbc",
+    ".artifacts/fd20-640-development-rules.png": "4065dc3e549abf50c1c3d0983ac0d788955250fd56558f1d932e4c34d4e6a54b",
+    ".artifacts/fd20-640-http.png": "2904e7e8ffa23caf3395de6c11fb611baaecc45b3cd0d86658817f0b0fa702c4"
+  }
+}
