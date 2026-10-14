@@ -98,7 +98,14 @@ test('authenticated HTTP -> actual WebSocket -> ready, reconnect and leave',{tim
         assert.ok(messages.some(m=>m.type==='action.result'&&m.code==='OK'));
         state=messages.filter(m=>m.type==='snapshot').at(-1);assert.equal(state.gameplay.self.hide_state,'hidden');
         other.send(JSON.stringify({type:'action.interact',seq:2,payload:{target_id:'A-1',phase:'cancel'}}));
-        await new Promise(r=>setTimeout(r,250));
+        // Wait for the matching acknowledgement and resulting snapshot, not a fixed network delay.
+        const exitDeadline=Date.now()+3000;
+        while(Date.now()<exitDeadline){
+            const reply=messages.find(m=>m.type==='action.result'&&m.seq===2);
+            if(reply){assert.equal(reply.code,'OK');const latest=messages.filter(m=>m.type==='snapshot').at(-1);if(latest?.gameplay.self.action_ack>=2&&latest.gameplay.self.hide_state==='none')break;}
+            await new Promise(r=>setTimeout(r,25));
+        }
+        assert.ok(messages.some(m=>m.type==='action.result'&&m.seq===2&&m.code==='OK'),'hide cancellation acknowledged');
         state=messages.filter(m=>m.type==='snapshot').at(-1);assert.equal(state.gameplay.self.hide_state,'none');
         const resultPath='/v1/matches/'+ticket.match_id+'/result';assert.equal((await call(resultPath,b)).status,404);assert.equal((await call(resultPath,a)).data.phase,'round_active');
         const reconnect='/v1/matches/'+ticket.match_id+'/reconnect';

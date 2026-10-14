@@ -1,0 +1,54 @@
+{
+  "build": "not_run",
+  "remote": "active; three configured room files match local",
+  "source": [
+    {
+      "sha256": "CB3196F96720D7D8112966456A7D4F58F18DC1B2C921A8DDF441E7C46CF4DF32",
+      "path": "server/room/gameplay.ts"
+    },
+    {
+      "sha256": "300DDECB188256D93A4B960AB526184D1AED72189A07E6BF4E0EBC4361C8D25D",
+      "path": "server/room/objectives.ts"
+    },
+    {
+      "sha256": "E4F1853055BAD9D21257609E070DAB47EBFE3E139CB1FB5E60717FB008B60846",
+      "path": "server/shared/rules-generated.ts"
+    }
+  ],
+  "node": 149,
+  "bridge_files": 6,
+  "python": 215,
+  "human_review": "pending",
+  "logs": [
+    {
+      "sha256": "AFF911BEAF9EEB7CC65AD4A8A68A97B9E166BB876F10B24F3629BB03D643A9A0",
+      "path": "full-python-audit.log"
+    },
+    {
+      "sha256": "39AD386B56F088E559E0F89128984DD63C46A6D2602B9D72560D844496B94AAA",
+      "path": "full-room-audit-final.log"
+    },
+    {
+      "sha256": "CC1DF890CA851038E532859A0934246F65A066464B531BB2BA7716F87B6BA783",
+      "path": "full-tools-audit.log"
+    },
+    {
+      "sha256": "F52BE8387B0ACA46A46B592B53E1EFDB06EF55664DEACC6BD12F45D976AD42FB",
+      "path": "full-bridge-audit.log"
+    },
+    {
+      "sha256": "ED6EFDF8E759A7B51AF9192B6B90D1AD50DA6E5F93DF298D4CDCFEEDBF0AAFD0",
+      "path": "project-ui-audit-final.log"
+    },
+    {
+      "sha256": "D2F05BD9799EA2623C0F2A6EDD74C20EAE2DA7196267A84560B381E6083A7FF4",
+      "path": "audit-settings-current.log"
+    },
+    {
+      "sha256": "5261D1422C58337AE43BD6EB8455467BA5F51C9E2E6C12B9E2BCC7CB7BD8B8D9",
+      "path": "audit-codex-current.log"
+    }
+  ],
+  "baseline": "6609cee5e25d9948957d260c3a09a55087cc1575",
+  "tools_python": 27
+}

@@ -19,7 +19,7 @@ namespace CivilizationReset
             SetLabel("MapTitle",value!=null&&value.Valid()?(value.scope=="formal"?"地图 · ":"开发地图 · ")+value.map_id:"逆转生存");
             SetLabel("MapZone",MapStatus());if(modalState=="map_details")ShowMap();
         }
-        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!CivilizationReset.Content.ContentRuntime.Instance.GroupLoaded("map:M001")?"匹配前按需准备地图":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?(developmentMap.scope=="formal"?"匹配前由服务器检查准入":"开发联调可用 · 正式准入未开放"):"房间服务暂不可用";}
+        private string MapStatus(){return developmentMap==null||!developmentMap.Valid()?"地图资料暂不可用":!Application.isPlaying?"编辑器预览 · 运行时检查地图资源":!CivilizationReset.Content.ContentRuntime.Instance.GroupLoaded("map:M001")?"匹配前按需准备地图":!developmentMap.Compatible()?"地图资源版本不一致":developmentMap.room_preview_available?(developmentMap.scope=="formal"?"匹配前由服务器检查准入":"开发联调可用 · 正式准入未开放"):"房间服务暂不可用";}
         private void ShowMap(){
             var value=developmentMap;bool valid=value!=null&&value.Valid();
             Show("match_failed",new Dictionary<string,string>{{"ModalTitle",valid?(value.scope=="formal"?"地图 · ":"开发地图 · ")+value.map_id:"地图详情"},{"ModalBody1",valid?(value.width/1000f)+" × "+(value.height/1000f)+" 格 · "+value.room_count+" 房间 · "+value.link_count+" 通道":"尚未取得地图资料，请刷新大厅。"},{"ModalBody2",valid?MapStatus()+"\n版本："+value.map_version:"读取失败不表示地图已解锁。"},{"ModalPrimaryLabel","刷新大厅"}});modalState="map_details";
