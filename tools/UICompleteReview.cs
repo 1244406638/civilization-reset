@@ -15,5 +15,11 @@ using UnityEngine;
  Check("LobbyRenderChecks",LobbyRenderChecks.Run);Check("LobbyCompactChecks",LobbyCompactChecks.Run);Check("WorldProgressChecks",WorldProgressChecks.Run);
  EditorApplication.Exit(failures==0?0:1);
  }
+ public static void Training(){
+ if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated project required");
+ var runtime=new GameObject("Bundled training render fixture").AddComponent<CivilizationReset.Content.ContentRuntime>();
+ typeof(CivilizationReset.Content.ContentRuntime).GetField("instance",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).SetValue(null,runtime);
+ Check("TrainingStatesRender",TrainingStatesRender.Run);EditorApplication.Exit(failures==0?0:1);
+ }
  public static void Match(){if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated project required");SessionState.SetBool("UICompleteMatch",true);EditorApplication.isPlaying=true;}
 }

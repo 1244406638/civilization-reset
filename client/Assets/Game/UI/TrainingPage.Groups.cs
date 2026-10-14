@@ -102,7 +102,7 @@ namespace CivilizationReset
             if(state.step==1)callout.text=state.map_opened?"拖动摇杆或 WASD，走到目标光圈。":"点击右上地图（或 M），查看位置后关闭地图。";
             if(state.step==2){callout.text="靠近公共节点，点击交互（E）完成探索。";objectName.GetComponent<Text>().text="公共节点";}
             if(state.phase=="heal"){callout.text="靠近血包，点击回血（E），恢复生命后继续。";Place(pack,state.target_x,state.target_y,38,38);}
-            if(state.step==5)callout.text="避开红色危险范围，抵达光圈。";
+            if(state.step==5)callout.text="绕开巡逻者；红色扇形出现后及时离开，再抵达光圈。";
             if(state.step==6){
                 bool target=!state.submitted;goal.gameObject.SetActive(target);item.gameObject.SetActive(state.phase=="collect");
                 callout.text=state.complete?"本组练习已完成，请确认保存结果。":state.submitted?"已经提交；仍须避开追猎者，存活到演练结束。":state.phase=="collect"?"靠近训练物品，点击采集（E）。":state.phase=="submit"?"采集还不算完成：前往光圈，点击提交（E）。":"目标尚未提交，请按目标光圈提示完成操作。";
@@ -111,6 +111,7 @@ namespace CivilizationReset
             taskText.text=state.step==6?(state.complete?"② 本组练习已完成":state.submitted?"② 目标已提交 · 继续存活":state.task_count>0?"② 已采集 · 尚未提交":"② 采集并提交目标"):"② 完成本组练习";
             bool interact=state.step==2||state.phase=="heal"||state.step==6&&!state.submitted;
             if(interact){actionLabel.text=state.phase=="heal"?"回血":state.step==6?(state.task_count>0?"提交":"采集"):"交互";actionIcon.sprite=handIcon;}
+            if(state.danger_version==1&&state.danger_phase=="telegraph")callout.text="攻击方向已锁定：立即离开红色扇形！";
         }
     }
 }

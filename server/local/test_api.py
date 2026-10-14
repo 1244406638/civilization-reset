@@ -1271,6 +1271,42 @@ class CharacterRecoveryTests(unittest.TestCase):
         restored=self.request('/training/open',{**scope,'open_id':'retry'},token)[1]
         self.assertEqual(restored['step'],1)
 
+    def test_fd07_directional_training(self):
+        from app import GroupTutorial
+        def make(step=5):
+            sim=GroupTutorial({},0);sim.danger_version=1;sim.step=step;sim.reset();sim.paused=False
+            sim.enemy_x,sim.enemy_y=1250.,700.;sim.x,sim.y=1200.,700.
+            sim.tick(.01,'move')
+            self.assertEqual(sim.danger_phase,'telegraph');self.assertTrue(sim.alive)
+            return sim
+        def finish(sim):
+            for _ in range(49):sim.tick(sim.last+1/60,'move')
+        hit=make();position=(hit.enemy_x,hit.enemy_y);finish(hit)
+        self.assertFalse(hit.alive);self.assertEqual(position,(hit.enemy_x,hit.enemy_y))
+        dodge=make();aim=(dodge.danger_aim_x,dodge.danger_aim_y);dodge.x=1300.;finish(dodge)
+        self.assertTrue(dodge.alive);self.assertEqual(aim,(dodge.danger_aim_x,dodge.danger_aim_y));self.assertEqual(dodge.danger_phase,'recover')
+        far=make();far.x=1100.;finish(far);self.assertTrue(far.alive)
+        paused=make();timer=paused.danger_timer;paused.tick(.1,'pause');paused.tick(.2,'move');self.assertEqual(paused.danger_timer,timer)
+        paused.tick(.3,'resume');finish(paused);self.assertFalse(paused.alive)
+        paused.tick(paused.last,'retry');self.assertTrue(paused.alive);self.assertEqual(paused.danger_phase,'idle')
+        blocked=make();blocked.OBSTACLES=((1220,680,10,40),);finish(blocked);self.assertTrue(blocked.alive)
+        final=make(6);finish(final);self.assertFalse(final.alive)
+        # Survivors can still finish G03; submitting remains required.
+        final=GroupTutorial({},0);final.danger_version=1;final.step=6;final.reset();final.paused=False
+        final.x,final.y=final.target_x,final.target_y;final.tick(.01,'interact');self.assertEqual(final.phase,'submit')
+        final.x,final.y=final.target_x,final.target_y;final.tick(.02,'interact');self.assertTrue(final.submitted)
+        final.timer=.01;final.enemy_x=2300.;final.tick(.04,'move');self.assertTrue(final.complete)
+
+    def test_fd07_danger_version_negotiation(self):
+        token=self.login();created=self.request('/characters',self.create_payload(token),token)[1]
+        scope=dict(server_id='local-1',role_id=created['role']['role_id'],tutorial_version='1.0',rules_version='fd07-v1',open_id='directional',danger_version=1)
+        code,state=self.request('/training/open',scope,token);self.assertEqual(code,200);self.assertEqual(state['danger_version'],1)
+        self.assertEqual(self.request('/training/open',{**scope,'danger_version':0},token)[0],409)
+        self.assertEqual(self.request('/training/open',{**scope,'danger_version':2},token)[0],409)
+        action={**scope,'runtime_id':state['runtime_id'],'seq':1,'command':'resume'}
+        self.assertEqual(self.request('/training/action',{**action,'danger_version':0},token)[0],409)
+        self.assertEqual(self.request('/training/action',action,token)[0],200)
+
     def test_fd07_map_discards_movement_budget(self):
         from app import GroupTutorial
         simulation=GroupTutorial({},0);simulation.fixed_action(0,'resume',[])

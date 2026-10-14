@@ -819,3 +819,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-14 Android账号弹窗修复版：versionCode=2，实际IL2CPP ARM64/ARMv7构建成功0错误，APK签名验证退出0；3种横屏UI回归和截图核查通过。产物client/Builds/AndroidFriends/CivilizationReset-v2.apk，内容哈希与未执行项见docs/tasks/android-login-fix-evidence.json。没有执行手机键盘与联网登录测试；人工审核待审核。
 
 2026-10-14 Android横屏UI参考图适配v3：UI02/03/04/06构图、UI05 HUD、UI07人数与阶段信息、安全区/DPI修正；实际Android构建Succeeded errors=0，versionCode=3，签名验证退出0。交付client/Builds/AndroidFriends/CivilizationReset-v3.apk，证据docs/tasks/android-ui-reference-evidence.json。多状态合成检查通过，不替代手机真机与人工美术验收；人工审核待审核。
+
+2026-10-14 UI05训练修正版v4：Android IL2CPP ARM64/ARMv7构建Succeeded errors=0，versionCode=4，签名验证退出0；APK为client/Builds/AndroidFriends/CivilizationReset-v4.apk。训练服务部署b47234dc0f97458a80f39c6ebc7c5539通过，新包协商方向攻击版本1。哈希及测试见UI05-directional-training-evidence.json。没有手机真机验收；人工审核待审核。

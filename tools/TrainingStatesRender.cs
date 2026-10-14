@@ -66,6 +66,21 @@ public static class TrainingStatesRender
     }
     public static void Run()
     {
+        var sectorGo=new GameObject("sector QA",typeof(RectTransform),typeof(TrainingDangerCircle));
+        var sector=sectorGo.GetComponent<TrainingDangerCircle>();sector.rectTransform.sizeDelta=new Vector2(190,190);
+        foreach(var direction in new[]{Vector2.right,Vector2.left,Vector2.up,Vector2.down}){
+            sector.SetSector(direction.x,direction.y,100);
+            using(var mesh=new UnityEngine.UI.VertexHelper()){
+                typeof(TrainingDangerCircle).GetMethod("OnPopulateMesh",BindingFlags.Instance|BindingFlags.NonPublic,null,new[]{typeof(UnityEngine.UI.VertexHelper)},null).Invoke(sector,new object[]{mesh});
+                for(int vertex=1;vertex<mesh.currentVertCount;vertex++){
+                    var value=new UIVertex();mesh.PopulateUIVertex(ref value,vertex);
+                    var delta=(Vector2)value.position-sector.rectTransform.rect.center;
+                    Check(Mathf.Abs(delta.magnitude-95)<.01f,"sector radius mismatch");
+                    Check(Vector2.Angle(delta,new Vector2(direction.x,-direction.y))<=50.01f,"sector direction mismatch");
+                }
+            }
+        }
+        UnityEngine.Object.DestroyImmediate(sectorGo);Debug.Log("UI05 four-direction sector geometry PASS");
         CheckLocalMapAndJoystick();
         var read=typeof(TrainingPage).GetMethod("ReadJournal",BindingFlags.NonPublic|BindingFlags.Static);
         string valid="{\"server_id\":\"s\",\"role_id\":\"r\",\"tutorial_version\":\"1.0\",\"mutation_id\":\"m\",\"runtime_id\":\"run\",\"kind\":\"checkpoint\"}";
@@ -99,12 +114,13 @@ public static class TrainingStatesRender
             var root=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=10;
             var go=new GameObject("Training",typeof(RectTransform),typeof(TrainingPage));go.transform.SetParent(root.transform,false);var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
             var page=go.GetComponent<TrainingPage>();Set(page,"font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set(page,"appearance",i==14?"appearance_male_01":"appearance_female_01");Set(page,"canSkip",true);Call(page,"Build");
-            var state=new TrainingPage.State{training_config=JsonUtility.FromJson<TutorialProgressClient.Config>("{\"rules_version\":\"fd07-v1\",\"motion_version\":2,\"move_speed\":260,\"identity_warning_seconds\":15,\"stone_seconds\":2,\"survival_seconds\":60,\"stage_ids\":[\"G01\",\"G02\",\"G03\"]}"),rules_version="fd07-v1",stage_id=steps[i]<=2?"G01":steps[i]<=5?"G02":"G03",motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
+            var state=new TrainingPage.State{danger_version=1,danger_phase=steps[i]>=5?"telegraph":"idle",danger_radius=steps[i]==5?95:55,danger_degrees=100,danger_aim_x=-1,danger_timer=.8f,training_config=JsonUtility.FromJson<TutorialProgressClient.Config>("{\"rules_version\":\"fd07-v1\",\"motion_version\":2,\"move_speed\":260,\"identity_warning_seconds\":15,\"stone_seconds\":2,\"survival_seconds\":60,\"stage_ids\":[\"G01\",\"G02\",\"G03\"]}"),rules_version="fd07-v1",stage_id=steps[i]<=2?"G01":steps[i]<=5?"G02":"G03",motion_version=2,runtime_id="QA",step=steps[i],phase=i==5?"stone":i==3?"warning":"attack",identity=i==4?"attacker":"defender",health=i==5?2:3,alive=i!=13,x=1100,y=780,enemy_x=1450,enemy_y=730,target_x=1250,target_y=780,timer=i==3?15:i==5?2:i==7||i==13?43:0,task_count=i>=3?1:0,complete=i==8,paused=i==0||i==8||i==9||i==12||i==13,loot=i==5,health_pack=i==5};
             if(i==9)Set(page,"skipConfirm",true);if(i==11){Set(page,"offline",true);Set(page,"busy",true);}
             if(i==10){var type=typeof(TrainingPage).GetNestedType("Journal",BindingFlags.NonPublic);var j=Activator.CreateInstance(type);type.GetField("payload").SetValue(j,"{}");type.GetField("started").SetValue(j,DateTime.UtcNow.Ticks);Set(page,"journal",j);}
             Call(page,"Accept",state);Call(page,"Refresh");
             if(i==10){((TrainingSaveRetry)Get(page,"saveRetry")).Begin(Time.realtimeSinceStartup-31);Set(page,"busy",true);Call(page,"UpdateSaveRecovery");Check((bool)Get(page,"saveWaitShown")&&((string)Get(page,"notice")).Contains("30"),"30 second notice missing during request");Set(page,"busy",false);Call(page,"Refresh");}
             if(i==4){ControlLayoutChecks.Training(page);SettingsRuntime.LeftHanded=true;CaptureExtra(page,camera,rt,directory,"left-hand");SettingsRuntime.LeftHanded=false;Call(page,"ApplyCompact",1f);}
+            if(i==6||i==7)CaptureExtra(page,camera,rt,directory,i==6?"patrol-sector":"final-sector");
             var renderedModal=(GameObject)Get(page,"modal");
             if(renderedModal)foreach(var label in renderedModal.GetComponentsInChildren<Text>()){
                 if(!label.name.StartsWith("Modal"))continue;

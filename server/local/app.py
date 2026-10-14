@@ -207,6 +207,13 @@ class TutorialSimulation:
             elif self.phase=='stone':
                 self.timer=max(0,self.timer-dt)
                 if self.timer==0:self.advance()
+        elif self.step>=5 and getattr(self,'danger_version',0)==1:
+            self.directional_danger(dt)
+            if self.alive:
+                if self.step==5 and math.hypot(self.x-self.target_x,self.y-self.target_y)<=60:self.advance()
+                elif self.step==6:
+                    self.timer=max(0,self.timer-dt)
+                    if self.timer==0 and self.task_count==1:self.advance()
         elif self.step==5:
             self.enemy_y=700+210*math.sin(self.simulation_time*.7)
             if math.hypot(self.x-self.enemy_x,self.y-self.enemy_y)<=95:self.alive=False;self.health=0;self.paused=True
@@ -245,6 +252,7 @@ class TutorialSimulation:
 
 class GroupTutorial(TutorialSimulation):
     rules_version='fd07-v1'
+    danger_version=0
     @classmethod
     def config(cls):
         return {'rules_version':cls.rules_version,'motion_version':2,'stage_ids':['G01','G02','G03'],'move_speed':cls.MOVE_SPEED,'identity_warning_seconds':cls.WARNING_SECONDS,'stone_seconds':cls.STONE_SECONDS,'survival_seconds':cls.SURVIVAL_SECONDS}
@@ -260,6 +268,7 @@ class GroupTutorial(TutorialSimulation):
     def stage_id(self):return 'G01' if self.step<=2 else 'G02' if self.step<=5 else 'G03'
     def reset(self):
         super().reset()
+        self.danger_phase='idle';self.danger_timer=0.;self.danger_aim_x=-1.;self.danger_aim_y=0.
         if self.step==6:
             self.task_count=0;self.submitted=False;self.phase='collect';self.target_x,self.target_y=750.,700.
     def advance(self):
@@ -285,7 +294,49 @@ class GroupTutorial(TutorialSimulation):
             self.map_opened=True;self.paused=True;self.input_credit=0.;self.budget_last=now;return
         super().fixed_action(now,command,frames)
     def snapshot(self,revision):
-        return {**super().snapshot(revision),'rules_version':self.rules_version,'stage_id':self.stage_id,'map_opened':self.map_opened,'submitted':self.submitted,'training_config':self.config()}
+        return {**super().snapshot(revision),'rules_version':self.rules_version,'stage_id':self.stage_id,'map_opened':self.map_opened,'submitted':self.submitted,'training_config':self.config(),
+                'danger_version':self.danger_version,'danger_phase':self.danger_phase,'danger_timer':self.danger_timer,
+                'danger_aim_x':self.danger_aim_x,'danger_aim_y':self.danger_aim_y,'danger_radius':95 if self.step==5 else 55,'danger_degrees':100}
+
+    def danger_line_clear(self):
+        # Segment vs physical obstacle rectangles; do not use actor-radius inflation for sight.
+        dx,dy=self.x-self.enemy_x,self.y-self.enemy_y
+        for left,top,width,height in self.OBSTACLES:
+            lo,hi=0.,1.
+            for origin,delta,minimum,maximum in ((self.enemy_x,dx,left,left+width),(self.enemy_y,dy,top,top+height)):
+                if abs(delta)<1e-9:
+                    if origin<minimum or origin>maximum:lo,hi=1.,0.;break
+                else:
+                    a,b=(minimum-origin)/delta,(maximum-origin)/delta
+                    lo=max(lo,min(a,b));hi=min(hi,max(a,b))
+            if lo<=hi:return False
+        return True
+
+    def directional_danger(self,dt):
+        radius=95 if self.step==5 else 55
+        if self.danger_phase!='idle':
+            self.danger_timer=max(0.,self.danger_timer-dt)
+            if self.danger_timer>1e-8:return
+            if self.danger_phase=='telegraph':
+                dx,dy=self.x-self.enemy_x,self.y-self.enemy_y;distance=math.hypot(dx,dy)
+                if distance<=radius and (distance<1e-9 or (dx*self.danger_aim_x+dy*self.danger_aim_y)/distance>=math.cos(math.radians(50))) and self.danger_line_clear():
+                    self.alive=False;self.health=0;self.paused=True
+                self.danger_phase='recover';self.danger_timer=1.2
+            else:self.danger_phase='idle'
+            return
+        if self.step==5:
+            desired=700+210*math.sin(self.simulation_time*.7)
+            # Resume patrol without jumping to the path's advanced phase after windup.
+            self.enemy_y+=max(-147*dt,min(147*dt,desired-self.enemy_y))
+        else:
+            distance=math.hypot(self.x-self.enemy_x,self.y-self.enemy_y);scale=min(1,110*dt/max(.001,distance))
+            nx=self.enemy_x+(self.x-self.enemy_x)*scale;ny=self.enemy_y+(self.y-self.enemy_y)*scale
+            if self.walk(nx,self.enemy_y):self.enemy_x=nx
+            if self.walk(self.enemy_x,ny):self.enemy_y=ny
+        dx,dy=self.x-self.enemy_x,self.y-self.enemy_y;distance=math.hypot(dx,dy)
+        if distance<=radius and self.danger_line_clear():
+            if distance>1e-9:self.danger_aim_x=dx/distance;self.danger_aim_y=dy/distance
+            self.danger_phase='telegraph';self.danger_timer=.8
 
 def routing_tutorial(role):
     record=role.get('fd07_tutorial')
@@ -1655,13 +1706,17 @@ class Handler(BaseHTTPRequestHandler):
     def training(self,data,account,server_id,role):
         scope=(account,server_id,role['role_id']);current=self.server.runtimes.get(scope)
         if self.path=='/training/open':
+            danger_version=data.get('danger_version',0)
+            if type(danger_version) is not int or danger_version not in (0,1) or (danger_version==1 and data.get('rules_version')!='fd07-v1'):return 409,{'error':'VERSION_CHANGED'}
             open_id=data.get('open_id')
             if not isinstance(open_id,str) or not 1<=len(open_id)<=64:return 400,{'error':'invalid_open_id'}
             if not current or current[0]!=open_id:
                 try:runtime=(GroupTutorial if data.get('rules_version')=='fd07-v1' else TutorialSimulation)(role,self.server.clock(),data.get('replay') is True)
                 except ValueError:return 409,{'error':'CHECKPOINT_UNKNOWN'}
+                runtime.danger_version=danger_version
                 self.server.runtimes[scope]=(open_id,runtime)
             else:runtime=current[1]
+            if getattr(runtime,'danger_version',0)!=danger_version:return 409,{'error':'VERSION_CHANGED'}
             if getattr(runtime,'rules_version','legacy-six')!=data.get('rules_version','legacy-six'):return 409,{'error':'VERSION_CHANGED'}
             if isinstance(runtime,GroupTutorial) and not runtime.replay and ('fd07_tutorial' not in role or role['fd07_tutorial'].get('status')=='not_started'):
                 self.save_group(role,runtime,'in_progress')
@@ -1681,6 +1736,7 @@ class Handler(BaseHTTPRequestHandler):
         if getattr(runtime,'rules_version','legacy-six')!=data.get('rules_version','legacy-six'):return 409,{'error':'VERSION_CHANGED'}
         if grouped and not runtime.replay and role.get('fd07_tutorial',{}).get('revision',0)!=runtime.record_revision:return 409,{'error':'REVISION_CONFLICT'}
         if self.path=='/training/action':
+            if getattr(runtime,'danger_version',0)!=data.get('danger_version',0):return 409,{'error':'VERSION_CHANGED'}
             seq=data.get('seq');command=data.get('command');x=data.get('x',0);y=data.get('y',0)
             if type(seq) is not int or command not in (('move','interact','attack','pause','resume','retry','map') if grouped else ('move','interact','attack','pause','resume','retry')) or type(x) not in (int,float) or type(y) not in (int,float) or not math.isfinite(x) or not math.isfinite(y):return 400,{'error':'invalid_intent'}
             payload=json.dumps(data,sort_keys=True)

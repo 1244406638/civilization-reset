@@ -1,0 +1,45 @@
+{
+  "baseline": "e76c7e690ee4014c140139eaf9991b09da10b245",
+  "review": "待审核",
+  "source_sha256": {
+    "server/local/app.py": "b00e53a6c9822ef6af5ebad05714e50803bc563fd48c3d6a9d1d2098be724339",
+    "server/local/test_api.py": "6dd75e7b924ec616aaad65dd4ff41d74d538644d0387d849818ae117c62b2758",
+    "client/Assets/Game/UI/TrainingPage.cs": "dd2bce3d333fcc08b0b39ec2f22fe252b6924f5dd889c34d74858d0f9b214a19",
+    "client/Assets/Game/UI/TrainingPage.Compact.cs": "14f37a2e467032d85d4c1e52297164388d63b4a6ea446bb34a94a2d00873661a",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "384224e4d9e18d34aeca141897ee110664f1d641eb916c2ba644604d7bd9ebdd",
+    "client/Assets/Game/UI/TrainingDangerCircle.cs": "8c3c3a21f15cf7c6d7302bfad455272fba7b0faeb336c86026fde69f07a46984",
+    "client/Assets/Game/Editor/AndroidPrivateBuild.cs": "e53399b5d34fb67c48f51e0042019c999b091d8d4f9f57e01e813ed8b190bf46",
+    "tools/TrainingStatesRender.cs": "872534e72f104476820b813b175f2849f955b2708b69600b179f278fa57f6e4d",
+    "tools/UICompleteReview.cs": "f55c306ac21406aeb8153058e3ef30b533cddd5b305bc7de15a2c63f884d6bf2",
+    "tools/protocols/tutorial-v1.md": "65a41eb6f191b47a73fe027b0ce15e58ba409d2abf54a65306583f8c5d77e9ca"
+  },
+  "evidence_sha256": {
+    ".artifacts/ui05-directional-final.log": "f7b935339ed821461d3b99094c66df3972b74a715cfed7574bea192db8a766d9",
+    ".artifacts/ui05-directional-qa-4.log": "a36a8280c5837fc2480bf802c2e8dbce4d2eb94373e0ea888de0d6a8f1285288",
+    ".artifacts/ui05-directional-build.log": "fecc26c550cbdf74a903978e697e4da54e390710f629f1536566e68ce1ee61af",
+    ".artifacts/b47234dc0f97458a80f39c6ebc7c5539/evidence.json": "b4c07a4bc4edf3edaad0df49e2ac2e55abd84586c43f2afe3c6257345b54c85a",
+    ".artifacts/ui05-states/extra-patrol-sector-640.png": "fc6aa1f88bc349e14c9bd6ae7d01ac323ed9eb00b0128052a3549a7bc2c2ad3e",
+    ".artifacts/ui05-states/extra-final-sector-640.png": "bc73b00353ade0bcfb158b704fcf2ae36982b0f4e35e354fc0b0c8dac798e1ec",
+    ".artifacts/ui05-states/extra-group-collect-640.png": "286b89e0a6c5f95c4549b0edee543d5c9fa03609f3191c5cddd3006d4cad2c42"
+  },
+  "deployment": "b47234dc0f97458a80f39c6ebc7c5539",
+  "tests": {
+    "api": "76 run, 75 passed, 1 skipped: CR_ROOM_NODE unset",
+    "ui": "13 suites passed; final TrainingStatesRender passed after last text changes",
+    "apk": "Succeeded errors=0; apksigner exit 0; versionCode 4; ARM64/ARMv7"
+  },
+  "apk": {
+    "path": "client/Builds/AndroidFriends/CivilizationReset-v4.apk",
+    "sha256": "af6f951d9bbbcb20377e366def728cdff5813928e863d9fc95d70cfbc82b6755"
+  },
+  "not_executed": [
+    "Android device interaction/network acceptance",
+    "Full 300-second formal match in this turn",
+    "Human visual/code approval"
+  ],
+  "failed_attempts": [
+    "qa: reflection overload ambiguity fixed in test",
+    "qa-2: compact font 15 increased to 16",
+    "qa-3: synthetic snapshot telegraph incorrectly enabled in non-danger states; corrected fixture"
+  ]
+}

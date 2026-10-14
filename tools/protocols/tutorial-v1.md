@@ -1,5 +1,9 @@
 # FD07 三组教学进度接口（开发世界）
 
+## 方向危险提示扩展（2026-10-14）
+`/training/open`可传`danger_version:1`（仅fd07-v1），缺省0保持旧接触危险逻辑。运行实例绑定此版本；action/open版本不符返回409 VERSION_CHANGED；未知版本拒绝。save/status旧日志不要求该字段。新客户端遇到未回传版本1的服务停止训练并提示更新。
+新快照附加danger_version、danger_phase（idle/telegraph/recover）、danger_timer、danger_aim_x/y、danger_radius、danger_degrees。方向采用训练坐标（y向下），在telegraph开始时锁定；圆心为enemy_x/y，前摇及恢复不移动敌人。G02避险半径95，G03半径55，角度100°、前摇0.8秒、恢复1.2秒（Demo临时配置，训练单位不是正式格）。服务器仅前摇结束检查距离、角度及墙体遮挡，暂停冻结计时，重试清空。客户端不能提交伤害或攻击结果。
+
 依据FD1.0第07章，版本fd07-v1。旧/training六步训练保留，不映射为新版已完成。当前开发世界一账号一角色，由Bearer账号解析其development-main档案，客户端不能指定别人的player_id。标准FD00信封。未创建角色返回404 ROLE_NOT_FOUND。
 
 - GET /v1/tutorial：data为记录；尚未创建记录则只读返回not_started/G01/revision=0/updated_at=null，不写入数据库。

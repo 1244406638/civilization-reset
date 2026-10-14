@@ -11,6 +11,8 @@ namespace CivilizationReset
         private RectTransform compactRoot;
         private Image compactActionIcon;
         private Text compactStatus,compactTask,compactGuide,compactAction;
+        private Text compactStage;
+        private readonly Image[] compactHearts=new Image[3];
         private float compactScale=1;
         private bool compactMode;
         private void ApplyCompact(float scale)
@@ -24,13 +26,22 @@ namespace CivilizationReset
             foreach(var saved in desktopLayout)if(saved.rect&&saved.rect.name!="Viewport")saved.rect.localScale=Vector3.zero;
             float w=1920*compactScale,h=1080*compactScale;
             compactRoot=Rect("Compact HUD",canvas,0,0,w,h);compactRoot.localScale=Vector3.one/compactScale;
-            Picture("UI05/hud_player",compactRoot,8,8,w-124,56);
-            compactStatus=LeftLabel(compactRoot,"",18,9,w-148,26,18);
-            compactTask=LeftLabel(compactRoot,"",18,35,w-148,24,16);
-            CompactButton("暂停",w-108,8,100,Pause);
-            CompactButton("地图",w-108,108,100,ToggleMap);
-            if(canSkip)CompactButton("跳过",w-108,58,100,()=>{Pause();skipConfirm=true;Refresh();});
-            Picture("UI05/hud_task",compactRoot,137,h-90,w-274,74);
+            Picture("UI05/hud_player",compactRoot,8,8,180,56);
+            compactStatus=LeftLabel(compactRoot,"",18,9,160,30,16);
+            for(int i=0;i<3;i++)compactHearts[i]=Picture("UI05/health_full",compactRoot,20+i*24,38,16,20);
+            Picture("UI05/hud_step",compactRoot,198,8,w-310,60);
+            compactStage=Label(compactRoot,"",208,12,w-330,50,16);
+            Picture("UI05/hud_task",compactRoot,8,76,180,76);
+            compactTask=LeftLabel(compactRoot,"",20,82,156,64,16);
+            Picture("UI05/minimap_frame",compactRoot,w-102,8,94,96);
+            // Keep the live, clipped map and its authoritative geometry; never substitute a thumbnail.
+            minimapGeometry.localScale=Vector3.one*(70f/174/compactScale);
+            minimapGeometry.anchoredPosition=new Vector2(w-90,-19)/compactScale;
+            minimapGeometry.SetAsLastSibling();
+            CompactButton("地图",w-102,108,94,ToggleMap);
+            CompactButton("暂停",w-102,156,94,Pause);
+            if(canSkip)CompactButton("跳过",w-202,156,94,()=>{Pause();skipConfirm=true;Refresh();});
+            Picture("UI05/tutorial_callout",compactRoot,137,h-90,w-274,74);
             compactGuide=Label(compactRoot,"",149,h-86,w-298,66,16);
             compactAction=Label(compactRoot,"",w-137,h-151,130,26,18);compactActionIcon=Picture("UI05/icon_hand",compactRoot,w-94,h-90,44,44);
             // Reuse the actual controls and pointer capture, not a second input path.
@@ -51,10 +62,13 @@ namespace CivilizationReset
         private void UpdateCompactText()
         {
             if(!compactMode||!compactStatus)return;
-            compactStatus.text=state==null?"连接训练…":(state.rules_version=="fd07-v1"?state.stage_id+" / 3":"引导 "+state.step+"/6")+"  生命 "+state.health+"/3  "+(state.identity=="attacker"?"进攻":"防守");
+            compactStatus.text=state==null?"连接训练…":"训练 · "+(state.identity=="attacker"?"进攻":"防守");
+            compactStage.text=state==null?"连接训练…":(state.rules_version=="fd07-v1"?state.stage_id+" / 3":"引导 "+state.step+"/6")+"\n"+stepTitle.text;
+            for(int i=0;i<3;i++)compactHearts[i].sprite=state==null||i<state.health?heartFull:heartEmpty;
             compactTask.text=state==null?"":"保持存活 · 记忆碎片 "+state.task_count+"/1";
             compactGuide.text=state==null?"正在连接…":state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.timer>0?warningText.text:Time.unscaledTime<recoveryUntil?"进入下一练习\n生命已恢复":stepTitle.text+"\n"+(state.step==2||state.step==4?actionHint.text:state.step==1?(SettingsRuntime.LeftHanded?"拖动右下摇杆":"拖动左下摇杆"):"避开危险范围");
-            if(state!=null&&state.rules_version=="fd07-v1"){compactTask.text=taskText.text;compactGuide.text=state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.step==3||state.phase=="reverse_warning"?warningText.text:callout.text;}
+            if(state!=null&&state.rules_version=="fd07-v1"){compactTask.text="保持存活\n"+taskText.text;compactGuide.text=state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.step==3||state.phase=="reverse_warning"?warningText.text:callout.text;}
+            if(state!=null&&state.danger_version==1&&state.danger_phase=="telegraph")compactGuide.text="离开红色扇形！\n攻击方向已锁定";
             compactAction.text=actionLabel.text;compactActionIcon.sprite=actionIcon.sprite;compactActionIcon.color=actionIcon.color;
         }
         private void LayoutCompactModal()
