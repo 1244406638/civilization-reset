@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-14",
+  "baseline": "bb2c0b1fb173aa19a702f10895ad8b66cb8986a9",
+  "human_review": "pending",
+  "tests": [
+    "TrainingStatesRender 15 states and extended checks PASS",
+    "PlayerArtChecks 34 PASS",
+    "BossAnimationChecks 68 PASS"
+  ],
+  "build": "not run",
+  "multiplayer": "not run",
+  "files": [
+    {
+      "sha256": "6F90A33E6C592FE0D094DC66D67E42BDB672A65680B5D89A614CFCA56CE6EA19",
+      "path": "client/Assets/Game/UI/TrainingDangerCircle.cs"
+    },
+    {
+      "sha256": "52E0BDCE41F38C75DE03C5EE13B1716FFECFFEC0C962A58631BD320840E152BB",
+      "path": "client/Assets/Game/UI/TrainingPage.cs"
+    },
+    {
+      "sha256": "58E9DECC9617F41B89333D4F5F0F91EF95CE58F6EA84C976DCF93F1956D44C91",
+      "path": "client/Assets/Game/UI/TrainingPage.Groups.cs"
+    },
+    {
+      "sha256": "E4E5B29DD86474BF6902E3AB46C27792125A670669DEBB141C2C5A2C6B9E94A4",
+      "path": "client/Assets/Game/UI/TrainingPage.Compact.cs"
+    },
+    {
+      "sha256": "7799973E998C0ADE242CF344A70D79175BC93741C9F2CBCB3C2F93BE321981A5",
+      "path": "tools/TrainingStatesRender.cs"
+    },
+    {
+      "sha256": "E337A1A8804F770BE7755F021A48F5DFCE02DB86D99A23BC0877E6EF3198747C",
+      "path": ".artifacts/training-danger-polish.log"
+    },
+    {
+      "sha256": "52035CAC465F1B63498DD54D6055C3196CDF12934E206E33306215F7CA2D10EA",
+      "path": ".artifacts/training-polish-player.log"
+    },
+    {
+      "sha256": "1501BA5EB9508A67113A1070BFF69B83D1ED4D78CC68DAD0DDC4EA36B15D5E6A",
+      "path": ".artifacts/training-polish-boss.log"
+    }
+  ]
+}

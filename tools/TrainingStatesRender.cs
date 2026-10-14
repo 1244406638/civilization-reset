@@ -75,10 +75,16 @@ public static class TrainingStatesRender
                 for(int vertex=1;vertex<mesh.currentVertCount;vertex++){
                     var value=new UIVertex();mesh.PopulateUIVertex(ref value,vertex);
                     var delta=(Vector2)value.position-sector.rectTransform.rect.center;
-                    Check(Mathf.Abs(delta.magnitude-95)<.01f,"sector radius mismatch");
+                    Check(vertex<66?Mathf.Abs(delta.magnitude-95)<.01f:delta.magnitude<=95.01f&&delta.magnitude>=89,"sector radius mismatch");
                     Check(Vector2.Angle(delta,new Vector2(direction.x,-direction.y))<=50.01f,"sector direction mismatch");
                 }
             }
+        }
+        sector.color=new Color(1,.05f,.04f,.42f);
+        using(var mesh=new VertexHelper()){
+            typeof(TrainingDangerCircle).GetMethod("OnPopulateMesh",BindingFlags.Instance|BindingFlags.NonPublic,null,new[]{typeof(VertexHelper)},null).Invoke(sector,new object[]{mesh});
+            var fill=new UIVertex();var rim=new UIVertex();mesh.PopulateUIVertex(ref fill,1);mesh.PopulateUIVertex(ref rim,66);
+            Check(rim.color.a>fill.color.a,"danger arc contrast missing");
         }
         UnityEngine.Object.DestroyImmediate(sectorGo);Debug.Log("UI05 four-direction sector geometry PASS");
         CheckLocalMapAndJoystick();
@@ -121,6 +127,20 @@ public static class TrainingStatesRender
             if(i==10){((TrainingSaveRetry)Get(page,"saveRetry")).Begin(Time.realtimeSinceStartup-31);Set(page,"busy",true);Call(page,"UpdateSaveRecovery");Check((bool)Get(page,"saveWaitShown")&&((string)Get(page,"notice")).Contains("30"),"30 second notice missing during request");Set(page,"busy",false);Call(page,"Refresh");}
             if(i==4){ControlLayoutChecks.Training(page);SettingsRuntime.LeftHanded=true;CaptureExtra(page,camera,rt,directory,"left-hand");SettingsRuntime.LeftHanded=false;Call(page,"ApplyCompact",1f);}
             if(i==6||i==7)CaptureExtra(page,camera,rt,directory,i==6?"patrol-sector":"final-sector");
+            if(i==6){
+                state.danger_phase="recover";Call(page,"Accept",state);Call(page,"Refresh");
+                Check(((Text)Get(page,"callout")).text.Contains("恢复中"),"recovery guide missing");
+                CaptureExtra(page,camera,rt,directory,"danger-recovery");
+                state.danger_phase="telegraph";
+                foreach(string terminal in new[]{"dead","complete","stone"}){
+                    state.alive=terminal!="dead";state.complete=terminal=="complete";state.phase=terminal=="stone"?"stone":"attack";
+                    Set(page,"state",state);Call(page,"RefreshGroups");Call(page,"DrawWorld");
+                    Check(!((RectTransform)Get(page,"danger")).gameObject.activeSelf,"inactive danger lesson still visible: "+terminal);
+                    Check(!((Text)Get(page,"callout")).text.Contains("方向已锁定"),"terminal instructions overwritten: "+terminal);
+                }
+                state.alive=true;state.complete=false;state.phase="attack";Call(page,"Accept",state);Call(page,"Refresh");
+                Debug.Log("UI05 danger recovery and terminal precedence PASS");
+            }
             if(i==6){state.danger_phase="idle";Call(page,"Accept",state);Call(page,"Refresh");Check(((RectTransform)Get(page,"danger")).gameObject.activeSelf,"idle attack range missing");CaptureExtra(page,camera,rt,directory,"idle-range");state.danger_phase="telegraph";Call(page,"Accept",state);Call(page,"Refresh");}
             var renderedModal=(GameObject)Get(page,"modal");
             if(renderedModal)foreach(var label in renderedModal.GetComponentsInChildren<Text>()){

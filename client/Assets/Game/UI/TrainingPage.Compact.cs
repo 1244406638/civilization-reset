@@ -68,7 +68,7 @@ namespace CivilizationReset
             compactTask.text=state==null?"":"保持存活 · 记忆碎片 "+state.task_count+"/1";
             compactGuide.text=state==null?"正在连接…":state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.timer>0?warningText.text:Time.unscaledTime<recoveryUntil?"进入下一练习\n生命已恢复":stepTitle.text+"\n"+(state.step==2||state.step==4?actionHint.text:state.step==1?(SettingsRuntime.LeftHanded?"拖动右下摇杆":"拖动左下摇杆"):"避开危险范围");
             if(state!=null&&state.rules_version=="fd07-v1"){compactTask.text="保持存活\n"+taskText.text;compactGuide.text=state.phase=="stone"?"石化中 "+state.timer.ToString("F1")+" 秒":state.step==3||state.phase=="reverse_warning"?warningText.text:callout.text;}
-            if(state!=null&&state.danger_version==1&&state.danger_phase=="telegraph")compactGuide.text="离开红色扇形！\n攻击方向已锁定";
+            if(HasDangerLesson&&state.danger_version==1&&state.danger_phase=="telegraph")compactGuide.text="离开红色扇形！\n攻击方向已锁定";
             compactAction.text=actionLabel.text;compactActionIcon.sprite=actionIcon.sprite;compactActionIcon.color=actionIcon.color;
         }
         private void LayoutCompactModal()

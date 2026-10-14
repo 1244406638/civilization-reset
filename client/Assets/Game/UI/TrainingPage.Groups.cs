@@ -111,7 +111,10 @@ namespace CivilizationReset
             taskText.text=state.step==6?(state.complete?"② 本组练习已完成":state.submitted?"② 目标已提交 · 继续存活":state.task_count>0?"② 已采集 · 尚未提交":"② 采集并提交目标"):"② 完成本组练习";
             bool interact=state.step==2||state.phase=="heal"||state.step==6&&!state.submitted;
             if(interact){actionLabel.text=state.phase=="heal"?"回血":state.step==6?(state.task_count>0?"提交":"采集"):"交互";actionIcon.sprite=handIcon;}
-            if(state.danger_version==1&&state.danger_phase=="telegraph")callout.text="攻击方向已锁定：立即离开红色扇形！";
+            if(HasDangerLesson&&state.danger_version==1){
+                if(state.danger_phase=="telegraph")callout.text="攻击方向已锁定：立即离开红色扇形！";
+                else if(state.danger_phase=="recover"&&state.step==5)callout.text="巡逻者攻击恢复中；继续前往光圈，留意下一次红色预警。";
+            }
         }
     }
 }
