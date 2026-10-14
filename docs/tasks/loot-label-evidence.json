@@ -1,0 +1,11 @@
+{
+  "log_sha256": "CF0A2B38AD935EA4A951AB815A077434AA223398A7A0C4AF1626342A7F4F4B29",
+  "log": "loot-label-polish.log",
+  "checks": 52,
+  "human_review": "pending",
+  "baseline": "847d93c69ed6dcdadb560bf7edef6eee25364b1b",
+  "captures": 48,
+  "build": "not_run",
+  "date": "2026-10-14",
+  "new_assets": false
+}

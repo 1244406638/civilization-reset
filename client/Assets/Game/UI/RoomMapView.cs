@@ -218,10 +218,18 @@ namespace CivilizationReset
             foreach(var layer in layers.OrderByDescending(item=>item.Key))layer.Value();
             if(!FullMap&&Gameplay!=null){
                 var captions=new List<Rect>();string selected=Gameplay.self?.context?.id;
+                var lootLabel=new GUIStyle(label){fontSize=viewport.height<420?13:15,alignment=TextAnchor.MiddleCenter,wordWrap=false,padding=new RectOffset(7,7,2,2),normal={textColor=new Color(.08f,.21f,.32f)}};
                 foreach(var item in (Gameplay.items??new RoomGameplay.Point[0]).OrderByDescending(i=>i.id==selected).ThenBy(i=>(new Vector2(i.x,i.y)-camera).sqrMagnitude).ThenBy(i=>i.id,StringComparer.Ordinal)){
-                    var p=point(item.x,item.y);var caption=new Rect(p.x-62,p.y+8,124,26);
-                    if(caption.xMax<0||caption.xMin>viewport.width||caption.yMax<0||caption.yMin>viewport.height||captions.Any(c=>c.Overlaps(caption)))continue;
-                    captions.Add(caption);Fill(caption,new Color(.03f,.09f,.16f,.94f));ShadowLabel(caption,LootCaption(item),label);
+                    var p=point(item.x,item.y);string text=LootCaption(item);float width=Mathf.Ceil(lootLabel.CalcSize(new GUIContent(text)).x);
+                    var caption=new Rect(p.x-width/2,p.y+12,width,lootLabel.fontSize+10);
+                    var clearance=new Rect(caption.x-3,caption.y-3,caption.width+6,caption.height+6);
+                    if(caption.xMin<2||caption.xMax>viewport.width-2||caption.yMin<0||caption.yMax>viewport.height||captions.Any(c=>c.Overlaps(clearance)))continue;
+                    captions.Add(clearance);
+                    Fill(new Rect(caption.x,caption.y+2,caption.width,caption.height),new Color(.04f,.12f,.2f,.25f));
+                    Fill(caption,item.id==selected?new Color(.85f,.68f,.31f):new Color(.57f,.65f,.69f,.9f));
+                    Fill(new Rect(caption.x+1,caption.y+1,caption.width-2,caption.height-2),new Color(.93f,.97f,1,.96f));
+                    Fill(new Rect(caption.center.x-8,caption.y,16,1),new Color(.85f,.68f,.31f));
+                    GUI.Label(caption,text,lootLabel);
                 }
             }
             if(FullMap){

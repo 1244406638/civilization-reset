@@ -840,3 +840,5 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-14 局内操作统一/小地图：隔离团结RoomVisualChecks最终108项与64张合成截图通过，无APK/EXE构建或服务器部署。详见docs/tasks/room-action-availability.md。
 
 2026-10-14 地图/道具v3：隔离引擎52项地图检查与111项状态检查通过，48+64张合成截图。无APK/EXE构建、CDN发布或服务器部署。详见docs/tasks/map-visual-v3.md。
+
+2026-10-14 道具名称标签：固定黑底长条改为自适应宽度的浅蓝白底、深蓝居中文字、细边和金色顶线；640使用13字号，1280使用15字号，选中目标金边，保留名称避让。隔离MapSceneryChecks 52项通过、48张截图，AI检查640/1280的B房间截图；日志.artifacts/loot-label-polish.log。无新素材、协议变更、APK/EXE构建或部署，人工审核待审核。
