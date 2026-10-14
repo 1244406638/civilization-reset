@@ -1,0 +1,12 @@
+{
+  "baseline": "3ad72a2",
+  "review": "pending",
+  "engine_checks": "passed",
+  "build": "not requested; not run",
+  "server_health": "200; TLS pin matched",
+  "files": {
+    "client/Assets/Game/UI/TrainingPage.cs": "65256f88f0356b9f882a389957c9cc520a279f7065a122a0bd021ffbc743dcbd",
+    "client/Assets/Game/UI/TrainingPage.Compact.cs": "62b9671b38d3618896807b8746343f3d753adc15e7c663cd3ed2997f40badd4b",
+    "tools/TrainingStatesRender.cs": "3cdd510b2c611675b864a11897c03b36ee6e25b111dae027656a712b83dc5589"
+  }
+}

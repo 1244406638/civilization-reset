@@ -210,6 +210,9 @@ public static class TrainingStatesRender
                     Set(page,"busy",waiting);Call(page,"Refresh");var panel=(GameObject)Get(page,"modal");
                     Check(panel.transform.Find("ModalTitle").GetComponent<Text>().text==(waiting?"正在准备私人训练":"训练暂时无法恢复"),"restore loading/failure title mismatch");
                     if(waiting)foreach(var b in panel.GetComponentsInChildren<Button>())Check(!b.interactable,"loading button enabled");
+                    var spinner=panel.transform.Find("RestoreSpinner");Check(spinner!=null&&spinner.gameObject.activeSelf==waiting,"failed request still displays spinner");
+                    if(!waiting){int enabledCount=0;foreach(var b in panel.GetComponentsInChildren<Button>())if(b.interactable){enabledCount++;var label=b.GetComponentInChildren<Text>();Check(label!=null&&label.color==Color.white,"recovery button contrast");}Check(enabledCount==2,"failure recovery exits missing");}
+
                     CaptureExtra(page,camera,rt,directory,waiting?"tutorial-loading":"restore-failed");
                 }
                 Debug.Log("UI05 loading/restore failure presentation PASS");
