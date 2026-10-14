@@ -292,7 +292,7 @@ namespace CivilizationReset
             int pages=campaign==null?1:(campaign.stages.Length+3)/4;growthPage=Mathf.Clamp(growthPage,0,pages-1);
             if(campaign!=null&&!string.IsNullOrEmpty(campaign.world_id)){
                 copy["GrowthSubtitle"]="当前："+campaign.current_era_name+" · 累计 "+campaign.current+" · "+(campaign.release_state=="preparing"?"已达成，内容筹备中":LobbyCampaign.StateName(campaign.release_state));
-                copy["ContributionRule"]="已开放："+string.Join("、",campaign.opened_maps)+" · 本人最近10局贡献："+campaign.recent_contribution;
+                copy["ContributionRule"]=campaign.data_scope=="development"?"内测地图 M001 · 内测不累计正式全服贡献，后续门槛及内容待配置":"已开放："+string.Join("、",campaign.opened_maps)+" · 本人最近10局贡献："+campaign.recent_contribution;
             }
             for(int i=0;i<4;i++){
                 int at=growthPage*4+i;

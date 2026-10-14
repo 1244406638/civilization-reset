@@ -660,7 +660,7 @@ class ApiTests(unittest.TestCase):
         code,lobby=self.request('/lobby/open',scope,token);self.assertEqual(code,200);self.assertFalse(lobby['matching_available'])
         self.assertEqual(lobby['role']['appearance_id'],'appearance_male_01')
         self.assertEqual({f['module'] for f in lobby['features']},{'character_outfit','inventory','civilization_codex','notice','settings','global_composite_rank'})
-        self.assertTrue(all(f['enabled'] is False and f['reason'] for f in lobby['features']))
+        self.assertTrue(all(f['enabled']==(f['module']=='global_composite_rank') and f['reason'] for f in lobby['features']))
         self.assertEqual(self.request('/lobby/open',{**scope,'features':[{'module':'inventory','enabled':True}]},token)[1]['features'],lobby['features'])
         _,entry=self.request('/character/enter',{**scope,'session_handle':context['session_handle'],'mutation_id':'after-skip'},token)
         self.assertEqual(entry['entry']['destination'],'lobby')
@@ -1041,7 +1041,13 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertFalse(data['results_available']);self.assertFalse(data['maps_available']);self.assertIsNone(data['unread_count'])
         self.assertEqual(self.request('/v1/lobby?role_id='+created['role']['role_id'],token=other)[0],400)
         self.assertEqual(self.request('/v1/lobby',token=other)[0],404)
-        self.assertEqual(self.request('/v1/lobby',token=token)[1]['data'],data)
+        repeated=self.request('/v1/lobby',token=token)[1]['data']
+        # Query timestamps may change; content revisions, profile and balances must not.
+        for summary,key in (('world_summary','campaign'),('leaderboard_summary','ranking')):
+            if repeated[summary].get(key) is not None:
+                self.assertTrue(repeated[summary][key]['as_of'])
+                repeated[summary][key]['as_of']=data[summary][key]['as_of']
+        self.assertEqual(repeated,data)
         self.assertEqual(self.server.roles,before);self.assertEqual(self.server.mutations,mutations)
         self.server.profiles[(self.server.accounts[token],'development-main')]['player_id']='wrong'
         self.assertEqual(self.request('/v1/lobby',token=token)[1]['code'],'PROFILE_UNAVAILABLE')
@@ -1306,6 +1312,21 @@ class CharacterRecoveryTests(unittest.TestCase):
         action={**scope,'runtime_id':state['runtime_id'],'seq':1,'command':'resume'}
         self.assertEqual(self.request('/training/action',{**action,'danger_version':0},token)[0],409)
         self.assertEqual(self.request('/training/action',action,token)[0],200)
+
+    def test_live_lobby_modules_without_snapshot_files(self):
+        from unittest.mock import patch
+        token=self.login();self.request('/characters',self.create_payload(token),token)
+        self.request('/v1/tutorial/start',{'tutorial_version':'fd07-v1'},token)
+        with patch.dict(os.environ,{'CR_RANKING_SNAPSHOT':'','CR_CAMPAIGN_SNAPSHOT':''}):
+            code,value=self.request('/v1/lobby',token=token);self.assertEqual(code,200)
+            campaign=value['data']['world_summary']['campaign']
+            self.assertEqual(len(campaign['stages']),9);self.assertEqual(campaign['current'],0)
+            self.assertEqual(campaign['release_state'],'configuration_required')
+            self.assertEqual(value['data']['leaderboard_summary']['ranking']['rows'],[])
+            code,rank=self.request('/v1/leaderboards/overall?cursor=0&limit=20',token=token)
+            self.assertEqual(code,200);self.assertEqual(rank['data']['scope'],'development')
+            self.assertEqual(rank['data']['entries'],[])
+            self.assertEqual(self.request('/v1/leaderboards/overall?cursor=100',token=token)[0],400)
 
     def test_fd07_map_discards_movement_budget(self):
         from app import GroupTutorial

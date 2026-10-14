@@ -1,6 +1,7 @@
 # FD07 三组教学进度接口（开发世界）
 
 ## 方向危险提示扩展（2026-10-14）
+显示补充：idle/recover也显示浅色扇形作为训练范围教学，telegraph才高亮并进行锁定预警；idle方向跟随敌人对玩家的方向，telegraph/recover保持锁定。常显范围不代表每帧攻击，不改变伤害时刻。
 `/training/open`可传`danger_version:1`（仅fd07-v1），缺省0保持旧接触危险逻辑。运行实例绑定此版本；action/open版本不符返回409 VERSION_CHANGED；未知版本拒绝。save/status旧日志不要求该字段。新客户端遇到未回传版本1的服务停止训练并提示更新。
 新快照附加danger_version、danger_phase（idle/telegraph/recover）、danger_timer、danger_aim_x/y、danger_radius、danger_degrees。方向采用训练坐标（y向下），在telegraph开始时锁定；圆心为enemy_x/y，前摇及恢复不移动敌人。G02避险半径95，G03半径55，角度100°、前摇0.8秒、恢复1.2秒（Demo临时配置，训练单位不是正式格）。服务器仅前摇结束检查距离、角度及墙体遮挡，暂停冻结计时，重试清空。客户端不能提交伤害或攻击结果。
 

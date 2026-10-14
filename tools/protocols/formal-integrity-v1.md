@@ -1,5 +1,8 @@
 # FD00/18/19/20 中央正式账本 v1
 
+2026-10-14内测展示扩展：overall同一路径在会话选择development-main（或未选择但已有唯一开发档案）时返回scope=development、score_rule_version=development-best10-v1；仅查询development_results已提交成绩和development_starts开局北京时间周，不读取训练或正式账本。最佳10场排序同FD20，达成顺序按原提交rowid重放且仅三项值变化时更新；历史账本未记录提交时间，updated_at=null，UI显示“内测成绩·实时读取”及generated_at，不伪造时间。正式世界分支不变。
+无显式CR_RANKING_SNAPSHOT/CR_CAMPAIGN_SNAPSHOT配置时，大厅预览使用实时内测排行榜和九阶段规划。遗留scope=global表示大厅共享视图，附加data_scope=development明确内测；长卷当前0贡献、后续target=0/release_state=configuration_required、只展示已有M001。此路径不发放贡献、不发布新地图、不创建正式账本。显式配置但损坏时仍报模块不可用，不静默替代。
+
 仅服务器内部接入：FormalWorldStore，同世界各游戏服务器必须调用同一中央存储服务；禁止将各服本地SQLite各自部署后称为共享。单机多个进程可共用同一SQLite路径，跨机器须访问中央服务而非复制文件或网络文件系统。
 白名单server_id -> world_id仅由运维配置，development-main禁止进入正式表。档案按account_id+world_id唯一。内部provision由身份/角色服务调用，读及外观更新使用server_id解析世界，revision进行CAS并以operation_id幂等。
 可信match.started沿用房间内部事件字段event/match_id/world_id/started_ms/players（真人已认证且加载ready后冻结）；严禁公开HTTP接受该事件。results.frozen沿用权威预览、digest和contribution事实；服务端重算贡献，不信任客户端结果或预览贡献。来源必须为房间可信进程通道。事件版本不变；开发分支仍写旧表。

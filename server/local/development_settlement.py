@@ -1,6 +1,8 @@
 """Development-only atomic settlement. Never writes the formal economy or ranking."""
 import re
 import json
+import time
+from datetime import datetime,timedelta,timezone
 
 
 def encoded(value):
@@ -77,6 +79,32 @@ class DevelopmentSettlement:
 
     def ensure_notifications(self):
         with self.db:self.db.execute('CREATE TABLE IF NOT EXISTS development_notification_reads (match_id TEXT NOT NULL, player_id TEXT NOT NULL, PRIMARY KEY(match_id,player_id))')
+
+    def weekly_ranking(self,profiles,player,week=None,cursor=0,limit=20):
+        """Read only development results. Row order preserves original commit ordering on rebuild."""
+        tz=timezone(timedelta(hours=8));now=datetime.now(tz);today=now.date()
+        current=(today-timedelta(days=today.weekday())).isoformat()
+        try:
+            day=datetime.strptime(week or current,'%Y-%m-%d').date()
+            if day.weekday()!=0 or day.isoformat()!=(week or current):raise ValueError()
+        except (TypeError,ValueError):raise ValueError('INVALID_WEEK')
+        if type(cursor) is not int or type(limit) is not int or not 0<=cursor<100 or not 1<=limit<=100:raise ValueError('INVALID_ARGUMENT')
+        start_ms=int(datetime.combine(day,datetime.min.time(),tz).timestamp()*1000);end_ms=start_ms+604800000
+        by_player={};values={};achieved={}
+        for sequence,match,p,body,started in self.db.execute('SELECT r.rowid,r.match_id,r.player_id,r.body,s.body FROM development_results r JOIN development_starts s ON s.match_id=r.match_id ORDER BY r.rowid'):
+            stamp=json.loads(started)['started_ms'];result=json.loads(body)
+            if not start_ms<=stamp<end_ms or p not in profiles:continue
+            rows=by_player.setdefault(p,[]);rows.append((result['score'],int(result['outcome']=='victory'),result['score_breakdown']['public_task'],stamp,match))
+            best=sorted(rows,key=lambda r:(-r[0],-r[1],-r[2],r[3],r[4]))[:10]
+            score=tuple(sum(r[i] for r in best) for i in range(3))
+            if values.get(p)!=score:achieved[p]=sequence
+            values[p]=score
+        entries=[]
+        for p in sorted(values,key=lambda p:(-values[p][0],-values[p][1],-values[p][2],achieved[p],p)):
+            profile=profiles[p];score=values[p]
+            entries.append(dict(rank=len(entries)+1,player_id=p,display_name=profile['display_name'],avatar_summary={'base_avatar_id':profile.get('base_avatar_id',profile.get('appearance_id'))},total_score=score[0],victory_count=score[1],public_task_score=score[2]))
+        end=min(cursor+limit,100)
+        return dict(scope='development',week_key=day.isoformat(),current_week_key=current,score_rule_version='development-best10-v1',week_start_at=start_ms,week_end_at=end_ms,generated_at=int(time.time()*1000),updated_at=None,entries=entries[cursor:end],self=next((e for e in entries if e['player_id']==player),None),next_cursor=end if end<min(100,len(entries)) else None)
 
     def notifications(self,player,cursor=None):
         unread=self.db.execute('SELECT count(*) FROM development_outbox o LEFT JOIN development_notification_reads r ON o.match_id=r.match_id AND o.player_id=r.player_id WHERE o.player_id=? AND r.match_id IS NULL',(player,)).fetchone()[0]

@@ -6,7 +6,7 @@ namespace CivilizationReset
     [Serializable] public sealed class LobbyCampaign
     {
         [Serializable] public sealed class Stage { public string zone_id,title,state,category; }
-        public string campaign_id,scope,next_zone_id,next_zone_name,as_of,release_state;
+        public string data_scope,campaign_id,scope,next_zone_id,next_zone_name,as_of,release_state;
         public string world_id,current_era_name,next_story_preview;public string[] opened_maps;public long recent_contribution;
         public long revision,current,target,published_revision;
         public Stage[] stages;

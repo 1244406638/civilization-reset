@@ -121,6 +121,7 @@ public static class TrainingStatesRender
             if(i==10){((TrainingSaveRetry)Get(page,"saveRetry")).Begin(Time.realtimeSinceStartup-31);Set(page,"busy",true);Call(page,"UpdateSaveRecovery");Check((bool)Get(page,"saveWaitShown")&&((string)Get(page,"notice")).Contains("30"),"30 second notice missing during request");Set(page,"busy",false);Call(page,"Refresh");}
             if(i==4){ControlLayoutChecks.Training(page);SettingsRuntime.LeftHanded=true;CaptureExtra(page,camera,rt,directory,"left-hand");SettingsRuntime.LeftHanded=false;Call(page,"ApplyCompact",1f);}
             if(i==6||i==7)CaptureExtra(page,camera,rt,directory,i==6?"patrol-sector":"final-sector");
+            if(i==6){state.danger_phase="idle";Call(page,"Accept",state);Call(page,"Refresh");Check(((RectTransform)Get(page,"danger")).gameObject.activeSelf,"idle attack range missing");CaptureExtra(page,camera,rt,directory,"idle-range");state.danger_phase="telegraph";Call(page,"Accept",state);Call(page,"Refresh");}
             var renderedModal=(GameObject)Get(page,"modal");
             if(renderedModal)foreach(var label in renderedModal.GetComponentsInChildren<Text>()){
                 if(!label.name.StartsWith("Modal"))continue;

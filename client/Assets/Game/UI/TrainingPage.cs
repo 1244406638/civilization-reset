@@ -168,7 +168,8 @@ namespace CivilizationReset
             var center=directional?new Vector2(state.enemy_x,state.enemy_y):displayedEnemy;
             danger.anchoredPosition=new Vector2(center.x-radius,-center.y+radius);
             danger.GetComponent<TrainingDangerCircle>().SetSector(state.danger_aim_x,state.danger_aim_y,directional?state.danger_degrees:360);
-            danger.gameObject.SetActive(state.alive&&state.step>=5&&(!directional||state.danger_phase=="telegraph"));
+            danger.GetComponent<TrainingDangerCircle>().color=new Color(1,.05f,.04f,directional&&state.danger_phase!="telegraph"?.16f:.42f);
+            danger.gameObject.SetActive(state.alive&&state.step>=5&&!state.complete);
         }
         private bool lastLeftLayout;private Text movementLabel;
         private void Resize(){if(!canvas)return;var rt=(RectTransform)transform;var a=Screen.safeArea;if(lastSize==rt.rect.size&&lastSafeArea==a&&lastLeftLayout==SettingsRuntime.LeftHanded)return;lastLeftLayout=SettingsRuntime.LeftHanded;lastSize=rt.rect.size;lastSafeArea=a;float k=Mathf.Min(rt.rect.width*a.width/Mathf.Max(1,Screen.width)/1920,rt.rect.height*a.height/Mathf.Max(1,Screen.height)/1080);canvas.localScale=Vector3.one*k;canvas.anchoredPosition=new Vector2(rt.rect.width*(a.x+a.width/2)/Mathf.Max(1,Screen.width)-960*k,-rt.rect.height*(1-(a.y+a.height/2)/Mathf.Max(1,Screen.height))+540*k);float density=MobileLayout.Density;ApplyCompact(Mathf.Min(a.width/1920,a.height/1080)/density);}

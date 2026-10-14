@@ -334,6 +334,7 @@ class GroupTutorial(TutorialSimulation):
             if self.walk(nx,self.enemy_y):self.enemy_x=nx
             if self.walk(self.enemy_x,ny):self.enemy_y=ny
         dx,dy=self.x-self.enemy_x,self.y-self.enemy_y;distance=math.hypot(dx,dy)
+        if distance>1e-9:self.danger_aim_x=dx/distance;self.danger_aim_y=dy/distance
         if distance<=radius and self.danger_line_clear():
             if distance>1e-9:self.danger_aim_x=dx/distance;self.danger_aim_y=dy/distance
             self.danger_phase='telegraph';self.danger_timer=.8
@@ -528,10 +529,10 @@ class LocalServer(ThreadingHTTPServer):
         super().server_close();self.db.close()
 
 def lobby_features():
-    return [{'module':module,'enabled':False,'reason':reason} for module,reason in (
+    return [{'module':module,'enabled':module=='global_composite_rank','reason':reason} for module,reason in (
         ('character_outfit','装扮保存与可用外观服务尚未接入。'),('inventory','背包物品与库存服务尚未接入。'),
         ('civilization_codex','文明图鉴内容与解锁记录尚未接入。'),('notice','公告发布服务尚未接入。'),
-        ('settings','当前仅开放新手训练入口，其他设置待接入。'),('global_composite_rank','完整榜单尚未接入；大厅可查看排行预览。'))]
+        ('settings','当前仅开放新手训练入口，其他设置待接入。'),('global_composite_rank','已接入周榜、历史周及本人名次，内测与正式成绩隔离。'))]
 
 def lobby_summary(kind,role_id):
     ranking=kind=='ranking';path=os.environ.get('CR_RANKING_SNAPSHOT' if ranking else 'CR_CAMPAIGN_SNAPSHOT')
@@ -545,6 +546,25 @@ def lobby_summary(kind,role_id):
     return {'kind':'ready','ranking' if ranking else 'campaign':value} if value is not None else {'kind':'unavailable','message':'排行数据暂不可用，请稍后重试。' if ranking else '全服活动数据尚未配置或暂不可用。'}
 
 class Handler(BaseHTTPRequestHandler):
+    def live_lobby_summary(self,kind,role_id):
+        try:return self._live_lobby_summary(kind,role_id)
+        except (sqlite3.Error,ValueError,KeyError,TypeError):return {'kind':'unavailable','message':'模块数据暂不可用，请重试。'}
+
+    def _live_lobby_summary(self,kind,role_id):
+        variable='CR_RANKING_SNAPSHOT' if kind=='ranking' else 'CR_CAMPAIGN_SNAPSHOT'
+        if os.environ.get(variable):return lobby_summary(kind,role_id)
+        profiles={p['player_id']:p for (account,world),p in self.server.profiles.items() if world=='development-main'}
+        own=next((p for p in profiles.values() if p['role_id']==role_id),None)
+        if own is None:return {'kind':'unavailable','message':'角色档案暂不可用。'}
+        stamp=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
+        if kind=='ranking':
+            data=self.server.development_settlement.weekly_ranking(profiles,own['player_id'])
+            def row(entry):return dict(role_id=profiles[entry['player_id']]['role_id'],name=entry['display_name'],rank=entry['rank'],score=entry['total_score'])
+            revision=self.server.db.execute('SELECT COALESCE(MAX(rowid),0) FROM development_results').fetchone()[0]
+            return {'kind':'ready','ranking':dict(scope='global',data_scope='development',rank_board_id='development-best10',season_id=data['week_key'],revision=revision,as_of=stamp,rows=[row(e) for e in data['entries'][:3]],self=row(data['self']) if data['self'] else None)}
+        titles=['开天','补天与逐日','文明曙光','春秋战国','秦汉','三国','隋唐宋','元明清','近现代']
+        campaign=dict(scope='global',data_scope='development',campaign_id='development-stages-v1',world_id='development-main',current_era_name='开天（内测）',current=0,target=0,revision=1,as_of=stamp,release_state='configuration_required',next_zone_name=titles[1],next_story_preview='后续内容待审核发布',opened_maps=['M001'],recent_contribution=0,stages=[dict(zone_id=f'E{i:03}',title=title,state='published' if i==0 else 'configuration_required',category='myth' if i<2 else 'history') for i,title in enumerate(titles)])
+        return {'kind':'ready','campaign':campaign}
     def room_socket(self):
         bridge=self.server.room_bridge
         if not bridge or bridge.process.poll() is not None:return self.auth_reply(503,code='MATCH_SERVICE_UNAVAILABLE')
@@ -850,6 +870,11 @@ class Handler(BaseHTTPRequestHandler):
             query=parse_qs(urlsplit(self.path).query,keep_blank_values=True)
             if set(query)-{'week_key','cursor','limit'} or any(len(v)!=1 for v in query.values()):raise ValueError('INVALID_ARGUMENT')
             server=self.server.server_selections.get(account,{}).get('last_server_id')
+            if (not server and (account,'development-main') in self.server.profiles) or self.server.server_selections.get(account,{}).get('last_world_id')=='development-main':
+                profiles={p['player_id']:p for (owner,world),p in self.server.profiles.items() if world=='development-main'}
+                own=self.server.profiles.get((account,'development-main'))
+                if own is None:return self.auth_reply(404,code='PROFILE_NOT_FOUND')
+                return self.auth_reply(200,self.server.development_settlement.weekly_ranking(profiles,own['player_id'],query.get('week_key',[None])[0],int(query.get('cursor',['0'])[0]),int(query.get('limit',['20'])[0])))
             result=self.server.formal_world.leaderboard(account,server,query.get('week_key',[None])[0],int(query.get('cursor',['0'])[0]),int(query.get('limit',['20'])[0]))
             return self.auth_reply(200,result)
         except ValueError as error:
@@ -921,8 +946,8 @@ class Handler(BaseHTTPRequestHandler):
                     'development_summary':development_summary,
                     'development_notifications':development_notifications,
                     'development_map':{**MAP_SUMMARY,'scope':'development','room_preview_available':bool(self.server.room_bridge and self.server.room_bridge.process.poll() is None)},
-                    'selected_map_id':None,'available_maps':[],'maps_available':False,'world_summary':lobby_summary('campaign',role['role_id']),
-                    'leaderboard_summary':lobby_summary('ranking',role['role_id']),'unread_count':None,'notifications_available':False,
+                    'selected_map_id':None,'available_maps':[],'maps_available':False,'world_summary':self.live_lobby_summary('campaign',role['role_id']),
+                    'leaderboard_summary':self.live_lobby_summary('ranking',role['role_id']),'unread_count':None,'notifications_available':False,
                     'pending_results':[],'results_available':False,'match_status_available':False,
                     'match_access':{'allowed':False,'world_eligible_remaining':None,'block_reason':'MATCH_SERVICE_UNAVAILABLE'},
                     'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),
@@ -1582,7 +1607,7 @@ class Handler(BaseHTTPRequestHandler):
                     if any(not isinstance(data.get(k),str) or not 1<=len(data[k])<=64 for k in ('page_instance_id','request_id')):return self.reply(400,{'error':'invalid_scope'})
                     scope={k:data[k] for k in ('server_id','role_id','page_instance_id','request_id')}
                     if self.path=='/lobby/prepare':return self.reply(200,{**scope,'kind':'blocked','code':'MODE_LOCKED','message':'正式匹配服务尚未接入。'})
-                    return self.reply(200,{**scope,**lobby_summary('ranking' if self.path=='/lobby/ranking' else 'campaign',role_id)})
+                    return self.reply(200,{**scope,**self.live_lobby_summary('ranking' if self.path=='/lobby/ranking' else 'campaign',role_id)})
                 view_role=copy.deepcopy(role)
                 if isinstance(routing_tutorial(role),dict):view_role['onboarding_completion_kind']=role['fd07_tutorial']['status']
                 snapshot={'role':view_role,'can_skip':role.get('can_skip',True),'training_available':True,'progress_revision':role.get('progress_revision',0),'completion_kind':role.get('onboarding_completion_kind',''),'matching_available':False}

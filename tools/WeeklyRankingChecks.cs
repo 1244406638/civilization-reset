@@ -19,16 +19,16 @@ public sealed class WeeklyRankingRunner:MonoBehaviour {
  const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Instance;
  IEnumerator Start(){
   foreach(int width in new[]{1280,640}){
-   var helper=new GameObject("Size").AddComponent<RoomVisualRunner>();helper.enabled=false;typeof(RoomVisualRunner).GetMethod("Size",F).Invoke(helper,new object[]{width,width*9/16});Destroy(helper.gameObject);yield return new WaitForSecondsRealtime(.5f);
-   foreach(var state in new[]{"scores","rules","empty","failed"}){
+   var helper=new GameObject("Size").AddComponent<RoomVisualRunner>();helper.enabled=false;typeof(RoomVisualRunner).GetMethod("Size",F).Invoke(helper,new object[]{width,width*9/16});Destroy(helper.gameObject);yield return new WaitForSecondsRealtime(.5f);if(Screen.width!=width||Screen.height!=width*9/16)throw new Exception("Ranking capture dimensions mismatch");
+   foreach(var state in new[]{"scores","rules","empty","failed","development","development-rules"}){
     var go=new GameObject("Ranking fixture",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler),typeof(UnityEngine.UI.GraphicRaycaster));var panel=go.AddComponent<WeeklyRankingPanel>();panel.enabled=false;var t=typeof(WeeklyRankingPanel);
-    var data=WeeklyRankingChecks.Fixture(state=="empty"?0:20);if(state=="empty")data.self=null;
-    t.GetField("data",F).SetValue(panel,state=="failed"?null:data);t.GetField("rules",F).SetValue(panel,state=="rules");if(state=="failed")t.GetField("error",F).SetValue(panel,"排行暂不可用，请点击刷新重试。");
+    var data=WeeklyRankingChecks.Fixture(state=="empty"?0:20);if(state=="empty")data.self=null;if(state.StartsWith("development"))data.scope="development";
+    t.GetField("data",F).SetValue(panel,state=="failed"?null:data);t.GetField("rules",F).SetValue(panel,state.EndsWith("rules"));if(state=="failed")t.GetField("error",F).SetValue(panel,"排行暂不可用，请点击刷新重试。");
     t.GetMethod("Initialize",F).Invoke(panel,null);yield return null;
-    if(state=="rules"){var rule=go.transform.Find("Panel/Viewport/Rows/Rules").GetComponent<UnityEngine.UI.Text>();var viewport=go.transform.Find("Panel/Viewport").GetComponent<RectTransform>();if(-rule.rectTransform.anchoredPosition.y>=viewport.rect.height)throw new Exception("Rules begin below visible viewport");if(rule.rectTransform.rect.height<rule.preferredHeight)throw new Exception("Rules clipped");}
+    if(state.EndsWith("rules")){var rule=go.transform.Find("Panel/Viewport/Rows/Rules").GetComponent<UnityEngine.UI.Text>();var viewport=go.transform.Find("Panel/Viewport").GetComponent<RectTransform>();if(-rule.rectTransform.anchoredPosition.y>=viewport.rect.height)throw new Exception("Rules begin below visible viewport");if(rule.rectTransform.rect.height<rule.preferredHeight)throw new Exception("Rules clipped");}
     ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../fd20-"+width+"-"+state+".png");yield return new WaitForEndOfFrame();yield return null;Destroy(go);yield return null;
    }
   }
-  Debug.Log("FD20 RANK VISUAL PASS: 8 synthetic captures");EditorApplication.Exit(0);
+  Debug.Log("FD20 RANK VISUAL PASS: 12 synthetic captures");EditorApplication.Exit(0);
  }
 }

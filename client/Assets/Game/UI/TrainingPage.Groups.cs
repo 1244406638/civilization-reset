@@ -102,7 +102,7 @@ namespace CivilizationReset
             if(state.step==1)callout.text=state.map_opened?"拖动摇杆或 WASD，走到目标光圈。":"点击右上地图（或 M），查看位置后关闭地图。";
             if(state.step==2){callout.text="靠近公共节点，点击交互（E）完成探索。";objectName.GetComponent<Text>().text="公共节点";}
             if(state.phase=="heal"){callout.text="靠近血包，点击回血（E），恢复生命后继续。";Place(pack,state.target_x,state.target_y,38,38);}
-            if(state.step==5)callout.text="绕开巡逻者；红色扇形出现后及时离开，再抵达光圈。";
+            if(state.step==5)callout.text="浅红扇形为攻击范围；亮红预警时立即离开，再抵达光圈。";
             if(state.step==6){
                 bool target=!state.submitted;goal.gameObject.SetActive(target);item.gameObject.SetActive(state.phase=="collect");
                 callout.text=state.complete?"本组练习已完成，请确认保存结果。":state.submitted?"已经提交；仍须避开追猎者，存活到演练结束。":state.phase=="collect"?"靠近训练物品，点击采集（E）。":state.phase=="submit"?"采集还不算完成：前往光圈，点击提交（E）。":"目标尚未提交，请按目标光圈提示完成操作。";

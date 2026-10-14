@@ -1,0 +1,49 @@
+{
+  "baseline": "bad7b75e0f490a663c4217a626ee64199013ee19",
+  "review": "待审核",
+  "source_sha256": {
+    "server/local/app.py": "79585dadfe1c740a644ab345125717cbb476a74adfbbb1f2c60e45e2cc75f6f0",
+    "server/local/development_settlement.py": "c17bbc052bf8ec079be8366592b14eb5f74a82c61672de933f50996396de9bee",
+    "server/local/test_api.py": "8cdaf244d12a8ecd7215b10f148fa5c1b51e2e7dac99b638609603dabcb5c3aa",
+    "server/local/test_development_settlement.py": "35a351a3bc1fbada033bec76228444a138daeef32e5e85a8950f34dc2604cf2e",
+    "client/Assets/Game/UI/TrainingPage.cs": "4b779a7c00303d8c49271f7828cfb854445acfdb63527bf75e1f65eaa0be3387",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "6a4c206f0579ee61536427bb63038b841141c4b0b963745e096dad838acd6016",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "b3c4100cd04fa7845463aeb1ee91984d57a9f40748adb0dbd7cfc6b3c460a556",
+    "client/Assets/Game/UI/WeeklyRankingPanel.cs": "97d644091f47fc50f3a4f6a84562d9f1db07916f3ff3a302b69936fa28bc7303",
+    "client/Assets/Game/UI/LobbyCampaign.cs": "a3d6b520426760637fffe688d8a03c30f563d5be461b4e39272756fe6110fff7",
+    "client/Assets/Game/UI/LobbyRanking.cs": "e7cb5053aafe582ff473785dbbc293bbc13a5ba442f3f416bda153c26775bd81",
+    "client/Assets/Game/UI/LobbyView.cs": "9ee9efc4aafe9abc2fb67473050a615be0f9986255feab36164d3e9fd243a958",
+    "tools/TrainingStatesRender.cs": "8d6a2c99890b96995ee0156fd5c0056dd5b25f362d9b9cab275de9db37de7e6a",
+    "tools/WeeklyRankingChecks.cs": "e229abe090c032e21e8a6718a39f2ccfc06021a008b760961f8be75f1a263a79",
+    "tools/WorldProgressChecks.cs": "851b684ef85662c84e54e3fffa67b6ebc0036d0dc232d975afd586229f95bd2a",
+    "tools/protocols/tutorial-v1.md": "ac7c6a4855a2a0e412e1d92c4f974998035268e7696b36a26675194dfba78b43",
+    "tools/protocols/formal-integrity-v1.md": "efa53d139f5dd5ad6e0ec4a53ad0b5781a9c61c5838639ba744f5eed1b0b0c28"
+  },
+  "evidence_sha256": {
+    ".artifacts/ui05-lobby-live-final.log": "c914689d3494e7a94b6cb707af58d0d6ca1954af8affab7b6de5d5734b8184b7",
+    ".artifacts/lobby-live-ranking-final.log": "107d8c45c692c5ca2efcd07368d10dd67b7bc77beb18aebc40d778ce9fc6de8e",
+    ".artifacts/9d7ca7eda7e64250b7812b0b3d7e971d/evidence.json": "057b2575f3825df7a0c6383b2ba4df696d04ac50fbfa4d87c3676a919e693d25",
+    ".artifacts/ui05-states/extra-idle-range-1920.png": "8d8d1d3903b2902c9a8d8b032cc74a58d937f002804c5d8c31c39f669b74e594",
+    ".artifacts/fd19-world/development-0-1.png": "ee637f82f48a7e4fb72e73ed42329d343e8658817a277dc827b94d2825af32ed",
+    ".artifacts/fd20-1280-development.png": "44d67b4db6e8cf09a18ef65b430a247b337e09a6b8fe385cd106c74598783466",
+    ".artifacts/fd20-640-development.png": "269c43add3be7ed305af3e1240d8abd08b45c97f46125eee682749a9ee427a41"
+  },
+  "deployment": "9d7ca7eda7e64250b7812b0b3d7e971d",
+  "tests": [
+    "77 API tests: 76 passed, 1 CR_ROOM_NODE-required test skipped",
+    "13 development settlement tests passed",
+    "UICompleteReview: 13 suites passed; training idle range assertion and world 12 captures",
+    "WeeklyRankingChecks: 9 contract checks and 12 dimension-asserted desktop captures passed"
+  ],
+  "build": "Not requested; no APK or player build",
+  "not_executed": [
+    "Connected phone acceptance",
+    "Manual approval",
+    "Full fresh formal-match victory loop"
+  ],
+  "previous_attempts": [
+    "Read-only API equality test updated to exclude query timestamps; profile/balance/content revision equality preserved",
+    "Initial ranking renderer used Android portrait despite requested dimensions; added dimension assertion and switched isolated target to desktop",
+    "Target switch briefly logged MobileLayout import errors; stable-target final run passed without compiler errors"
+  ]
+}

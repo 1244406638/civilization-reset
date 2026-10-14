@@ -9,7 +9,7 @@ namespace CivilizationReset {
  [Serializable] public sealed class WeeklyRanking {
   [Serializable] public sealed class Avatar {public string base_avatar_id,outfit_id,head,back;}
   [Serializable] public sealed class Entry {public int rank,total_score,victory_count,public_task_score;public string player_id,display_name;public Avatar avatar_summary;public bool Valid(){return rank>0&&!string.IsNullOrEmpty(player_id)&&!string.IsNullOrEmpty(display_name)&&total_score>=0&&total_score<=1000&&victory_count>=0&&victory_count<=10&&public_task_score>=0&&public_task_score<=200;}}
-  public string week_key,current_week_key,score_rule_version;public long updated_at,generated_at,week_start_at,week_end_at;public Entry[] entries;public Entry self;public int next_cursor;
+  public string scope,week_key,current_week_key,score_rule_version;public long updated_at,generated_at,week_start_at,week_end_at;public Entry[] entries;public Entry self;public int next_cursor;
   public bool Valid(string requestedWeek,int cursor){
    DateTime day,current;if(!Monday(week_key,out day)||!Monday(current_week_key,out current)||!string.IsNullOrEmpty(requestedWeek)&&week_key!=requestedWeek||string.IsNullOrEmpty(score_rule_version)||entries==null||entries.Length>20||generated_at<=0||week_end_at-week_start_at!=604800000L)return false;
    var ids=new HashSet<string>();for(int i=0;i<entries.Length;i++)if(entries[i]==null||!entries[i].Valid()||entries[i].rank!=cursor+i+1||entries[i].rank>100||!ids.Add(entries[i].player_id))return false;
@@ -35,11 +35,11 @@ namespace CivilizationReset {
    foreach(Transform child in transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}screen=new Vector2(Screen.width,Screen.height);
    var safe=Screen.safeArea;float w=Mathf.Min(1000,safe.width-24),h=Mathf.Min(850,safe.height-20);var shade=Box("Shade",transform,0,0,Screen.width,Screen.height).gameObject.AddComponent<Image>();shade.color=new Color(0,0,0,.7f);
    var panel=Box("Panel",transform,safe.x+(safe.width-w)/2,Screen.height-safe.yMax+(safe.height-h)/2,w,h);var bg=panel.gameObject.AddComponent<Image>();bg.sprite=plate;bg.type=Image.Type.Sliced;
-   Label(panel,"Title","同世界周综合排行榜",65,20,w-130,35,23).alignment=TextAnchor.MiddleCenter;
+   Label(panel,"Title",data?.scope=="development"?"内测周综合排行榜":"同世界周综合排行榜",65,20,w-130,35,23).alignment=TextAnchor.MiddleCenter;
    var viewport=Box("Viewport",panel,30,60,w-60,Mathf.Max(55,h-156));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;
    bool compact=h<500;float width=w-60;int count=data?.entries?.Length??0;var body=Box("Rows",viewport,0,0,width,rules?620:220+count*68);scroll.content=body;
    Label(body,"Week",data!=null?data.Range():"由服务器读取当前周…",0,0,width,30,18);
-   Label(body,"Updated",data!=null?"成绩更新："+WeeklyRanking.Stamp(data.updated_at)+" · 查询："+WeeklyRanking.Stamp(data.generated_at):"",0,30,width,30,15);
+   Label(body,"Updated",data!=null?(data.scope=="development"?"内测成绩 · 实时读取":"成绩更新："+WeeklyRanking.Stamp(data.updated_at))+" · 查询："+WeeklyRanking.Stamp(data.generated_at):"",0,30,width,30,15);
    float pw=(width-16)/3;float rowStart;
    if(rules){
     Action(body,"返回榜单",0,65,width,()=>{rules=false;options=false;Draw();});rowStart=114;
@@ -55,9 +55,9 @@ namespace CivilizationReset {
    string state=busy?"正在读取…":error??(data!=null&&count==0?"本周还没有正式成绩":data!=null?"前100名 · 当前 "+(cursor+1)+"—"+(cursor+count):"");
    if(!rules&&(!compact||options))Label(body,"Status",state,0,162,width,44,16);
    else if(!rules&&(busy||error!=null||count==0))Label(body,"Status",state,0,rowStart,width,44,16);
-   if(rules){var ruleText=Label(body,"Rules",Rules,0,rowStart,width,390,19);ruleText.alignment=TextAnchor.UpperLeft;ruleText.horizontalOverflow=HorizontalWrapMode.Wrap;float length=ruleText.preferredHeight+20;ruleText.rectTransform.sizeDelta=new Vector2(width,length);body.sizeDelta=new Vector2(width,rowStart+length);}
+   if(rules){var ruleText=Label(body,"Rules",data?.scope=="development"?Rules.Replace("正式对局","内测对局")+"\n内测成绩独立保存，不进入正式排行榜。":Rules,0,rowStart,width,390,19);ruleText.alignment=TextAnchor.UpperLeft;ruleText.horizontalOverflow=HorizontalWrapMode.Wrap;float length=ruleText.preferredHeight+20;ruleText.rectTransform.sizeDelta=new Vector2(width,length);body.sizeDelta=new Vector2(width,rowStart+length);}
    else if(data!=null)for(int i=0;i<count;i++)Row(body,data.entries[i],rowStart+i*68,width);
-   string mine=data==null?"本人名次：待查询":data.self==null?"本人：本周暂无正式成绩":"本人 第"+data.self.rank+"名 · "+data.self.total_score+"分 · "+data.self.victory_count+"胜";Label(panel,"Self",mine,40,h-94,w-80,32,17);
+   string mine=data==null?"本人名次：待查询":data.self==null?"本人：本周暂无成绩":"本人 第"+data.self.rank+"名 · "+data.self.total_score+"分 · "+data.self.victory_count+"胜";Label(panel,"Self",mine,40,h-94,w-80,32,17);
    // Closing never depends on a successful network request.
    var close=Action(panel,"返回大厅",32,h-58,w-64,()=>Destroy(gameObject));close.interactable=true;
   }

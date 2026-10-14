@@ -93,4 +93,23 @@ class SettlementTests(unittest.TestCase):
         self.assertEqual(len(first['items']),20);self.assertEqual(len(second['items']),3)
         self.assertEqual(first['unread_count'],23);self.assertIsNone(second['next_cursor'])
 
+    def test_live_weekly_best_ten_and_history(self):
+        from datetime import datetime,timezone,timedelta
+        stamp=int(datetime(2026,10,12,tzinfo=timezone(timedelta(hours=8))).timestamp()*1000)
+        profiles={p:dict(display_name=p,base_avatar_id='appearance_female_01') for p in ('p','q')}
+        def add(match,player,score,when):
+            self.db.execute('INSERT INTO development_starts VALUES(?,?)',(match,encoded({'started_ms':when})))
+            self.db.execute('INSERT INTO development_results VALUES(?,?,?,?)',(match,player,'fixture',encoded({'score':score,'outcome':'victory','score_breakdown':{'public_task':4}})))
+        for i in range(10):add(str(i),'p',50,stamp+i)
+        add('low','p',1,stamp+20);add('peer','q',60,stamp+30);add('prior','p',100,stamp-1)
+        value=self.s.weekly_ranking(profiles,'p','2026-10-12',0,1)
+        self.assertEqual(value['scope'],'development');self.assertEqual(value['self']['total_score'],500)
+        self.assertEqual(value['self']['victory_count'],10);self.assertEqual(value['next_cursor'],1)
+        self.assertEqual(self.s.weekly_ranking(profiles,'p','2026-10-12',1,1)['entries'][0]['player_id'],'q')
+        self.assertEqual(self.s.weekly_ranking(profiles,'p','2026-10-05')['self']['total_score'],100)
+        self.assertEqual(self.s.weekly_ranking(profiles,'p','2026-10-19')['entries'],[])
+        with self.assertRaises(ValueError):self.s.weekly_ranking(profiles,'p','2026-10-13')
+        with self.assertRaises(ValueError):self.s.weekly_ranking(profiles,'p','2026-10-12',100)
+        self.assertEqual(self.count('development_wallet_entries'),0)
+
 if __name__=='__main__':unittest.main()

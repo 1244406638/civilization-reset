@@ -10,6 +10,7 @@ namespace CivilizationReset
         public long revision;public Row[] rows;public Row self;
         public bool Valid(string roleId)
         {
+            if(self!=null&&self.rank==0&&string.IsNullOrEmpty(self.role_id)&&self.score==0&&string.IsNullOrEmpty(self.name))self=null;
             if(string.IsNullOrEmpty(rank_board_id)||string.IsNullOrEmpty(season_id)||string.IsNullOrEmpty(as_of)||scope!="global"||revision<0||revision>9007199254740991L||rows==null||rows.Length>3)return false;
             var ids=new HashSet<string>();long previous=0;
             foreach(var row in rows){if(row==null||!row.Valid()||row.rank<previous||!ids.Add(row.role_id))return false;previous=row.rank;
