@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Reflection;
 using CivilizationReset;
@@ -104,7 +104,7 @@ public static class ServerListChecks
                 list.Scroll.verticalNormalizedPosition=1;list.RefreshCells();
                 card=list.Root.GetComponentInChildren<ServerCardButton>();eventSystem.SetSelectedGameObject(card.gameObject);
                 for(int step=0;step<20;step++){var focused=eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>();focused.OnMove(new AxisEventData(eventSystem){moveDir=MoveDirection.Down});}
-                var keyboard=eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>();int expected=width==390?20:40;Require(keyboard.BoundId=="fixture-"+expected,"Keyboard did not cross pooled window");
+                var keyboard=eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>();int expected=20*(int)Get(list,"columns");Require(keyboard.BoundId=="fixture-"+expected,"Keyboard did not cross pooled window");
                 string submittedId=keyboard.BoundId;int submitted=0;keyboard.onClick.AddListener(()=>submitted++);keyboard.OnSubmit(new BaseEventData(eventSystem));Require(submitted==1&&catalog.Selected==submittedId,"Keyboard submit did not select current identity");
                 if((bool)Get(page,"modalOpen"))page.Handle("SystemBack");
                 Call(list,"MoveFocus","fixture-999",MoveDirection.Down);Require(eventSystem.currentSelectedGameObject.GetComponent<ServerCardButton>().BoundId=="fixture-999","Keyboard overflowed last entry");

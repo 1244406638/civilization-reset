@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-14",
+  "baseline": "8a8882dcb99f9c1bb9d3876e0a41ad387997f852",
+  "human_review": "pending",
+  "package": "com.civilizationreset.friends",
+  "version_code": 3,
+  "build": "Succeeded errors=0",
+  "signature_verify_exit": 0,
+  "apk_sha256": "ebbedbcf0ef21919e6192b38816adc205ea320b5701b25dd628ee273455fa968",
+  "apk_bytes": 195902608,
+  "logs": [
+    ".artifacts/android-ui-reference-3.log",
+    ".artifacts/android-ui-match-final.log",
+    ".artifacts/android-ui-room.log",
+    ".artifacts/android-ui-login-final.log",
+    ".artifacts/android-ui-reference-build.log"
+  ],
+  "checks": {
+    "main_pages": "13 groups passed",
+    "matching": "11 desktop states x 2; 9 compact states x 3 passed",
+    "room": "86 resource/state assertions; 64 synthetic captures passed",
+    "account": "3 landscape sizes, consent, modal, inputs, switch, reopen, resize; DPI fallback/bounds passed"
+  },
+  "not_run": [
+    "Physical Android touch, cutout and keyboard",
+    "New 300-second match on device",
+    "Human visual approval"
+  ],
+  "source_sha256": {
+    "client/Assets/Game/UI/BootPage.cs": "249a2dd3578637200586ddbe7676f4c690beaebbb45736bfe879bb6a29f9912e",
+    "client/Assets/Game/UI/BootStatusPage.cs": "6821352b6a9b8d488d23bd5f3cb460993d607ebc60f9ed58b53706b4905270d2",
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "98951d781d02e62636af8fc827f8e5a07b9b18538985890e7ac063f3f0a7e56d",
+    "client/Assets/Game/UI/DesktopLoginPage.cs": "c16bd56826748ecb7533dc6014ee5478b3934736c920e3431cfc6a13db8cadc0",
+    "client/Assets/Game/UI/LobbyView.Compact.cs": "93b16466ee54cddc5d3e03c3542b32de8f63001bd302e48a0fe92ebf6bb8da24",
+    "client/Assets/Game/UI/LoginPage.Layout.cs": "03022d9cff27de4c912e7ac98ed7a2b62adb230a0794466f7f7e6256926df915",
+    "client/Assets/Game/UI/MatchView.Compact.cs": "bf586bdc45b01e8c37a5bd759e493bd6ad4b58c7a0c1d445844d48557fa22409",
+    "client/Assets/Game/UI/ProfileSettingsPanel.cs": "370c1538457a408e0b39eb8b9c04fdbff2b58b1b43a40781280f9db09e796f71",
+    "client/Assets/Game/UI/RoomPreviewPage.Matching.cs": "7c30f4a1fbb4823f0668d64b1d02f59d57b8037a3525a11eb73aa771377c962d",
+    "client/Assets/Game/UI/RoomPreviewPage.cs": "bf2b55e9bfa9bd17776f20aa66491206b726b1f8b8554a462d465370bf65ce33",
+    "client/Assets/Game/UI/ServerSelectPage.Layout.cs": "fddf8bd1bdfb995701c300b7456bc27f5aa1a3416d1b5fdf1a89c02953f57935",
+    "client/Assets/Game/UI/TrainingPage.Compact.cs": "117520ae35796f9d3a616737ee853c3b5aae2efccdf5de743a3824386b87eadc",
+    "client/Assets/Game/UI/TrainingPage.cs": "3365a0dc4161243e021ddb8e2fd3c3b5d6d03ddf9fdd5f9e0273226bf45c3052",
+    "client/Assets/Game/UI/TutorialEntryPage.cs": "97636d5eaf10e5cb1d2186378742e134624189e0ebaa8b7ff4624ab0bc7a52c0",
+    "client/Assets/Game/UI/MobileLayout.cs": "ad7b0c0b92bb59f22b0e08f2aef747323f37d39fb245bd1416bc82c20bb66032",
+    "tools/AndroidLoginLayoutChecks.cs": "65f9c16431c50a87d8dac0a20f2f8b98bc1e28330820976539bea5905bec29c7",
+    "tools/LoginModuleChecks.cs": "d2af646e4c42e3bf34ce1ca4a3eb6dbce0533ce0ad34dc401b138ec537060a02",
+    "tools/ServerListChecks.cs": "e0b70029b04973075476cfe43653a5768f479c8bcf317ec94295032fab50990f",
+    "tools/LobbyCompactChecks.cs": "d1522f8347b68085f305555a0a028493a8748a6dea79a6ab8e9a345707d1ed01"
+  }
+}

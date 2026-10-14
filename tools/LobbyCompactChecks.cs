@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using CivilizationReset;
 using UnityEngine;
@@ -41,7 +41,7 @@ public static class LobbyCompactChecks
             if(i==8){view.SetConnection(false,"12:00",false);view.Handle("SettingsRequested");}
             if(i>=9&&i<13){
                 var data=new LobbyView.DevelopmentSummary{available=true,scope="development",balance="9",codex_ids=new[]{"C001"},results=new[]{new LobbyView.DevelopmentResult{match_id="qa",state="committed",outcome="victory",score=60,collection_coin_delta="9"},new LobbyView.DevelopmentResult{match_id="pending",state="pending",outcome="eliminated",score=0,collection_coin_delta="0"}}};
-                Require(data.Valid(),"Valid ledger rejected");data.scope="formal";Require(!data.Valid(),"Formal ledger accepted");data.scope="development";
+                Require(data.Valid(),"Valid ledger rejected");data.scope="formal";Require(data.Valid(),"Formal ledger rejected");data.scope="invalid";Require(!data.Valid(),"Unknown ledger scope accepted");data.scope="development";
                 view.SetDevelopment(data);view.Handle(i==9?"RoleSwitchRequested":i==12?"CodexRequested":"DevelopmentResultsRequested");
                 if(i==11)content.Find("Lobby modal/ModalPrimary touch").GetComponent<Button>().onClick.Invoke();
             }

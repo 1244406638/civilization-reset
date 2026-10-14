@@ -23,7 +23,7 @@ namespace CivilizationReset.EditorTools {
             PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64|AndroidArchitecture.ARMv7;
             PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel23;
             PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevel34;
-            PlayerSettings.Android.bundleVersionCode=2;
+            PlayerSettings.Android.bundleVersionCode=3;
             PlayerSettings.Android.forceInternetPermission=true;
             PlayerSettings.Android.useAPKExpansionFiles=false;
             PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;

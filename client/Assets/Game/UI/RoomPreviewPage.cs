@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Text;
@@ -335,7 +335,7 @@ namespace CivilizationReset
         {
             if(matchOverlay!=null&&matchOverlay.activeSelf)return;
             var matrix=GUI.matrix;
-            var safe=Screen.safeArea;float scale=Mathf.Max(1,Mathf.Min(safe.width/1280f,safe.height/720f));
+            var safe=Screen.safeArea;float scale=Application.isMobilePlatform?MobileLayout.Density:Mathf.Max(1,Mathf.Min(safe.width/1280f,safe.height/720f));
             GUI.matrix=Matrix4x4.TRS(new Vector3(safe.x,Screen.height-safe.yMax,0),Quaternion.identity,new Vector3(scale,scale,1));
             try{DrawPage(safe.width/scale,safe.height/scale);}finally{GUI.matrix=matrix;}
         }

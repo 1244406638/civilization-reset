@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -39,27 +39,31 @@ namespace CivilizationReset
             float w=1920*logicalScale,h=1080*logicalScale;
             compactRoot=RectNode("Compact lobby",parent,new float[]{0,0,w,h});compactRoot.localScale=Vector3.one/logicalScale;
             var background=CompactBox("Background",compactRoot,0,0,w,h,Color.white);background.sprite=Art("bg_lobby_museum");
-            CompactBox("Shade",compactRoot,0,0,w,h,new Color(.015f,.065f,.13f,.65f));
-            var roleLabel=CompactText("Role",compactRoot,(fullRoleName??"")+" · "+Value("RoleLevel"),12,0,w-328,36,22);
+            CompactBox("Shade",compactRoot,0,0,w,62,new Color(.015f,.065f,.13f,.58f));
+            var roleLabel=CompactText("Role",compactRoot,(fullRoleName??"")+" · "+Value("RoleLevel"),12,0,w-328,32,20);
             roleLabel.horizontalOverflow=HorizontalWrapMode.Overflow;
             string roleCopy=roleLabel.text;while(roleLabel.preferredWidth>w-328&&roleCopy.Length>1){roleCopy=roleCopy.Substring(0,roleCopy.Length-1);roleLabel.text=roleCopy+"…";}
-            CompactText("Server",compactRoot,Value("ServerName"),12,33,w-328,25,16);
+            CompactText("Server",compactRoot,Value("ServerName"),12,32,w-328,26,16);
             CompactAction("Switch",compactRoot,"切换",w-304,8,68,44,()=>Handle("RoleSwitchRequested"),ready);
             CompactAction("Notice",compactRoot,"公告",w-228,8,68,44,()=>Handle("NoticeRequested"),ready);
             CompactAction("Help",compactRoot,"帮助",w-152,8,68,44,()=>Handle("HelpRequested"),ready);
             CompactAction("Settings",compactRoot,"设置",w-76,8,68,44,()=>Handle("SettingsRequested"),ready);
-            CompactAction("Campaign",compactRoot,Value("NextZone")+" · "+Value("GlobalPercentage"),8,64,w-16,44,()=>Handle("GrowthRequested"),ready);
-            float bodyHeight=Mathf.Max(64,h-244),heroWidth=Mathf.Min(150,w*.24f);
-            var hero=CompactBox("Character preview",compactRoot,12,112,heroWidth,bodyHeight+10,Color.white);hero.sprite=Art(appearance=="appearance_male_01"?"portrait_male":"portrait_female");hero.preserveAspect=true;
+            float leftWidth=w*.27f, mapX=w*.55f, mapWidth=w-mapX-12,bodyHeight=h-132;
+            var world=CompactBox("World panel",compactRoot,8,70,leftWidth,bodyHeight,Color.white);world.sprite=Art("panel_celestial");world.type=Image.Type.Sliced;world.pixelsPerUnitMultiplier=6;
+            CompactText("World title",compactRoot,"全服文明解锁",20,82,leftWidth-24,28,18).color=new Color(.07f,.23f,.39f);
+            CompactText("World progress",compactRoot,Value("NextZone")+"\n"+Value("GlobalPercentage"),20,112,leftWidth-24,60,16).color=new Color(.2f,.36f,.5f);
+            CompactAction("Campaign",compactRoot,"查看文明长卷",18,bodyHeight>210?180:166,leftWidth-20,44,()=>Handle("GrowthRequested"),ready);
+            CompactAction("Reconnect",compactRoot,online?"综合排行":"重新连接",18,h-120,leftWidth-20,44,()=>Handle(online?"RankingRequested":"ReconnectRequested"),true);
+            float heroX=leftWidth+20,heroWidth=mapX-heroX-6;
+            var hero=CompactBox("Character preview",compactRoot,heroX,70,heroWidth,bodyHeight,Color.white);hero.sprite=Art(appearance=="appearance_male_01"?"portrait_male":"portrait_female");hero.preserveAspect=true;
             if(CosmeticArt.Known(costumeId)){var outfit=RectNode("Saved outfit",hero.transform,new float[]{heroWidth*.44f,bodyHeight*.23f,heroWidth*.24f,bodyHeight*.21f}).gameObject.AddComponent<RawImage>();outfit.texture=new CosmeticArt().Texture(costumeId);outfit.uvRect=new Rect(1f/3,0,1f/3,1);outfit.raycastTarget=false;}
-            float mapX=heroWidth+24,mapWidth=w-mapX-8;
-            var mapPanel=CompactBox("Map panel",compactRoot,mapX,116,mapWidth,bodyHeight,Color.white);mapPanel.sprite=Art("panel_celestial");mapPanel.type=Image.Type.Sliced;mapPanel.pixelsPerUnitMultiplier=6;
-            CompactText("Map",compactRoot,Value("MapTitle"),mapX+18,124,mapWidth-36,28,22).color=new Color(.07f,.23f,.39f);
-            CompactText("Map status",compactRoot,Value("MapZone"),mapX+18,155,mapWidth-36,25,16).color=new Color(.2f,.36f,.5f);
-            CompactText("Connection",compactRoot,Value("RandomRuleCaption"),mapX+18,h-172,mapWidth-36,28,16).color=new Color(.2f,.36f,.5f);
-            CompactAction("Reconnect",compactRoot,online?"玩法说明":"重新连接",8,h-116,136,48,()=>Handle(online?"HelpRequested":"ReconnectRequested"),true);
-            CompactText("Rule",compactRoot,"提交目标，并存活到结束",156,h-112,Mathf.Max(1,w-384),46,16);
-            CompactAction("Match",compactRoot,Value("MatchStartLabel"),w-220,h-116,212,48,()=>Handle("MatchPrepareRequested"),ready&&online);
+            var mapPanel=CompactBox("Map panel",compactRoot,mapX,70,mapWidth,bodyHeight,Color.white);mapPanel.sprite=Art("panel_celestial");mapPanel.type=Image.Type.Sliced;mapPanel.pixelsPerUnitMultiplier=6;
+            CompactText("Map",compactRoot,Value("MapTitle"),mapX+14,80,mapWidth-28,28,20).color=new Color(.07f,.23f,.39f);
+            var mapArt=CompactBox("Map illustration",compactRoot,mapX+16,112,mapWidth-32,Mathf.Max(42,bodyHeight-162),Color.white);mapArt.sprite=Art("map_museum_thumb");mapArt.preserveAspect=true;
+            CompactText("Map status",compactRoot,Value("MapZone"),mapX+16,h-184,mapWidth-32,24,16).color=new Color(.2f,.36f,.5f);
+            CompactText("Rule",compactRoot,"提交目标，并存活到结束",mapX+16,h-160,mapWidth-32,26,16).color=new Color(.07f,.23f,.39f);
+            CompactText("Connection",compactRoot,Value("RandomRuleCaption"),heroX,h-90,heroWidth,24,16);
+            CompactAction("Match",compactRoot,Value("MatchStartLabel"),mapX+10,h-128,mapWidth-20,56,()=>Handle("MatchPrepareRequested"),ready&&online);
             string[] names={"角色装扮","背包","图鉴","综合排行"};string[] events={"OutfitRequested","InventoryRequested","CodexRequested","RankingRequested"};
             float buttonWidth=(w-40)/4;
             for(int i=0;i<4;i++){string evt=events[i];CompactAction("Navigation "+i,compactRoot,names[i],8+i*(buttonWidth+8),h-56,buttonWidth,48,()=>Handle(evt),ready);}
@@ -76,7 +80,7 @@ namespace CivilizationReset
             var image=CompactBox(name,root,x,y,w,h,Color.clear);image.raycastTarget=true;var button=image.gameObject.AddComponent<Button>();button.interactable=enabled;button.onClick.AddListener(()=>action());
             var art=CompactBox("Artwork",image.transform,0,0,w,h,Color.white);art.sprite=Art(w<90?"btn_icon_normal":"btn_compact_normal");art.preserveAspect=true;art.rectTransform.pivot=new Vector2(.5f,.5f);art.rectTransform.anchoredPosition=new Vector2(w/2,-h/2);art.color=enabled?Color.white:new Color(.46f,.5f,.54f,1);button.targetGraphic=art;
             button.transition=Selectable.Transition.SpriteSwap;button.spriteState=new SpriteState{pressedSprite=Art(w<90?"btn_icon_pressed":"btn_compact_pressed")};
-            if(name=="Campaign"){art.sprite=Art("notice_ribbon");art.preserveAspect=false;}
+
             var text=CompactText("Label",image.transform,title,8,0,w-16,h,18);text.alignment=TextAnchor.MiddleCenter;text.color=enabled?Color.white:new Color(.65f,.7f,.75f);return button;
         }
         private void BuildCompactModal(float w,float h)

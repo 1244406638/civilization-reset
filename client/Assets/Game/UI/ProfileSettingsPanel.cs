@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,7 +12,7 @@ namespace CivilizationReset {
   Button Button(Transform root,string label,float x,float y,float w,Action pressed){var rect=Rect(label,root,x,y,w,44);var image=rect.gameObject.AddComponent<Image>();if(!buttonArt){var tex=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI06/btn_secondary_normal");buttonArt=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),new Vector2(.5f,.5f),100);}image.sprite=buttonArt;var button=rect.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>pressed());var text=Label("Caption",rect,label,6,0,w-12,44,17);text.color=new Color(.06f,.2f,.34f);text.alignment=TextAnchor.MiddleCenter;return button;}
   void Build(){
    foreach(Transform child in transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}sliders.Clear();values.Clear();size=new Vector2(Screen.width,Screen.height);large=SettingsRuntime.LargeText;
-   float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;GetComponent<CanvasScaler>().scaleFactor=density;var scrim=Rect("Scrim",transform,0,0,Screen.width/density,Screen.height/density).gameObject.AddComponent<Image>();scrim.color=new Color(0,0,0,.7f);
+   float density=MobileLayout.Density;GetComponent<CanvasScaler>().scaleFactor=density;var scrim=Rect("Scrim",transform,0,0,Screen.width/density,Screen.height/density).gameObject.AddComponent<Image>();scrim.color=new Color(0,0,0,.7f);
    var pixels=Screen.safeArea;var safe=new Rect(pixels.x/density,pixels.y/density,pixels.width/density,pixels.height/density);float w=Mathf.Min(900,safe.width-24),h=Mathf.Min(720,safe.height-20);panel=Rect("Settings panel",transform,safe.x+(safe.width-w)/2,Screen.height/density-safe.y-safe.height+(safe.height-h)/2,w,h);
    if(!plate){var tex=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI06/panel_celestial");plate=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),new Vector2(.5f,.5f),400,0,SpriteMeshType.FullRect,new Vector4(300,240,320,220));}
    var background=panel.gameObject.AddComponent<Image>();background.sprite=plate;background.type=Image.Type.Sliced;

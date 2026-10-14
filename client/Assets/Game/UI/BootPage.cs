@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -257,7 +257,7 @@ namespace CivilizationReset
             if(settings){toggle=UtilityButton(panel,"",()=>{var status=GetComponent<BootStatusPage>();if(status){status.ReduceMotion=!status.ReduceMotion;status.TickMotion(0);}UpdateMotionLabel(toggle);});toggle.name="Reduce motion";UpdateMotionLabel(toggle);}
             layoutUtility=()=>{
                 float scale=Mathf.Min(Screen.width/Mathf.Max(1,canvas.rect.width),Screen.height/Mathf.Max(1,canvas.rect.height));
-                float density=Application.isMobilePlatform&&Screen.dpi>0?Mathf.Clamp(Screen.dpi/160f,1,4):1;
+                float density=MobileLayout.Density;
                 float sx=canvas.rect.width/Mathf.Max(1,Screen.width),sy=canvas.rect.height/Mathf.Max(1,Screen.height);
                 float unit=Mathf.Max(1,Mathf.Min(sx,sy)*density);var safe=Screen.safeArea;
                 float w=safe.width*sx/unit,h=safe.height*sy/unit;

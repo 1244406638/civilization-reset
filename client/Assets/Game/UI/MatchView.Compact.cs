@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,29 +31,29 @@ namespace CivilizationReset
         }
         private void DrawCompact(string phase,Dictionary<string,string> copy){
             float w=safeSize.x,h=safeSize.y;
-            var background=ServerListView.Rect("Compact background",root,0,0,w,h).gameObject.AddComponent<Image>();background.sprite=Art("UI06/bg_lobby_museum");background.color=new Color(.48f,.57f,.68f,1);background.raycastTarget=false;
+            var background=ServerListView.Rect("Compact background",root,0,0,w,h).gameObject.AddComponent<Image>();background.sprite=Art("UI06/bg_lobby_museum");background.color=Color.white;background.raycastTarget=false;
             // Fill rather than stretch the reference illustration in portrait orientation.
             if(!root.GetComponent<RectMask2D>())root.gameObject.AddComponent<RectMask2D>();
             float fill=Mathf.Max(w/background.sprite.rect.width,h/background.sprite.rect.height);background.rectTransform.sizeDelta=background.sprite.rect.size*fill;background.rectTransform.anchoredPosition=new Vector2((w-background.rectTransform.sizeDelta.x)/2,(background.rectTransform.sizeDelta.y-h)/2);
             CompactButton("Back",root,"返回","BackRequested",8,8,88,CanCancel&&modal==null);
-            CompactText("Title",root,"匹配集结",108,8,w-216,48,22);
+            var brand=CompactArt("Brand",root,"UI06/logo_game",w*.3f,0,w*.4f,60);
             CompactButton("Help",root,"帮助","HelpRequested",w-96,8,88,modal==null);
             bool wide=w>=560;float artWidth=wide?w*.34f:w*.42f,artHeight=wide?h-178:150;
             CompactArt("Entrance artwork",root,FindNode("queued","MatchPortal").asset,12,64,artWidth,artHeight);
             CompactArt("Character preview",root,"UI06/"+(appearance=="appearance_male_01"?"portrait_male":"portrait_female"),12+artWidth*.27f,76,artWidth*.46f,artHeight-22);
-            float bx=wide?artWidth+24:12,by=wide?64:222,bw=wide?w-bx-12:w-24,bh=Mathf.Max(60,h-by-72);
+            float bx=wide?artWidth+24:12,by=wide?64:222,bw=wide?w-bx-12:w-24,bh=Mathf.Max(60,h-by-64);
             var panel=CompactArt("Status panel",root,"UI06/panel_celestial",bx-6,by-4,bw+12,bh+8);panel.type=Image.Type.Sliced;panel.preserveAspect=false;panel.pixelsPerUnitMultiplier=6;
-            var body=ScrollContent("Compact scroll",root,bx+14,by+10,bw-28,bh-20,300);float tw=bw-28;
+            var body=ScrollContent("Compact scroll",root,bx+14,by+10,bw-28,bh-20,wide?212:280);float tw=bw-28;
             string status=rejection!=null?"匹配不可用":cancelPending?"取消结果待确认":phase=="joining"?"等待入队确认":phase=="locked"?"阵容已锁定":phase=="loading"?"加载副本":phase=="syncing"?"等待场景同步":phase=="filling"?"正在补齐席位":"等待集结";
-            CompactText("Phase",body,transportTitle??status,0,0,tw,32,22);
-            var role=CompactText("Role",body,roleName,0,34,tw,28,16);var full=role.text;while(role.preferredWidth>tw&&full.Length>0){full=full.Substring(0,full.Length-1);role.text=full+"…";}
-            CompactText("Population",body,copy["PopulationValue"],0,64,tw,40,30);
-            if(phase!="loading"&&phase!="syncing")for(int index=0;index<50;index++){string seat=seats==null||index>=seats.Humans+seats.Bots?"seat_empty":index<seats.Humans?"seat_human":"seat_bot";CompactArt("Seat "+index,body,"UI07/"+seat,index%10*(tw/10),108+index/10*13,12,12);}
-            else CompactText("Load stage",body,copy["LoadStage"],0,108,tw,62,16);
-            CompactText("Humans",body,copy["HumanCount"],0,176,tw/2,28,16);CompactText("Bots",body,copy["BotCount"],tw/2,176,tw/2,28,16);
+            CompactText("Phase",body,transportTitle??status,0,0,tw,26,22);
+            var role=CompactText("Role",body,roleName,0,26,tw,26,16);var full=role.text;while(role.preferredWidth>tw&&full.Length>0){full=full.Substring(0,full.Length-1);role.text=full+"…";}
+            CompactText("Population",body,copy["PopulationValue"],0,52,tw,36,30);
+            if(phase!="loading"&&phase!="syncing")for(int index=0;index<50;index++){string seat=seats==null||index>=seats.Humans+seats.Bots?"seat_empty":index<seats.Humans?"seat_human":"seat_bot";CompactArt("Seat "+index,body,"UI07/"+seat,index%10*(tw/10),88+index/10*11,12,12);}
+            else CompactText("Load stage",body,copy["LoadStage"],0,88,tw,56,16);
+            CompactText("Humans",body,copy["HumanCount"],0,146,tw/2,22,16);CompactText("Bots",body,copy["BotCount"],tw/2,146,tw/2,22,16);
             if(wide){var timer=CompactText("Wait",root,copy["WaitTimer"],12,h-112,artWidth,38,16);timer.alignment=TextAnchor.MiddleCenter;}
             else CompactText("Wait",body,copy["WaitTimer"],0,206,tw,34,16);
-            CompactText("Status",body,copy["StatusHint"],0,wide?206:242,tw,58,16);
+            CompactText("Status",body,copy["StatusHint"],0,wide?168:242,tw,wide?44:58,16);
             foreach(var captionText in body.GetComponentsInChildren<Text>())captionText.color=new Color(.07f,.23f,.39f);
             CompactButton("Cancel",root,copy["MainActionLabel"],"CancelRequested",12,h-60,w-24,MainEnabled&&modal==null);
             if(modal==null)return;

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,14 +24,14 @@ namespace CivilizationReset
             foreach(var saved in desktopLayout)if(saved.rect&&saved.rect.name!="Viewport")saved.rect.localScale=Vector3.zero;
             float w=1920*compactScale,h=1080*compactScale;
             compactRoot=Rect("Compact HUD",canvas,0,0,w,h);compactRoot.localScale=Vector3.one/compactScale;
-            Box(compactRoot,8,8,w-124,56,new Color(.025f,.12f,.23f,.92f));
+            Picture("UI05/hud_player",compactRoot,8,8,w-124,56);
             compactStatus=LeftLabel(compactRoot,"",18,9,w-148,26,18);
             compactTask=LeftLabel(compactRoot,"",18,35,w-148,24,16);
             CompactButton("暂停",w-108,8,100,Pause);
             CompactButton("地图",w-108,108,100,ToggleMap);
             if(canSkip)CompactButton("跳过",w-108,58,100,()=>{Pause();skipConfirm=true;Refresh();});
-            Box(compactRoot,137,h-96,w-274,88,new Color(.025f,.12f,.23f,.92f));
-            compactGuide=Label(compactRoot,"",147,h-92,w-294,80,16);
+            Picture("UI05/hud_task",compactRoot,137,h-90,w-274,74);
+            compactGuide=Label(compactRoot,"",149,h-86,w-298,66,16);
             compactAction=Label(compactRoot,"",w-137,h-151,130,26,18);compactActionIcon=Picture("UI05/icon_hand",compactRoot,w-94,h-90,44,44);
             // Reuse the actual controls and pointer capture, not a second input path.
             var stick=joystick.Center;stick.localScale=Vector3.one*(100f/256/compactScale);stick.anchoredPosition=new Vector2(70,-h+66)/compactScale;

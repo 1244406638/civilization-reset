@@ -556,3 +556,5 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-14 构建工具依赖：团结2022.3.62t16 Android Build Support、Google Android SDK/NDK r23b、引擎清单指定OpenJDK17。仅安装于本机，不加入Git；保留压缩包内原有许可证。未升级引擎、未新增游戏运行时第三方库。
 
 2026-10-14 Android登录布局修复仅复用现有UI02美术与中文字体，无新增第三方资源或依赖。新增弹窗遮罩、布局与回归代码由AI生成，人工审核待审核。
+
+2026-10-14 Android横屏对齐只复用UI02/UI04/UI05/UI06/UI07已交付背景、Logo、人物、蓝白金按钮、面板和深蓝HUD；无新增外部图片、字体或依赖。MobileLayout及重排代码由AI实现，人工审核待审核。

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -75,7 +75,8 @@ namespace CivilizationReset
             }
             if(connectingMatch&&!connected&&!enteringMatch&&Time.realtimeSinceStartup-matchConnectAt>8){CloseSocket();message="房间连接超时，请重试查询原票据。";}
             var scale=matchOverlay.GetComponent<Canvas>().scaleFactor;
-            matchingView.SetViewport(Screen.height<540,Screen.width,Screen.height,Vector2.zero,1/Mathf.Max(.01f,scale));
+            var safe=Screen.safeArea;float density=MobileLayout.Density;
+            matchingView.SetViewport(safe.height/density<540,safe.width/density,safe.height/density,new Vector2(safe.x, -(Screen.height-safe.yMax))/Mathf.Max(.01f,scale),density/Mathf.Max(.01f,scale));
             if(ticket?.queue!=null){var q=ticket.queue;matchingView.Apply(new MatchSeats(ticket.ticket_id,q.candidate_id,q.revision,q.phase,q.capacity,q.human_slots,q.bot_slots,q.can_cancel));}
             matchingView.SetStage(connected?"syncing":connectingMatch?"loading":ticket!=null&&ticket.status=="assigned"?"locked":null);
             string action="none",title="正在准备入场";

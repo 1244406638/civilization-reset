@@ -9,6 +9,9 @@ namespace CivilizationReset {
         [Serializable] class Payload {public string username,password,invite_code,agreement_version="desktop-private-v1";}
         [Serializable] class Envelope {public DevelopmentSession.Data data;public string code;}
         LoginPage page;GameObject panel,overlay;InputField username,password,invite;Text status,title,submitText;bool registering,busy,consent,routed;UnityWebRequest active;
+        readonly System.Collections.Generic.List<Sprite> accountArt=new System.Collections.Generic.List<Sprite>();
+        Sprite Art(string name){var texture=CivilizationReset.Content.ContentAssets.Load<Texture2D>("UI02/"+name);var sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),200,0,SpriteMeshType.FullRect,name=="panel_celestial"?new Vector4(300,240,320,220):Vector4.zero);accountArt.Add(sprite);return sprite;}
+        void OnDestroy(){foreach(var sprite in accountArt)if(sprite){if(Application.isPlaying)Destroy(sprite);else DestroyImmediate(sprite);}}
         const string Notice="朋友封闭内测说明：账号用于登录、存档和联机；服务端保存账号、加盐密码摘要及游戏进度，不保存明文密码。内测数据可能重置，无充值或正式运营承诺。邀请码仅在注册时使用。请勿使用其他网站的密码。";
         void Start(){page=GetComponent<LoginPage>();page.Prepare();page.SetWaiting(false);page.TestHint("朋友内测 · 账号密码登录");var label=transform.Find("LoginLabel");if(label)label.GetComponentInChildren<Text>().text="账号登录";}
         public bool Handle(string id){
@@ -21,12 +24,12 @@ namespace CivilizationReset {
         RectTransform Rect(string name,Transform parent,float x,float y,float width,float height){var go=new GameObject(name,typeof(RectTransform));var r=go.GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);r.sizeDelta=new Vector2(width,height);r.anchoredPosition=new Vector2(x,y);return r;}
         Text Label(Transform parent,string name,string value,float x,float y,float w,float h,int size=24){var t=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");t.fontSize=size;t.text=value;t.color=new Color(.06f,.2f,.35f);t.alignment=TextAnchor.MiddleCenter;t.supportRichText=false;t.raycastTarget=false;return t;}
         InputField Field(string name,float y,string hint,bool secret=false){var r=Rect(name,panel.transform,0,y,500,48);r.gameObject.AddComponent<Image>().color=Color.white;var input=r.gameObject.AddComponent<InputField>();var text=Label(r,"Text","",0,0,475,44,22);text.alignment=TextAnchor.MiddleLeft;var placeholder=Label(r,"Placeholder",hint,0,0,475,44,20);placeholder.alignment=TextAnchor.MiddleLeft;placeholder.color=Color.gray;input.textComponent=text;input.placeholder=placeholder;input.characterLimit=secret?128:name=="Username"?32:128;input.contentType=secret?InputField.ContentType.Password:InputField.ContentType.Standard;return input;}
-        Text Button(string name,string value,float x,float y,Action action){var r=Rect(name,panel.transform,x,y,240,46);r.gameObject.AddComponent<Image>().color=new Color(.8f,.9f,1);var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>{if(!busy)action();});return Label(r,"Label",value,0,0,230,44,22);}
+        Text Button(string name,string value,float x,float y,Action action){var r=Rect(name,panel.transform,x,y,240,46);var art=r.gameObject.AddComponent<Image>();art.sprite=Art(name=="Submit"?"btn_compact_normal":"btn_secondary_normal");art.preserveAspect=true;var b=r.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>{if(!busy)action();});var label=Label(r,"Label",value,0,0,210,44,22);label.color=name=="Submit"?Color.white:new Color(.06f,.2f,.35f);return label;}
         void CreatePanel(){
             overlay=Rect("Account overlay",transform,0,0,0,0).gameObject;
             var cover=(RectTransform)overlay.transform;cover.anchorMin=Vector2.zero;cover.anchorMax=Vector2.one;cover.offsetMin=cover.offsetMax=Vector2.zero;
             overlay.AddComponent<Image>().color=new Color(0,0,0,.55f);
-            panel=Rect("Desktop account",overlay.transform,0,0,600,470).gameObject;panel.AddComponent<Image>().color=new Color(.95f,.98f,1);
+            panel=Rect("Desktop account",overlay.transform,0,0,600,470).gameObject;var plate=panel.AddComponent<Image>();plate.sprite=Art("panel_celestial");plate.type=Image.Type.Sliced;plate.pixelsPerUnitMultiplier=5;
             title=Label(panel.transform,"Title","内测账号登录",0,195,560,45,30);
             username=Field("Username",120,"账号：3–32位字母、数字、下划线");password=Field("Password",55,"密码：10–128个字符",true);invite=Field("Invite",-10,"邀请码（仅注册需要）");invite.gameObject.SetActive(false);
             status=Label(panel.transform,"Status","首次使用请点“注册账号”",0,-75,550,65,20);
