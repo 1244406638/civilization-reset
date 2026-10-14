@@ -56,7 +56,7 @@ namespace CivilizationReset
             CompactAction("Reconnect",compactRoot,online?"综合排行":"重新连接",18,h-120,leftWidth-20,44,()=>Handle(online?"RankingRequested":"ReconnectRequested"),true);
             float heroX=leftWidth+20,heroWidth=mapX-heroX-6;
             var hero=CompactBox("Character preview",compactRoot,heroX,70,heroWidth,bodyHeight,Color.white);hero.sprite=Art(appearance=="appearance_male_01"?"portrait_male":"portrait_female");hero.preserveAspect=true;
-            if(CosmeticArt.Known(costumeId)){var outfit=RectNode("Saved outfit",hero.transform,new float[]{heroWidth*.44f,bodyHeight*.23f,heroWidth*.24f,bodyHeight*.21f}).gameObject.AddComponent<RawImage>();outfit.texture=new CosmeticArt().Texture(costumeId);outfit.uvRect=new Rect(1f/3,0,1f/3,1);outfit.raycastTarget=false;}
+            if(CosmeticArt.Known(costumeId)){var outfit=RectNode("Saved outfit",hero.transform,new float[]{heroWidth*.44f,bodyHeight*.23f,heroWidth*.24f,bodyHeight*.21f}).gameObject.AddComponent<RawImage>();outfit.texture=new CosmeticArt().Texture(costumeId);outfit.uvRect=new Rect(2f/3,0,-1f/3,1);outfit.raycastTarget=false;}
             var mapPanel=CompactBox("Map panel",compactRoot,mapX,70,mapWidth,bodyHeight,Color.white);mapPanel.sprite=Art("panel_celestial");mapPanel.type=Image.Type.Sliced;mapPanel.pixelsPerUnitMultiplier=6;
             CompactText("Map",compactRoot,Value("MapTitle"),mapX+14,80,mapWidth-28,28,20).color=new Color(.07f,.23f,.39f);
             var mapArt=CompactBox("Map illustration",compactRoot,mapX+16,112,mapWidth-32,Mathf.Max(42,bodyHeight-162),Color.white);mapArt.sprite=Art("map_museum_thumb");mapArt.preserveAspect=true;

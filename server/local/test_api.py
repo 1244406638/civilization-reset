@@ -923,11 +923,11 @@ class CharacterRecoveryTests(unittest.TestCase):
             if state['step']!=4:break
             action()
         self.assertEqual(state['step'],5)
-        for point in [(400,1250),(1800,1250),(1750,700)]:move_to(*point,5)
+        for point in [(800,950),(1100,1200),(1500,1200),(1500,950),(1800,950),(1750,700)]:move_to(*point,5)
         self.assertEqual(state['step'],6)
         # Follow an obstacle-free circuit faster than the authoritative pursuer.
         for _ in range(8):
-            for point in [(400,1300),(2100,1300),(2100,700),(400,700)]:
+            for point in [(500,970),(2100,970),(2100,700),(500,700)]:
                 if state['complete']:break
                 move_to(*point,6)
             if state['complete']:break
@@ -992,7 +992,7 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertEqual(state['phase'],'heal');self.assertEqual(state['health'],2)
         move_to(state['target_x'],state['target_y'],4);action('interact')
         self.assertEqual(state['step'],5);self.assertEqual(state['health'],3)
-        for point in [(400,1250),(1800,1250),(1750,700)]:move_to(*point,5)
+        for point in [(800,950),(1100,1200),(1500,1200),(1500,950),(1800,950),(1750,700)]:move_to(*point,5)
         self.assertEqual(state['step'],6)
         self.assertEqual(self.request('/v1/tutorial',token=token)[1]['data']['stage_id'],'G03')
         self.assertFalse(state['submitted']);self.assertEqual(state['task_count'],0)
@@ -1000,10 +1000,10 @@ class CharacterRecoveryTests(unittest.TestCase):
         self.assertEqual(self.request('/training/save',premature,token)[0],409)
         move_to(750,700,6);action('interact');self.assertEqual(state['phase'],'submit')
         self.assertEqual(state['task_count'],1);self.assertFalse(state['submitted'])
-        move_to(750,1300,6);move_to(2100,1300,6);move_to(2100,700,6);move_to(1250,700,6);action('interact');self.assertTrue(state['submitted'])
+        move_to(750,970,6);move_to(2100,970,6);move_to(2100,700,6);move_to(1250,700,6);action('interact');self.assertTrue(state['submitted'])
         # Follow an obstacle-free circuit faster than the authoritative pursuer.
         for _ in range(8):
-            for point in [(400,1300),(2100,1300),(2100,700),(400,700)]:
+            for point in [(500,970),(2100,970),(2100,700),(500,700)]:
                 if state['complete']:break
                 move_to(*point,6)
             if state['complete']:break

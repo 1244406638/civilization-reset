@@ -19,6 +19,15 @@ public sealed class PlayerArtRunner:MonoBehaviour {
   var game=new RoomGameplay.State{self=new RoomGameplay.Self{alive=true,role_epoch=1,hide_state="none"},visible=new RoomGameplay.Visible[0]};
   var p=new PlayerAnimation(()=>now);p.Receive(motion,game);Check(p.Sample("self")==0,"idle");
   now=.1f;motion.self.x+=100;p.Receive(motion,game);Check(p.Sample("self")==1||p.Sample("self")==2,"walk");
+  now=.11f;p.Receive(motion,game);Check(p.Sample("self")==1,"duplicate snapshot does not force idle");
+  now=.16f;motion.self.x+=100;p.Receive(motion,game);Check(p.Sample("self")==1,"walk phase not restarted by movement");
+  now=.27f;motion.self.x+=100;p.Receive(motion,game);Check(p.Sample("self")==0,"neutral contact between strides");
+  now=.37f;motion.self.x+=100;p.Receive(motion,game);Check(p.Sample("self")==2,"opposite stride in same walk");
+  now=.54f;p.Receive(motion,game);Check(p.Sample("self")==0,"stopped snapshots settle to idle");
+  now=.6f;motion.self.x+=100;p.Receive(motion,game);Check(p.Sample("self")==1,"new walk starts at first stride");
+  foreach(bool male in new[]{false,true})foreach(int frame in new[]{1,2}){var right=CosmeticArt.BodyOffset(male,frame,false);var left=CosmeticArt.BodyOffset(male,frame,true);Check(Mathf.Abs(right.x+left.x)<.00001f&&right.y==left.y,"body and outfit mirrored correction");}
+  now=.65f;game.self.pending_attack=true;p.Receive(motion,game);Check(p.Sample("self")==3,"attack interrupts running immediately");game.self.pending_attack=false;
+  now=0;p=new PlayerAnimation(()=>now);p.Receive(motion,game);
   game.self.pending_attack=true;now=.2f;p.Receive(motion,game);Check(p.Sample("self")==3,"windup");now=4;Check(p.Sample("self")==3,"no premature strike");
   now=4.1f;p.Receive(motion,game);now=4.2f;game.self.pending_attack=false;p.Receive(motion,game);Check(p.Sample("self")==4,"server release");
   game.self.pending_attack=true;now=4.3f;p.Receive(motion,game);game.self.pending_attack=false;game.self.role_epoch++;now=4.4f;p.Receive(motion,game);Check(p.Sample("self")==0,"role cancellation no strike");

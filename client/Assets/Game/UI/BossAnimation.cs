@@ -69,6 +69,7 @@ namespace CivilizationReset
         }
         public void DrawFrame(string boss,int index,bool flip,Vector2 feet,float height,bool stone=false){
             var a=Load(boss);if(a==null)return;var f=a.frames[Mathf.Clamp(index,0,7)];float scale=height/a.reference_height;
+            if(boss=="M001"||boss=="F001")feet+=CosmeticArt.BodyOffset(boss=="M001",index,flip)*height;
             flip=flip^f.faces_right;
             float pivot=flip?f.w-f.pivot_x:f.pivot_x;
             var rect=new Rect(feet.x-pivot*scale,feet.y-f.pivot_y*scale,f.w*scale,f.h*scale);

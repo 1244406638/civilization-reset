@@ -5,21 +5,26 @@ namespace CivilizationReset
 {
     public sealed partial class TrainingPage
     {
-        private RectTransform minimapGeometry,minimapBackground,minimapObstacleA,minimapObstacleB,mapBackground;
+        private RectTransform minimapGeometry;
         private static UnityEngine.Rect LocalMapRegion(Vector2 position){
-            const float width=960,height=960f*179/174;
-            return new UnityEngine.Rect(Mathf.Clamp(position.x-width/2,0,TrainingGeometry.Width-width),Mathf.Clamp(position.y-height/2,0,TrainingGeometry.Height-height),width,height);
+            return new UnityEngine.Rect(0,0,TrainingGeometry.Width,TrainingGeometry.Height);
         }
         private static void ProjectMapRect(RectTransform rect,UnityEngine.Rect bounds,UnityEngine.Rect region,Vector2 size){
             rect.anchoredPosition=new Vector2((bounds.x-region.x)/region.width*size.x,-(bounds.y-region.y)/region.height*size.y);
             rect.sizeDelta=new Vector2(bounds.width/region.width*size.x,bounds.height/region.height*size.y);
         }
+        private void BuildMapDiagram(RectTransform root){
+            var floor=root.GetComponent<Image>()??root.gameObject.AddComponent<Image>();floor.color=new Color(.65f,.79f,.83f);floor.raycastTarget=false;
+            int index=0;foreach(var wall in TrainingGeometry.Walls){
+                var block=Box(root,0,0,1,1,index++==0?new Color(.38f,.38f,.30f):new Color(.13f,.24f,.38f));block.name="Reference wall area";
+                var r=block.rectTransform;r.anchorMin=new Vector2(wall.xMin/TrainingGeometry.Width,1-wall.yMax/TrainingGeometry.Height);r.anchorMax=new Vector2(wall.xMax/TrainingGeometry.Width,1-wall.yMin/TrainingGeometry.Height);r.offsetMin=r.offsetMax=Vector2.zero;
+                var line=block.gameObject.AddComponent<Outline>();line.effectColor=new Color(.85f,.74f,.43f);line.effectDistance=new Vector2(1.5f,-1.5f);
+            }
+        }
         private void UpdateLocalMap(){
             if(state==null||!minimapGeometry)return;
             var region=LocalMapRegion(displayedPlayer);var size=minimapGeometry.sizeDelta;
-            ProjectMapRect(minimapBackground,TrainingGeometry.Background,region,size);
-            ProjectMapRect(minimapObstacleA,TrainingGeometry.Obstacles[0],region,size);
-            ProjectMapRect(minimapObstacleB,TrainingGeometry.Obstacles[1],region,size);
+
             mapDot.anchoredPosition=new Vector2((displayedPlayer.x-region.x)/region.width*size.x-3.5f,-(displayedPlayer.y-region.y)/region.height*size.y+3.5f);
             Vector2 target;string caption;bool visible=GuidedTarget(out target,out caption)&&region.Contains(target);
             minimapTarget.gameObject.SetActive(visible);
@@ -54,7 +59,7 @@ namespace CivilizationReset
             stoneTimer.gameObject.SetActive(!compactMode&&state.phase=="stone");
             UpdateLocalMap();
         }
-        private RectTransform mapOverlay,mapGeometry,mapPlayer,mapTarget,mapObstacleA,mapObstacleB,mapClose;
+        private RectTransform mapOverlay,mapGeometry,mapPlayer,mapTarget,mapClose;
         private Text mapCaption;
         private bool mapAwaiting, mapResume;
         private void ToggleMap()
@@ -66,9 +71,7 @@ namespace CivilizationReset
             var background=mapOverlay.gameObject.AddComponent<Image>();background.color=new Color(.025f,.09f,.16f,.98f);background.raycastTarget=true;
             mapCaption=Label(mapOverlay,"训练地图 · 黄点为你，蓝点为目标，深色为障碍",12,8,1,40,28);
             mapGeometry=Rect("Map geometry",mapOverlay,0,0,1,1);mapGeometry.gameObject.AddComponent<Image>().color=new Color(.25f,.4f,.5f);mapGeometry.gameObject.AddComponent<RectMask2D>();
-            mapBackground=Picture("UI05/bg_tutorial_museum",mapGeometry,0,0,1,1).rectTransform;
-            mapObstacleA=Box(mapGeometry,0,0,1,1,new Color(.07f,.14f,.2f)).rectTransform;
-            mapObstacleB=Box(mapGeometry,0,0,1,1,new Color(.07f,.14f,.2f)).rectTransform;
+            BuildMapDiagram(mapGeometry);
             mapPlayer=Box(mapGeometry,0,0,10,10,Color.yellow).rectTransform;mapPlayer.name="Player marker";
             mapTarget=Box(mapGeometry,0,0,12,12,Color.cyan).rectTransform;mapTarget.name="Target marker";
             var close=Box(mapOverlay,0,8,100,44,new Color(.1f,.35f,.55f));close.raycastTarget=true;mapClose=close.rectTransform;
@@ -85,9 +88,7 @@ namespace CivilizationReset
             mapClose.anchoredPosition=new Vector2(w-112,-8);
             float mw=Mathf.Min(w-48,(h-100)*1.5f),mh=mw/1.5f;
             mapGeometry.sizeDelta=new Vector2(mw,mh);mapGeometry.anchoredPosition=new Vector2((w-mw)/2,-64-(h-100-mh)/2);
-            ProjectMapRect(mapBackground,TrainingGeometry.Background,new UnityEngine.Rect(0,0,TrainingGeometry.Width,TrainingGeometry.Height),new Vector2(mw,mh));
-            var region=new UnityEngine.Rect(0,0,TrainingGeometry.Width,TrainingGeometry.Height);var size=new Vector2(mw,mh);
-            ProjectMapRect(mapObstacleA,TrainingGeometry.Obstacles[0],region,size);ProjectMapRect(mapObstacleB,TrainingGeometry.Obstacles[1],region,size);
+
             mapPlayer.anchoredPosition=new Vector2(state.x/TrainingGeometry.Width*mw-5,-state.y/TrainingGeometry.Height*mh+5);
             Vector2 target;string caption;bool visible=GuidedTarget(out target,out caption);
             mapTarget.anchoredPosition=new Vector2(target.x/TrainingGeometry.Width*mw-6,-target.y/TrainingGeometry.Height*mh+6);

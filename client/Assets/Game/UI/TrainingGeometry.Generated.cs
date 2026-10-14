@@ -3,6 +3,8 @@ using UnityEngine;
 namespace CivilizationReset { public static class TrainingGeometry {
 public const float Width=2400,Height=1600,BoundaryInset=40,ActorRadius=22;
 public static readonly Rect Background=new Rect(-222,0,2844,1600);
-public static readonly Rect[] Obstacles={new Rect(900,300,220,300),new Rect(1400,900,240,240)};
-public static bool Walkable(Vector2 p){if(float.IsNaN(p.x)||float.IsInfinity(p.x)||float.IsNaN(p.y)||float.IsInfinity(p.y)||p.x<BoundaryInset||p.x>Width-BoundaryInset||p.y<BoundaryInset||p.y>Height-BoundaryInset)return false;foreach(var r in Obstacles)if(p.x>r.xMin-ActorRadius&&p.x<r.xMax+ActorRadius&&p.y>r.yMin-ActorRadius&&p.y<r.yMax+ActorRadius)return false;return true;}
+public static readonly Rect[] Obstacles={};
+public static readonly Rect[] Walls={new Rect(40,40,980,630),new Rect(1380,40,980,630),new Rect(40,1020,770,540),new Rect(1590,1020,770,540)};
+public static readonly Rect[] Colliders={new Rect(40,40,980,630),new Rect(1380,40,980,630),new Rect(40,1020,770,540),new Rect(1590,1020,770,540)};
+public static bool Walkable(Vector2 p){if(float.IsNaN(p.x)||float.IsInfinity(p.x)||float.IsNaN(p.y)||float.IsInfinity(p.y)||p.x<BoundaryInset||p.x>Width-BoundaryInset||p.y<BoundaryInset||p.y>Height-BoundaryInset)return false;foreach(var r in Colliders)if(p.x>r.xMin-ActorRadius&&p.x<r.xMax+ActorRadius&&p.y>r.yMin-ActorRadius&&p.y<r.yMax+ActorRadius)return false;return true;}
 } }

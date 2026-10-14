@@ -21,9 +21,9 @@ public static class TrainingMotionChecks {
    }
   }
   var stopped=m.Position;Check(m.Tick(Vector2.right,1f/60,false)==stopped,"pause moved");
-  m.Receive(new Vector2(870,450),0,true);
-  for(int i=0;i<15;i++)m.Tick(Vector2.right,1f/60,true);
-  Check(m.Position.x<=878,"obstacle crossed");
+  m.Receive(new Vector2(1060,450),0,true);
+  for(int i=0;i<15;i++)m.Tick(Vector2.left,1f/60,true);
+  Check(m.Position.x>=1042,"wall crossed");
   m.Receive(new Vector2(400,700),0,true);
   for(int i=0;i<60;i++)m.Tick(Vector2.right,1f/60,true);
   stopped=m.Position;Check(m.Tick(Vector2.right,1f/60,true)==stopped,"stale response moved");

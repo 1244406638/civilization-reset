@@ -1,27 +1,40 @@
 {
-  "version": "development-training-geometry-v1",
+  "version": "development-training-geometry-v2",
   "width": 2400,
   "height": 1600,
   "boundary_inset": 40,
   "actor_radius": 22,
-  "obstacles": [
-    [
-      900,
-      300,
-      220,
-      300
-    ],
-    [
-      1400,
-      900,
-      240,
-      240
-    ]
-  ],
+  "obstacles": [],
   "background_rect": [
     -222,
     0,
     2844,
     1600
+  ],
+  "walls": [
+    [
+      40,
+      40,
+      980,
+      630
+    ],
+    [
+      1380,
+      40,
+      980,
+      630
+    ],
+    [
+      40,
+      1020,
+      770,
+      540
+    ],
+    [
+      1590,
+      1020,
+      770,
+      540
+    ]
   ]
 }

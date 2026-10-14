@@ -31,8 +31,9 @@ namespace CivilizationReset {
     .Replace("\"head\":\"\"","\"head\":null").Replace("\"back\":\"\"","\"back\":null");
   }
   bool Owned(string id){return appearance?.entitlements!=null&&Array.IndexOf(appearance.entitlements,id)>=0;}
-  int Frame(){return mode=="移动"?1+(int)(Time.realtimeSinceStartup*7)%2:mode=="攻击"?3+(int)(Time.realtimeSinceStartup*3)%2:mode=="石化"?frozenFrame:0;}
-  void Mode(string value){if(value=="石化")frozenFrame=Frame();mode=value;}
+  float modeStarted;
+  int Frame(){return mode=="移动"?PlayerAnimation.WalkFrame(Time.realtimeSinceStartup-modeStarted):mode=="攻击"?3+(int)((Time.realtimeSinceStartup-modeStarted)*3)%2:mode=="石化"?frozenFrame:0;}
+  void Mode(string value){if(value=="石化")frozenFrame=Frame();mode=value;modeStarted=Time.realtimeSinceStartup;}
   void Update(){if(!owner||!owner.isActiveAndEnabled){Destroy(gameObject);return;}if(Input.GetKeyDown(KeyCode.Escape))Destroy(gameObject);}
   void OnGUI(){GUI.depth=-500;var previous=GUI.skin.font;GUI.skin.font=font;float scale=Mathf.Min(Screen.width/1100f,Screen.height/700f);var matrix=GUI.matrix;GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1100*scale)/2,(Screen.height-700*scale)/2,0),Quaternion.identity,Vector3.one*scale);
    Nine(new Rect(20,20,1060,660),background);
@@ -41,7 +42,7 @@ namespace CivilizationReset {
    GUI.Label(new Rect(100,65,900,40),"角色装扮 · 外观商店",title);
    GUI.Label(new Rect(90,100,650,32),(shop?.display_name??appearance?.display_name??"角色")+"  UID："+(appearance?.player_id??"—"),small);
    GUI.Label(new Rect(770,100,240,32),(shop?.scope=="development"?"测试收藏币：":"收藏币：")+(shop?.collection_coin??"—"),label);
-   string key=appearance?.base_avatar_id=="appearance_male_01"?"M001":"F001";var oldColor=GUI.color;GUI.color=mode=="石化"?new Color(.52f,.59f,.65f):Color.white;animation.DrawFrame(key,Frame(),false,new Vector2(260,460),285,mode=="石化");art.Draw(selection,key=="M001",Frame(),false,new Vector2(260,460),285,mode=="石化");GUI.color=oldColor;
+   string key=appearance?.base_avatar_id=="appearance_male_01"?"M001":"F001";int frame=Frame();var oldColor=GUI.color;GUI.color=mode=="石化"?new Color(.52f,.59f,.65f):Color.white;animation.DrawFrame(key,frame,false,new Vector2(260,460),285,mode=="石化");art.Draw(selection,key=="M001",frame,false,new Vector2(260,460),285,mode=="石化");GUI.color=oldColor;
    for(int i=0;i<4;i++){string m=new[]{"待机","移动","攻击","石化"}[i];if(GUI.Button(new Rect(80+i*85,475,80,40),m,button))Mode(m);}
    art.Sheet(new Rect(90,525,320,74),selection);GUI.Label(new Rect(90,603,325,24),"正 / 侧 / 背设计 · 共用动作挂点",small);
    GUI.enabled=!busy;for(int i=0;i<3;i++){string c=new[]{"head","outfit","back"}[i];if(GUI.Button(new Rect(470+i*175,145,165,42),new[]{"头部","服装","背部"}[i]+(category==c?" ✓":""),button)){category=c;scroll=Vector2.zero;}}

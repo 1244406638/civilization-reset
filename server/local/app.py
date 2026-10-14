@@ -34,7 +34,7 @@ from profile_settings import ProfileSettings, VersionConflict
 from feedback import FeedbackStore, FeedbackConflict
 from map_summary_generated import MAP_SUMMARY
 from codex_catalog_generated import CATALOG
-from tutorial_geometry_generated import OBSTACLES, walkable
+from tutorial_geometry_generated import COLLIDERS as OBSTACLES, walkable
 import socket
 import select
 

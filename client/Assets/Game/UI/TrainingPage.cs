@@ -67,7 +67,7 @@ namespace CivilizationReset
             canvas=Rect("Safe canvas",transform,0,0,1920,1080);var view=Rect("Viewport",canvas,0,0,1920,1080);view.gameObject.AddComponent<RectMask2D>();world=Rect("Server world",view,0,0,TrainingGeometry.Width,TrainingGeometry.Height);
             var backdrop=TrainingGeometry.Background;Picture("UI05/bg_tutorial_museum",world,backdrop.x,backdrop.y,backdrop.width,backdrop.height);
             foreach(var obstacle in TrainingGeometry.Obstacles)Obstacle(obstacle.x,obstacle.y,obstacle.width,obstacle.height);
-            danger=Rect("Authoritative danger radius",world,0,0,190,190);danger.gameObject.AddComponent<CanvasRenderer>();var dangerGraphic=danger.gameObject.AddComponent<TrainingDangerCircle>();dangerGraphic.color=new Color(1,.05f,.04f,.32f);dangerGraphic.raycastTarget=false;
+            danger=Rect("Authoritative danger radius",world,0,0,190,190);danger.gameObject.AddComponent<CanvasRenderer>();var dangerGraphic=danger.gameObject.AddComponent<TrainingDangerCircle>();dangerGraphic.color=new Color(1,.32f,.25f,.28f);dangerGraphic.raycastTarget=false;
             goal=Picture("UI05/target_ring",world,0,0,180,96).rectTransform;item=Picture("UI05/memory_fragment",world,0,0,48,54).rectTransform;
             enemy=Picture("UI05/sprite_sentry",world,0,0,110,124).rectTransform;loot=Picture("UI05/loot_pouch",world,0,0,50,50).rectTransform;
             pack=Picture("UI05/icon_health",world,0,0,38,38).rectTransform;
@@ -85,8 +85,7 @@ namespace CivilizationReset
             warning=Picture("UI05/warning_banner",canvas,596,162,730,142).rectTransform;warningText=Label(warning,"",30,18,670,105,30);warning.gameObject.SetActive(false);
             warningIcon=Picture("UI05/icon_swap",warning,29,28,56,56);warningText.rectTransform.anchoredPosition=new Vector2(95,-18);warningText.rectTransform.sizeDelta=new Vector2(590,105);threat=Picture("UI05/threat_edge",canvas,1650,440,90,90).rectTransform;
             Picture("UI05/minimap_frame",canvas,1640,30,230,230);var map=Rect("Training geometry",canvas,1668,57,174,179);map.gameObject.AddComponent<RectMask2D>();minimapGeometry=map;
-            minimapBackground=Picture("UI05/bg_tutorial_museum",map,0,0,174,179).rectTransform;
-            minimapObstacleA=Box(map,0,0,1,1,new Color(.08f,.2f,.32f,.85f)).rectTransform;minimapObstacleB=Box(map,0,0,1,1,new Color(.08f,.2f,.32f,.85f)).rectTransform;
+            BuildMapDiagram(map);
             minimapTarget=Box(map,0,0,8,8,Color.cyan).rectTransform;minimapTarget.name="Current objective marker";mapDot=Box(map,0,0,7,7,new Color(1,.83f,.35f)).rectTransform;Label(canvas,"局部地图",1640,265,230,36,22);
             var stick=Picture("UI05/joystick_base",canvas,64,760,256,256);stick.rectTransform.pivot=new Vector2(.5f,.5f);stick.rectTransform.anchoredPosition=new Vector2(192,-888);var capture=Box(canvas,48,740,300,300,Color.clear);capture.name="Joystick capture";capture.raycastTarget=true;joystick=capture.gameObject.AddComponent<PrototypeJoystick>();joystick.Center=stick.rectTransform;var knob=Picture("UI05/joystick_knob",stick.transform,0,0,96,96).rectTransform;knob.anchorMin=knob.anchorMax=knob.pivot=new Vector2(.5f,.5f);knob.anchoredPosition=Vector2.zero;joystick.Knob=knob;
             joystick.Knob.sizeDelta=new Vector2(122,122);movementLabel=Label(canvas,"移动",80,1020,224,42,27);
@@ -169,7 +168,7 @@ namespace CivilizationReset
             var center=directional?new Vector2(state.enemy_x,state.enemy_y):displayedEnemy;
             danger.anchoredPosition=new Vector2(center.x-radius,-center.y+radius);
             danger.GetComponent<TrainingDangerCircle>().SetSector(state.danger_aim_x,state.danger_aim_y,directional?state.danger_degrees:360);
-            danger.GetComponent<TrainingDangerCircle>().color=new Color(1,.05f,.04f,directional&&state.danger_phase!="telegraph"?.16f:.42f);
+            danger.GetComponent<TrainingDangerCircle>().color=new Color(1,.32f,.25f,directional&&state.danger_phase!="telegraph"?.12f:.28f);
             danger.gameObject.SetActive(HasDangerLesson);
         }
         private bool lastLeftLayout;private Text movementLabel;

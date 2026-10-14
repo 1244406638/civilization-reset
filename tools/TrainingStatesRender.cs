@@ -44,14 +44,16 @@ public static class TrainingStatesRender
         Call(page,"ApplyCompact",1f);safe.localScale=Vector3.one;
     }
     static void CheckLocalMapAndJoystick(){
-        for(int x=0;x<=2400;x+=17)for(int y=0;y<=1600;y+=19){bool old=x>=40&&x<=2360&&y>=40&&y<=1560&&!(x>878&&x<1142&&y>278&&y<622)&&!(x>1378&&x<1662&&y>878&&y<1162);Check(TrainingGeometry.Walkable(new Vector2(x,y))==old,"generated geometry changed playable region");}
+        Check(TrainingGeometry.Obstacles.Length==0&&TrainingGeometry.Walls.Length==4,"reference walls/removed stands");
+        foreach(var p in new[]{new Vector2(500,400),new Vector2(1900,400),new Vector2(500,1300),new Vector2(1900,1300)})Check(!TrainingGeometry.Walkable(p),"corner wall traversable");
+        foreach(var p in new[]{new Vector2(400,700),new Vector2(1200,400),new Vector2(1200,1300),new Vector2(2000,800),new Vector2(1520,970)})Check(TrainingGeometry.Walkable(p),"cross corridor blocked");
         Check(!TrainingGeometry.Walkable(new Vector2(float.NaN,700)),"nonfinite geometry accepted");
         Debug.Log("UI05 generated geometry parity PASS");
         var method=typeof(TrainingPage).GetMethod("LocalMapRegion",BindingFlags.NonPublic|BindingFlags.Static);
         foreach(var position in new[]{Vector2.zero,new Vector2(1200,800),new Vector2(2400,1600)}){
             var region=(Rect)method.Invoke(null,new object[]{position});
             Check(region.xMin>=0&&region.yMin>=0&&region.xMax<=2400&&region.yMax<=1600,"local map bounds");
-            Check(Mathf.Abs(region.width/region.height-174f/179)<.0001f&&region.width<2400,"local map distorted or whole world");
+            Check(region==new Rect(0,0,2400,1600),"reference schematic extent");
             Check(position.x>=region.xMin&&position.x<=region.xMax&&position.y>=region.yMin&&position.y<=region.yMax,"player outside local map");
         }
         var go=new GameObject("Joystick QA",typeof(RectTransform),typeof(PrototypeJoystick));var stick=go.GetComponent<PrototypeJoystick>();

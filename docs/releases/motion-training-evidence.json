@@ -1,0 +1,33 @@
+{
+  "baseline": "b936ee1a387855e78900a053458df64decfa52b6",
+  "review": "pending",
+  "files": {
+    "client/Assets/Game/UI/BossAnimation.cs": "f3171523b613c90f383021fc20b78a634218f5a4f6229f148d2360597baa87eb",
+    "client/Assets/Game/UI/CosmeticArt.cs": "75bc5a0de47f7d9a804ff398f1483cd428c5fa213b5e20c03e283b854112ba20",
+    "client/Assets/Game/UI/LobbyView.cs": "fd0318036f4473968de50d924c54a46a0dea795d5b18361ee589ad146a922bb1",
+    "client/Assets/Game/UI/LobbyView.Compact.cs": "2eadef04cfcb99da06ffb5943d3ab25d4025e46492f5b8a8248938a0af6228ad",
+    "client/Assets/Game/UI/PlayerAnimation.cs": "34f8922459bfe68604b14d73477b62fe73191165211ad2fbc428c6b478b22ea4",
+    "client/Assets/Game/UI/TrainingAvatar.cs": "5be76158057ce11858d8e141eccd754dc5e1e9e479700968746ea29621f4f932",
+    "client/Assets/Game/UI/TrainingDangerCircle.cs": "639463edf94a42ff4e535308e44f29b2c37a566380f27d73c490d55a99e843a9",
+    "client/Assets/Game/UI/TrainingGeometry.Generated.cs": "f18ae2b3e9b496d9dbf94024fe9ec5841e62837c68d48ba97e72d9493fa0aa02",
+    "client/Assets/Game/UI/TrainingPage.Groups.cs": "1255bd05b80325c037205795f25c401ee3f66914563894f6f3df8267f6f433b5",
+    "client/Assets/Game/UI/TrainingPage.cs": "394ec68c62d29b2bcd4ea8db81685588a795e1635ede405ad4140f20fdea48e4",
+    "client/Assets/Game/UI/WardrobePanel.cs": "bafe7f161a74198724a0e7070984c238a73b296b126221099ef09881fb92ea8e",
+    "server/local/app.py": "131b567dea080fd6bb3587792915aaa26e71c3b40ba632c1a61ea8e74cb4e09b",
+    "server/local/test_api.py": "20a2f1e148c9efd1f6a4d0028f9687c4f966c16f69138f250e8ca69bcd3347be",
+    "server/local/tutorial_geometry_generated.py": "3de001829bd24f9ff50ee87a89066b04fc1532bb5e5fe679458396b9a4a2fea6",
+    "tools/PlayerArtChecks.cs": "5ff3e5d2c4f5996c8872b823cd4186d2c3314a609ded302deaf8b908589458fa",
+    "tools/TrainingMotionChecks.cs": "e8502db7a29dbca6616e76a2b30c206ca482a851a74656b5c28d71c1539816bb",
+    "tools/TrainingStatesRender.cs": "b3dbbdb4ec9ea7cfc6f68cabd30922fc360fb03d3e6c038531a0555491905ebf",
+    "tools/codegen/generate_tutorial_geometry.py": "8eae4d9175ecebf17e0f1b5100f816643f5888d91ee588c07728e149436d3ea1",
+    "tools/protocols/tutorial-geometry-v1.json": "837aab8ae59c043c9a7a178d24a2312f0a5ffb9eef9a034aba1714849ee87e45",
+    "tools/tests/test_tutorial_geometry_codegen.py": "2841bfb0ac6c7cb77ac082f065e3b2cc5b3c57f0b3cbe1f92da0aa0465c230df"
+  },
+  "tests": {
+    "python": 217,
+    "geometry": 3,
+    "training_avatar": 32,
+    "training_render": "passed",
+    "wardrobe_captures": 22
+  }
+}
