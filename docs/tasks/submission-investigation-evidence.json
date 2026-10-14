@@ -1,0 +1,23 @@
+{
+  "http_and_objective_checks": 12,
+  "remote_reproduction": "not_run",
+  "baseline": "0b9e0d62ff0a233c55e6f40bc3b57b946818c4f3",
+  "client_checks": 116,
+  "captures": 64,
+  "logs": [
+    {
+      "sha256": "F99A1AFCD52740E6A91DA132E4437E28C90B56E1433A207EF56EA8661C5EF9C4",
+      "path": "submission-investigation.log"
+    },
+    {
+      "sha256": "A0645CA1354A2E24D5E819FDA35EBE5CC9DFD797480F3419FFBCE9E29C848963",
+      "path": "submission-boundary.log"
+    },
+    {
+      "sha256": "0B548906CC459EF49C79DF5EAE5B23A0EFAF2175B77960FCE0123CF5BBB7AA5B",
+      "path": "submission-client-check.log"
+    }
+  ],
+  "human_review": "pending",
+  "updated_objective_checks": 12
+}

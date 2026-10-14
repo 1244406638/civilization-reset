@@ -27,6 +27,8 @@ public sealed class RoomVisualRunner:MonoBehaviour
         view.GetType().GetProperty("selectedSizeIndex",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).SetValue(view,count-1,null);view.Show();
     }
     IEnumerator Start(){
+        var decoded=JsonUtility.FromJson<RoomGameplay.State>("{\"submit_points\":[{\"id\":\"submit:B\",\"room\":\"B\",\"x\":27000,\"y\":9000}],\"survey_points\":[]}");
+        Check(decoded.submit_points.Length==1&&decoded.submit_points[0].room=="B"&&decoded.submit_points[0].x==27000,"submission wire fields deserialize without position loss");
         var objective=new RoomGameplay.Objective{type="O003",state="ready",current_count=3,required_count=3};
         Check(RoomGameplay.ObjectiveText(objective).Contains("02:00"),"unpublished submission timing is remaining clock");
         Check(RoomGameplay.ObjectiveText(objective,new[]{new RoomGameplay.GoalPoint{room="B"},new RoomGameplay.GoalPoint{room="K"}}).Contains("B / K"),"published server rooms guide submission");
@@ -144,6 +146,8 @@ public sealed class RoomVisualRunner:MonoBehaviour
                 Set("confirmLeave",state=="leave-confirm");Set("connected",state!="disconnected");map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=state=="left"?8900:9000,y=8000},visible=map.State.visible};
                 map.Gameplay.self.stone_remaining_ms=state=="stone"?1200:0;map.Gameplay.self.hide_state=state=="hidden"?"hidden":"none";
                 map.Gameplay.self.pending_attack=state=="attack";
+                map.Gameplay.submit_points=new[]{new RoomGameplay.GoalPoint{id="submit:A",room="A",x=11500,y=8000}};
+                map.Gameplay.survey_points=new[]{new RoomGameplay.GoalPoint{id="survey:A",room="A",x=7000,y=7000}};
                 map.Gameplay.items=state=="memory-picked"?new RoomGameplay.Point[0]:new[]{new RoomGameplay.Point{id="memory-demo",x=11000,y=9500,kind="memory",amount=2}};
                 map.Gameplay.self.memory=state=="memory-picked"?2:0;
                 if(state.StartsWith("boss-")){map.Bots.Add("other");map.Gameplay.boss_phase=new RoomGameplay.BossPhase{candidate_id="B001",state="chase",scan_warning_ms=1800};map.Gameplay.npcs=new[]{new RoomGameplay.Npc{id="boss:test",kind="boss",boss_id=state=="boss-charge"?"B001":state=="boss-search"?"B002":"B003",x=12500,y=9000,aim_x=-1,state=state=="boss-charge"?"charge_warning":state=="boss-search"?"search":"break",range=8000,width=2000,angle=100,marker_x=10500,marker_y=9500}};}

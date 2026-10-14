@@ -887,3 +887,5 @@ Android交付结果：构建成功且0错误，apksigner与APK配置检查通过
 2026-10-14 恢复既有记忆碎片：LootArt不再覆盖memory，RoomMapView沿用UI05/memory_fragment并等比显示。运行图与UI05参考原图SHA256一致：6B61FD58885A32EFB60816883AE7F55255246BB66B95435CF9CF58C42D5C5819。隔离RoomVisualChecks 111项通过、64张合成截图；日志.artifacts/memory-reference-check.log。无新素材、构建或部署，人工审核待审核。
 
 2026-10-14 地图文字与玩法指引：全图采用简洁导航底色，房间名上移与任务点分开；公共/调查/提交标签统一浅底深蓝字金边。目标HUD根据服务器已公开提交点显示房间及长按3秒；未公布提示倒计时02:00；时间已到但数据缺失显示同步中，不虚构坐标。115项隔离引擎检查通过、64张合成截图，查看全图截图；日志map-guidance-final115.log。尚未联网复现用户01:51无提交点的情况，不声称服务端问题解决。无构建、部署或新素材，人工审核待审核。
+
+2026-10-14 提交点排查结果：服务器submitPoints按权威elapsed>=180000公布两点，客户端字段反序列化正常；本机HTTP/socket遗物拾取→3秒提交→重连保持accepted→冻结胜利预览通过（测试时钟加速，非真实300秒）。最初目标+HTTP共12项通过；补边界独立目标测试12项通过。确认局部小地图漏画提交/调查点，现补白色提交点和黄色未完成调查点，仅使用已下发数据。客户端116项及64张合成截图通过，AI检查640正常HUD。日志submission-investigation.log、submission-boundary.log、submission-client-check.log。未核对远端运行版本、未复现用户原场次、未构建/部署，人工审核待审核。

@@ -7,6 +7,13 @@ import { Movement } from '../room/movement.ts';
 import { Patrols } from '../room/patrol.ts';
 const actors=(count=50):ObjectiveActor[]=>Array.from({length:count},(_,i)=>({id:'a'+i,alive:true,role:i<8?'pursuer':'survivor',x:6000,y:6000,items:[],name:'玩家'+i,appearance:'appearance_male_01',isBot:i>0}));
 function system(seed='s',count=50){const a=actors(count),events:any[]=[];const o=new Objectives(seed,(type,now,who,data)=>events.push({type,now,who,data}));o.assign(20000,a);return {o,a,events};}
+test('submission points publish exactly at 180 seconds and remain available without leaking early',()=>{
+    const {o}=system();assert.deepEqual(o.submitPoints(179999),[]);
+    const points=o.submitPoints(180000);assert.equal(points.length,2);
+    assert.ok(roomDistance(points[0].room,points[1].room)>=3);
+    assert.deepEqual(o.submitPoints(189000),points);
+    points[0].room='tampered';assert.notEqual(o.submitPoints(189000)[0].room,'tampered');
+});
 test('50-seat allocation is4/16/16/14, balanced variants, unique non-self hunt targets, own-private snapshots',()=>{
     const {o,a}=system(),values=a.map(p=>o.view(p.id,20000).objective!);
     assert.deepEqual(['O001','O002','O003','O004'].map(t=>values.filter(v=>v.type===t).length),[4,16,16,14]);
