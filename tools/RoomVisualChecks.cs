@@ -91,6 +91,14 @@ public sealed class RoomVisualRunner:MonoBehaviour
         map.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{health=2,alive=true,role="pursuer",hide_state="none",context=new RoomGameplay.Context{id="task",kind="public"}},visible=new[]{new RoomGameplay.Visible{actor_id="other",health=3,alive=true}},npcs=new[]{new RoomGameplay.Npc{x=12500,y=10500,state="telegraph",aim_x=-1}},items=new[]{new RoomGameplay.Point{x=9000,y=6000,kind="memory"}}};
         Set("mapView",map);Set("spectatorMap",new RoomMapView());Set("font",Resources.Load<Font>("GameUI/PrototypeChinese"));Set("connected",true);
         map.Gameplay.nodes=new[]{new RoomGameplay.Node{id="task",room="A",x=7500,y=7000}};
+        map.Gameplay.self.objective=new RoomGameplay.Objective{type="O003",state="ready",current_count=3,required_count=3};
+        Check(map.SubmissionGuide()==null,"no route to unpublished submission points");
+        map.Gameplay.submit_points=new[]{new RoomGameplay.GoalPoint{room="L"}};
+        Check(map.SubmissionGuide()!=null&&map.SubmissionGuide().Contains("经门口"),"submission route uses connected rooms");
+        map.Gameplay.submit_points=new[]{new RoomGameplay.GoalPoint{room="A"}};
+        Check(map.SubmissionGuide().Contains("长按3秒"),"same room directs to submission interaction");
+        map.Gameplay.self.objective.state="accepted";Check(map.SubmissionGuide()==null,"accepted objective stops submission navigation");
+        map.Gameplay.self.objective.state="ready";
         var field=typeof(RoomPreviewPage).GetField("snapshot",Flags);field.SetValue(page,JsonUtility.FromJson("{\"room\":{\"status\":\"started\",\"seats\":[]},\"timeline\":{\"remaining_ms\":231000}}",field.FieldType));
         Set("confirmLeave",true);Check(!(bool)typeof(RoomPreviewPage).GetMethod("CanAct",Flags).Invoke(page,null),"leave confirmation blocks direct gameplay intents");Set("confirmLeave",false);var allowed=typeof(RoomPreviewPage).GetMethod("HudCanAttack",Flags);Check((bool)allowed.Invoke(page,null),"pursuer attack allowed");map.Gameplay.self.cooldown_remaining_ms=500;Check(!(bool)allowed.Invoke(page,null),"cooldown disables HUD attack");map.Gameplay.self.cooldown_remaining_ms=0;map.Gameplay.self.stone_remaining_ms=1000;Check(!(bool)allowed.Invoke(page,null),"stone disables HUD attack");map.Gameplay.self.stone_remaining_ms=0;map.Gameplay.self.role="survivor";Check(!(bool)allowed.Invoke(page,null),"survivor cannot attack");map.Gameplay.self.role="pursuer";map.Gameplay.frozen=true;Check(!(bool)allowed.Invoke(page,null),"frozen cannot attack");map.Gameplay.frozen=false;Set("connected",false);Check(!(bool)allowed.Invoke(page,null),"disconnected cannot attack");Set("connected",true);Set("details",true);Check(!(bool)allowed.Invoke(page,null),"details blocks HUD attack");Set("details",false);
         var attackIntent=typeof(RoomPreviewPage).GetMethod("QueueAttack",Flags);

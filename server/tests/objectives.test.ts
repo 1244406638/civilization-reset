@@ -74,6 +74,23 @@ test('real authority submits over3s, consumes exact proof once, retains accepted
     assert.equal(g.view(id).gameplay.self.objective!.state,'accepted');assert.equal(g.view(id).gameplay.self.items.length,0);assert.equal(g.itemAudit().instances.find(i=>i.id==='proof')!.state,'consumed');
     assert.equal(g.action(id,{type:'action.interact',seq:2,payload:{target_id:point.id,phase:'begin'}},183000),'TARGET_CHANGED');
 });
+test('three box instances submit atomically and reconnect never restores consumed boxes',()=>{
+    const ids=Array.from({length:20},(_,i)=>'a'+i),seed='box-submit';
+    const probe=new Gameplay(ids,seed,undefined,{},new NoPatrol());probe.advance(20000);
+    const id=ids.find(id=>probe.view(id).gameplay.self.objective?.type==='O003')!;assert.ok(id);
+    probe.advance(180000);const point=probe.view(id).gameplay.submit_points[0];
+    const boxes=['proof-1','proof-2','proof-3'].map(id=>({id,kind:'box' as const}));
+    const g=new Gameplay(ids,seed,new Movement(ids,ids.map(()=>({x:point.x,y:point.y}))),{[id]:{memory:0,items:boxes}},new NoPatrol());
+    g.advance(20000);g.advance(180000);assert.equal(g.view(id).gameplay.self.objective!.state,'ready');
+    assert.equal(g.action(id,{type:'action.interact',seq:1,payload:{target_id:point.id,phase:'begin'}},180000),'OK');
+    g.advance(182999);assert.equal(g.view(id).gameplay.self.items.length,3);
+    g.advance(183000);const accepted=g.view(id).gameplay.self.objective!.accepted_tick;
+    assert.equal(g.view(id).gameplay.self.objective!.state,'accepted');assert.equal(g.view(id).gameplay.self.items.length,0);
+    for(const box of boxes)assert.equal(g.itemAudit().instances.find(i=>i.id===box.id)!.state,'consumed');
+    g.disconnect(id,183050);g.reconnect(id,183100);
+    assert.equal(g.view(id).gameplay.self.objective!.accepted_tick,accepted);assert.equal(g.view(id).gameplay.self.items.length,0);
+    assert.equal(g.action(id,{type:'action.interact',seq:2,payload:{target_id:point.id,phase:'begin'}},183100),'TARGET_CHANGED');
+});
 test('movement/disconnect cancels submission and300s exact completion cannot consume proof',()=>{
     for(const reason of ['move','disconnect','freeze']){const {g,id,point}=submitGame();const start=reason==='freeze'?297000:180000;if(start>180000)g.advance(start);
         assert.equal(g.action(id,{type:'action.interact',seq:1,payload:{target_id:point.id,phase:'begin'}},start),'OK');

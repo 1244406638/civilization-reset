@@ -16,6 +16,17 @@ namespace CivilizationReset
         [Serializable] public sealed class Actor {public string actor_id;public float x,y;public long ack;}
         [Serializable] public sealed class Motion {public Actor self;public Actor[] visible;}
         public Data Map {get;private set;}
+        public string SubmissionGuide(){
+            if(Gameplay?.self?.objective?.state!="ready"||State?.self==null||Map?.rooms==null)return null;
+            var goals=Gameplay.submit_points;if(goals==null||goals.Length==0)return null;
+            var own=State.self;var room=Array.Find(Map.rooms,r=>own.x>=r.x&&own.x<r.x+r.w&&own.y>=r.y&&own.y<r.y+r.h);if(room==null)return null;
+            var queue=new Queue<string>();var first=new Dictionary<string,string>();queue.Enqueue(room.id);first[room.id]=room.id;
+            while(queue.Count>0){var current=queue.Dequeue();
+                if(Array.Exists(goals,g=>g.room==current))return current==room.id?"已到提交房间 · 靠近白色提交点长按3秒":"提交路线：从 "+room.id+" 经门口去 "+first[current]+" → "+current;
+                foreach(var link in Map.links??new Link[0]){var next=link.a==current?link.b:link.b==current?link.a:null;if(next==null||first.ContainsKey(next))continue;first[next]=current==room.id?next:first[current];queue.Enqueue(next);}
+            }
+            return "打开地图查看已公布的提交房间";
+        }
         private Motion state;
         private readonly Dictionary<string,Vector2> lastPositions=new Dictionary<string,Vector2>();
         private readonly Dictionary<string,bool> facingLeft=new Dictionary<string,bool>();

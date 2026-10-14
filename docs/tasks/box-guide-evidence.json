@@ -1,0 +1,17 @@
+{
+  "client_checks": 120,
+  "objective_checks": 13,
+  "captures": 64,
+  "human_review": "pending",
+  "baseline": "d0d8ba024dc86c9c245bf05b9c90e5a744b49b27",
+  "logs": [
+    {
+      "sha256": "3DF701E7CF287AD5351FBB287E9E8CFB7ECE72572933C3262FB3520EAB3DE22C",
+      "path": "box-submit-check.log"
+    },
+    {
+      "sha256": "632779CF1DEB6FF5D0657E492DE865FD98994E77F1293FA29EB2275A7D29A836",
+      "path": "box-guide-check.log"
+    }
+  ]
+}

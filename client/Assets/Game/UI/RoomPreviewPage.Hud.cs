@@ -54,13 +54,15 @@ namespace CivilizationReset {
    if(danger.Length>0){var banner=new Rect(12,84,Mathf.Max(160,width-180),40);var previous=GUI.color;GUI.color=new Color(.3f,.05f,.03f,1);GUI.DrawTexture(banner,Texture2D.whiteTexture);GUI.color=previous;HudShadow(new Rect(banner.x+8,banner.y,banner.width-16,banner.height),danger,HudText(18,TextAnchor.MiddleCenter));}
    if(observing||mapView.FullMap)return;
    HudMiniMap(new Rect(width-(compact?114:168),132,compact?100:154,compact?100:138));
-   float cardWidth=Mathf.Min(compact?258:340,width-24),cardHeight=compact?100:138;var card=new Rect(12,compact?130:142,cardWidth,cardHeight);HudArt(card,"hud_task");HudArt(new Rect(card.x+14,card.y+12,22,22),"icon_target");
+   float cardWidth=Mathf.Min(compact?258:340,width-24),cardHeight=compact?124:150;var card=new Rect(12,compact?130:142,cardWidth,cardHeight);HudArt(card,"hud_task");HudArt(new Rect(card.x+14,card.y+12,22,22),"icon_target");
    GUI.Label(new Rect(card.x+44,card.y+8,cardWidth-60,28),"个人目标 · 保持存活",HudText(textSize));
-   GUI.Label(new Rect(card.x+16,card.y+36,cardWidth-32,compact?42:60),RoomGameplay.ObjectiveText(self.objective,game.submit_points,seconds),HudText(compact?16:18));
+   GUI.Label(new Rect(card.x+16,card.y+36,cardWidth-32,cardHeight-65),RoomGameplay.ObjectiveText(self.objective,game.submit_points,seconds),HudText(compact?15:18));
    GUI.Label(new Rect(card.x+16,card.yMax-25,cardWidth-32,22),"随身记忆 "+self.memory+" · 公共进度 "+game.public_progress+" / 100",HudText(16));
    string status=!connected?"连接中断，操作已暂停":game.frozen?"对局结束，等待结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击准备中":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
    int nearbyMemory=0;foreach(var item in game.items??new RoomGameplay.Point[0])if(item.kind=="memory")nearbyMemory++;
    if(connected&&!game.frozen&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.interaction_remaining_ms<=0&&nearbyMemory>0&&actionMessage=="靠近藏匿柜、任务台或掉落物后交互。")status="附近记忆碎片 "+nearbyMemory+" 份 · 靠近后交互";
+   var guidance=mapView.SubmissionGuide();
+   if(guidance!=null&&connected&&!game.frozen&&self.alive&&self.stone_remaining_ms<=0&&self.hide_state=="none"&&!self.pending_attack&&self.interaction_remaining_ms<=0)status=guidance;
    if(game.warning!=null&&game.warning.effective_tick>0)status="身份即将轮换 · "+status;
    float statusWidth=Mathf.Max(80,width-(compact?400:560));var statusRect=new Rect((width-statusWidth)/2,viewHeight-(compact?116:94),statusWidth,compact?54:70);HudArt(statusRect,"tutorial_callout");GUI.Label(new Rect(statusRect.x+12,statusRect.y+7,statusRect.width-24,statusRect.height-14),status,HudText(compact?16:17));
    bool interact=HudCanInteract();
