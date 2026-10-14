@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-15",
+  "baseline": "61e170a5de908b693ed212214a3faefd0c9cd1e0",
+  "review": "pending",
+  "tests": [
+    "Python codex: 5 passed",
+    "Engine receipt: 11 passed",
+    "42 captures; 6 resize checks passed"
+  ],
+  "not_executed": [
+    "APK/EXE build",
+    "deployment",
+    "remote human interaction"
+  ],
+  "files": [
+    {
+      "sha256": "99FD6AB6CE69F6F08873445A7939473461154469E2EC44B6F51A7C37E0DCD5F4",
+      "path": "client/Assets/Game/UI/CodexPanel.cs"
+    },
+    {
+      "sha256": "64C2E9B43247905A9496EA5E87DFE4F9A09DEC024CA2E1BBE7F85367E05D66C7",
+      "path": "server/local/test_codex_stories.py"
+    },
+    {
+      "sha256": "26D627D44E27B4294A2B220F55B336F44B8EEB309973A31AF844B22A0543E6CD",
+      "path": "tools/CodexChecks.cs"
+    },
+    {
+      "sha256": "53C7CDF91A1B402D98ED95D23A7BD70E596C0F9DA426783144A6D9CCBB81109F",
+      "path": ".artifacts/codex-replay-final-20261015.log"
+    },
+    {
+      "sha256": "731497FE438734E5D846EB72A6E10623269B7612B89B976353E7D67FB6C7B7EF",
+      "path": ".artifacts/codex-replay-python-20261015.log"
+    }
+  ]
+}

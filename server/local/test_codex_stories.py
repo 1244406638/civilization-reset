@@ -28,5 +28,21 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.db.execute('SELECT COUNT(*) FROM story_read').fetchone()[0],1)
   with self.assertRaisesRegex(ValueError,'STORY_TRIGGER_NOT_FOUND'):self.s.ack_trigger(c,'invented',{'trigger_version':'v'})
   a=self.s.page(c,limit=2);b=self.s.page(c,cursor=int(a['next_cursor']),limit=2);self.assertNotEqual(a['items'][0]['entry_id'],b['items'][0]['entry_id'])
+ def test_story_read_restores_without_category_or_spirit_ack(self):
+  self.db.execute("INSERT INTO fw_codex VALUES('p','C006')");self.db.execute("INSERT INTO fw_era_opened VALUES('main','E005')");self.db.commit()
+  self.assertFalse(self.s.detail(self.c,'C006')['trigger_read'])
+  for _ in range(10):self.s.ack_trigger(self.c,'codex-C006',{'trigger_version':'fd22-draft-1'})
+  restored=CodexStories(self.db,['C006:fd22-draft-1'])
+  self.assertTrue(restored.detail(self.c,'C006')['trigger_read'])
+  self.assertFalse(restored.detail(self.c,'C006')['read'])
+  self.assertFalse(restored.spirits(self.c)['items'][0]['unlocked'])
+  self.assertFalse(restored.detail({'world':'other','player':'p'},'C006')['trigger_read'])
+  self.assertFalse(restored.detail({'world':'main','player':'other'},'C006')['trigger_read'])
+  self.assertEqual(self.db.execute('SELECT COUNT(*) FROM story_read').fetchone()[0],1)
+ def test_story_ack_rejects_unowned_unpublished_and_wrong_version(self):
+  with self.assertRaisesRegex(ValueError,'CODEX_LOCKED'):self.s.ack_trigger(self.c,'codex-C006',{'trigger_version':'fd22-draft-1'})
+  with self.assertRaisesRegex(ValueError,'CONTENT_NOT_PUBLISHED'):self.s.ack_trigger(self.c,'codex-C001',{'trigger_version':'fd22-draft-1'})
+  with self.assertRaises(ValueError):self.s.ack_trigger(self.c,'codex-C006',{'trigger_version':'old'})
+  self.assertEqual(self.db.execute('SELECT COUNT(*) FROM story_read').fetchone()[0],0)
 
 if __name__=='__main__':unittest.main()

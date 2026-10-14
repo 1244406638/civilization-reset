@@ -8,13 +8,21 @@ namespace CivilizationReset {
  public sealed class CodexPanel:MonoBehaviour {
   [Serializable] public sealed class Card {public string title,speaker,text;}
   [Serializable] public sealed class Source {public string title,url;}
-  [Serializable] public sealed class Detail {public string entry_id,title,category,category_note,content_version,review_state;public bool unlocked,read,story_available;public Card[] cards;public Source[] sources;}
+  [Serializable] public sealed class Detail {public string entry_id,title,category,category_note,content_version,review_state,trigger_id,trigger_version;public bool unlocked,read,story_available,trigger_read;public Card[] cards;public Source[] sources;}
   [Serializable] sealed class Reply {public Detail data;}
   [Serializable] sealed class CatalogReply {public LobbyView.CodexCatalog data;}
   [Serializable] sealed class Spirit {public string name;public bool unlocked,era_open,codex_owned,category_acknowledged;}
   [Serializable] sealed class Spirits {public Spirit[] items;}
   [Serializable] sealed class SpiritReply {public Spirits data;}
   [Serializable] sealed class Ack {public string content_version;}
+  [Serializable] sealed class StoryAck {public string trigger_version;}
+  [Serializable] sealed class StoryReceipt {public string trigger_id,trigger_version;public bool acknowledged;}
+  [Serializable] sealed class StoryReply {public StoryReceipt data;}
+  static bool CanRecordStory(Detail d){return d!=null&&d.unlocked&&d.story_available&&!d.trigger_read&&d.trigger_id=="codex-"+d.entry_id&&!string.IsNullOrEmpty(d.trigger_version);}
+  static bool ValidStoryReceipt(long code,string body,Detail d){
+   if(code!=200||d==null)return false;
+   try{var receipt=JsonUtility.FromJson<StoryReply>(body)?.data;return receipt!=null&&receipt.acknowledged&&receipt.trigger_id==d.trigger_id&&receipt.trigger_version==d.trigger_version;}catch{return false;}
+  }
   MonoBehaviour owner;string token,status="正在读取…",category="全部";bool busy;int index,card;Vector2 scroll,listScroll;bool showDetail;Detail detail;LobbyView.CodexCatalog catalog;Spirits spirits;UnityWebRequest request;Font font;Texture2D background,buttonTexture;
   public static void Open(MonoBehaviour owner,string token){if(FindObjectOfType<CodexPanel>())return;var p=new GameObject("Codex stories").AddComponent<CodexPanel>();p.owner=owner;p.token=token;p.StartCoroutine(p.Load());}
   void Awake(){buttonTexture=Content.ContentAssets.Load<Texture2D>("UI06/btn_secondary_normal");background=Content.ContentAssets.Load<Texture2D>("UI06/panel_celestial");font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");var root=new GameObject("Input shield",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));root.transform.SetParent(transform);var c=root.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=108;var r=new GameObject("Shade",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();r.SetParent(root.transform,false);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;r.GetComponent<Image>().color=new Color(0,0,0,.8f);}
@@ -78,7 +86,14 @@ namespace CivilizationReset {
     }else Text("该版本故事尚未发布。",label,textWidth);
     foreach(var source in detail.sources??new Source[0]){GUILayout.Space(10);Text("资料来源："+source.title+"\n"+source.url,label,textWidth);}
     GUI.enabled=!busy&&detail.unlocked&&detail.story_available;
-    if(GUILayout.Button(detail.read?"类别说明已确认":"确认已阅读类别说明",button,GUILayout.Height(48)))StartCoroutine(Confirm());GUI.enabled=true;
+    GUILayout.BeginHorizontal();GUILayout.FlexibleSpace();
+    if(GUILayout.Button(detail.read?"类别说明已确认":"确认已阅读类别说明",button,GUILayout.Height(48),GUILayout.Width(Mathf.Min(340,textWidth))))StartCoroutine(Confirm());
+    GUILayout.FlexibleSpace();GUILayout.EndHorizontal();GUI.enabled=true;
+    GUILayout.Space(8);GUI.enabled=!busy&&CanRecordStory(detail);
+    GUILayout.BeginHorizontal();GUILayout.FlexibleSpace();
+    if(GUILayout.Button(detail.trigger_read?"故事回看已记录":"记录本次故事回看",button,GUILayout.MinHeight(48),GUILayout.Width(Mathf.Min(340,textWidth))))StartCoroutine(ConfirmStory());
+    GUILayout.FlexibleSpace();GUILayout.EndHorizontal();GUI.enabled=true;
+    Text("回看记录不代替类别说明确认，不发放奖励。",label,textWidth);
    }
    GUILayout.Space(8);Text(status,label,textWidth);
    var spirit=spirits?.items!=null&&spirits.items.Length>0?spirits.items[0]:null;
@@ -91,6 +106,13 @@ namespace CivilizationReset {
   void SelectFirst(){detail=null;scroll=Vector2.zero;for(int i=0;i<(catalog?.items?.Length??0);i++)if(category=="全部"||catalog.items[i].category==category){index=i;StartCoroutine(Read());return;}status="暂无此类条目。";}
   IEnumerator Read(){if(busy||catalog?.items==null)yield break;busy=true;detail=null;status="正在读取…";card=0;scroll=Vector2.zero;yield return Fetch("/v1/content/codex/"+catalog.items[index].entry_id,null,(c,b)=>{try{if(c==200)detail=JsonUtility.FromJson<Reply>(b).data;}catch{}});yield return ReadSpirits();status=detail==null?"读取失败，请重试。":"故事卡可随时回看；未配置视频，不影响阅读和奖励。";busy=false;}
   IEnumerator ReadSpirits(){spirits=null;yield return Fetch("/v1/profile/spirits",null,(c,b)=>{try{if(c==200)spirits=JsonUtility.FromJson<SpiritReply>(b).data;}catch{}});}
+  IEnumerator ConfirmStory(){
+   if(busy||!CanRecordStory(detail))yield break;
+   busy=true;var current=detail;bool saved=false;status="正在保存回看记录…";
+   yield return Fetch("/v1/profile/story-triggers/"+Uri.EscapeDataString(current.trigger_id)+"/ack",JsonUtility.ToJson(new StoryAck{trigger_version=current.trigger_version}),(c,b)=>saved=ValidStoryReceipt(c,b,current));
+   if(saved&&detail==current)current.trigger_read=true;
+   status=saved?"故事回看已保存，可随时重读。":"回看记录未确认保存，请重试；若内容版本已更新，请刷新。";busy=false;
+  }
   IEnumerator Confirm(){if(busy||detail==null||!detail.unlocked||!detail.story_available)yield break;busy=true;long code=0;yield return Fetch("/v1/profile/codex/"+detail.entry_id+"/ack",JsonUtility.ToJson(new Ack{content_version=detail.content_version}),(c,b)=>code=c);if(code==200)detail.read=true;yield return ReadSpirits();status=code==200?"阅读确认已保存。":"确认失败，可能版本或解锁状态已变化，请刷新。";busy=false;}
  }
 }
