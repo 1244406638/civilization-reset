@@ -1328,6 +1328,36 @@ class CharacterRecoveryTests(unittest.TestCase):
             self.assertEqual(rank['data']['entries'],[])
             self.assertEqual(self.request('/v1/leaderboards/overall?cursor=100',token=token)[0],400)
 
+    def test_live_ranking_joins_created_role_after_settlement(self):
+        import time
+        from test_development_settlement import handoff,sample,start,MATCH
+        token=self.login();self.request('/characters',self.create_payload(token),token)
+        profile=self.server.profiles[(self.server.accounts[token],'development-main')]
+        self.assertNotIn('display_name',profile)
+        player=profile['player_id'];event=handoff(sample(player));started=start(event);started['started_ms']=int(time.time()*1000)
+        self.server.development_settlement.started(started)
+        self.server.result_inbox.receive(event)
+        self.assertTrue(self.server.development_settlement.commit(MATCH))
+        code,rank=self.request('/v1/leaderboards/overall?cursor=0&limit=20',token=token)
+        self.assertEqual(code,200);entry=rank['data']['self']
+        self.assertEqual(entry['display_name'],'恢复角色');self.assertEqual(entry['rank'],1)
+        self.assertEqual(entry['avatar_summary']['base_avatar_id'],'appearance_female_01')
+        self.request('/v1/tutorial/skip',{'tutorial_version':'fd07-v1'},token)
+        scope={'server_id':'local-1','role_id':profile['role_id'],'page_instance_id':'rank-check','request_id':'rank-check'}
+        code,lobby=self.request('/lobby/ranking',scope,token)
+        self.assertEqual(code,200);self.assertEqual(lobby['ranking']['self']['name'],'恢复角色')
+        self.assertEqual(self.server.db.execute('SELECT count(*) FROM development_wallet_entries').fetchone()[0],1)
+        role=self.server.world_roles(self.server.accounts[token],'development-main')[0]
+        name=role.pop('display_name')
+        try:
+            status,error=self.request('/v1/leaderboards/overall',token=token)
+            self.assertEqual(status,503);self.assertEqual(error['code'],'RANKING_UNAVAILABLE')
+        finally:role['display_name']=name
+        self.assertEqual(self.request('/v1/leaderboards/overall',token=token)[0],200)
+        if os.environ.get('CR_RANKING_WIRE_EVIDENCE'):
+            from pathlib import Path
+            Path(os.environ['CR_RANKING_WIRE_EVIDENCE']).write_text(json.dumps(rank,ensure_ascii=False),encoding='utf-8')
+
     def test_fd07_map_discards_movement_budget(self):
         from app import GroupTutorial
         simulation=GroupTutorial({},0);simulation.fixed_action(0,'resume',[])

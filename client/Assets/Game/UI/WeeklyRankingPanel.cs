@@ -30,10 +30,10 @@ namespace CivilizationReset {
   Sprite Art(string id,Vector4 border){var t=Content.ContentAssets.Load<Texture2D>("UI06/"+id);return Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),400,0,SpriteMeshType.FullRect,border);}
   RectTransform Box(string name,Transform parent,float x,float y,float w,float h){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
   Text Label(Transform parent,string name,string value,float x,float y,float w,float h,int size=19){var t=Box(name,parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.text=value;t.supportRichText=false;t.raycastTarget=false;t.color=new Color(.06f,.2f,.34f);t.alignment=TextAnchor.MiddleLeft;return t;}
-  Button Action(Transform parent,string name,float x,float y,float w,System.Action pressed,bool allowed=true){var r=Box(name,parent,x,y,w,44);r.gameObject.AddComponent<Image>().sprite=buttonArt;var b=r.gameObject.AddComponent<Button>();b.interactable=allowed&&!busy;b.onClick.AddListener(()=>pressed());Label(r,"Caption",name,8,0,w-16,44,17).alignment=TextAnchor.MiddleCenter;return b;}
+  Button Action(Transform parent,string name,float x,float y,float w,System.Action pressed,bool allowed=true){float bw=Mathf.Min(w,240);var r=Box(name,parent,x+(w-bw)/2,y,bw,44);var art=r.gameObject.AddComponent<Image>();art.sprite=buttonArt;art.preserveAspect=true;var b=r.gameObject.AddComponent<Button>();b.interactable=allowed&&!busy;b.onClick.AddListener(()=>pressed());Label(r,"Caption",name,12,0,bw-24,44,17).alignment=TextAnchor.MiddleCenter;return b;}
   void Draw(){
    foreach(Transform child in transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}screen=new Vector2(Screen.width,Screen.height);
-   var safe=Screen.safeArea;float w=Mathf.Min(1000,safe.width-24),h=Mathf.Min(850,safe.height-20);var shade=Box("Shade",transform,0,0,Screen.width,Screen.height).gameObject.AddComponent<Image>();shade.color=new Color(0,0,0,.7f);
+   var safe=Screen.safeArea;float w=Mathf.Min(1000,safe.width-24),h=Mathf.Min(720,safe.height-32);var shade=Box("Shade",transform,0,0,Screen.width,Screen.height).gameObject.AddComponent<Image>();shade.color=new Color(0,0,0,.7f);
    var panel=Box("Panel",transform,safe.x+(safe.width-w)/2,Screen.height-safe.yMax+(safe.height-h)/2,w,h);var bg=panel.gameObject.AddComponent<Image>();bg.sprite=plate;bg.type=Image.Type.Sliced;
    Label(panel,"Title",data?.scope=="development"?"内测周综合排行榜":"同世界周综合排行榜",65,20,w-130,35,23).alignment=TextAnchor.MiddleCenter;
    var viewport=Box("Viewport",panel,30,60,w-60,Mathf.Max(55,h-156));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=Color.clear;var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.viewport=viewport;
@@ -52,7 +52,7 @@ namespace CivilizationReset {
     Action(body,compact?"返回榜单":"上一页",0,115,pw,()=>{if(compact){options=false;rules=false;Draw();}else Select(week,Math.Max(0,cursor-20));},compact||cursor>0);
     Action(body,"下一页",pw+8,115,pw,()=>Select(week,data.next_cursor),data!=null&&data.next_cursor>0);Action(body,rules?"返回榜单":"计分规则",2*(pw+8),115,pw,()=>{rules=!rules;Draw();});rowStart=210;
    }
-   string state=busy?"正在读取…":error??(data!=null&&count==0?"本周还没有正式成绩":data!=null?"前100名 · 当前 "+(cursor+1)+"—"+(cursor+count):"");
+   string state=busy?"正在读取…":error??(data!=null&&count==0?(data.scope=="development"?"本周还没有内测成绩":"本周还没有正式成绩"):data!=null?"前100名 · 当前 "+(cursor+1)+"—"+(cursor+count):"");
    if(!rules&&(!compact||options))Label(body,"Status",state,0,162,width,44,16);
    else if(!rules&&(busy||error!=null||count==0))Label(body,"Status",state,0,rowStart,width,44,16);
    if(rules){var ruleText=Label(body,"Rules",data?.scope=="development"?Rules.Replace("正式对局","内测对局")+"\n内测成绩独立保存，不进入正式排行榜。":Rules,0,rowStart,width,390,19);ruleText.alignment=TextAnchor.UpperLeft;ruleText.horizontalOverflow=HorizontalWrapMode.Wrap;float length=ruleText.preferredHeight+20;ruleText.rectTransform.sizeDelta=new Vector2(width,length);body.sizeDelta=new Vector2(width,rowStart+length);}
@@ -72,7 +72,7 @@ namespace CivilizationReset {
    if(!ServiceEndpoint.TryUrl(path,out url)){busy=false;error=ServiceEndpoint.ConfigurationError;Draw();yield break;}
    using(var r=UnityWebRequest.Get(url)){request=r;r.timeout=8;yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);request=null;
     WeeklyRanking next=null;try{if(r.responseCode==200)next=JsonUtility.FromJson<Envelope>(r.downloadHandler.text)?.data;}catch{}
-    if(next!=null&&next.Valid(week,cursor)){data=next;week=next.week_key;}else error=r.responseCode==401?"登录已过期，请重新登录。":"排行暂不可用，请点击刷新重试。";
+    if(next!=null&&next.Valid(week,cursor)){data=next;week=next.week_key;}else {error=r.responseCode==401?"登录已过期，请重新登录。":r.responseCode==200?"排行数据格式异常，请刷新重试。":r.responseCode==0?"连接中断，请检查网络后刷新。":"排行服务暂不可用（HTTP "+r.responseCode+"），请刷新重试。";Debug.LogWarning("Weekly ranking failed: HTTP "+r.responseCode+", valid payload="+(next!=null&&next.Valid(week,cursor)));}
    }busy=false;Draw();
   }
   void Update(){if(!owner||!owner.isActiveAndEnabled){Destroy(gameObject);return;}if(screen!=new Vector2(Screen.width,Screen.height))Draw();if(Input.GetKeyDown(KeyCode.Escape))Destroy(gameObject);}

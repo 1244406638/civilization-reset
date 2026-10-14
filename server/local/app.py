@@ -546,6 +546,17 @@ def lobby_summary(kind,role_id):
     return {'kind':'ready','ranking' if ranking else 'campaign':value} if value is not None else {'kind':'unavailable','message':'排行数据暂不可用，请稍后重试。' if ranking else '全服活动数据尚未配置或暂不可用。'}
 
 class Handler(BaseHTTPRequestHandler):
+    def development_ranking_roles(self):
+        # Growth profiles hold identity links; display data belongs to the role.
+        result={}
+        for (account,world),profile in self.server.profiles.items():
+            if world!='development-main':continue
+            roles=self.server.world_roles(account,world)
+            if len(roles)!=1 or roles[0].get('role_id')!=profile['role_id'] or roles[0].get('player_id')!=profile['player_id']:
+                raise ValueError('PROFILE_NOT_FOUND')
+            result[profile['player_id']]=roles[0]
+        return result
+
     def live_lobby_summary(self,kind,role_id):
         try:return self._live_lobby_summary(kind,role_id)
         except (sqlite3.Error,ValueError,KeyError,TypeError):return {'kind':'unavailable','message':'模块数据暂不可用，请重试。'}
@@ -553,7 +564,7 @@ class Handler(BaseHTTPRequestHandler):
     def _live_lobby_summary(self,kind,role_id):
         variable='CR_RANKING_SNAPSHOT' if kind=='ranking' else 'CR_CAMPAIGN_SNAPSHOT'
         if os.environ.get(variable):return lobby_summary(kind,role_id)
-        profiles={p['player_id']:p for (account,world),p in self.server.profiles.items() if world=='development-main'}
+        profiles=self.development_ranking_roles()
         own=next((p for p in profiles.values() if p['role_id']==role_id),None)
         if own is None:return {'kind':'unavailable','message':'角色档案暂不可用。'}
         stamp=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
@@ -871,7 +882,7 @@ class Handler(BaseHTTPRequestHandler):
             if set(query)-{'week_key','cursor','limit'} or any(len(v)!=1 for v in query.values()):raise ValueError('INVALID_ARGUMENT')
             server=self.server.server_selections.get(account,{}).get('last_server_id')
             if (not server and (account,'development-main') in self.server.profiles) or self.server.server_selections.get(account,{}).get('last_world_id')=='development-main':
-                profiles={p['player_id']:p for (owner,world),p in self.server.profiles.items() if world=='development-main'}
+                profiles=self.development_ranking_roles()
                 own=self.server.profiles.get((account,'development-main'))
                 if own is None:return self.auth_reply(404,code='PROFILE_NOT_FOUND')
                 return self.auth_reply(200,self.server.development_settlement.weekly_ranking(profiles,own['player_id'],query.get('week_key',[None])[0],int(query.get('cursor',['0'])[0]),int(query.get('limit',['20'])[0])))
@@ -881,7 +892,7 @@ class Handler(BaseHTTPRequestHandler):
             code=str(error)
             if code not in ('FORMAL_WORLD_UNAVAILABLE','PROFILE_NOT_FOUND','INVALID_WEEK','INVALID_ARGUMENT'):code='INVALID_ARGUMENT'
             return self.auth_reply(503 if code=='FORMAL_WORLD_UNAVAILABLE' else 404 if code=='PROFILE_NOT_FOUND' else 400,code=code)
-        except sqlite3.Error:return self.auth_reply(503,code='RANKING_UNAVAILABLE')
+        except (sqlite3.Error,KeyError,TypeError):return self.auth_reply(503,code='RANKING_UNAVAILABLE')
 
     def do_GET(self):
         if self.path=='/v1/auth/policies':

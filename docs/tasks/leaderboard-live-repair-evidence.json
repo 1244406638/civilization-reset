@@ -1,0 +1,31 @@
+{
+  "baseline": "897d3f080f4c311b0ea2f3a76fc48d14e987b01b",
+  "human_review": "pending",
+  "deployment": "450e65d4e34e41bb9e66b0dd63b57401",
+  "status": "passed",
+  "player_build": "not run; user requested no APK",
+  "files": {
+    "server/local/app.py": "c9a817a9277987025b68a8d086eb7ed7c6c81698f8fe0f3ced88fed281f38aba",
+    "server/local/test_api.py": "3c06b5cf3d1c2e61118d9fabc16df25932f7dbe9e588096dd2d57ce71a21c9ab",
+    "client/Assets/Game/UI/WeeklyRankingPanel.cs": "1081a4ce2cb857d8e6c744fa02bcdbd98ccb842257a60b0c9f8f530b9a0b7c07",
+    "tools/WeeklyRankingChecks.cs": "257fc1d002aa8c861254f259354394959a79989ffb79741b10a21983b1af2824",
+    ".artifacts/ranking-repair-editor-final.log": "0472da2b4d776fa92fef1e4a6d710389219355fab1216c7ccf056d292396c9cb",
+    ".artifacts/ranking-repair-deploy-final.log": "d12e19fd83e70c5f93ded7f4872ae1e5e6be6dc063a0f386cf3e797fa432abd4",
+    ".artifacts/ranking-remote-readonly-final.log": "ce7c9d891afaedf190027671e2d919c90890c7b1cf1568c9088c8fbc1b6b6129",
+    ".artifacts/ranking-real-http.json": "fe063e498d5ce943c954d7915685881483a1b3e042c27b2401190ba229d0d19d",
+    ".artifacts/fd20-1280-scores.png": "e99ca679933232be9683ce5ae8072009ff2c54c27c199977b793bd446dcf24e9",
+    ".artifacts/fd20-1280-rules.png": "deae554d288b732da5e4e37d00270fc90fac5ec98967e7ab164d8a2dd07f0373",
+    ".artifacts/fd20-1280-empty.png": "6a3ab56b56e3e7717611c57828067f71e75becaeeaa9580015b51ed9157466c6",
+    ".artifacts/fd20-1280-failed.png": "7cbb26cd953e060118aad1633691b272da3f696e3da4d1480ec4531ccf9a5c44",
+    ".artifacts/fd20-1280-development.png": "9c596425a0ff52e783168cd15cd8c1cdf5d99eff73b2edbecf03fcf0f9b19623",
+    ".artifacts/fd20-1280-development-rules.png": "e1de8327ef57eedb103a90eca3b11d466076b75023fb4887955728ed926b8712",
+    ".artifacts/fd20-1280-http.png": "ffd40d14797cb55f09e292c90c610669044af384bb3cdb92f25fdfdccc029e1c",
+    ".artifacts/fd20-640-scores.png": "9e7825a55f34cc41dfa9e1a37fee6a3d9fb40c26acbcfb72c8f014b96444ba73",
+    ".artifacts/fd20-640-rules.png": "a094453b1bdb81a3e73641df41a6ae1c688cd42ad9563815abe12dce6de05c99",
+    ".artifacts/fd20-640-empty.png": "d7a46f44430368ceb2a602579171edf1868f40f7f9b6aaaa1d6f6102e611a230",
+    ".artifacts/fd20-640-failed.png": "fdbba7966d1a2b1ec62fbe7bf1010ae3054e3e4ff55341311a63790e5948eaf3",
+    ".artifacts/fd20-640-development.png": "622ef9541dcb75e0f2b6e0911ec2876329b43019f26d509e9d45833cb2fe8684",
+    ".artifacts/fd20-640-development-rules.png": "13345e14e6df5c965c6d2f990ecb0d99a4f3b7f8524c711dce5e0c98532ed22e",
+    ".artifacts/fd20-640-http.png": "662d90ca313caba0161e0ac272e336c4c98f9dca7dd19da1c6c464d6e9f80c2a"
+  }
+}
