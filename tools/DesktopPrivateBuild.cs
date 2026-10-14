@@ -10,6 +10,8 @@ using UnityEngine.EventSystems;
 using CivilizationReset;
 public static class DesktopPrivateBuild {
  private static bool privateValidation;
+ private static bool delivery;
+ public static void RunDelivery(){delivery=true;Run();}
  public static void RunValidation(){privateValidation=true;Run();}
  public static void Run(){
   if(!Path.GetFullPath(Application.dataPath).Replace('\\','/').Contains("/.artifacts/"))throw new Exception("Build only in isolated artifacts project");
@@ -21,8 +23,9 @@ public static class DesktopPrivateBuild {
   EditorSceneManager.SaveScene(scene,"Assets/DesktopEntry.unity");
   PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="CivilizationResetFriends";PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone,ScriptingImplementation.Mono2x);PlayerSettings.insecureHttpOption=InsecureHttpOption.DevelopmentOnly;PlayerSettings.runInBackground=true;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=720;
   string output=Path.GetFullPath("../desktop-friends/CivilizationReset.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));
+  if(delivery){output=Path.GetFullPath("../desktop-friends-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"/CivilizationReset.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));}
   if(privateValidation){output=Path.GetFullPath("../desktop-friends-qa/CivilizationReset.exe");Directory.CreateDirectory(Path.GetDirectoryName(output));} var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/DesktopEntry.unity"},locationPathName=output,target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development,extraScriptingDefines=privateValidation?new[]{"CR_DESKTOP_INVITE_QA"}:new string[0]});
-  Debug.Log("DESKTOP BUILD "+result.summary.result+" errors="+result.summary.totalErrors);EditorApplication.Exit(result.summary.result==BuildResult.Succeeded?0:1);
+  Debug.Log("DESKTOP OUTPUT "+output);Debug.Log("DESKTOP BUILD "+result.summary.result+" errors="+result.summary.totalErrors);EditorApplication.Exit(result.summary.result==BuildResult.Succeeded?0:1);
  }
 }
 #endif

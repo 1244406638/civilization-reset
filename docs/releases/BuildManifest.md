@@ -856,3 +856,9 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-14 全项目回归审计：Python业务215、Node房间149、工具Python27、JS桥接6文件及4生成检查通过；UI01–07/结算总检查、当前设置/图鉴检查通过。修复大厅EditMode预览错误创建ContentRuntime；藏匿退出网络测试改为相关回执/新快照等待，原失败和修复证据保留。远端服务active且配置目标三项房间代码哈希与本机相同，无部署/构建/用户数据修改。欠项见docs/tasks/project-audit-20261014.md；人工审核待审核。
 
 2026-10-15 图鉴故事回看记录：客户端接入现有story-triggers确认，恢复trigger_read，校验回执ID/版本/acknowledged，失败不标记成功，防并发；与文化类别确认及英灵权益分离。确认按钮限宽居中。Python图鉴5项、引擎回执11项通过；42张合成截图与6次同实例尺寸切换通过，AI复查640底部和1280按钮。协议、服务端运行逻辑与素材未变更；无APK/EXE构建、部署或远端真人联网点击验收。输入摘要为“继续接入游戏内容”，AI修改客户端/测试，人工审核待审核。原始日志在.artifacts，摘要见docs/releases/codex-replay-evidence.json。
+
+2026-10-15 main同步及Windows交付：在独立Git工作目录核验b7d4429已提交树；原工作区未提交资源/本机配置未纳入。217项Python业务（显式CR_ROOM_NODE、无跳过）、149项Node房间（显式CR_TEST_PYTHON）、27项工具、6项JS桥接、4项生成一致性及ProjectUiAudit通过。首轮Python缺Node路径跳14项、Node缺Python路径导致1失败4取消，保留日志后修正测试环境全量复跑通过。当前树3408文件、2672文本启发式敏感扫描，5处云密钥模式命中均确认处于SVG嵌入图像Base64中，未发现真实凭证或禁止产物路径；不是正式安全审计。
+
+用户追加要求打EXE，DesktopPrivateBuild新增RunDelivery使用时间戳目录，保留旧包；使用IP证书固定信任和邀请账号登录，未注入本地测试登录宏。团结2022.3.62t16 Windows64 Development构建Succeeded errors=0；增量编译首轮旧依赖图漏MapScenery/LootArt，构建器自动重建依赖图后成功，最终程序集包含当前源码。实际EXE启动、日志无Exception/Error，远端/health 200且证书指纹匹配。computer-use窗口捕获两次超时（FrameArrived timed out/window capture timed out），未执行登录点击/截图验收/300秒对局。产物.artifacts/CivilizationReset-Windows-20261015.zip，不入Git。游戏进程保持打开供用户验证。
+
+未完成项仍以project-audit-20261014.md为准；main同步不代表正式上线、完整文档验收或人工审核完成。人工审核待审核；不部署、不改服务器数据。

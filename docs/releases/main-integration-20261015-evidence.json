@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-15",
+  "baseline": "b7d442946226a8e90c586904089c42897b1fb0f6",
+  "main_before": "17fcb4c65fd43a134e6e8aa524571ccd9c9c6016",
+  "review": "human pending",
+  "checks": [
+    "Python 217 passed",
+    "Node 149 passed",
+    "tools Python 27 passed",
+    "JS bridge 6 passed",
+    "4 codegen checks passed",
+    "ProjectUiAudit passed",
+    "Windows build Succeeded errors=0",
+    "IP health 200 and certificate pin match"
+  ],
+  "not_verified": [
+    "actual UI capture: timed out twice",
+    "new EXE login clicks",
+    "300 second match",
+    "external friends network"
+  ],
+  "hashes": [
+    {
+      "path": ".artifacts/main-integration-python-full.log",
+      "sha256": "947F50DBC9F6D348D4E6C953A4E4DF12C0F4C5DF6F9D43BB5F3B13DD4DDD21D1"
+    },
+    {
+      "path": ".artifacts/main-integration-room-final.log",
+      "sha256": "FD61F9C28EFED17694064773FB8D40589E62124D2EBA9E312A3EC73EE1EBB335"
+    },
+    {
+      "path": ".artifacts/main-integration-tools.log",
+      "sha256": "BA39592FAAC5BAFD4B97856CA457BE97B17D96D48DA808511596C377B1E7319B"
+    },
+    {
+      "path": ".artifacts/main-integration-bridges.log",
+      "sha256": "190A31D08A5FB268208761F2AB371A85E550D0460E1B8F7BAF7ECC588811F70B"
+    },
+    {
+      "path": ".artifacts/main-integration-ui.log",
+      "sha256": "DFF3DD7A15C4E200D5E552EB35B6A02626D95CD4D059F04F8B00C0B75F98A1D5"
+    },
+    {
+      "path": ".artifacts/main-integration-exe.log",
+      "sha256": "693518D0D1E9BCBEE483A96B10DAF3800DE2D8AE3B0CA766050A0FD71AC29983"
+    },
+    {
+      "path": ".artifacts/main-integration-secret-scan.json",
+      "sha256": "B5C1DB168FD4569639B8E027EEDD3AB87E7A0F32D0E4F51752F97C1A140CDC6D"
+    },
+    {
+      "path": ".artifacts/CivilizationReset-Windows-20261015.zip",
+      "sha256": "20AA9817D93BF64B2BD3D694251D490E01895C1DF06C6079A167641086CA120F"
+    },
+    {
+      "path": ".artifacts/desktop-friends-20261015-014440/CivilizationReset_Data/Managed/Assembly-CSharp.dll",
+      "sha256": "882A51DCC2C8633502FAB599ECA54C818E66D2B53BA24928377E188CD49140AF"
+    }
+  ]
+}
