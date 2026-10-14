@@ -1,0 +1,9 @@
+{
+  "captures": 64,
+  "sha256": "3FF824A42235CE6A98B6086C80FC1C4ACA056650266DF013F4BA8F0B7D64AB41",
+  "human_review": "pending",
+  "checks": 115,
+  "baseline": "0fb2dc53cf94204359d78fb5ac9390cc705fd20d",
+  "log": "map-guidance-final115.log",
+  "live_match": "not_run"
+}

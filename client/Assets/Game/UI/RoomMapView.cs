@@ -136,6 +136,11 @@ namespace CivilizationReset
             if(dragging&&!Input.GetMouseButton(0)){dragging=false;joystick=Vector2.zero;}
             return Vector2.ClampMagnitude(dragging?joystick:keys,1);
         }
+        private static void MapTag(Vector2 center,string text,GUIStyle source){
+            var style=new GUIStyle(source){fontSize=source.fontSize<=16?12:14,alignment=TextAnchor.MiddleCenter,wordWrap=false,padding=new RectOffset(7,7,2,2),normal={textColor=new Color(.08f,.21f,.32f)}};
+            float width=style.CalcSize(new GUIContent(text)).x;var rect=new Rect(center.x-width/2,center.y-12,width,24);
+            Fill(rect,new Color(.74f,.62f,.37f));Fill(new Rect(rect.x+1,rect.y+1,rect.width-2,rect.height-2),new Color(.94f,.97f,1,.97f));GUI.Label(rect,text,style);
+        }
         private static void ShadowLabel(Rect r,string text,GUIStyle style){var previous=style.normal.textColor;style.normal.textColor=new Color(.02f,.04f,.08f,.95f);GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),text,style);style.normal.textColor=previous;GUI.Label(r,text,style);}
         private static void Fill(Rect r,Color color){var prior=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=prior;}
         public static string LootCaption(RoomGameplay.Point item){switch(item.kind){case "memory":return "记忆碎片 +"+item.amount;case "health":return "生命包";case "relic":return RoomGameplay.ItemName(item.kind,item.variant);case "box":return "目标盲盒";case "story":return "故事收藏物";default:return "地面物品";}}
@@ -153,10 +158,11 @@ namespace CivilizationReset
             foreach(var room in Map.rooms){var p=point(room.x,room.y+room.h);var rect=new Rect(p.x,p.y,room.w*scale,room.h*scale);
                 if(!rect.Overlaps(new Rect(0,0,viewport.width,viewport.height)))continue;
                 if(!floorVariants)floorVariants=CivilizationReset.Content.ContentAssets.Load<Texture2D>("WorldArt/M001-floor-v2");
-                if(!FullMap&&scenery.Floor(rect,room,floorVariants)){}
+                if(FullMap)Fill(rect,new Color(.85f,.91f,.94f));
+                else if(scenery.Floor(rect,room,floorVariants)){}
                 else if(floorVariants&&!FullMap){int variant=string.IsNullOrEmpty(room.id)?0:(room.id[0]-'A')%4;float split=578f/1254f;var uv=new Rect(variant%2*.5f,variant<2?1-split:0,.5f,variant<2?split:1-split);GUI.DrawTextureWithTexCoords(rect,floorVariants,uv);}
                 else if(floorArt){GUI.DrawTexture(rect,floorArt,ScaleMode.StretchToFill);}else Fill(rect,new Color(.22f,.29f,.34f));
-                if(FullMap){var center=point(room.x+room.w/2,room.y+room.h/2);var tag=new Rect(center.x-14,center.y-14,28,28);Fill(tag,new Color(.05f,.12f,.24f,.85f));ShadowLabel(tag,room.id,label);}
+                if(FullMap){var center=point(room.x+room.w/2,room.y+room.h*.85f);MapTag(center,room.id+" 房间",label);}
             }
             foreach(var wall in Map.walls){var p=point(wall.x,wall.y+wall.h);var r=new Rect(p.x,p.y,wall.w*scale,wall.h*scale);if(!r.Overlaps(new Rect(0,0,viewport.width,viewport.height)))continue;if(!FullMap)MapScenery.Wall(r,scale);else {Fill(r,new Color(.08f,.15f,.23f));Fill(new Rect(r.x,r.y,r.width,Mathf.Min(3,r.height)),new Color(.72f,.61f,.36f));}}
             var ownFeet=point(camera.x,camera.y);var ownBody=new Rect(ownFeet.x-578*scale,ownFeet.y-1700*scale,1156*scale,1700*scale);
@@ -233,24 +239,23 @@ namespace CivilizationReset
                 }
             }
             if(FullMap){
-                foreach(var node in KnownNodes){var p=point(node.x,node.y);Fill(new Rect(p.x-4,p.y-4,8,8),node.completed?Color.gray:Color.cyan);var tag=new Rect(p.x+7,p.y-20,104,26);Fill(tag,new Color(.03f,.09f,.16f,.9f));ShadowLabel(tag,node.completed?"任务 · 完成":"任务 · 已知",label);}
+                foreach(var node in KnownNodes){var p=point(node.x,node.y);Fill(new Rect(p.x-4,p.y-4,8,8),node.completed?Color.gray:Color.cyan);MapTag(new Vector2(p.x,p.y+16),node.completed?"公共任务已完成":"公共任务",label);}
                 var hunt=Array.Find(Map.rooms,r=>r.id==HuntRoom);
-                if(hunt!=null){var p=point(hunt.x,hunt.y+hunt.h);Fill(new Rect(p.x,p.y,hunt.w*scale,hunt.h*scale),new Color(1,.35f,.1f,.18f));var tag=new Rect(p.x+8,p.y+8,Mathf.Min(140,hunt.w*scale-16),26);Fill(tag,new Color(.25f,.06f,.03f,.9f));ShadowLabel(tag,"追猎 · "+hunt.id,label);}
+                if(hunt!=null){var p=point(hunt.x,hunt.y+hunt.h);Fill(new Rect(p.x,p.y,hunt.w*scale,hunt.h*scale),new Color(1,.35f,.1f,.18f));MapTag(new Vector2(p.x+hunt.w*scale/2,p.y+hunt.h*scale*.4f),"追猎线索 · "+hunt.id,label);}
             }
             if(FullMap)DrawActor(State.self.actor_id,point(State.self.x,State.self.y),scale,true,false,false,false);
             if(!FullMap&&Gameplay!=null)foreach(var node in Gameplay.nodes??new RoomGameplay.Node[0]){
-                var p=point(node.x,node.y);var text=new Rect(p.x-70,p.y+12,180,28);Fill(text,new Color(.05f,.09f,.14f,.9f));
-                ShadowLabel(text,node.completed?"公共任务 · 已完成":"公共任务",label);
+                var p=point(node.x,node.y);MapTag(new Vector2(p.x,p.y+28),node.completed?"公共任务已完成":"公共任务 · 长按2秒",label);
             }
             if(Gameplay!=null){
-                foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);ShadowLabel(new Rect(screen.x+8,screen.y,150,26),"提交点 "+p.room,label);}
-                foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);ShadowLabel(new Rect(screen.x+8,screen.y-25,150,26),"调查 "+p.room,label);}
+                foreach(var p in Gameplay.submit_points??new RoomGameplay.GoalPoint[0]){var screen=point(p.x,p.y);Fill(new Rect(screen.x-6,screen.y-6,12,12),Color.white);MapTag(new Vector2(screen.x,screen.y+28),"提交目标 · "+p.room,label);}
+                foreach(var p in Gameplay.survey_points??new RoomGameplay.GoalPoint[0]){if(p.completed)continue;var screen=point(p.x,p.y);Fill(new Rect(screen.x-5,screen.y-5,10,10),Color.yellow);MapTag(new Vector2(screen.x,screen.y-26),"调查 · "+p.room,label);}
             }
 
             GUI.EndGroup();
             var button=new GUIStyle(GUI.skin.button){font=font,fontSize=18,normal={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},hover={background=Art("btn_secondary_normal"),textColor=new Color(.06f,.2f,.34f)},active={background=Art("btn_secondary_pressed"),textColor=new Color(.06f,.2f,.34f)}};
             if(GUI.Button(new Rect(viewport.xMax-150,viewport.y+8,140,44),FullMap?"关闭地图":"地图（M）",button))FullMap=!FullMap;
-            ShadowLabel(new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"自己与已知任务 · 黄点调查 / 白点提交":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
+            ShadowLabel(FullMap?new Rect(viewport.x+10,viewport.yMax-45,viewport.width-20,40):new Rect(viewport.x+10,viewport.y+8,viewport.width-170,50),Spectating?"有限观战 · 仅显示公开视野":FullMap?"地图：黄色调查 · 白色提交 · 沿门口通行":"WASD / 摇杆移动 · E交互 / 空格攻击",label);
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.M){FullMap=!FullMap;Event.current.Use();}
             if(!FullMap&&!Spectating){
                 CheckControlLayout();var pad=new Rect(viewport.x+18,viewport.yMax-132,114,114);if(SettingsRuntime.LeftHanded)pad.x=viewport.xMax-132;Picture(pad,"joystick_base",Color.white);

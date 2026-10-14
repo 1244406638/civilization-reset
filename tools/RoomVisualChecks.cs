@@ -27,6 +27,11 @@ public sealed class RoomVisualRunner:MonoBehaviour
         view.GetType().GetProperty("selectedSizeIndex",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).SetValue(view,count-1,null);view.Show();
     }
     IEnumerator Start(){
+        var objective=new RoomGameplay.Objective{type="O003",state="ready",current_count=3,required_count=3};
+        Check(RoomGameplay.ObjectiveText(objective).Contains("02:00"),"unpublished submission timing is remaining clock");
+        Check(RoomGameplay.ObjectiveText(objective,new[]{new RoomGameplay.GoalPoint{room="B"},new RoomGameplay.GoalPoint{room="K"}}).Contains("B / K"),"published server rooms guide submission");
+        Check(RoomGameplay.ObjectiveText(objective,null,110).Contains("同步中"),"missing published points never repeat future timing");
+        objective.state="accepted";Check(RoomGameplay.ObjectiveText(objective).Contains("继续存活"),"accepted objective still requires survival");
         Check(LootArt.Index("memory",null)==-1&&LootArt.Index("health",null)==1&&LootArt.Index("box",null)==2,"memory retains reference art; generated icons supplement other loot");
         Check(LootArt.Index("relic","RV01")==3&&LootArt.Index("relic","RV02")==4&&LootArt.Index("relic","RV03")==5,"three distinct relic icons");
         Check(LootArt.Index("unknown",null)==-1&&LootArt.Index("relic","unknown")==-1,"unknown loot uses fallback");

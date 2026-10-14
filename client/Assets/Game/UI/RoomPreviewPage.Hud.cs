@@ -54,7 +54,7 @@ namespace CivilizationReset {
    HudMiniMap(new Rect(width-(compact?114:168),132,compact?100:154,compact?100:138));
    float cardWidth=Mathf.Min(compact?258:340,width-24),cardHeight=compact?100:138;var card=new Rect(12,compact?130:142,cardWidth,cardHeight);HudArt(card,"hud_task");HudArt(new Rect(card.x+14,card.y+12,22,22),"icon_target");
    GUI.Label(new Rect(card.x+44,card.y+8,cardWidth-60,28),"个人目标 · 保持存活",HudText(textSize));
-   GUI.Label(new Rect(card.x+16,card.y+36,cardWidth-32,compact?42:60),RoomGameplay.ObjectiveText(self.objective),HudText(compact?16:18));
+   GUI.Label(new Rect(card.x+16,card.y+36,cardWidth-32,compact?42:60),RoomGameplay.ObjectiveText(self.objective,game.submit_points,seconds),HudText(compact?16:18));
    GUI.Label(new Rect(card.x+16,card.yMax-25,cardWidth-32,22),"随身记忆 "+self.memory+" · 公共进度 "+game.public_progress+" / 100",HudText(16));
    string status=!connected?"连接中断，操作已暂停":game.frozen?"对局结束，等待结算":self.stone_remaining_ms>0?"石化 "+(self.stone_remaining_ms/1000).ToString("0.0")+" 秒":self.hide_state=="hidden"?"正在藏匿":self.pending_attack?"攻击准备中":self.interaction_remaining_ms>0?"交互中 "+(self.interaction_remaining_ms/1000).ToString("0.0")+" 秒":actionMessage;
    int nearbyMemory=0;foreach(var item in game.items??new RoomGameplay.Point[0])if(item.kind=="memory")nearbyMemory++;
