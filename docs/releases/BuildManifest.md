@@ -829,3 +829,6 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 
 
 2026-10-14 排行榜参考风格布局：按UI06通用弹窗、文明长卷条目卡及btn_compact_normal重排标题、周范围、列表、本人卡和底部返回按钮，查询选项收纳历史周/刷新/规则。资源包没有独立完整排行榜定稿，本轮是沿用既有视觉规范的适配，不宣称逐像素还原。无新增素材/依赖，接口及成绩计算未变；未打APK/EXE、未部署服务器。验证见docs/tasks/leaderboard-reference-layout.md，人工审核待审核。
+
+
+2026-10-14 文明长卷总览/详情补齐：保留既有UI06参考布局，加入时代点击详情、双向翻页、贡献说明、最近记录、状态图标、真实门槛进度、时间格式化及独立紧凑条目布局。WorldProgress适配层保留接口已有的threshold/map_ids/story_preview/recent_contributions，不新增服务器字段或结算逻辑。未配置门槛不画百分比；旧快照保留并标记；内测明确不累计正式贡献。没有新增正式门槛/内容审核配置、服务器部署或APK/EXE构建。人工审核待审核，验证记录见docs/tasks/civilization-scroll-complete.md。

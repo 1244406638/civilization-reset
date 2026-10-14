@@ -265,7 +265,7 @@ namespace CivilizationReset
             }
             if(evt=="RankingRequested"){ShowRanking();dispatch("RankingRequested");return;}
             if(evt=="GrowthRequested"){
-                ShowGrowth();return;
+                growthInfo=null;ShowGrowth();return;
             }
             if(evt=="TrainingRequested"||evt=="CharactersRequested"||evt=="LobbyRetryRequested"){dispatch(evt);return;}
             string title=evt=="MatchPrepareRequested"?"匹配尚未开放":evt=="OutfitRequested"?"角色装扮":evt=="InventoryRequested"?"背包":evt=="CodexRequested"||evt=="MapInfoRequested"?"文明图鉴":evt=="RankingRequested"?"综合排行":evt=="NoticeRequested"?"公告":"设置";
@@ -285,9 +285,10 @@ namespace CivilizationReset
             if(modalState=="growth")ShowGrowth();
             TryReleaseNotice();
         }
-        private int growthPage;
+        private int growthPage;private string growthInfo;
         private void ShowGrowth()
         {
+            if(growthInfo!=null){ShowGrowthInformation();return;}
             var copy=new Dictionary<string,string>{{"GrowthSubtitle",campaign==null?campaignError:campaignStale?"旧进度，仅供参考 · 点击下方重新读取":campaign.release_state=="preparing"?"达标，等待开放 · 以服务端发布为准":"全服共享进度 · "+LobbyCampaign.StateName(campaign.release_state)}};
             int pages=campaign==null?1:(campaign.stages.Length+3)/4;growthPage=Mathf.Clamp(growthPage,0,pages-1);
             if(campaign!=null&&!string.IsNullOrEmpty(campaign.world_id)){
@@ -304,20 +305,18 @@ namespace CivilizationReset
             }
             if(campaign!=null&&!string.IsNullOrEmpty(campaign.world_id))for(int i=0;i<4;i++)if(growthPage*4+i<campaign.stages.Length&&campaign.stages[growthPage*4+i].title==campaign.next_zone_name)copy["EraSubtitle"+i]=string.IsNullOrEmpty(campaign.next_story_preview)?"故事预告待公布":campaign.next_story_preview;
             if(pages>1)copy["GrowthTitle"]="文明长卷 · "+(growthPage+1)+" / "+pages;
+            if(campaign!=null){copy["GrowthSubtitle"]=(campaignStale?"旧数据 · ":campaign.data_scope=="development"?"内测展示 · ":"")+"当前："+campaign.current_era_name+" · 累计 "+ShortNumber(campaign.current)+" / "+(campaign.target>0?ShortNumber(campaign.target):campaign.release_state=="complete"?"全部已开放":"门槛待配置");copy["ContributionRule"]=(campaignStale?"进度待刷新 · ":"")+(campaign.data_scope=="development"?"内测不计正式贡献 · ":"本人近期贡献 "+campaign.recent_contribution+" · ")+"更新："+GrowthStamp(campaign.as_of);}
             Show("growth",copy);
-            if(campaign!=null)for(int i=0;i<4;i++)if(growthPage*4+i>=campaign.stages.Length)foreach(var prefix in new[]{"EraPlaque","EraNumber","EraTitle","EraState","EraSubtitle"}){var empty=modal.transform.Find(prefix+i);if(empty)empty.gameObject.SetActive(false);}
-            if(pages>1){
-                var next=RectNode("Era page",modal.transform,new float[]{1170,250,220,55});var image=next.gameObject.AddComponent<Image>();image.sprite=Art("btn_compact_normal");
-                var b=next.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>{growthPage=(growthPage+1)%pages;ShowGrowth();});
-                var text=RectNode("Label",next,new float[]{0,0,220,55}).gameObject.AddComponent<Text>();text.font=font;text.fontSize=24;text.text=growthPage==pages-1?"回到首页":"下一页";text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;
-            }
-            if(campaign==null||campaignStale){
-                var refresh=RectNode("Progress retry",modal.transform,new float[]{610,786,700,50});var touch=refresh.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;
-                var button=refresh.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>{dispatch("CampaignRetryRequested");});
-                var label=RectNode("Retry label",refresh,new float[]{0,0,700,50}).gameObject.AddComponent<Text>();label.font=font;label.fontSize=24;label.color=new Color32(20,63,105,255);label.text="进度待刷新 · 点击重试";label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
-                var old=modal.transform.Find("ContributionRule");if(old)old.gameObject.SetActive(false);
-            }
+            for(int i=0;i<4;i++)if(campaign==null||growthPage*4+i>=campaign.stages.Length)foreach(var prefix in new[]{"EraPlaque","EraNumber","EraTitle","EraState","EraSubtitle"}){var empty=modal.transform.Find(prefix+i);if(empty)empty.gameObject.SetActive(false);}
+            if(campaign!=null&&campaign.target>0){var subtitle=modal.transform.Find("GrowthSubtitle").GetComponent<RectTransform>();subtitle.anchoredPosition+=new Vector2(0,12);var track=RectNode("World progress",modal.transform,new float[]{650,318,620,6});track.gameObject.AddComponent<Image>().color=new Color(.12f,.25f,.37f);var fill=RectNode("Fill",track,new float[]{0,0,620*Mathf.Clamp01((float)((double)campaign.current/campaign.target)),6});fill.gameObject.AddComponent<Image>().color=new Color(.25f,.7f,.95f);}
+            for(int i=0;i<4;i++){int at=growthPage*4+i;if(campaign==null||at>=campaign.stages.Length)continue;var icon=RectNode("Era icon "+i,modal.transform,new float[]{1190,368+i*115,28,28}).gameObject.AddComponent<Image>();icon.sprite=Art(GrowthIcon(campaign.stages[at].state));icon.preserveAspect=true;icon.color=new Color(.12f,.3f,.48f);icon.raycastTarget=false;var hit=RectNode("Era detail "+i,modal.transform,new float[]{525,330+i*115,864,108});hit.gameObject.AddComponent<Image>().color=Color.clear;hit.gameObject.AddComponent<Button>().onClick.AddListener(()=>{growthInfo=campaign.stages[at].zone_id;ShowGrowth();});}
+            GrowthButton("Era previous","上一页",510,844,240,()=>{growthPage=Math.Max(0,growthPage-1);ShowGrowth();},growthPage>0);
+            GrowthButton("Era page",growthPage==pages-1?"回到首页":"下一页",1160,844,240,()=>{growthPage=(growthPage+1)%pages;ShowGrowth();},pages>1);
+            GrowthButton("Growth rules","贡献说明",515,250,180,()=>{growthInfo="rules";ShowGrowth();});
+            GrowthButton("Growth records","贡献记录",1230,250,180,()=>{growthInfo="records";ShowGrowth();});
+            if(campaign==null||campaignStale)GrowthButton("Progress retry","进度待刷新 · 点击重试",610,786,700,()=>dispatch("CampaignRetryRequested"));
         }
+
         public static string ShortNumber(long value){return value>=1000000000000L?(value/1000000000000d).ToString("0.#")+"万亿":value>=100000000?(value/100000000d).ToString("0.#")+"亿":value>=10000?(value/10000d).ToString("0.#")+"万":value.ToString();}
         public void SetRanking(LobbyRanking value,string state)
         {

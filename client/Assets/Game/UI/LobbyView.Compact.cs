@@ -85,6 +85,7 @@ namespace CivilizationReset
         }
         private void BuildCompactModal(float w,float h)
         {
+            if(modalState=="growth"){BuildGrowthCompact(w,h);return;}
             var scrim=CompactBox("Compact modal scrim",compactRoot,0,0,w,h,new Color(0,0,0,.7f));scrim.raycastTarget=true;
             var plate=CompactBox("Compact modal",compactRoot,8,8,w-16,h-16,Color.white);plate.sprite=Art("panel_celestial");plate.type=Image.Type.Sliced;plate.pixelsPerUnitMultiplier=6;var panel=plate.rectTransform;
             var buttons=modal.GetComponentsInChildren<Button>(false);

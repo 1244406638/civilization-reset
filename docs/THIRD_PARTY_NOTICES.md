@@ -568,3 +568,6 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 
 
 2026-10-14 排行榜参考风格布局：按UI06通用弹窗、文明长卷条目卡及btn_compact_normal重排标题、周范围、列表、本人卡和底部返回按钮，查询选项收纳历史周/刷新/规则。资源包没有独立完整排行榜定稿，本轮是沿用既有视觉规范的适配，不宣称逐像素还原。无新增素材/依赖，接口及成绩计算未变；未打APK/EXE、未部署服务器。验证见docs/tasks/leaderboard-reference-layout.md，人工审核待审核。
+
+
+2026-10-14 文明长卷继续复用UI06 panel_celestial、era_row、既有按钮/状态图标，无新增外部素材或依赖。人工审核待审核。

@@ -5,11 +5,11 @@ namespace CivilizationReset
 {
     [Serializable] public sealed class LobbyCampaign
     {
-        [Serializable] public sealed class Stage { public string zone_id,title,state,category; }
+        [Serializable] public sealed class Stage { public string zone_id,title,state,category,story_preview; public long threshold;public bool threshold_known;public string[] map_ids; }
         public string data_scope,campaign_id,scope,next_zone_id,next_zone_name,as_of,release_state;
         public string world_id,current_era_name,next_story_preview;public string[] opened_maps;public long recent_contribution;
         public long revision,current,target,published_revision;
-        public Stage[] stages;
+        public Stage[] stages;public WorldProgress.Contribution[] recent_contributions;
         public bool Valid()
         {
             if(string.IsNullOrEmpty(campaign_id)||scope!="global"||string.IsNullOrEmpty(next_zone_name)||string.IsNullOrEmpty(as_of)||revision<0||current<0||(target<=0&&release_state!="configuration_required"&&release_state!="complete")||target<0||revision>9007199254740991L||current>9007199254740991L||target>9007199254740991L)return false;
@@ -39,14 +39,14 @@ namespace CivilizationReset
             if(world_id!=expectedWorld||string.IsNullOrEmpty(world_id)||eras==null||eras.Length!=9||opened_maps==null||recent_contributions==null||total_points<0||revision<0)return null;
             var stages=new LobbyCampaign.Stage[eras.Length];string current=null,next=null;long recent=0;
             for(int i=0;i<eras.Length;i++){
-                var e=eras[i];if(e==null||e.era_id!="E"+i.ToString("000")||string.IsNullOrEmpty(e.title)||e.map_ids==null)return null;
-                stages[i]=new LobbyCampaign.Stage{zone_id=e.era_id,title=e.title,state=e.state,category=i<2?"myth":"history"};
+                var e=eras[i];if(e==null||e.era_id!="E"+i.ToString("000")||string.IsNullOrEmpty(e.title)||e.map_ids==null||e.threshold<0||e.threshold>9007199254740991L)return null;
+                stages[i]=new LobbyCampaign.Stage{zone_id=e.era_id,title=e.title,state=e.state,category=i<2?"myth":"history",story_preview=e.story_preview,threshold=e.threshold,threshold_known=e.threshold>0||i==0,map_ids=e.map_ids};
                 if(e.era_id==current_era_id&&e.state=="published")current=e.title;
                 if(next==null&&e.state!="published")next=e.title;
             }
             if(current==null)return null;
             foreach(var c in recent_contributions){if(c==null||string.IsNullOrEmpty(c.match_id)||c.points<0||c.points>7)return null;recent+=c.points;}
-            var value=new LobbyCampaign{campaign_id="world:"+world_id,scope="global",world_id=world_id,current_era_name=current,next_zone_name=next??"全部阶段已开放",as_of=updated_at,release_state=content_state,revision=revision,current=total_points,target=next_threshold,stages=stages,opened_maps=opened_maps,next_story_preview=next_story_preview,recent_contribution=recent};
+            var value=new LobbyCampaign{campaign_id="world:"+world_id,scope="global",world_id=world_id,current_era_name=current,next_zone_name=next??"全部阶段已开放",as_of=updated_at,release_state=content_state,revision=revision,current=total_points,target=next_threshold,stages=stages,opened_maps=opened_maps,next_story_preview=next_story_preview,recent_contribution=recent,recent_contributions=recent_contributions};
             return value.Valid()?value:null;
         }
     }
