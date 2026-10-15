@@ -98,7 +98,25 @@ public sealed class ContentChecksRunner:MonoBehaviour
             }else Check(cache.ReadActive()==null&&downloader.Current.stage==((scenario=="slow"||scenario=="disable")?ContentDownloader.Stage.Cancelled:ContentDownloader.Stage.Failed),"failure cannot activate");
             if(scenario=="invalid-manifest"||scenario=="tampered-manifest")Check(requests==0,"invalid manifest downloaded no resources");
             if(scenario=="bad"||scenario=="redirect")Check(requests==3,"bounded retries without following redirects");
-            Check(Directory.GetFiles(Path.Combine(root,scenario,"staging")).Length==0,"temporary cleanup");Destroy(go);yield return null;
+            Check(Directory.GetFiles(Path.Combine(root,scenario,"staging")).Length==0,"temporary cleanup");
+            if(scenario=="slow"||scenario=="disable"){
+                mode="good";go.SetActive(true);
+                // Reopen the same cache, as after returning to the interrupted startup flow.
+                cache=Cache(scenario);
+                Check(downloader.BeginRemote("http://127.0.0.1:18792/manifest?version=v1","v1","lobby",trust,cache),"restart interrupted download "+scenario);
+                until=Time.realtimeSinceStartup+15;while(downloader.Busy&&Time.realtimeSinceStartup<until)yield return null;
+                Check(!downloader.Busy&&downloader.Current.stage==ContentDownloader.Stage.Ready&&cache.ReadActive()!=null,"interrupted flow recovers "+scenario);
+                Check(Directory.GetFiles(Path.Combine(root,scenario,"staging")).Length==0,"recovery removes temporary files "+scenario);
+            }
+            if(scenario=="good"){
+                var resource=Manifest().resources[0];File.WriteAllBytes(cache.BlobPath(resource),new byte[bytes.Length]);
+                Reject(()=>cache.ReadActive(),"same-size cached group corruption rejected before reuse");
+                int before=requests;
+                Check(downloader.BeginRemote("http://127.0.0.1:18792/manifest?version=v1","v1","lobby",trust,cache),"repair corrupt cached group");
+                until=Time.realtimeSinceStartup+15;while(downloader.Busy&&Time.realtimeSinceStartup<until)yield return null;
+                Check(downloader.Current.stage==ContentDownloader.Stage.Ready&&cache.ReadActive()!=null&&cache.Has(resource)&&requests==before+1,"corrupt blob redownloaded and verified once");
+            }
+            Destroy(go);yield return null;
         }
         mode="good";requests=0;
         var optional=Manifest();var cardBytes=Encoding.UTF8.GetBytes("optional card");

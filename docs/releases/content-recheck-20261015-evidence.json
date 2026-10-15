@@ -1,0 +1,24 @@
+{
+  "baseline": "71569669118aa79d770cf5b7fb5c3fa6e09c5931",
+  "checks": {
+    "cache": 115,
+    "runtime": 16,
+    "mock_platform_update": "PASS"
+  },
+  "build": "isolated QA AssetBundles only; no player build",
+  "deployment": "not run",
+  "human_review": "pending",
+  "sha256": {
+    "tools/ContentChecks.cs": "c0ca730eaaabd5581048fc68852829e6fe01990b5696aa19ff56819c6649b8fb",
+    ".artifacts/spec-ContentChecks-20261015.log": "18fd205f7f562e1cee525b110e7c57ec6cc1b64eed49cfd1aaab4c841c7f36cf",
+    ".artifacts/spec-content-recovery-20261015.log": "c12c858b6197b627c00e8d4fc6815eece9b9466f4116a81fc69bf9e33b116423",
+    ".artifacts/spec-ContentRuntimeChecks-20261015.log": "2a40f8ae32ad59ac25163b2ca4ff34bef67c78499b6185b492cffca2585ad7b3",
+    ".artifacts/spec-content-bridge-20261015.log": "3af183f3c599481c53ed9aef2fe4276656a39345d44e05a3ad53da3c55d440ef",
+    "client\\Assets\\Game\\Content\\ContentCache.cs": "f1dcf43baab00fa994cee4dbffcf80360cd67c24db3cd64bd9aeeca42601fdb9",
+    "client\\Assets\\Game\\Content\\ContentDownloader.cs": "6004d27976591aa25ca71e16f04ed8d4ea2786c4dbfa9eabad473dafd6fdb5b7",
+    "client\\Assets\\Game\\Content\\ContentManifest.cs": "791896262e5c01b9bff8f0a8d0d1e5e85a36a8b4d8b426aa83f46a04c7486889",
+    "client\\Assets\\Game\\Content\\ContentMediaView.cs": "29cbe7c7e7b946ed517c9e63845e2a4b450a29384008c380d6834d831b51c8fa",
+    "client\\Assets\\Game\\Content\\ContentRuntime.cs": "4ce95e27686b4a178cdd236dda7157c47928fc7c88b325c72a5ee528ca87b01b",
+    "client\\Assets\\Game\\Content\\PlatformCodeUpdate.cs": "2be89f681141ec3c990535081c194dfec407606ac9131280f4bf1358d0a09e2c"
+  }
+}
