@@ -1,0 +1,23 @@
+{
+  "baseline": "f68b9ade6e7c972fc192a7f4fe74f36255634624",
+  "review": "pending",
+  "build": "not run",
+  "deployment": "not run",
+  "checks": [
+    "19 world assertions and 12 era captures PASS",
+    "38 standard/large desktop/compact captures PASS",
+    "Header/stamp/summary height, row spacing and scroll-bottom checks PASS"
+  ],
+  "limitations": [
+    "Synthetic states; no mobile device test",
+    "Not a claim of global large-font coverage"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/LobbyView.Growth.cs": "e8382e52a7e5a60670ff42ef0d8c0eb5398eadbb5b93cb00149d3bbf5992cfe1",
+    "tools/CivilizationScrollChecks.cs": "4f3b17ec5ab0fd7453a643739564c6f6ad699727839c31342783e6bbb39e0d20",
+    ".artifacts/scroll-large-20261015.log": "59ab7ff526b086916e0cf02067a4aecda2dbe13de3e7bfcfa414a2cbaf46b0d3",
+    ".artifacts/scroll-large-fixed-20261015.log": "a27d4ad3dadd9810ddb7942c1732010c9846735d932e15d68b7cf46421d5060c",
+    ".artifacts/scroll-640-overview-large.png": "f8bb54ac8bacbe8d0575620ba793f056c19ab095bcec0239d763ff8abec92cf6",
+    ".artifacts/scroll-640-detail-bottom-large.png": "b350e36375fef01e993c8fc0064e53aba7bf9a25c08daa04dd1b48d5b175f8b8"
+  }
+}
