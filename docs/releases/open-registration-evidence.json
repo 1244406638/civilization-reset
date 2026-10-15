@@ -1,0 +1,25 @@
+{
+  "baseline": "6d15778",
+  "deployed_commit": "02e7adf",
+  "deployment_run": "c71e90c550c74bec911eacc420141e74",
+  "review": "pending",
+  "tests": {
+    "account_and_http": 10,
+    "engine_layout_sizes": 3,
+    "live_https": {
+      "pin_verified": true,
+      "registration_without_invite": 200,
+      "login_same_account": true,
+      "refresh": 200,
+      "fixture": "one qa_open account created; no role or match; credentials not logged"
+    }
+  },
+  "build": "not run by user request",
+  "sha256": {
+    "server/local/desktop_accounts.py": "b38c175b568318d446ac79d3a381e89693e763a0c7e558617b6d833929364f79",
+    "server/local/app.py": "ebbc81d7680d011365d64dee961c8a2c9c999e41a0c1872c8b70d04aaab6f740",
+    "client/Assets/Game/UI/DesktopLoginPage.cs": "d29ab645913fe618217d999c3d6a7eb4aa3d88157330e0b85d1d44bf1b8e273a",
+    "tools/desktop-config.sh": "da61661a4b7dfd31ab1ff4474af825e7d76434f45af879e582bd3b1a01935afe",
+    "tools/protocols/desktop-private-auth-v1.md": "e3682ae5c160c2ffd1643415ef1c2d547ff9d3d396ba947a005c93d7e2f64b2e"
+  }
+}
