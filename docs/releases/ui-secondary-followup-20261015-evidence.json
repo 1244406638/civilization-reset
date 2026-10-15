@@ -1,0 +1,26 @@
+{
+  "baseline": "80496b8f9da2e346ba2409fc97399a1bacdab518",
+  "request": "Continue UI acceptance; user reports gameplay basically fine, fonts/positions need review",
+  "human_review": "pending",
+  "build": "not run",
+  "deployment": "not run",
+  "checks": [
+    "Settings 28 captures PASS",
+    "Codex 42 captures, 6 resize, 11 receipts PASS",
+    "Civilization 19 assertions, 12 era and 18 scroll captures PASS; standard text only",
+    "Result 38 contract assertions, 32 standard/large captures PASS"
+  ],
+  "limitations": [
+    "No device or full live match retest",
+    "Civilization large-text coverage still outstanding"
+  ],
+  "sha256": {
+    "client/Assets/Game/UI/RoomResultView.cs": "d7d759bb9eaecfebb8f886528fdacb6157e62d0443abdecf1e5039c9b14a9dca",
+    "tools/ResultVisualChecks.cs": "be1c9a5611b1a362eeb6fc4f799383dfabe13f1f9a7e52381f68f22325b733a8",
+    ".artifacts/ui-followup-CivilizationScrollChecks.log": "45da550b3e835afdb84713c828ce853c3400880c12d358fa8429d32e5049f6c9",
+    ".artifacts/ui-followup-SettingsVisualChecks.log": "f7e0b4a5ac89bb902b635de2c740e5e8f8ef4cdc44fa835bf68c86ec67ad39e3",
+    ".artifacts/ui-followup-CodexChecks.log": "b9d65e45e8548ce067d4e41565c19913db2f7af69b272631be949fc88f46a5b2",
+    ".artifacts/result-large-20261015.log": "f5012b46d544571504c036eb0757d6be15e907444d937c39767decc597e8fd77",
+    ".artifacts/fd18-result-640-aborted-large.png": "9d3482579af46b60757b635bf4eb9a8aecdc9efd9278e23531a4c80871f9326d"
+  }
+}
