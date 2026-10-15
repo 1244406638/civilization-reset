@@ -24,13 +24,13 @@ namespace CivilizationReset {
  public sealed class WeeklyRankingPanel:MonoBehaviour {
   [Serializable] sealed class Envelope {public WeeklyRanking data;public string code;}
   public const string Rules="本周最佳10场正式对局，总分最高1000。训练、机器人、作废局不计；贡献资格用完仍可上榜。\n\n选局顺序：单局分数、胜利、公共任务分降序；开始时间、对局ID升序。\n\n排名顺序：总分、胜局数、公共任务分降序；达成时间、玩家ID升序。三项排序值没变，达成时间不刷新。\n\n北京时间每周一00:00换周，以开局时间归属。不同计分规则版本分开统计。分数仅由服务器结算。";
-  MonoBehaviour owner;string token,week,error;int cursor;bool busy,rules,options;WeeklyRanking data;UnityWebRequest request;Font font;Sprite plate,buttonArt,rowArt,primaryArt;Vector2 screen;
+  MonoBehaviour owner;string token,week,error;int cursor;bool busy,rules,options;WeeklyRanking data;UnityWebRequest request;Font font,boldFont;Sprite plate,buttonArt,rowArt,primaryArt;Vector2 screen;
   public static WeeklyRankingPanel Open(MonoBehaviour owner,string token){var existing=FindObjectOfType<WeeklyRankingPanel>();if(existing)return existing;var go=new GameObject("Weekly ranking",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));var p=go.AddComponent<WeeklyRankingPanel>();p.owner=owner;p.token=token;p.Initialize();p.StartCoroutine(p.Load());return p;}
-  void Initialize(){var c=GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=110;font=Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");plate=Art("panel_celestial",new Vector4(300,240,320,220));buttonArt=Art("btn_secondary_normal",Vector4.zero);rowArt=Art("era_row",new Vector4(80,20,80,20));primaryArt=Art("btn_compact_normal",Vector4.zero);Draw();}
+  void Initialize(){var c=GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=110;font=Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular")??Content.ContentAssets.Load<Font>("GameUI/PrototypeChinese");boldFont=Content.ContentAssets.Load<Font>("GameUI/PrototypeChineseBold")??font;plate=Art("panel_celestial",new Vector4(300,240,320,220));buttonArt=Art("btn_secondary_normal",Vector4.zero);rowArt=Art("era_row",new Vector4(80,20,80,20));primaryArt=Art("btn_compact_normal",Vector4.zero);Draw();}
   Sprite Art(string id,Vector4 border){var t=Content.ContentAssets.Load<Texture2D>("UI06/"+id);return Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),400,0,SpriteMeshType.FullRect,border);}
   RectTransform Box(string name,Transform parent,float x,float y,float w,float h){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
   Text Label(Transform parent,string name,string value,float x,float y,float w,float h,int size=19){var t=Box(name,parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.text=value;t.supportRichText=false;t.raycastTarget=false;t.color=new Color(.06f,.2f,.34f);t.alignment=TextAnchor.MiddleLeft;return t;}
-  Button Action(Transform parent,string name,float x,float y,float w,System.Action pressed,bool allowed=true){float bw=Mathf.Min(w,240);var r=Box(name,parent,x+(w-bw)/2,y,bw,44);r.pivot=new Vector2(.5f,.5f);r.anchoredPosition+=new Vector2(bw/2,-22);var art=r.gameObject.AddComponent<Image>();art.sprite=buttonArt;art.preserveAspect=true;var b=r.gameObject.AddComponent<Button>();b.interactable=allowed&&!busy;b.onClick.AddListener(()=>pressed());Label(r,"Caption",name,12,0,bw-24,44,17).alignment=TextAnchor.MiddleCenter;return b;}
+  Button Action(Transform parent,string name,float x,float y,float w,System.Action pressed,bool allowed=true){float bw=Mathf.Min(w,240);var r=Box(name,parent,x+(w-bw)/2,y,bw,44);r.pivot=new Vector2(.5f,.5f);r.anchoredPosition+=new Vector2(bw/2,-22);var art=r.gameObject.AddComponent<Image>();art.sprite=buttonArt;art.preserveAspect=true;var b=r.gameObject.AddComponent<Button>();b.interactable=allowed&&!busy;b.onClick.AddListener(()=>pressed());Label(r,"Caption",name,12,0,bw-24,44,18).alignment=TextAnchor.MiddleCenter;return b;}
   void Draw(){
    foreach(Transform child in transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}screen=new Vector2(Screen.width,Screen.height);
    var safe=Screen.safeArea;bool compact=safe.width<900||safe.height<600;
@@ -38,7 +38,7 @@ namespace CivilizationReset {
    var shade=Box("Shade",transform,0,0,Screen.width,Screen.height).gameObject.AddComponent<Image>();shade.color=new Color(.02f,.07f,.12f,.55f);
    var panel=Box("Panel",transform,safe.x+(safe.width-w)/2,Screen.height-safe.yMax+(safe.height-h)/2,w,h);var bg=panel.gameObject.AddComponent<Image>();bg.sprite=plate;bg.type=Image.Type.Sliced;
    float inset=compact?30:64,width=w-2*inset,top=compact?28:64;
-   var title=Label(panel,"Title",data?.scope=="development"?"综合排行榜 · 内测周榜":"综合排行榜 · 同世界周榜",inset,top-6,width,48,compact?23:30);title.alignment=TextAnchor.MiddleCenter;title.fontStyle=FontStyle.Bold;
+   var title=Label(panel,"Title",data?.scope=="development"?"综合排行榜 · 内测周榜":"综合排行榜 · 同世界周榜",inset,top-6,width,48,compact?23:30);title.alignment=TextAnchor.MiddleCenter;title.font=boldFont;
    Label(panel,"Week",data!=null?data.Range():"正在读取服务器当前周…",inset,top+38,width,28,compact?16:18).alignment=TextAnchor.MiddleCenter;
    float nav=top+68,bw=(width-16)/3;
    if(rules){Action(panel,"返回榜单",inset,nav,width,()=>{rules=false;options=false;Draw();});}
@@ -54,17 +54,17 @@ namespace CivilizationReset {
    string mine=data==null?"我的排名：待查询":data.self==null?"我的排名：本周暂无成绩":"我的排名  "+data.self.rank+"     综合分 "+data.self.total_score+"     胜局 "+data.self.victory_count;
    var self=Label(panel,"Self",mine,inset,h-bottom+4,width,30,compact?16:18);self.alignment=TextAnchor.MiddleCenter;
    if(!compact)Label(panel,"UpdatedSummary",data==null?"成绩由服务器确认":data.scope=="development"?"内测成绩 · 与正式排行榜独立统计":"每周最佳10场 · 服务器结算成绩",inset,h-88,width,24,16).alignment=TextAnchor.MiddleCenter;
-   var close=Action(panel,"返回大厅",(w-260)/2,h-58,260,()=>Destroy(gameObject));close.interactable=true;close.GetComponent<Image>().sprite=primaryArt;var caption=close.GetComponentInChildren<Text>();caption.color=Color.white;caption.fontStyle=FontStyle.Bold;caption.fontSize=18;
+   var close=Action(panel,"返回大厅",(w-260)/2,h-58,260,()=>Destroy(gameObject));close.interactable=true;close.GetComponent<Image>().sprite=primaryArt;var caption=close.GetComponentInChildren<Text>();caption.color=Color.white;caption.font=boldFont;caption.fontSize=18;
   }
   void Row(Transform parent,WeeklyRanking.Entry e,float y,float width,float height,bool compact){
    var row=Box("Rank "+e.rank,parent,0,y,width,height);var plateImage=row.gameObject.AddComponent<Image>();plateImage.sprite=rowArt;plateImage.type=Image.Type.Sliced;plateImage.pixelsPerUnitMultiplier=.4f;
    float rankWidth=compact?36:48,portrait=compact?34:44,left=compact?28:36;
-   var rank=Label(row,"Rank",e.rank.ToString("00"),left,0,rankWidth,height,compact?19:24);rank.fontStyle=FontStyle.Bold;
+   var rank=Label(row,"Rank",e.rank.ToString("00"),left,0,rankWidth,height,compact?19:24);rank.font=boldFont;
    string avatar=e.avatar_summary?.base_avatar_id;var texture=avatar=="appearance_female_01"?Content.ContentAssets.Load<Texture2D>("UI06/portrait_thumb_female"):avatar=="appearance_male_01"?Content.ContentAssets.Load<Texture2D>("UI06/portrait_thumb_male"):null;
    if(texture){var image=Box("Avatar",row,left+rankWidth,(height-portrait)/2,portrait,portrait).gameObject.AddComponent<RawImage>();image.texture=texture;}
-   float nameX=left+rankWidth+portrait+12,scoreWidth=compact?112:146;
-   var name=Label(row,"Name",e.display_name,nameX,0,Mathf.Max(40,width-nameX-scoreWidth-24),height,compact?18:22);name.fontStyle=FontStyle.Bold;name.horizontalOverflow=HorizontalWrapMode.Wrap;name.resizeTextForBestFit=true;name.resizeTextMinSize=16;name.resizeTextMaxSize=compact?18:22;
-   var score=Label(row,"Score",e.total_score+"分 · "+e.victory_count+"胜",width-scoreWidth-36,0,scoreWidth,height,compact?17:20);score.alignment=TextAnchor.MiddleRight;
+   float nameX=left+rankWidth+portrait+12,scoreWidth=compact?136:164;
+   var name=Label(row,"Name",e.display_name,nameX,0,Mathf.Max(40,width-nameX-scoreWidth-48),height,compact?18:22);name.fontStyle=FontStyle.Normal;name.horizontalOverflow=HorizontalWrapMode.Wrap;name.resizeTextForBestFit=true;name.resizeTextMinSize=16;name.resizeTextMaxSize=compact?18:22;
+   var score=Label(row,"Score",e.total_score+"分 · "+e.victory_count+"胜",width-scoreWidth-36,0,scoreWidth,height,compact?17:20);score.alignment=TextAnchor.MiddleRight;score.horizontalOverflow=HorizontalWrapMode.Overflow;
   }
   void ChangeWeek(int days){DateTime d;if(data!=null&&WeeklyRanking.Monday(data.week_key,out d)){try{Select(d.AddDays(days).ToString("yyyy-MM-dd"),0);}catch{}}}
   void Select(string selected,int offset){if(busy)return;week=selected;cursor=offset;data=null;rules=false;options=false;StartCoroutine(Load());}

@@ -1,0 +1,17 @@
+{
+  "baseline": "37a0e57",
+  "human_feedback": "Gameplay basically fine; UI font and positioning need review. Not blanket acceptance.",
+  "review": "pending",
+  "build": "not run",
+  "sha256": {
+    "client/Assets/Game/UI/CharacterPage.Compact.cs": "2ae991b9995f6030ccecb555ef107c31fbb4689e672a92d4f15d0a3cf86d22cd",
+    "client/Assets/Game/UI/WeeklyRankingPanel.cs": "c090fb1190e55e3732089595a3b085931f4e5bedd8ba70af92b75a09fb1391b9",
+    "tools/CharacterCompactChecks.cs": "96920deb7f836cf1cd295380b704e5e7391f3a1ab77daf14680343eec5924285",
+    "tools/WeeklyRankingChecks.cs": "c5c735dc2a34a25da65ca53fc5c8b38eca9cb37a58c25a194a78080e8565931d"
+  },
+  "logs": {
+    "ui-followup-audit.log": "3042edb8d2decf6a46be1c91c7108a10f517f7c113177715aa2e51923e83b768",
+    "ui-ranking-type-fix.log": "d57e09dc3074c0bee90ae7e77c168b11a4f69f9449ba130eaa1cfda81d8fd5fb",
+    "ui-character-position-fix.log": "0b97c8115b85a8aecd7fe408fb03acf9f859d02ed83a3dff88272e18897bf212"
+  }
+}

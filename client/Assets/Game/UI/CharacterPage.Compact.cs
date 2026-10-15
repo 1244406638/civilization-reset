@@ -54,13 +54,13 @@ namespace CivilizationReset
                 var portraitRect=ServerListView.Rect("Character preview",compactContent,portraitX,portraitY,portraitWidth,portraitHeight);
                 compactPortrait=portraitRect.gameObject.AddComponent<Image>();compactPortrait.preserveAspect=true;compactPortrait.raycastTarget=false;
                 SmallText("Preview caption",compactContent,"初始旅装",portraitX,portraitY+portraitHeight,portraitWidth,28,16).alignment=TextAnchor.MiddleCenter;
-                var form=ServerListView.Rect("Form plate",compactContent,formX-8,-4,cw+76,332).gameObject.AddComponent<Image>();form.sprite=Art("panel_celestial");form.type=Image.Type.Sliced;form.pixelsPerUnitMultiplier=8;form.raycastTarget=false;form.transform.SetAsFirstSibling();
+                var form=ServerListView.Rect("Form plate",compactContent,formX-8,-4,cw+76,w>=560?Mathf.Min(332,h-72):332).gameObject.AddComponent<Image>();form.sprite=Art("panel_celestial");form.type=Image.Type.Sliced;form.pixelsPerUnitMultiplier=8;form.raycastTarget=false;form.transform.SetAsFirstSibling();
                 SmallText("Appearance",compactContent,"选择外观",0,0,cw,28,18);SmallButton("Appearance_female",compactContent,"女性",0,32,(cw-8)/2,44);SmallButton("Appearance_male",compactContent,"男性",(cw+8)/2,32,(cw-8)/2,44);
-                SmallText("Name",compactContent,"昵称",0,88,cw-112,28,18);SmallText("Count",compactContent,"",cw-112,88,112,28,13);
+                SmallText("Name",compactContent,"昵称",0,88,cw-112,28,18);SmallText("Count",compactContent,"",cw-112,88,112,28,16);
                 var field=input.GetComponent<RectTransform>();inputParent=field.parent;inputPosition=field.anchoredPosition;inputSize=field.sizeDelta;inputFont=input.textComponent.fontSize;inputStyle=input.textComponent.fontStyle;inputTypeface=input.textComponent.font;var placeholder=(Text)input.placeholder;placeholderFont=placeholder.fontSize;placeholderTypeface=placeholder.font;
                 field.SetParent(compactContent,false);field.anchoredPosition=new Vector2(0,-120);field.sizeDelta=new Vector2(cw-116,48);input.textComponent.fontSize=18;input.textComponent.fontStyle=FontStyle.Normal;input.textComponent.rectTransform.offsetMin=new Vector2(24,0);input.textComponent.rectTransform.offsetMax=new Vector2(-24,0);input.textComponent.font=CivilizationReset.Content.ContentAssets.Load<Font>("GameUI/LobbyChineseRegular");placeholder.fontSize=18;placeholder.font=input.textComponent.font;input.GetComponent<Image>().color=new Color(.95f,.98f,1,1);
-                SmallButton("FinishInput",compactContent,"完成输入",cw-108,120,108,48);SmallText("Message",compactContent,"",0,176,cw,56,13);
-                SmallButton("RandomName",compactContent,"随机昵称",0,240,120,48);SmallButton("PrimaryAction",compactContent,"",132,240,cw-132,48);
+                SmallButton("FinishInput",compactContent,"完成输入",cw-108,120,108,48);SmallText("Message",compactContent,"",0,168,cw,32,16);
+                SmallButton("RandomName",compactContent,"随机昵称",0,w>=560?202:240,120,48);SmallButton("PrimaryAction",compactContent,"",132,w>=560?202:240,cw-132,48);
                 SmallText("Role",compactContent,"",0,0,cw,156,18);
                 foreach(RectTransform child in compactContent){
                     if(child.name=="Character preview"||child.name=="Preview caption"||child.name=="Form plate")continue;

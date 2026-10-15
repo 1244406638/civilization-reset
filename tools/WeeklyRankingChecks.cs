@@ -31,6 +31,11 @@ public sealed class WeeklyRankingRunner:MonoBehaviour {
     t.GetField("data",F).SetValue(panel,state=="failed"?null:data);t.GetField("rules",F).SetValue(panel,state.EndsWith("rules"));if(state=="failed")t.GetField("error",F).SetValue(panel,"排行暂不可用，请点击刷新重试。");
     t.GetMethod("Initialize",F).Invoke(panel,null);yield return null;
     var title=go.transform.Find("Panel/Title").GetComponent<UnityEngine.UI.Text>();if(title.preferredHeight>title.rectTransform.rect.height)throw new Exception("Ranking title clipped");
+    foreach(var text in go.GetComponentsInChildren<UnityEngine.UI.Text>()){
+     if(text.fontStyle!=FontStyle.Normal)throw new Exception("Synthetic font weight remains");
+     if(text.name=="Score"&&text.preferredWidth>text.rectTransform.rect.width)throw new Exception("Score exceeds single-line area");
+     if(text.name=="Name"){var score=text.transform.parent.Find("Score").GetComponent<RectTransform>();if(text.rectTransform.anchoredPosition.x+text.rectTransform.rect.width>score.anchoredPosition.x-8)throw new Exception("Nickname overlaps score");}
+    }
     if(state=="http"){
      go.transform.Find("Panel/查询选项").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
      go.transform.Find("Panel/Viewport/Rows/计分规则").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
