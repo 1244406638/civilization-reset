@@ -1,0 +1,20 @@
+{
+  "baseline": "7da6ce000a0664192928718e50f37e6f5101f3cc",
+  "checks": {
+    "business": 220,
+    "room": 149,
+    "tools": 27
+  },
+  "first_room_run": "interrupted after missing CR_TEST_PYTHON launch timeout; corrected full rerun passed",
+  "build": "not run",
+  "deployment": "not run",
+  "human_review": "pending",
+  "sha256": {
+    ".artifacts/spec-python-20261015.log": "40c738ab55ed6ea8626cc30ab154ce420c1ea42df33621646b4e43565bff0fbc",
+    ".artifacts/spec-room-20261015.log": "0479fc4248dfef535ab85046d9dc6b2598db0bbfc0d812e7f37e283b7bdf70a4",
+    ".artifacts/spec-room-configured-20261015.log": "f796e432cbc522b7e9fa4fa4bd29fb8b288e1655ac52f612ed3dc521c12b1532",
+    ".artifacts/spec-tools-20261015.log": "6c4dc6537ebed5c38d2501db6e4cfa00c076a6a291294ebf47b87523667a0f82",
+    "docs\\requirements\\文明重置_开发流程_v1.1.docx": "07ecb5fe74dbab2d1cde744c0f2e116340d1d8a538c74f89e5a303a21a8f4f9a",
+    "docs\\requirements\\文明重置_逆转玩家_00-26功能开发规格_FD1.0_正式版.docx": "2b64d9aee18971ee162b27e15164c19104c191d62cc533924c1885884d97d01b"
+  }
+}
