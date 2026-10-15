@@ -13,6 +13,25 @@ class AccountsTests(unittest.TestCase):
         self.path = Path(self.temp.name) / 'accounts.db'
         self.accounts = DesktopAccounts(self.path, lambda: self.now)
 
+    def test_open_registration_concurrency_and_restart(self):
+        opened=DesktopAccounts(self.path,lambda:self.now,open_registration=True)
+        def register(_):
+            try:return opened.register('same_user','long-password',source='peer')
+            except AccountError as error:return str(error)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(register,range(2)))
+        self.assertEqual(results.count('ACCOUNT_EXISTS'),1)
+        account=next(x for x in results if x.startswith('desktop-'))
+        self.assertEqual(DesktopAccounts(self.path).login('SAME_USER','long-password','peer'),account)
+
+    def test_open_rate_limit_and_old_invite_compatibility(self):
+        opened=DesktopAccounts(self.path,lambda:self.now,open_registration=True)
+        for n in range(5):opened.register('friend'+str(n),'long-password','ignored-old-value',source='peer')
+        with self.assertRaisesRegex(AccountError,'RATE_LIMITED'):opened.register('sixth','long-password',source='peer')
+        reopened=DesktopAccounts(self.path,lambda:self.now,open_registration=True)
+        with self.assertRaisesRegex(AccountError,'RATE_LIMITED'):reopened.register('sixth','long-password',source='peer')
+        self.now+=900
+        self.assertTrue(reopened.register('sixth','long-password',source='peer').startswith('desktop-'))
+
     def test_restart_and_case_fold(self):
         account = self.accounts.register('Friend_1', 'long-password', self.accounts.invite())
         restored = DesktopAccounts(self.path, lambda: self.now)

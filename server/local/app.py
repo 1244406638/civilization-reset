@@ -365,7 +365,7 @@ class LocalServer(ThreadingHTTPServer):
         self.server_selections={}
         self.auth_clock=time.time
         desktop_path=os.environ.get('CR_DESKTOP_ACCOUNTS_DB')
-        self.desktop_accounts=DesktopAccounts(desktop_path) if desktop_path else None
+        self.desktop_accounts=DesktopAccounts(desktop_path,open_registration=os.environ.get("CR_DESKTOP_OPEN_REGISTRATION")=="1") if desktop_path else None
         self.runtimes={}
         self.clock=time.monotonic
         self.db=sqlite3.connect(state_path or ':memory:',check_same_thread=False)
@@ -1516,14 +1516,14 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.desktop_accounts is None:return self.auth_reply(503,code='DESKTOP_AUTH_UNAVAILABLE')
             if data.get('agreement_version')!='desktop-private-v1':return self.auth_reply(409,code='AGREEMENT_REQUIRED')
             try:
+                source=self.client_address[0]
+                if source in ('127.0.0.1','::1'):
+                    forwarded=self.headers.get('X-Forwarded-For','').split(',')[-1].strip()
+                    try:source=str(ipaddress.ip_address(forwarded))
+                    except ValueError:pass
                 if self.path.endswith('/register'):
-                    account=self.server.desktop_accounts.register(data.get('username'),data.get('password'),data.get('invite_code'))
+                    account=self.server.desktop_accounts.register(data.get('username'),data.get('password'),data.get('invite_code'),source)
                 else:
-                    source=self.client_address[0]
-                    if source in ('127.0.0.1','::1'):
-                        forwarded=self.headers.get('X-Forwarded-For','').split(',')[-1].strip()
-                        try:source=str(ipaddress.ip_address(forwarded))
-                        except ValueError:pass
                     account=self.server.desktop_accounts.login(data.get('username'),data.get('password'),source)
             except AccountError as exc:
                 code=str(exc)

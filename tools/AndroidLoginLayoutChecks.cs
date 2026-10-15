@@ -25,7 +25,7 @@ public static class AndroidLoginLayoutChecks {
     Capture(camera,target,"account-"+(int)size.x);var overlay=go.transform.Find("Account overlay");Check(account.IsOpen&&overlay.localScale==Vector3.one,"Account hidden after compact layout");
     Check(overlay.GetSiblingIndex()==go.transform.childCount-1,"Account behind login");Check(!button.interactable,"Background enabled");
     var panel=overlay.Find("Desktop account");Check(panel.localScale.x>0,"Panel invisible");Check(panel.Find("Username").GetComponent<InputField>().interactable,"Input disabled");
-    panel.Find("Switch").GetComponent<Button>().onClick.Invoke();Check(panel.Find("Invite").gameObject.activeSelf,"Registration missing");
+    panel.Find("Switch").GetComponent<Button>().onClick.Invoke();Check(panel.Find("Invite")==null,"Unexpected invitation input");Check(panel.Find("Title").GetComponent<Text>().text=="注册账号","Registration missing");
     page.LayoutForSize(false,1920,1080,Vector2.zero,1);layout();Check(account.IsOpen&&overlay.localScale==Vector3.one,"Resize hid modal");
     panel.Find("Close").GetComponent<Button>().onClick.Invoke();layout();Check(!account.IsOpen,"Close failed");
     go.transform.Find("Compact login/LoginButton").GetComponent<Button>().onClick.Invoke();layout();Check(account.IsOpen,"Reopen failed");

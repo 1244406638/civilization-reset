@@ -17,8 +17,9 @@ def password_hash(password, salt):
 
 
 class DesktopAccounts:
-    def __init__(self, path, clock=time.time):
+    def __init__(self, path, clock=time.time, open_registration=False):
         self.path, self.clock = str(path), clock
+        self.open_registration = open_registration
         with self.connect() as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS desktop_accounts(
@@ -56,17 +57,23 @@ class DesktopAccounts:
                        (hashlib.sha256(code.encode()).hexdigest(), self.clock() + lifetime))
         return code
 
-    def register(self, username, password, invite):
+    def register(self, username, password, invite=None, source=None):
         username = self.credentials(username, password)
-        if not isinstance(invite, str) or not 16 <= len(invite) <= 128:
+        if not self.open_registration and (not isinstance(invite, str) or not 16 <= len(invite) <= 128):
             raise AccountError('INVITE_INVALID')
         account = 'desktop-' + secrets.token_hex(16)
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            changed = db.execute('UPDATE desktop_invites SET used=1 WHERE digest=? AND used=0 AND expires>?',
-                                 (hashlib.sha256(invite.encode()).hexdigest(), self.clock())).rowcount
-            if changed != 1:
-                raise AccountError('INVITE_INVALID')
+            if self.open_registration:
+                if not isinstance(source,str) or not 1<=len(source)<=128:raise AccountError('INVALID_ARGUMENT')
+                bucket=hashlib.sha256(('register:'+source).encode()).hexdigest();now=self.clock()
+                row=db.execute('SELECT failures,until_time FROM desktop_attempts WHERE bucket=?',(bucket,)).fetchone()
+                if row and row[0]>=5 and row[1]>now:raise AccountError('RATE_LIMITED')
+                db.execute('INSERT OR REPLACE INTO desktop_attempts VALUES(?,?,?)',(bucket,row[0]+1 if row and row[1]>now else 1,row[1] if row and row[1]>now else now+900))
+            else:
+                changed = db.execute('UPDATE desktop_invites SET used=1 WHERE digest=? AND used=0 AND expires>?',
+                                     (hashlib.sha256(invite.encode()).hexdigest(), self.clock())).rowcount
+                if changed != 1:raise AccountError('INVITE_INVALID')
             salt = secrets.token_bytes(16)
             digest = password_hash(password, salt)
             try:

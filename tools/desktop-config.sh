@@ -14,6 +14,7 @@ trap restore EXIT
 sudo tee /etc/systemd/system/civilization-reset-test.service.d/desktop.conf >/dev/null <<'EOF'
 [Service]
 Environment=CR_DESKTOP_ACCOUNTS_DB=/var/lib/civilization-reset-test/desktop-accounts.sqlite
+Environment=CR_DESKTOP_OPEN_REGISTRATION=1
 UMask=0077
 EOF
 sudo systemctl daemon-reload
