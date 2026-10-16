@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-17",
+  "baseline": "5c122662311bd15f367f2a892ef2b90242f65aa9",
+  "output": ".artifacts/desktop-friends-20261017-030411",
+  "archive": ".artifacts/CivilizationReset-Windows-20261017.zip",
+  "archive_sha256": "c4081ff641c4f81df989052f417adccde7ebd3aa729c83bcf8622eb7674decb0",
+  "files": 225,
+  "archive_bytes": 192556360,
+  "build": "Succeeded errors=0",
+  "integrity": "All ZIP entries match source SHA256",
+  "startup": "15-second process/log smoke passed",
+  "server": "Pinned certificate matched; GET /health HTTP 200",
+  "full_game_acceptance": "not run",
+  "deployment": "not run",
+  "human_review": "pending",
+  "old_delivery_cleanup": "Rejected by automatic policy; old packages retained",
+  "logs": {
+    ".artifacts/windows-delivery-20261017.log": "5197d81ae5ee0b0a3e9a0d790031016fd89d51addefe3f90d46d80ebde4be0dd",
+    ".artifacts/windows-start-20261017.log": "862bfa3691dd9faa2411113c85cb24f98eef095aa86d66e9633050ed5cb64777"
+  }
+}
