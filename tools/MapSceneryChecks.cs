@@ -33,7 +33,15 @@ public sealed class MapSceneryRunner:MonoBehaviour {
     }
    }
   }
-  Debug.Log("MAP SCENERY PASS: "+checks+" checks, 48 captures, geometry unchanged; no build");EditorApplication.Exit(0);
+  width=1280;height=720;
+  var obstacle=map.Map.obstacles[0];
+  foreach(bool right in new[]{false,true}){
+   map.State=new RoomMapView.Motion{self=new RoomMapView.Actor{actor_id="self",x=right?obstacle.x+obstacle.w+280:obstacle.x-280,y=obstacle.y+obstacle.h/2},visible=new RoomMapView.Actor[0]};
+   map.Gameplay=new RoomGameplay.State{self=new RoomGameplay.Self{alive=true,health=3,role="survivor",hide_state="none"}};
+   caption="展台边缘人物遮挡复验";yield return null;yield return new WaitForEndOfFrame();
+   ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../exhibit-player-"+(right?"right":"left")+".png");yield return null;
+  }
+  Debug.Log("MAP SCENERY PASS: "+checks+" checks, 50 captures, geometry unchanged; no build");EditorApplication.Exit(0);
  }
  void OnGUI(){if(map==null)return;GUI.depth=-10000;GUI.color=Color.white;map.Draw(new Rect(0,0,width,height),font,false);GUI.Box(new Rect(10,10,260,32),caption,new GUIStyle(GUI.skin.box){font=font,fontSize=18,normal={textColor=Color.white}});}
 }

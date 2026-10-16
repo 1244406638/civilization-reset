@@ -182,6 +182,7 @@ namespace CivilizationReset
                 foreach(var obstacle in Map.obstacles??new Box[0]){
                     var p=point(obstacle.x,obstacle.y+obstacle.h);
                     var rect=new Rect(p.x,p.y,obstacle.w*scale,obstacle.h*scale);
+                    scenery.ExhibitBase(rect);
                     // Exact authoritative footprint; keep the wall fallback if art is absent.
                     layers.Add(new KeyValuePair<float,Action>(obstacle.y,()=>{
                         int variant=Mathf.FloorToInt(obstacle.x/18000)+Mathf.FloorToInt(obstacle.y/18000)*4+(obstacle.x%18000>9000?1:0);

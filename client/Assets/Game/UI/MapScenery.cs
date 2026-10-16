@@ -42,17 +42,18 @@ namespace CivilizationReset {
             if(rect.width>=rect.height){for(float x=rect.x+step;x<rect.xMax;x+=step)Fill(new Rect(x,face.y,Mathf.Min(1.5f,rect.xMax-x),face.height),new Color(.22f,.32f,.38f));}
             else {for(float y=rect.y+step;y<rect.yMax;y+=step)Fill(new Rect(face.x,y,face.width,Mathf.Min(1.5f,rect.yMax-y)),new Color(.22f,.32f,.38f));}
         }
-        public bool Exhibit(Rect footprint,int index,Rect? self){
-            if(!exhibits)return false;
-            // Atlas quadrants are cropped via UVs; the generated source remains untouched.
-            var crop=crops[Mathf.Abs(index)%4];
-            float height=footprint.width*crop.height/crop.width;
-            var rect=new Rect(footprint.x,footprint.yMax-height,footprint.width,height);
+        public void ExhibitBase(Rect footprint){
             // The entire configured footprint stays visibly blocked, including behind the exhibit.
             Fill(footprint,new Color(.78f,.75f,.66f));
             if(tiles)GUI.DrawTextureWithTexCoords(footprint,tiles,new Rect(0,0,.5f,.5f));
             float edge=Mathf.Min(3,footprint.width*.04f);
             Fill(new Rect(footprint.x,footprint.y,footprint.width,edge),new Color(.82f,.71f,.44f));
+        }
+        public bool Exhibit(Rect footprint,int index,Rect? self){
+            if(!exhibits)return false;
+            var crop=crops[Mathf.Abs(index)%4];
+            float height=footprint.width*crop.height/crop.width;
+            var rect=new Rect(footprint.x,footprint.yMax-height,footprint.width,height);
             var prior=GUI.color;
             if(self.HasValue)GUI.color=new Color(prior.r,prior.g,prior.b,prior.a*RoomMapView.OcclusionOpacity(rect,self.Value,footprint.yMax,self.Value.yMax));
             GUI.DrawTextureWithTexCoords(rect,exhibits,new Rect(crop.x/1254,1-crop.yMax/1254,crop.width/1254,crop.height/1254),true);
