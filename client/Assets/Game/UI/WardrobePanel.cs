@@ -42,7 +42,7 @@ namespace CivilizationReset {
    GUI.Label(new Rect(100,65,900,40),"角色装扮 · 外观商店",title);
    GUI.Label(new Rect(90,100,650,32),(shop?.display_name??appearance?.display_name??"角色")+"  UID："+(appearance?.player_id??"—"),small);
    GUI.Label(new Rect(770,100,240,32),(shop?.scope=="development"?"测试收藏币：":"收藏币：")+(shop?.collection_coin??"—"),label);
-   string key=appearance?.base_avatar_id=="appearance_male_01"?"M001":"F001";int frame=Frame();var oldColor=GUI.color;GUI.color=mode=="石化"?new Color(.52f,.59f,.65f):Color.white;animation.DrawFrame(key,frame,false,new Vector2(260,460),285,mode=="石化");art.Draw(selection,key=="M001",frame,false,new Vector2(260,460),285,mode=="石化");GUI.color=oldColor;
+   string key=appearance?.base_avatar_id=="appearance_male_01"?"M001":"F001";int frame=Frame();var oldColor=GUI.color;GUI.color=mode=="石化"?new Color(.52f,.59f,.65f):Color.white;if(CosmeticArt.Known(selection))art.Draw(selection,key=="M001",frame,false,new Vector2(260,460),285,mode=="石化");else animation.DrawFrame(key,frame,false,new Vector2(260,460),285,mode=="石化");GUI.color=oldColor;
    for(int i=0;i<4;i++){string m=new[]{"待机","移动","攻击","石化"}[i];if(GUI.Button(new Rect(80+i*85,475,80,40),m,button))Mode(m);}
    art.Sheet(new Rect(90,525,320,74),selection);GUI.Label(new Rect(90,603,325,24),"正 / 侧 / 背设计 · 共用动作挂点",small);
    GUI.enabled=!busy;for(int i=0;i<3;i++){string c=new[]{"head","outfit","back"}[i];if(GUI.Button(new Rect(470+i*175,145,165,42),new[]{"头部","服装","背部"}[i]+(category==c?" ✓":""),button)){category=c;scroll=Vector2.zero;}}

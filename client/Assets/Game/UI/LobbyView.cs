@@ -202,8 +202,19 @@ namespace CivilizationReset
         private string playerId,accountServer;private bool logoutBusy;
         public void SetProfileIdentity(string uid){playerId=uid;}
         private Image costumePortrait;private RawImage costumeOverlay;private string costumeId;
-        public void SetCostume(string id){costumeId=id;if(labels.ContainsKey("OutfitLabel"))labels["OutfitLabel"].text=id=="star-atlas"?"星图旅装":id=="bronze-watch"?"青铜守望":id=="frost-rover"?"霜蓝巡游":"初始旅装";if(!costumePortrait)return;if(costumeOverlay)UnityEngine.Object.Destroy(costumeOverlay.gameObject);if(!CosmeticArt.Known(id))return;var r=new GameObject("Saved outfit",typeof(RectTransform),typeof(RawImage)).GetComponent<RectTransform>();r.SetParent(costumePortrait.transform,false);r.anchorMin=new Vector2(.44f,.56f);r.anchorMax=new Vector2(.68f,.77f);r.offsetMin=r.offsetMax=Vector2.zero;costumeOverlay=r.GetComponent<RawImage>();costumeOverlay.raycastTarget=false;costumeOverlay.texture=new CosmeticArt().Texture(id);costumeOverlay.uvRect=new Rect(2f/3,0,-1f/3,1);}
-        private void Draw(Transform root,string state,bool overlay,Dictionary<string,string> copy)
+        private static RawImage FittedPortrait(Image portrait,string id,bool male){
+            var art=new CosmeticArt();var uv=art.FrameUV(male,0);
+            var r=new GameObject("Saved outfit",typeof(RectTransform),typeof(RawImage)).GetComponent<RectTransform>();r.SetParent(portrait.transform,false);
+            r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
+            var raw=r.GetComponent<RawImage>();raw.raycastTarget=false;raw.texture=art.FittedTexture(id,male);raw.uvRect=uv;
+            var fit=r.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=uv.width*raw.texture.width/(uv.height*raw.texture.height);
+            portrait.color=new Color(1,1,1,0);return raw;
+        }
+        public void SetCostume(string id){
+            costumeId=id;if(labels.ContainsKey("OutfitLabel"))labels["OutfitLabel"].text=id=="star-atlas"?"星图旅装":id=="bronze-watch"?"青铜守望":id=="frost-rover"?"霜蓝巡游":"初始旅装";
+            if(!costumePortrait)return;if(costumeOverlay)UnityEngine.Object.Destroy(costumeOverlay.gameObject);costumePortrait.color=Color.white;
+            if(CosmeticArt.Known(id))costumeOverlay=FittedPortrait(costumePortrait,id,appearance=="appearance_male_01");
+        }        private void Draw(Transform root,string state,bool overlay,Dictionary<string,string> copy)
         {
             foreach(var s in catalog.states){if(s.name!=state)continue;bool inModal=false;
                 foreach(var n in s.nodes){if(n.id=="ModalScrim")inModal=true;if(overlay&&!inModal)continue;

@@ -16,11 +16,15 @@ namespace CivilizationReset {
   }
   public Texture2D Texture(string id){if(!Known(id))return null;Texture2D t;if(!textures.TryGetValue(id,out t)){t=Content.ContentAssets.Load<Texture2D>("Cosmetics/"+id);textures[id]=t;}return t;}
   public void Sheet(Rect area,string id){var t=Texture(id);if(t)GUI.DrawTexture(area,t,ScaleMode.ScaleToFit,true);}
-  public void Draw(string id,bool male,int frame,bool left,Vector2 feet,float height,bool stone=false){var t=Texture(id);if(!t)return;feet+=BodyOffset(male,frame,left)*height;var a=(male?Male:Female)[Mathf.Clamp(frame,0,7)];float x=left?-a.x:a.x;var rect=new Rect(feet.x+(x-a.z/2)*height,feet.y+a.y*height,a.z*height,a.w*height);
-   // Side view occupies the middle third. Every outfit uses exactly the same mounts.
-   var matrix=GUI.matrix;if(frame>=6)GUIUtility.RotateAroundPivot((frame==6?18:28)*(left?-1:1),rect.center);
-   // Source side-view faces left; the base character faces right.
-   GUI.DrawTextureWithTexCoords(rect,stone?StoneTexture.Get(t):t,left?new Rect(1f/3,0,1f/3,1):new Rect(2f/3,0,-1f/3,1),true);GUI.matrix=matrix;
+  readonly BossAnimation frames=new BossAnimation(()=>0);
+  public Texture FittedTexture(string id,bool male){var garment=Texture(id);var body=Content.ContentAssets.Load<Texture2D>("PlayerAnimations/"+(male?"M001":"F001"));return garment?CostumeFit.Get(id,male,body,garment):body;}
+  public Rect FrameUV(bool male,int index){var a=frames.Load(male?"M001":"F001");if(a==null)return new Rect(0,0,1,1);var f=a.frames[Mathf.Clamp(index,0,7)];return new Rect(f.x/a.width,1-(f.y+f.h)/a.height,f.w/a.width,f.h/a.height);}
+  public void Draw(string id,bool male,int frame,bool left,Vector2 feet,float height,bool stone=false){
+   if(!Known(id))return;var a=frames.Load(male?"M001":"F001");if(a==null)return;var t=FittedTexture(id,male);if(!t)return;
+   feet+=BodyOffset(male,frame,left)*height;var f=a.frames[Mathf.Clamp(frame,0,7)];float scale=height/a.reference_height;
+   bool flip=left^f.faces_right;float pivot=flip?f.w-f.pivot_x:f.pivot_x;
+   var rect=new Rect(feet.x-pivot*scale,feet.y-f.pivot_y*scale,f.w*scale,f.h*scale);var uv=FrameUV(male,frame);if(flip){uv.x+=uv.width;uv.width=-uv.width;}
+   GUI.DrawTextureWithTexCoords(rect,stone?StoneTexture.Get(t):t,uv,true);
   }
  }
 }

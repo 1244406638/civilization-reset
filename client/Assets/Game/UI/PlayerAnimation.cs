@@ -41,7 +41,7 @@ namespace CivilizationReset {
         readonly CosmeticArt cosmetics=new CosmeticArt();
         public bool Draw(string id,string appearance,Vector2 feet,float height,bool left,Color tint,string outfit=null){
             var key=appearance=="sprite_male"?"M001":appearance=="sprite_female"?"F001":null;if(key==null||atlas.Load(key)==null)return false;
-            var old=GUI.color;GUI.color=tint;Track track;bool stone=tracks.TryGetValue(id,out track)&&track.stone;int frame=Sample(id);atlas.DrawFrame(key,frame,left,feet,height,stone);cosmetics.Draw(outfit,key=="M001",frame,left,feet,height,stone);GUI.color=old;return true;
+            var old=GUI.color;GUI.color=tint;Track track;bool stone=tracks.TryGetValue(id,out track)&&track.stone;int frame=Sample(id);if(CosmeticArt.Known(outfit))cosmetics.Draw(outfit,key=="M001",frame,left,feet,height,stone);else atlas.DrawFrame(key,frame,left,feet,height,stone);GUI.color=old;return true;
         }
     }
 }

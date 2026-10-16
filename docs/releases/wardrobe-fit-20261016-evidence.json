@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-16",
+  "baseline": "b97ad9d24bc90be20482ec0f835b434226efed9b",
+  "request": "Fix garment alignment and foreground limb overlap from player screenshots",
+  "implementation": "Shared torso projection and original foreground limb compositing for existing eight-frame atlases; no new bitmaps or gameplay changes",
+  "tests": {
+    "layer_pixels_cache": 30,
+    "player_animation": 45,
+    "wardrobe_contract": 9,
+    "status": "passed in isolated editor",
+    "wardrobe_captures": 28
+  },
+  "build": "not run",
+  "deployment": "not run",
+  "human_review": "pending",
+  "limits": [
+    "Original sleeves and trousers retained; no full skeleton skinning",
+    "No new EXE; existing delivery remains unchanged",
+    "No device performance or full multiplayer acceptance"
+  ],
+  "sources": {
+    "client/Assets/Game/UI/CosmeticArt.cs": "c9d78a57fcf1bb649fe8cf2d21585692529a734d1bb8b1c7b8ce7d1c0f4ccce0",
+    "client/Assets/Game/UI/CostumeFit.cs": "0dd1d64d5ce4fda61133649c9674c9c065f9d4c246caf91d30cc6ace90fd3c0a",
+    "client/Assets/Resources/Cosmetics/CostumeLayer.shader": "43931262d238c5d77bd5ba0e736bb8939f71429c38b4dad35c2230c64f6cc6eb",
+    "client/Assets/Game/UI/LobbyView.cs": "4337bf35a5931735497adbb111ceb0f246195cf9de57c400f04c57dc43a8b08a",
+    "client/Assets/Game/UI/LobbyView.Compact.cs": "81b106bb391b5242ba20cf208c59da2c70dc44c54c3133ad57cf11290342cfba",
+    "client/Assets/Game/UI/PlayerAnimation.cs": "d2b6c14987986d311fe107ff29413c89176a94a41916f874853685f53c124c5d",
+    "client/Assets/Game/UI/WardrobePanel.cs": "e22a506f5868e1c246ff1aa59048031691f78e1a8ae0ff91a723ec47064b7ec1",
+    "tools/WardrobeChecks.cs": "ef141b9225b363d8012d3b54a78bff93c08e6f820fd9bb3397001d0839b7c34e"
+  },
+  "logs": {
+    ".artifacts/wardrobe-WardrobeChecks.Run-20261016.log": "6a68e63359228fe21f2c6e3ea17a75a474e9c09d2af62eb3c6362e1b71e2ec1b",
+    ".artifacts/wardrobe-WardrobeChecks.RunCompact-20261016.log": "77296f7581a4f25e7c0bfb59f6450eecb66914334df3d65255d5c203a72c28d7",
+    ".artifacts/wardrobe-PlayerArtChecks.Run-20261016.log": "96d7b96302339e499f3a0ea79dc730446ec644adc02a64e9fddfdacd048e0d71"
+  },
+  "captures": {
+    "fd21-female-bronze-watch-待机.png": "d160f5f81c9a9884bd4b3b31c417182206f04bc1dd62dcfadafb50db6edc75bb",
+    "fd21-female-bronze-watch-石化.png": "558109ce4b2e7876b38688631c51721d7750bc2292306930e0782ef22cf96258",
+    "fd21-female-bronze-watch-移动.png": "1394a03f850295f3d871a50dddf619a0def3b739e2dc4ad5ace5fcf217341950",
+    "fd21-female-frost-rover-待机.png": "2118c6474ce58d5198c807dfcff9b2521a2dfc6f41116fed50484eab7396c281",
+    "fd21-female-frost-rover-石化.png": "aee64d73c5e0e29a42d817e528ad1f5985202e3a08c3af8cdefdb1fa00ec8092",
+    "fd21-female-frost-rover-移动.png": "2118c6474ce58d5198c807dfcff9b2521a2dfc6f41116fed50484eab7396c281",
+    "fd21-female-star-atlas-待机-small.png": "cfe86c837ba9d55024ec2c1d5e2ba4ac25925808065105cd8d27f66c7b05aa89",
+    "fd21-female-star-atlas-待机.png": "2ef1048222825d570bc2bc2c9c9f4ec3aecda35530b105dfa5e7cef748a8e3af",
+    "fd21-female-star-atlas-石化-small.png": "ab4f45b3279ae3595b5e5aa2cfc1ca1317c2683d15289071c2674b59d8c96b30",
+    "fd21-female-star-atlas-石化.png": "3114c7cd89e8196f90a6418bb17a81abf34352630af81ee38d0ba0d4bcd11a82",
+    "fd21-female-star-atlas-移动.png": "44627b5846455fe618e5b5c53e00597853409f4593e4f6b4f3d5f58e39cd43de",
+    "fd21-lobby-female-small.png": "80ca4a23be3b60a15b1bb2cfa0abb83603c8c9b1c0b42a07501e3b52e6241485",
+    "fd21-lobby-female.png": "312957c7426629d11439190fce84484c21eeee4f4b446d957383e008d5018d4e",
+    "fd21-lobby-male-small.png": "e1f404ec7d2a29d82fe21f1942b780621b7488099369ff0e698e2e75f271613a",
+    "fd21-lobby-male.png": "0f839d30cd004ae5857129a361c466e0eadb6faf08d711372e3ae8897c2e448a",
+    "fd21-male-bronze-watch-待机.png": "5bf230aab687e49f2e9d68cad95bc9fad4a16c943391252dd072e675d0624a3e",
+    "fd21-male-bronze-watch-石化.png": "dbac2989ecf0106f66111b9934b6748a6f994ae87ef0a497d91c94eb56922b2c",
+    "fd21-male-bronze-watch-移动.png": "5d1d7f9029f919e9c97057a8cbd14418ce6c79b9836c3e9729584ead2c416dab",
+    "fd21-male-frost-rover-待机.png": "f32cd0b3049436ae7ceac215bdf6abf8959c5852b63db33970f0c50c32b89987",
+    "fd21-male-frost-rover-石化.png": "f0c52158a411db551853505cfc27aad558ac14fb948f6d9e0d5c26380bdbb5b5",
+    "fd21-male-frost-rover-移动.png": "adf5068ce208e8e0d93e730a6f568c1b8970f52199a3d163b44b5bbffa0c1cfb",
+    "fd21-male-star-atlas-待机.png": "7ce1e5e52c4269976b0cb886fda45deab1f10d076005c828e7af415729abd6e0",
+    "fd21-male-star-atlas-石化.png": "a8032bb9d1a067bc414794dab7990000c8c4cbe37756c4e4e5a6ea8024462b91",
+    "fd21-male-star-atlas-移动.png": "7ce1e5e52c4269976b0cb886fda45deab1f10d076005c828e7af415729abd6e0",
+    "fd21-motion-female-left.png": "6ee45b85fc842d8abbf5cd8e239b931410fdf59d4865f883ededb987d4b0067e",
+    "fd21-motion-female.png": "819b075a29c975661d323b11bf7c37474e8e408b2e1327ecb5b7b6da31f51606",
+    "fd21-motion-male-left.png": "f64664ec30737fe0984e1b6d7af0607854f5641de51b37321fce273b4bcc4e12",
+    "fd21-motion-male.png": "c77070cdd9d07f84f3198b721ef8f07aba6cea4f1e1d84fd46fb214f9271643b"
+  }
+}

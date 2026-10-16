@@ -579,3 +579,5 @@ wx.login签名核对腾讯微信官方SDK源码：https://github.com/wechat-mini
 2026-10-14 局内操作条件与小地图优化：无新增第三方素材或依赖，继续使用UI05资源；人工审核待审核。
 
 2026-10-14 M001-stone-tiles-v3.png、M001-exhibits-v3.png、M001-loot-v3.png由内置image_gen按项目风格原创生成，未使用外部下载素材；UV裁切用于运行时绘制，源图未改像素。提示见docs/art/map-visual-v3-prompts.json，人工美术审核待审核。
+
+2026-10-16服装贴合：复用已登记的PlayerAnimations男女动作和三套AI马甲PNG，未新增第三方资产或依赖。新增代码/着色器进行躯干投影与前侧肢体合成；原资产来源与审核边界不变。
