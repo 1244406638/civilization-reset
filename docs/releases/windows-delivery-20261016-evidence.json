@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-16",
+  "baseline": "91ca78a",
+  "output": "C:\\Users\\12444\\Documents\\Codex\\2026-09-24\\4-ai\\outputs\\civilization-reset\\.artifacts\\desktop-friends-20261016-172547",
+  "archive": "C:\\Users\\12444\\Documents\\Codex\\2026-09-24\\4-ai\\outputs\\civilization-reset\\.artifacts\\CivilizationReset-Windows-20261016.zip",
+  "archive_sha256": "4e12184156a63e9d97f1fc6cd85d06b4575bf95811c74db19360332249e3e4d3",
+  "files": 225,
+  "build": "Succeeded errors=0",
+  "player_start": "15-second process/log smoke only; no full login/game acceptance",
+  "human_review": "pending",
+  "notes": [
+    "First build contained QA fixture resources; not delivered",
+    "Clean build initially hit deleted QA harness/editor references; isolated helper removed; final reimport/build succeeded"
+  ],
+  "logs": {
+    "windows-delivery-final-20261016.log": "0f920425491951e5043a156049c735a618e3a94ba7d999540e29b4d490089f68",
+    "windows-start-20261016.log": "cfdae468f6f76a4df8241549222b0c57460f227b2c63774b7e5376de364509c6"
+  }
+}
