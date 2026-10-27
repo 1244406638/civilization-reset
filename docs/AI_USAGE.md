@@ -942,3 +942,5 @@ Android交付结果：构建成功且0错误，apksigner与APK配置检查通过
 验证：隔离团结编辑器39项装扮契约/像素缓存检查、45项动作状态回归通过；24张常规+4张紧凑装扮截图，AI查看男女/左右8帧总览、霜蓝待机/石化及大厅小屏。最终运行无C#编译错误；初次复制新类时短暂导入未识别，自动刷新后恢复，最终日志单独保存。未重新打包、未部署、未做设备性能与真人对局复验；人工审核待审核。Git基线b97ad9d，摘要见docs/releases/wardrobe-fit-20261016-evidence.json。
 
 2026-10-17 Windows交付完成：基线5c122662311bd15f367f2a892ef2b90242f65aa9，同步515个已跟踪代码/资源文件到隔离工程；DesktopPrivateBuild.RunDelivery最终Succeeded errors=0。产物desktop-friends-20261017-030411/CivilizationReset.exe，压缩包CivilizationReset-Windows-20261017.zip含225文件，逐文件SHA256比对通过；进程运行15秒无异常日志，固定证书IP服务器/health返回200。没有登录/完整300秒对局重验、没有服务部署，人工审核待审核。构建早期自动导入短暂提示CostumeFit未找到，刷新后最终编译/构建成功。初次依赖检查误用UnityPlayer.dll，按实际团结运行库TuanjiePlayer.dll纠正后通过。旧Windows交付包批量清理被自动审批策略blocked by policy拒绝，未删除，未尝试绕过；QA包/截图/日志保留。无新增素材/第三方依赖。
+
+2026-10-27非开发Windows重建：用户要求按当前许可证重新打包确认Trial Version。新增DesktopPrivateBuild.RunReleaseDelivery，BuildOptions.None，保留开发/QA入口。构建Succeeded errors=0，产物desktop-friends-20261027-152745，ZIP143文件逐SHA256一致。15秒进程存活，但日志仍有Curl error 28（8秒连接超时），登录/完整对局未通过本轮验证。窗口工具FrameArrived超时及后续窗口状态错误，未取得可验收截图，不能确认Trial Version消失。未修改许可证、未绕过授权、未部署；未新增素材或依赖。旧包因联网验证未通过保留；人工审核待审核。基线2d086aa。

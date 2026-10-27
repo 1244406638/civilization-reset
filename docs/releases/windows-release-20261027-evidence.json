@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-27",
+  "baseline": "2d086aacf12efe88b3ea34100a71cf812de34ba1",
+  "output": ".artifacts/desktop-friends-20261027-152745",
+  "archive": ".artifacts/CivilizationReset-Windows-20261027.zip",
+  "archive_sha256": "02864824879f5107be70e5ea1967333a287723ef72158cc9dac76f32b643ec0e",
+  "files": 143,
+  "build": "Succeeded errors=0; BuildOptions.None",
+  "integrity": "All ZIP entries match SHA256",
+  "startup": "Process alive 15 seconds; Curl error 28 at 8 seconds",
+  "trial_watermark": "unverified: window capture failed",
+  "license_modified": false,
+  "full_game": "not tested",
+  "old_packages": "retained: network startup not validated",
+  "human_review": "pending",
+  "logs": {
+    ".artifacts/windows-release-20261027.log": "91d18e7f2f4ad5ff6632db28929d81942521a741fde5930b5f0a256594c4c78c",
+    ".artifacts/windows-release-smoke-20261027.log": "5cd838e27eee3e2fcdad6b96d3e912269a71d35c3189f17dd0f05c49d9b82e12"
+  }
+}

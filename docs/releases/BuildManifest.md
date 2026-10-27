@@ -905,3 +905,7 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-17 Windows打包验收前：基于5c12266同步最新衣服贴合与展台遮挡修复到隔离工程，沿用DesktopPrivateBuild.RunDelivery和IP证书绑定登录。要求引擎构建成功、依赖完整、压缩包逐文件校验及进程启动日志检查后交付；成功后仅清理旧Windows交付包。未执行的完整对局和人工验收不标通过。
 
 2026-10-17 Windows交付完成：基线5c122662311bd15f367f2a892ef2b90242f65aa9，同步515个已跟踪代码/资源文件到隔离工程；DesktopPrivateBuild.RunDelivery最终Succeeded errors=0。产物desktop-friends-20261017-030411/CivilizationReset.exe，压缩包CivilizationReset-Windows-20261017.zip含225文件，逐文件SHA256比对通过；进程运行15秒无异常日志，固定证书IP服务器/health返回200。没有登录/完整300秒对局重验、没有服务部署，人工审核待审核。构建早期自动导入短暂提示CostumeFit未找到，刷新后最终编译/构建成功。初次依赖检查误用UnityPlayer.dll，按实际团结运行库TuanjiePlayer.dll纠正后通过。旧Windows交付包批量清理被自动审批策略blocked by policy拒绝，未删除，未尝试绕过；QA包/截图/日志保留。无新增素材/第三方依赖。
+
+2026-10-27实施前：用户要求按当前许可证重新打包检查水印。新增非开发Windows交付入口，保留原调试入口；验收构建结果、启动截图、水印和ZIP完整性。不修改/绕过许可证，不宣称非开发构建等于正式上线。
+
+2026-10-27非开发Windows重建：用户要求按当前许可证重新打包确认Trial Version。新增DesktopPrivateBuild.RunReleaseDelivery，BuildOptions.None，保留开发/QA入口。构建Succeeded errors=0，产物desktop-friends-20261027-152745，ZIP143文件逐SHA256一致。15秒进程存活，但日志仍有Curl error 28（8秒连接超时），登录/完整对局未通过本轮验证。窗口工具FrameArrived超时及后续窗口状态错误，未取得可验收截图，不能确认Trial Version消失。未修改许可证、未绕过授权、未部署；未新增素材或依赖。旧包因联网验证未通过保留；人工审核待审核。基线2d086aa。
