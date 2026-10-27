@@ -944,3 +944,7 @@ Android交付结果：构建成功且0错误，apksigner与APK配置检查通过
 2026-10-17 Windows交付完成：基线5c122662311bd15f367f2a892ef2b90242f65aa9，同步515个已跟踪代码/资源文件到隔离工程；DesktopPrivateBuild.RunDelivery最终Succeeded errors=0。产物desktop-friends-20261017-030411/CivilizationReset.exe，压缩包CivilizationReset-Windows-20261017.zip含225文件，逐文件SHA256比对通过；进程运行15秒无异常日志，固定证书IP服务器/health返回200。没有登录/完整300秒对局重验、没有服务部署，人工审核待审核。构建早期自动导入短暂提示CostumeFit未找到，刷新后最终编译/构建成功。初次依赖检查误用UnityPlayer.dll，按实际团结运行库TuanjiePlayer.dll纠正后通过。旧Windows交付包批量清理被自动审批策略blocked by policy拒绝，未删除，未尝试绕过；QA包/截图/日志保留。无新增素材/第三方依赖。
 
 2026-10-27非开发Windows重建：用户要求按当前许可证重新打包确认Trial Version。新增DesktopPrivateBuild.RunReleaseDelivery，BuildOptions.None，保留开发/QA入口。构建Succeeded errors=0，产物desktop-friends-20261027-152745，ZIP143文件逐SHA256一致。15秒进程存活，但日志仍有Curl error 28（8秒连接超时），登录/完整对局未通过本轮验证。窗口工具FrameArrived超时及后续窗口状态错误，未取得可验收截图，不能确认Trial Version消失。未修改许可证、未绕过授权、未部署；未新增素材或依赖。旧包因联网验证未通过保留；人工审核待审核。基线2d086aa。
+
+2026-10-27网络超时恢复修复：基线371cf1d，用户要求解决Curl28。启动检查将无HTTP响应的负状态码纳入原有限重试；训练action仅连接错误时以同runtime_id/seq/正文重传一次，冻结新输入，保留8秒单次超时和失败恢复出口。诊断只含白名单路由组/状态/耗时；完成回调访问已释放请求的中间问题已改为协程记录。无服务端部署、玩法/经济/线协议变化，不降低TLS验证，无新增素材/依赖；人工审核待审核。
+真实TCP7场景（含8秒超时）及训练预测回归通过；启动HTTP16场景通过。首次交互编辑器回归因请求被中止失败，改专用空场景并batchmode复跑通过，原日志保留。Python业务78项运行、1跳过、其余通过。诊断EXE3次固定证书HTTPS200；最新交付启动接口200/453ms。
+非开发包desktop-friends-20261027-160821构建Succeeded errors=0，CivilizationReset-Windows-NetworkFix-20261027.zip共142文件逐SHA256一致。ZIP初验预期debug=0字段但发布包省略，改为禁止debug=1并核对非开发构建后通过。没有真人完整登录/训练/对局复测，历史超时根因与Trial Version视觉状态仍未确认。旧包清理此前被自动审批拒绝，未绕过，继续保留。证据摘要docs/releases/network-timeout-20261027-evidence.json，原始日志/产物留.artifacts。

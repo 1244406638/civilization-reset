@@ -909,3 +909,9 @@ PlayerAnimation驱动待机、行走、攻击准备/释放、交互、藏匿、�
 2026-10-27实施前：用户要求按当前许可证重新打包检查水印。新增非开发Windows交付入口，保留原调试入口；验收构建结果、启动截图、水印和ZIP完整性。不修改/绕过许可证，不宣称非开发构建等于正式上线。
 
 2026-10-27非开发Windows重建：用户要求按当前许可证重新打包确认Trial Version。新增DesktopPrivateBuild.RunReleaseDelivery，BuildOptions.None，保留开发/QA入口。构建Succeeded errors=0，产物desktop-friends-20261027-152745，ZIP143文件逐SHA256一致。15秒进程存活，但日志仍有Curl error 28（8秒连接超时），登录/完整对局未通过本轮验证。窗口工具FrameArrived超时及后续窗口状态错误，未取得可验收截图，不能确认Trial Version消失。未修改许可证、未绕过授权、未部署；未新增素材或依赖。旧包因联网验证未通过保留；人工审核待审核。基线2d086aa。
+
+2026-10-27网络诊断实施前：复现8秒超时，使用隔离无账号/无奖励诊断程序对比引擎UnityWebRequest与固定证书TLS请求，定位故障层后才改生产逻辑。不得放宽证书、服务器准入或无限延长等待；日志不含令牌/密码/请求正文。
+
+2026-10-27网络超时恢复修复：基线371cf1d，用户要求解决Curl28。启动检查将无HTTP响应的负状态码纳入原有限重试；训练action仅连接错误时以同runtime_id/seq/正文重传一次，冻结新输入，保留8秒单次超时和失败恢复出口。诊断只含白名单路由组/状态/耗时；完成回调访问已释放请求的中间问题已改为协程记录。无服务端部署、玩法/经济/线协议变化，不降低TLS验证，无新增素材/依赖；人工审核待审核。
+真实TCP7场景（含8秒超时）及训练预测回归通过；启动HTTP16场景通过。首次交互编辑器回归因请求被中止失败，改专用空场景并batchmode复跑通过，原日志保留。Python业务78项运行、1跳过、其余通过。诊断EXE3次固定证书HTTPS200；最新交付启动接口200/453ms。
+非开发包desktop-friends-20261027-160821构建Succeeded errors=0，CivilizationReset-Windows-NetworkFix-20261027.zip共142文件逐SHA256一致。ZIP初验预期debug=0字段但发布包省略，改为禁止debug=1并核对非开发构建后通过。没有真人完整登录/训练/对局复测，历史超时根因与Trial Version视觉状态仍未确认。旧包清理此前被自动审批拒绝，未绕过，继续保留。证据摘要docs/releases/network-timeout-20261027-evidence.json，原始日志/产物留.artifacts。

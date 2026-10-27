@@ -80,7 +80,7 @@ namespace CivilizationReset
                 if(!Current(epoch))yield break;
                 long code=active.responseCode;bool success=active.result==UnityWebRequest.Result.Success&&code==200;
                 string body=success?active.downloadHandler.text:null;
-                bool retry=code==0||code==408||code==429||code>=500;
+                bool retry=code<=0||code==408||code==429||code>=500;
                 active.Dispose();active=null;
                 if(success)
                 {

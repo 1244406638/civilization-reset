@@ -1,5 +1,7 @@
 # 工具
 
+2026-10-27网络恢复检查：隔离工程Assets/Editor复制TrainingNetworkChecks.cs和既有TrainingMotionChecks.cs，执行TrainingNetworkChecks.Run，使用本机TCP故障注入验证7种训练重传路径（含真实8秒超时）；不连接玩家账号，不修改服务数据。BootstrapHttpChecks.Run使用专用空场景，以-batchmode -nographics执行，覆盖16种启动HTTP/断网/恢复场景。桌面包附加--cr-network-trace时只输出脱敏路由组、状态和耗时；不用此参数时只记录连接错误。禁止将凭证、完整请求或响应加入诊断。
+
 FD25：`operations-identity.py`创建仓库外凭证哈希配置；后台启动/权限/测试见 `docs/tasks/FD25-admin-runbook.md`。无默认账号，不纳入当前公开游戏服务部署包。
 
 FD05昵称审核：CR_NICKNAME_RULES指向仓库外只读JSON，结构见tools/examples/nickname-rules.example.json（仅结构示例，不是正式词库，不自动部署）。精确词和包含词均NFKC/trim/casefold；配置损坏失败关闭、原创建操作ID可重试。没有配置时开发服务只做格式检查，不能作为正式内容审核。新角色显式保存G01新手初始记录；旧完成存档在新记录未启动时沿用旧路由。角色回归使用CharacterRecoveryChecks.Run；基础外观公平性用gameplay.test.ts和movement.test.ts的服务器行为检查。

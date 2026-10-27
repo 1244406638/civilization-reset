@@ -42,6 +42,8 @@ pause/resume/retry清空时间预算，忽略随带输入；新步骤开始时�
 
 `/training/action`带 runtime_id、递增seq、command（move/interact/attack/pause/resume/retry）、x/y归一化方向。重复seq同载荷返回原结果，异载荷或旧seq409。服务器单调时间推进，每次最多0.25秒；超过1秒无有效请求则暂停并丢弃离线时间。pause/resume不推进模拟。客户端不得传完成、血量、位置或时间作为权威结果。
 
+2026-10-27客户端恢复补充：单次请求仍为8秒；仅action在无HTTP响应（状态码<=0）的ConnectionError后，间隔0.25秒原样重传一次，保持runtime_id、seq和整个正文不变。等待重传期间停止新输入；进入后台或鉴权失效不继续重传。401、409及其他HTTP业务响应不使用此重传；open、save等请求不套用action策略。两次均失败后使用既有检查点恢复界面。服务端幂等回执与消息字段不变，旧客户端/服务兼容；不得将此策略套用于正式房间战斗消息。
+
 `/training/save`带 mutation_id、runtime_id、expected_revision、kind(checkpoint/finished/skipped)。服务端采用自身训练结果；未通关拒绝finished，skipped不增加已学步骤，完成后不降级。进度与结果在同一SQLite事务提交。`/training/status`带原mutation_id返回committed/result或not_received。客户端先持久化不可变操作到私有文件；超时先查状态，not_received才同载荷重发，30秒未确认显示待确认并禁止新提交。
 
 快照包含step(1..6)、phase、x/y、enemy_x/y、target_x/y、health、identity、alive、task_count、timer、paused、complete、learned_steps、progress_revision；显式训练世界2400×1600，障碍[900,300,220,300]与[1400,900,240,240]，速度260/秒、交互/攻击110、接触伤害55、巡逻危险半径95、追猎者110/秒。这些是开发训练绑定参数。每步边界自动存储，最终重试重计60秒，已完成再次练习replay不清旧完成记录。

@@ -20,7 +20,7 @@ namespace CivilizationReset
         [Serializable] private sealed class Reply {public string kind,error;}
         [Serializable] private sealed class Journal {public string payload,destination;public long started;}
         private TutorialEntryPage owner;private string token,server,role,appearance,openId,journalPath;private bool replay,busy,offline,wantsPause,foreground=true,skipConfirm,authExpired,pausePending;
-        private readonly TrainingSaveRetry saveRetry=new TrainingSaveRetry();private bool saveWaitShown;
+        private readonly TrainingSaveRetry saveRetry=new TrainingSaveRetry();private bool saveWaitShown,networkRecovering;
         private State state;private Journal journal;private string queued="",notice="";private UnityWebRequest active;
         private RectTransform canvas,world,actor,enemy,goal,item,loot,pack,danger;private Image actorImage;private TrainingAvatar avatar;private GameObject modal;private Text hud,callout;private Button action;
         private PrototypeJoystick joystick;private Font font;private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
@@ -111,7 +111,26 @@ namespace CivilizationReset
         }
         private Request Scope(){return new Request{server_id=server,role_id=role};}
         private IEnumerator Send(string path,string body,Action<long,string> callback)
-        {string url;if(!ServiceEndpoint.TryUrl(path,out url)){callback(0,null);yield break;}using(var r=new UnityWebRequest(url,"POST")){active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);r.timeout=8;float started=Time.realtimeSinceStartup;yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);requestRtt=Time.realtimeSinceStartup-started;requestCount++;active=null;if(r.responseCode==401)authExpired=true;callback(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);}}
+        {
+            string url;if(!ServiceEndpoint.TryUrl(path,out url)){callback(0,null);yield break;}
+            // Only actions have a sequence/payload replay receipt. Never retry arbitrary POSTs.
+            try {
+                for(int attempt=0;attempt<2;attempt++){
+                    bool retry=false;
+                    using(var r=new UnityWebRequest(url,"POST")){
+                        active=r;r.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));r.downloadHandler=new DownloadHandlerBuffer();r.SetRequestHeader("Content-Type","application/json");
+                        yield return DevelopmentSession.Ready(token);DevelopmentSession.Authorize(r,token);r.timeout=8;
+                        float started=Time.realtimeSinceStartup;yield return DesktopTransport.Send(r);DevelopmentSession.Observe(r,token);
+                        requestRtt=Time.realtimeSinceStartup-started;requestCount++;active=null;if(r.responseCode==401)authExpired=true;
+                        retry=path=="/training/action"&&attempt==0&&r.responseCode<=0&&r.result==UnityWebRequest.Result.ConnectionError&&foreground&&!authExpired;
+                        if(!retry){callback(r.responseCode,r.result==UnityWebRequest.Result.Success?r.downloadHandler.text:null);yield break;}
+                    }
+                    networkRecovering=true;if(joystick)joystick.ResetInput();
+                    yield return new WaitForSecondsRealtime(.25f);
+                    if(!foreground||authExpired){callback(0,null);yield break;}
+                }
+            } finally {networkRecovering=false;}
+        }
         private static Journal ReadJournal(string text,string server,string role)
         {
             var candidate=JsonUtility.FromJson<Journal>(text);
@@ -132,8 +151,8 @@ namespace CivilizationReset
         {if(busy||!foreground||authExpired||recoveryBlocked||journal!=null)yield break;busy=true;offline=false;pausePending=false;state=null;Refresh();var data=Scope();data.open_id=openId;data.replay=replay;yield return Send("/training/open",JsonUtility.ToJson(data),(code,body)=>{if(body!=null)AcceptBody(body);else{offline=true;notice=code==409?"教程版本或检查点不兼容，请返回角色页。":"连接失败，恢复网络后重试。";}});busy=false;Refresh();if(!offline&&state!=null)StartCoroutine(Pump());}
         private bool CanAct(){return CanPlay()&&(((state.step==2||state.phase=="heal"||state.step==6&&!state.submitted)&&Vector2.Distance(displayedPlayer,new Vector2(state.target_x,state.target_y))<=110)||(state.step==4&&state.phase=="attack"&&state.identity=="attacker"&&Vector2.Distance(displayedPlayer,new Vector2(state.enemy_x,state.enemy_y))<=110));}
         private void QueueAction(){if(CanAct())queued=state.step==4&&state.phase=="attack"?"attack":"interact";}
-        private void UpdateControls(){if(!action||!joystick)return;joystick.InputEnabled=CanPlay()&&state.phase!="stone";bool ready=CanAct();action.interactable=ready;actionIcon.color=actionLabel.color=ready?Color.white:new Color(.65f,.7f,.75f);actionHint.text=!CanPlay()?"":state.phase=="stone"?"石化中":state.phase=="heal"?(ready?"回血（E）":"靠近血包"):state.step==6&&!state.submitted?(ready?"操作（E）":"靠近目标光圈"):state.step==2?(ready?"交互（E）":"靠近公共节点"):state.step==4&&state.phase=="attack"?(ready?"攻击（E）":"靠近教学机器人"):"当前无需操作";recoveryHint.gameObject.SetActive(CanPlay()&&Time.unscaledTime<recoveryUntil);}
-        private bool CanPlay(){return !mapOverlay&&state!=null&&!state.paused&&!state.complete&&state.alive&&!offline&&!wantsPause&&!pausePending&&!skipConfirm&&foreground&&journal==null;}
+        private void UpdateControls(){if(!action||!joystick)return;joystick.InputEnabled=CanPlay()&&state.phase!="stone";bool ready=CanAct();action.interactable=ready;actionIcon.color=actionLabel.color=ready?Color.white:new Color(.65f,.7f,.75f);actionHint.text=networkRecovering?"正在恢复连接…":!CanPlay()?"":state.phase=="stone"?"石化中":state.phase=="heal"?(ready?"回血（E）":"靠近血包"):state.step==6&&!state.submitted?(ready?"操作（E）":"靠近目标光圈"):state.step==2?(ready?"交互（E）":"靠近公共节点"):state.step==4&&state.phase=="attack"?(ready?"攻击（E）":"靠近教学机器人"):"当前无需操作";recoveryHint.gameObject.SetActive(CanPlay()&&Time.unscaledTime<recoveryUntil);}
+        private bool CanPlay(){return !mapOverlay&&state!=null&&!state.paused&&!state.complete&&state.alive&&!offline&&!networkRecovering&&!wantsPause&&!pausePending&&!skipConfirm&&foreground&&journal==null;}
         private static bool Finite(float value){return !float.IsNaN(value)&&!float.IsInfinity(value);}
         private void AcceptBody(string body){State next=null;try{if(!string.IsNullOrEmpty(body))next=JsonUtility.FromJson<State>(body);}catch(ArgumentException){}Accept(next);}
         private void Accept(State next){

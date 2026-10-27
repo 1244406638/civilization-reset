@@ -17,6 +17,8 @@ public static class BootstrapHttpChecks
     static BootstrapHttpChecks(){EditorApplication.playModeStateChanged+=Entered;}
     public static void Run(){
         if(!Application.dataPath.Replace('\\','/').Contains("/.artifacts/ui05-visual-check/"))throw new Exception("Isolated QA project required");
+        var scene=UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene,"Assets/BootstrapHttpChecks.unity");
         PlayerSettings.companyName="CivilizationResetQA";PlayerSettings.productName="BootstrapHttpChecks";
         SessionState.SetBool("BootstrapHttpChecks",true);EditorApplication.isPlaying=true;
     }

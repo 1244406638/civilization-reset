@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-27",
+  "baseline": "371cf1d53e52a75c7d4813f37e0377d9d29cc49b",
+  "request": "Investigate and fix recurring 8-second Curl28 timeout",
+  "changes": [
+    "No-response non-positive startup status retries within existing budget",
+    "Identical training action replay once on connection failure",
+    "Freeze new input during retry",
+    "Redacted transport diagnostics before disposal"
+  ],
+  "wire_schema_changed": false,
+  "server_deployed": false,
+  "tls_validation_weakened": false,
+  "tests": {
+    "training": "7 real TCP cases PASS, including 8-second timeout and exact payload replay; training motion checks PASS",
+    "bootstrap": "16 scenarios PASS in isolated batchmode empty scene",
+    "server_api": "78 run, 1 skipped, remaining passed; tool output",
+    "probe": "3 HTTPS /health 200 and direct TLS 200 with pinned certificate"
+  },
+  "build": "Succeeded errors=0; BuildOptions.None",
+  "output": ".artifacts/desktop-friends-20261027-160821",
+  "archive": ".artifacts/CivilizationReset-Windows-NetworkFix-20261027.zip",
+  "archive_sha256": "eb6249075786f4eefb9c19d51d5953b9c15ef569e3f7b179f4e12e1b0a0185de",
+  "files": 142,
+  "zip_verification": "all files SHA256 match",
+  "startup": "Real delivery /v1/bootstrap 200 in 453 ms",
+  "historical_root_cause": "not established",
+  "manual_login_training_full_match": "not tested this round",
+  "trial_watermark": "not visually verified",
+  "human_review": "pending",
+  "third_party_assets": "none added",
+  "old_packages": "retained; earlier automatic approval denied cleanup, not bypassed",
+  "intermediate_failures": [
+    "Completion callback accessed disposed request, replaced by coroutine observation",
+    "First socket fixture failed, final seven cases passed",
+    "Interactive bootstrap fixture aborted while using existing boot scene; explicit empty scene and batchmode final passed",
+    "Initial ZIP validation expected a debug=0 field; release omits it; corrected to reject debug=1 and verified BuildOptions.None"
+  ],
+  "logs_sha256": {
+    ".artifacts/training-network-checks-release-20261027.log": "b45de0a0ac73e47fb8277a85fa3a824d09087b56157d99d62e08e95e26a5adc8",
+    ".artifacts/bootstrap-network-fix-final-20261027.log": "c44c7e510e8af5221e5148c1d708e16c66669c964d0145fa6d6dee19327f06a8",
+    ".artifacts/windows-network-fix-build-20261027.log": "7a9a59cde61eac33fd9f4e974e1c59704337f3ef2713ce52ea48b6e25abb4635",
+    ".artifacts/windows-network-fix-start-20261027.log": "be13d8262832a6c9594e92eb29a53696c47230b2731c0e6c53b3702e72c71c56",
+    ".artifacts/network-probe-run-20261027.log": "9c7a40b66c3cdc62392a382766b48e77d14366be258d636eb04564f8609b6777"
+  },
+  "sources_sha256": {
+    "client/Assets/Game/UI/DesktopTransport.cs": "017b4f2884824234c7af97dbb6725c9681aa141509b49896ab287f2a58ed5f89",
+    "client/Assets/Game/UI/BootstrapClient.cs": "3310d92cc0f20e09a668280bf007c9c036094d62331fbe352780cff057771901",
+    "client/Assets/Game/UI/TrainingPage.cs": "db5f1e0bdaef5df63f03d2db607666ebf10bc8f54dbaa95ba6483f2c997819a2",
+    "tools/TrainingNetworkChecks.cs": "99b2a174c836a68db0352f89aa2d3bf7195514ad87e92badc988a7c00ab4a517",
+    "tools/BootstrapHttpChecks.cs": "f1b6a0ed69b91685d900030f7eec1d9b430d14e700d95f2ba87346acfa735918",
+    "tools/DesktopPrivateBuild.cs": "bec63437c689b13779c8e9d32b503d6c5abaa06754ffb809c53e0dff2176ae94"
+  }
+}
